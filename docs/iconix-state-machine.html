@@ -1,0 +1,790 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ICONIX State Machine</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@500;600;700;800&family=Noto+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: thanh tiêu đề + chip kịch bản; lưới hai cột: bảng vẽ state machine (cuộn/zoom) | khung chi tiết dính bên phải; điện thoại: khung chi tiết thành ngăn kéo dưới */
+:root{
+  --paper:#f1f3f5; --sheet:#ffffff; --ink:#17212b; --ink-2:#506070; --line:#d3dae1; --grid:#e6eaee; --edge:#2c3e50;
+  --accent:#c2410c; --accent-soft:#fdeee6;
+  --gate:#ffd580; --gate-b:#a0700f; --agent:#aed6f1; --agent-b:#2f6f99; --bug:#f1948a; --bug-b:#a33a2f;
+  --change:#a9dfbf; --change-b:#2e7a4d; --mig:#d7bdE2; --mig-b:#6b4a8a; --plain:#ffffff; --plain-b:#2c3e50;
+  --comp:#f7f9fb; --note:#fff8d6; --note-b:#b9a24a;
+  --f-display:"Be Vietnam Pro","Segoe UI",system-ui,sans-serif; --f-body:"Noto Sans","Segoe UI",system-ui,sans-serif; --f-mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --paper:#10161c; --sheet:#171f27; --ink:#e4eaf0; --ink-2:#9aa9b7; --line:#2b3743; --grid:#19222b; --edge:#a9b8c6;
+  --accent:#fb923c; --accent-soft:#3a2416;
+  --gate:#4d3a12; --gate-b:#e3b065; --agent:#183650; --agent-b:#7fb7e0; --bug:#4f2020; --bug-b:#ec9a9a;
+  --change:#173d29; --change-b:#86c79a; --mig:#33264a; --mig-b:#c3a6e6; --plain:#1e2832; --plain-b:#a9b8c6;
+  --comp:#141c23; --note:#2f2a14; --note-b:#b9a24a; color-scheme:dark; } }
+:root[data-theme="dark"]{
+  --paper:#10161c; --sheet:#171f27; --ink:#e4eaf0; --ink-2:#9aa9b7; --line:#2b3743; --grid:#19222b; --edge:#a9b8c6;
+  --accent:#fb923c; --accent-soft:#3a2416;
+  --gate:#4d3a12; --gate-b:#e3b065; --agent:#183650; --agent-b:#7fb7e0; --bug:#4f2020; --bug-b:#ec9a9a;
+  --change:#173d29; --change-b:#86c79a; --mig:#33264a; --mig-b:#c3a6e6; --plain:#1e2832; --plain-b:#a9b8c6;
+  --comp:#141c23; --note:#2f2a14; --note-b:#b9a24a; color-scheme:dark; }
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--f-body);font-size:14.5px;line-height:1.55}
+header{padding-block:16px 10px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));border-bottom:1px solid var(--line);background:var(--sheet)}
+.ttl{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px}
+h1{font-family:var(--f-display);font-weight:800;font-size:clamp(20px,2.6vw,27px);margin:0;letter-spacing:-.01em}
+.sub{font-family:var(--f-mono);font-size:12px;color:var(--ink-2)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:8px;font-size:12.5px;color:var(--ink-2)}
+.legend i{display:inline-block;width:14px;height:10px;border-radius:2px;border:1.5px solid;vertical-align:-1px;margin-right:5px}
+.scen{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;align-items:center}
+.scen .lab{font-size:12.5px;color:var(--ink-2);margin-right:4px}
+.chip{font:inherit;font-size:12.5px;font-weight:500;padding:4px 11px;border-radius:14px;border:1px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer}
+.chip:hover{border-color:var(--accent)} .chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+.main{display:grid;grid-template-columns:minmax(0,1fr) minmax(320px,420px);gap:0;height:calc(100vh - var(--hh,140px));min-height:520px}
+.board{position:relative;overflow:auto;background-color:var(--sheet);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:20px 20px;min-width:0}
+.zoom{position:sticky;top:10px;left:10px;z-index:3;display:inline-flex;gap:4px;padding:4px;background:var(--sheet);border:1px solid var(--line);border-radius:8px;margin:10px 0 0 10px}
+.zoom button{font:inherit;font-size:13px;min-width:30px;padding:3px 8px;border:1px solid var(--line);border-radius:5px;background:var(--paper);color:var(--ink);cursor:pointer}
+.zoom span{font-family:var(--f-mono);font-size:12px;align-self:center;min-width:44px;text-align:center;color:var(--ink-2)}
+svg#sm{display:block;margin:-34px 0 0 0}
+.panel{border-left:1px solid var(--line);background:var(--sheet);display:flex;flex-direction:column;min-height:0}
+.p-head{padding:14px 18px 10px;border-bottom:1px solid var(--line)}
+.kind{display:inline-flex;gap:6px;align-items:center;font-family:var(--f-mono);font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-2)}
+.kind i{width:12px;height:9px;border-radius:2px;border:1.5px solid;display:inline-block}
+.p-head h2{font-family:var(--f-display);font-weight:700;font-size:19px;margin:4px 0 0;text-wrap:balance}
+.orig{margin-top:6px;font-family:var(--f-mono);font-size:12px;color:var(--ink-2);white-space:pre-line;border-left:2px solid var(--line);padding-left:8px}
+.p-body{padding:12px 18px 18px;overflow:auto;flex:1;min-height:0}
+.p-body p{margin:0 0 9px} .p-body ul,.p-body ol{margin:0 0 10px;padding-left:20px} .p-body li{margin-bottom:3px}
+.p-body h4{font-family:var(--f-display);font-size:13.5px;margin:14px 0 6px;color:var(--ink-2);text-transform:uppercase;letter-spacing:.05em}
+.p-body table{border-collapse:collapse;width:100%;font-size:13px;margin:4px 0 10px;display:block;overflow-x:auto}
+.p-body th,.p-body td{border:1px solid var(--line);padding:4px 7px;text-align:left;vertical-align:top}
+.p-body th{background:var(--paper)}
+.p-body pre{font-family:var(--f-mono);font-size:12px;background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:8px 10px;overflow-x:auto;margin:0 0 10px}
+code{font-family:var(--f-mono);font-size:.88em;background:var(--paper);border:1px solid var(--line);padding:0 4px;border-radius:3px}
+.links{display:flex;flex-wrap:wrap;gap:5px}
+.lk{font:inherit;font-size:12.5px;padding:2px 9px;border-radius:5px;border:1px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer;text-align:left}
+.lk:hover{border-color:var(--accent);color:var(--accent)}
+.src{font-size:12px;color:var(--ink-2);margin-top:12px}
+.steps{display:flex;flex-direction:column;gap:3px;margin:0 0 10px;padding:0;list-style:none;counter-reset:s}
+.steps li{margin:0}
+.steps button{width:100%;text-align:left;font:inherit;font-size:13px;padding:4px 8px;border-radius:5px;border:1px solid transparent;background:none;color:var(--ink);cursor:pointer;display:flex;gap:8px}
+.steps button .n{font-family:var(--f-mono);font-size:11.5px;color:var(--ink-2);min-width:22px;font-variant-numeric:tabular-nums}
+.steps button.cur{background:var(--accent-soft);border-color:var(--accent)}
+.steps button.edge{color:var(--ink-2);font-style:italic}
+.nav{display:flex;gap:8px;padding:10px 18px;border-top:1px solid var(--line)}
+.nav button{flex:1;font:inherit;font-size:13px;padding:6px 10px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink);cursor:pointer}
+.nav button:disabled{opacity:.4;cursor:default}
+.close{display:none}
+.tb{cursor:pointer;outline:none}
+.tb rect{fill:var(--sheet);stroke:var(--ink-2);stroke-width:1}
+.tb text{font-family:var(--f-mono);font-size:10.5px;fill:var(--ink-2)}
+.tb:hover rect,.tb:focus-visible rect{stroke:var(--accent);stroke-width:1.8}.tb:hover text{fill:var(--accent)}
+.tplu rect.box{stroke:var(--accent)!important;stroke-width:2.6!important;stroke-dasharray:5 3}
+.cp.tplu rect.frame{stroke:var(--accent);stroke-width:2.4;stroke-dasharray:7 4}
+.back{display:inline-flex;align-items:center;gap:6px;font:inherit;font-size:13px;font-weight:600;color:var(--accent);background:none;border:1px solid var(--accent);border-radius:6px;padding:3px 10px;margin:0 0 12px;cursor:pointer;max-width:100%;text-align:left}
+.back:hover{background:var(--accent-soft)}
+.tpls{display:flex;flex-direction:column;gap:5px;margin-bottom:6px}
+.lk.tpl{display:flex;justify-content:space-between;gap:10px;align-items:baseline;width:100%}
+.lk.tpl .fn{font-family:var(--f-mono);font-size:12px;overflow-wrap:anywhere;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}
+.lk.tpl .g{font-size:11px;color:var(--ink-2);white-space:nowrap}
+.lk.tpl:hover .fn{text-decoration-color:var(--accent)}
+.tg-h{font-family:var(--f-display);font-size:13px;margin:12px 0 6px}
+.chip.idx{border-style:dashed}
+/* SVG */
+.st rect.box{stroke-width:1.6}
+.st text,.cp text{fill:var(--ink);font-family:var(--f-body);font-size:12.5px}
+.st .t1{font-weight:600}
+.st, .cp-hit, .eg, .nt{cursor:pointer;outline:none}
+.st:hover rect.box,.st:focus-visible rect.box{stroke-width:3}
+.cp rect.frame{fill:var(--comp);stroke-width:1.6}
+.cp .ctitle{font-family:var(--f-display);font-weight:700;font-size:14px}
+.cp .ctag{font-family:var(--f-mono);font-size:11px;fill:var(--ink-2)}
+.cp-hit:hover + .cp-hl, .cp-hit:focus-visible + .cp-hl{stroke:var(--accent);stroke-width:2.5}
+.cp-hl{fill:none;stroke:transparent;pointer-events:none}
+.pt{fill:var(--edge)} .pt-end{fill:none;stroke:var(--edge);stroke-width:1.6}
+.eg path.vis{fill:none;stroke:var(--edge);stroke-width:1.5;stroke-opacity:.8}
+.eg path.hit{fill:none;stroke:transparent;stroke-width:14}
+.eg text{font-family:var(--f-body);font-size:11.5px;fill:var(--ink-2);paint-order:stroke;stroke:var(--sheet);stroke-width:4px;stroke-linejoin:round}
+.eg.back path.vis{stroke-dasharray:5 4}
+.eg:hover path.vis,.eg:focus-visible path.vis{stroke:var(--accent);stroke-width:2.6;stroke-opacity:1}
+.eg:hover text,.eg:focus-visible text{fill:var(--accent)}
+.nt path{fill:var(--note);stroke:var(--note-b);stroke-width:1.2}
+.nt text{font-family:var(--f-body);font-size:11px;fill:var(--ink)}
+.nt:hover path{stroke-width:2.4}
+.rel path.vis{stroke:var(--accent);stroke-opacity:1;stroke-width:2.2}
+.sel rect.box,.sel circle{stroke:var(--accent)!important;stroke-width:3.4!important}
+.sel path.vis{stroke:var(--accent);stroke-width:3.2;stroke-opacity:1}
+.sel text{fill:var(--accent)}
+.cp.sel rect.frame{stroke:var(--accent);stroke-width:3}
+svg.scen-on .st:not(.on),svg.scen-on .eg:not(.on),svg.scen-on .nt,svg.scen-on .pt-g:not(.on){opacity:.22}
+svg.scen-on .cp:not(.on) rect.frame{opacity:.45}
+svg.scen-on .eg.on path.vis{stroke:var(--accent);stroke-opacity:.9;stroke-width:2.4}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media (max-width:860px){
+  .main{grid-template-columns:minmax(0,1fr);height:auto}
+  .board{height:72vh}
+  .panel{position:fixed;left:0;right:0;bottom:0;height:62vh;border-left:0;border-top:1px solid var(--line);border-radius:14px 14px 0 0;box-shadow:0 -8px 30px rgba(0,0,0,.2);transform:translateY(105%);transition:transform .2s;z-index:10;padding-bottom:env(safe-area-inset-bottom,0px)}
+  .panel.open{transform:none}
+  .close{display:inline-block;float:right;font:inherit;font-size:16px;border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:6px;padding:2px 9px;cursor:pointer}
+}
+@media (prefers-reduced-motion:reduce){.panel{transition:none}}
+</style>
+</head>
+<body>
+<header id="hdr">
+  <div class="ttl"><h1>ICONIX State Machine</h1><span class="sub">iconix-state-machine.puml · iconix-kit v1.0.85</span></div>
+  <div class="legend">
+    <span><i style="background:var(--agent);border-color:var(--agent-b)"></i>«agent»</span>
+    <span><i style="background:var(--gate);border-color:var(--gate-b)"></i>«gate» cổng duyệt</span>
+    <span><i style="background:var(--change);border-color:var(--change-b)"></i>«change»</span>
+    <span><i style="background:var(--bug);border-color:var(--bug-b)"></i>«bug»</span>
+    <span><i style="background:var(--mig);border-color:var(--mig-b)"></i>«migration»</span>
+    <span>— — chuyển tiếp quay lại (thất bại / lặp)</span>
+    <span><svg width="30" height="16" viewBox="0 0 30 16" aria-hidden="true" style="vertical-align:-3px"><rect x="0.5" y="0.5" width="29" height="15" rx="4" fill="var(--sheet)" stroke="var(--ink-2)"/><path d="M6 4h6l2 2v6H6z" fill="none" stroke="var(--ink-2)"/><text x="18" y="12" font-size="10.5" font-family="var(--f-mono)" fill="var(--ink-2)">3</text></svg> số template dùng ở bước</span>
+    <span>Nhấn vào trạng thái, mũi tên hoặc nhãn để xem mô tả.</span>
+    <button class="chip idx" id="tplIdx" type="button">Danh mục template</button>
+  </div>
+  <div class="scen" id="scen"><span class="lab">Kịch bản:</span></div>
+</header>
+<div class="main">
+  <div class="board" id="board">
+    <div class="zoom"><button id="zo" type="button" aria-label="Thu nhỏ">−</button><span id="zl">100%</span><button id="zi" type="button" aria-label="Phóng to">+</button><button id="zf" type="button">Vừa khung</button></div>
+    <svg id="sm" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Sơ đồ state machine của ICONIX kit"></svg>
+  </div>
+  <aside class="panel" id="panel" aria-live="polite">
+    <div class="p-head"><button class="close" id="pclose" type="button" aria-label="Đóng">✕</button><div class="kind" id="pk"></div><h2 id="pt"></h2><div class="orig" id="po"></div></div>
+    <div class="p-body" id="pb"></div>
+    <div class="nav" id="pnav" hidden><button id="sprev" type="button">← Bước trước</button><button id="snext" type="button">Bước sau →</button></div>
+  </aside>
+</div>
+
+<script>
+/* ================= DỮ LIỆU ================= */
+// Trạng thái: id, x,y,w,h, lines (nhãn gốc), t (stereotype), title, html, src
+const ST = {
+ S0:{k:'start',cx:600,cy:28,title:'Khởi đầu [*]',html:`<p>Điểm khởi đầu của toàn bộ state machine. Kit luôn bắt đầu ở trạng thái <b>Idle</b>.</p>`},
+ SEND:{k:'end',cx:600,cy:1700,title:'Kết thúc [*]',html:`<p>Trạng thái kết thúc sau <b>Done</b>: mọi UC trong lô đã đi hết Pha 9 và được merge. Từ Done vẫn có thể quay lại qua <b>Bug Triage</b> khi có lỗi trên tính năng đã phát hành.</p>`},
+ Idle:{x:540,y:60,w:120,h:40,lines:['Idle'],t:'plain',title:'Idle',src:'agents/iconix-orchestrator.md',html:`
+<p>Trạng thái chờ đầu mỗi phiên. Người dùng gọi <code>/iconix-next</code>; <b>Orchestrator</b> đọc <code>iconix.config.yaml</code> cùng trạng thái artifact hiện có để quyết định gửi việc cho agent nào. Orchestrator không tự tạo artifact.</p>
+<h4>Pre-flight trước khi định tuyến</h4>
+<ul><li><b>Case A</b> — migration đã chạy xong nhưng DRAFT chưa promote: gợi ý <code>/iconix-promote</code>, hoặc người dùng trả lời "new feature" để làm tính năng mới (DRAFT sẽ nhận ID sau).</li>
+<li><b>Case B</b> — migration đang dở: dừng, yêu cầu chạy tiếp migration.</li>
+<li><b>Case C</b> — không có DRAFT: định tuyến bình thường.</li></ul>
+<h4>Hai lối ra</h4>
+<ul><li>Đầu vào thô (BRD, transcript, email, feature request) → <b>Branch creation</b>.</li>
+<li>Codebase có sẵn, chưa có artifact ICONIX → <b>Migration</b>.</li></ul>`},
+ BranchCreate:{x:480,y:160,w:240,h:50,lines:['Branch creation','(Git Agent — user confirms)'],t:'agent',title:'Branch creation (Pha 0)',src:'agents/iconix-orchestrator.md — Phase entry; agents/iconix-git.md',html:`
+<p><b>Agent:</b> Git (model Haiku). Chạy một lần cho mỗi UC, trước M1.</p>
+<ol><li>Git agent gợi ý tên <code>feature/UC-XXX-&lt;slug&gt;</code> (slug kebab-case 2–5 từ).</li>
+<li><b>STOP</b>: in tên nhánh, chờ người dùng xác nhận hoặc sửa.</li>
+<li>Single-repo: <code>git checkout -b</code>. Multi-repo: hiện kế hoạch đồng bộ theo từng repo, chờ xác nhận, tạo cùng nhánh ở meta-project và mọi repo container; repo nào bẩn thì dừng toàn bộ.</li>
+<li>Mọi pha sau (M1 → M2 → M3 → Implementation) chạy trên nhánh này; không đổi nhánh giữa chừng.</li></ol>
+<p>Nếu UC chưa có ID (đầu vào thô), việc tạo nhánh được hoãn tới khi Product Owner cấp ID, nhưng vẫn trước cổng M1.</p>
+<h4>Quy ước nhánh khác</h4>
+<p><code>arch/&lt;scope&gt;</code>, <code>bugfix/T1-&lt;slug&gt;</code>, <code>bugfix/T2-UC-XXX-&lt;slug&gt;</code>, <code>hotfix/T1-&lt;slug&gt;</code>.</p>`},
+ Requirements:{comp:1,x:250,y:270,w:700,h:170,t:'agent',lines:['Product Owner'],title:'Product Owner — Requirements (Pha 1)',src:'agents/iconix-product-owner.md',html:`
+<p>Trạng thái hợp (composite) do <b>Product Owner</b> sở hữu: yêu cầu, glossary, <b>domain model ban đầu</b> và bản nháp use case. PO đặc tả hành vi quan sát được, không thiết kế.</p>
+<h4>Bốn bước con</h4>
+<ol><li><b>DraftREQs</b> — intake checklist, trích REQ nguyên tử.</li><li><b>DraftDomainModel</b> — vẽ domain model trước khi viết luồng UC.</li><li><b>DraftUCs</b> — use case hai cột, basic + alternate.</li><li><b>M1Checklist</b> — tự kiểm trước khi giao.</li></ol>
+<h4>Artifact</h4>
+<p><code>requirements/REQ-XXX.md</code>, <code>domain-model/domain-model.puml</code>, <code>use-cases/UC-XXX-&lt;slug&gt;.md</code>, <code>use-case-packages/*.puml</code>, <code>glossary.md</code>, <code>docs/business-rules.md</code>.</p>
+<h4>Ba lối vào khác ngoài luồng chính</h4>
+<ul><li>M1 Gate thất bại → quay lại sửa.</li><li>REQ Change → change mode, chỉ sửa UC trong blast radius.</li><li>Escalate từ Pha 9 khi vấn đề mang tính yêu cầu.</li></ul>`},
+ DraftREQs:{x:305,y:348,w:120,h:44,lines:['DraftREQs'],t:'plain',parent:'Requirements',title:'DraftREQs',src:'agents/iconix-product-owner.md — Intake checklist, rules 5, 6, 8, 10',html:`
+<p>PO đọc đầu vào thô qua template intake phù hợp (transcript, BRD, email, feature request) và chạy <b>intake checklist</b>:</p>
+<ul><li>Actor có tên cụ thể; đầu vào mô tả mục tiêu, không phải giải pháp.</li><li>Có ít nhất một đường thay thế (lỗi, validation).</li><li>NFR định lượng được ("&lt; 500 ms"); màn hình và domain object có tên; phạm vi rõ.</li><li>Email/transcript phải ở Status <code>Ready</code>; <code>Blocked</code> thì từ chối.</li><li>Mọi suy luận gắn <code>[VERIFY]</code>, chờ stakeholder xác nhận.</li></ul>
+<h4>Quy tắc REQ</h4>
+<ul><li>Một REQ cho một hành vi kiểm thử được; alternate cùng mục tiêu nằm trong REQ cha.</li><li>Không nêu công nghệ: "shall use Redis" → "trả kết quả cache trong 50 ms". Công nghệ thuộc ADR.</li><li>Không bịa yêu cầu; thiếu thì hỏi.</li></ul>
+<p>Kết quả: các file <code>requirements/REQ-XXX.md</code> theo <code>req-template.md</code> (có mục Examples).</p>`},
+ DraftDomainModel:{x:465,y:348,w:130,h:44,lines:['DraftDomainModel'],t:'plain',parent:'Requirements',title:'DraftDomainModel',src:'agents/iconix-product-owner.md — rule 9; sách Ch2 #3',html:`
+<p><b>Vẽ domain model ban đầu trước khi viết luồng UC</b> (sách Ch2, guideline #3).</p>
+<ul><li>Lấy danh từ của miền bài toán từ REQ; vẽ sơ đồ lớp <b>chỉ có thuộc tính</b>, không operation.</li><li>Chỉ đối tượng thế giới thực; quan hệ is-a / has-a hiển nhiên.</li><li>Time-box khoảng 1 giờ: đây là "glossary dạng sơ đồ", chưa phải class model.</li><li>Danh từ chưa chắc là entity hay trạng thái/giá trị: gắn khối <code>' VERIFY:</code> phía trên class để Analyst giải quyết ở M2.</li></ul>
+<p>File: <code>domain-model/domain-model.puml</code> (template <code>domain-model-initial-template.puml</code>).</p>`},
+ DraftUCs:{x:635,y:348,w:110,h:44,lines:['DraftUCs'],t:'plain',parent:'Requirements',title:'DraftUCs',src:'agents/iconix-product-owner.md — rules 1–4, 7, 11–13; Use case packaging rules',html:`
+<p>Viết use case theo các quy tắc ICONIX:</p>
+<ul><li>Hai cột <b>User Action | System Response</b>, chủ động, thì hiện tại.</li><li>Cụ thể, gắn GUI: gọi tên màn hình, nút, trường.</li><li>Mỗi câu theo <b>danh từ–động từ–danh từ</b>; không có "shall" trong UC.</li><li>Basic course là happy path; rẽ nhánh runtime thành alternate ("At step N, if…").</li><li>Cả UC vừa một trang; basic &gt; ~6 dòng hoặc &gt; ~4 alternate là tín hiệu tách UC.</li><li>Phụ thuộc chéo UC chia ba loại trong Traceability: <b>Invokes</b>, <b>UI dependencies</b>, <b>Downstream consumers</b>.</li></ul>
+<p>Mỗi UC thuộc đúng một package; mỗi package có sơ đồ <code>use-case-packages/&lt;slug&gt;.puml</code> với nhãn khớp tiêu đề UC.</p>`},
+ M1Checklist:{x:785,y:348,w:120,h:44,lines:['M1Checklist'],t:'plain',parent:'Requirements',title:'M1Checklist',src:'agents/iconix-product-owner.md — Milestone 1 checklist',html:`
+<p>PO tự kiểm trước khi giao cho Analyst:</p>
+<ul><li>Domain model ban đầu có và được vẽ trước luồng UC.</li><li>UC ↔ REQ liên kết hai chiều.</li><li>Basic + ≥1 alternate; chủ động; mỗi UC không quá một trang; không có "shall".</li><li>Không trừu tượng ("the system", "a page", "the data").</li><li>Danh từ có trong glossary và domain model; danh từ thiếu được gắn cờ cho Analyst.</li><li><code>docs/business-rules.md</code> tồn tại, rule có <code>BR-NNN</code>.</li><li>UC thể hiện mục tiêu người dùng.</li><li>Package: không orphan, không ghost, không liên kết treo; "system invokes" khớp trường Invokes.</li></ul>`},
+ M1Gate:{x:520,y:490,w:160,h:50,lines:['M1 Gate','(Traceability)'],t:'gate',title:'M1 Gate — Requirements Review',src:'agents/iconix-traceability.md; commands/iconix-next.md',html:`
+<p><b>Agent:</b> Traceability (model Haiku), kiểm toán viên: chỉ kiểm liên kết, không tạo artifact.</p>
+<h4>Kiểm tra chính</h4>
+<ul><li>Mọi UC trích ≥1 REQ; mọi REQ có ≥1 UC (trừ <code>deferred</code>/<code>out-of-scope</code>).</li><li>ID khớp tên file, không trùng ID trong <code>ids.registry.md</code>.</li><li>Orphan UC, ghost UC, title drift, liên kết cross-package treo (check #10–13).</li><li>Invocation drift (check #14).</li></ul>
+<h4>Giao thức cổng</h4>
+<ol><li>Traceability xuất <code>milestone-reports/M1-&lt;date&gt;.md</code> với dòng <code>Recommendation: READY | NOT READY</code>.</li><li><b>STOP</b>: in báo cáo, kết thúc lượt trả lời.</li><li>Chờ người dùng phê duyệt tường minh; <b>không bao giờ tự duyệt</b>.</li></ol>
+<p>PR của pha này dùng template <code>m1.md</code>. Cổng cũng là điểm vào lại của luồng Migration sau khi DRAFT được promote.</p>`},
+ MigrationFlow:{x:30,y:370,w:200,h:56,lines:['Migration','(infra → structural → semantic)'],t:'mig',title:'Migration',src:'agents/iconix-migration*.md; commands/iconix-migrate.md, iconix-promote.md',html:`
+<p>Dựng ngược artifact ICONIX từ codebase có sẵn, thay cho đường PO → M1 của dự án mới. Router <code>iconix-migration</code> đọc checkpoint và chỉ ra sub-agent tiếp theo.</p>
+<table><tr><th>Sub-agent</th><th>Phase</th><th>Sản phẩm</th></tr>
+<tr><td>infra</td><td>0</td><td>Pre-flight, idempotency, dependency registry, tương quan boundary xuyên container, checkpoint</td></tr>
+<tr><td>structural</td><td>0–4b</td><td>Survey, class model, SD-DRAFT, RB-DRAFT, domain-model-DRAFT</td></tr>
+<tr><td>semantic</td><td>5–7</td><td>UC-DRAFT, package, BDD-DRAFT, domain glossary, business-rules.md, coverage-gaps, handoff</td></tr></table>
+<p>Tham số chạy theo lô: <code>--scope</code>, <code>--max-uc</code>, <code>--entry-point</code>, <code>--allow-greenfield</code>. Mọi giả định gắn <code>[VERIFY]</code>; file còn <code>[VERIFY]</code> không được promote.</p>
+<h4>Hạn chế cần nói rõ</h4>
+<p>UC dựng ngược phản ánh code làm gì, chưa chắc người dùng cần gì; NFR không khôi phục được từ code; cạnh INFERRED/AMBIGUOUS là giả thuyết.</p>`},
+ PrelimDesign:{comp:1,x:320,y:600,w:560,h:170,t:'plain',lines:['Preliminary Design'],title:'Preliminary Design (Pha 3–4)',src:'agents/iconix-analyst.md, iconix-architect.md',html:`
+<p>Trạng thái hợp gồm <b>Analyst</b> và <b>Architect</b>, chạy song song: Architect có thể bắt đầu khi đã có robustness diagram đầu tiên.</p>
+<ul><li>Analyst: robustness diagram cho mỗi UC, tinh chỉnh domain model, viết lại UC khi lệch.</li><li>Architect: container mapping, NFR annotation, package map, integration surface, ADR, test seam.</li></ul>
+<p>Mỗi agent chạy <b>PDR readiness check</b> riêng trước khi bàn giao sang cổng M2.</p>
+<h4>Lối vào khác</h4><ul><li>M2 Gate thất bại (vi phạm luật RB, liên kết UC→RB sai).</li><li>Escalate từ Pha 9 khi vấn đề mang tính kiến trúc.</li></ul>`},
+ Analyst:{x:390,y:668,w:130,h:44,lines:['Analyst'],t:'agent',parent:'PrelimDesign',title:'Analyst',src:'agents/iconix-analyst.md',html:`
+<p>Sở hữu robustness diagram (<code>robustness/RB-XXX-&lt;slug&gt;.puml</code>) và việc viết lại UC; tinh chỉnh domain model của PO.</p>
+<h4>Ba stereotype</h4><p><b>Boundary</b> (danh từ: màn hình, API; Outbound: repository, gateway, adapter) · <b>Entity</b> (danh từ: lớp miền) · <b>Controller</b> (động từ: chức năng logic).</p>
+<h4>Luật kết nối</h4>
+<table><tr><th>Cho phép</th><th>Cấm</th></tr><tr><td>Actor ↔ Boundary<br>Boundary ↔ Controller<br>Controller ↔ Controller<br>Controller ↔ Entity</td><td>Actor → Controller/Entity<br>Boundary ↔ Boundary<br>Boundary ↔ Entity<br>Entity ↔ Entity</td></tr></table>
+<h4>Quy trình mỗi UC</h4>
+<ol><li>Dán văn bản UC làm comment đầu file <code>.puml</code>.</li><li>Danh từ → boundary/entity; động từ → controller.</li><li>Vẽ basic + mọi alternate trên một sơ đồ.</li><li>Kiểm luật kết nối; đối chiếu từng câu UC với phần tử.</li><li>Thêm entity mới vào domain model, giải quyết mọi <code>' VERIFY:</code>.</li></ol>
+<p>Không thể vẽ gọn RB thì <b>use case sai</b>, phải viết lại.</p>`},
+ Architect:{x:620,y:668,w:140,h:44,lines:['Architect'],t:'agent',parent:'PrelimDesign',title:'Architect',src:'agents/iconix-architect.md',html:`
+<p>Đảm bảo mỗi UC vừa kiến trúc hiện có và gắn ràng buộc phi chức năng.</p>
+<h4>Artifact</h4><ul><li><code>container-mapping/&lt;PREFIX&gt;-UC-XXX-containers.md</code> (có cột Effective stack, test seam)</li><li><code>nfr-annotations/&lt;PREFIX&gt;-UC-XXX-nfr.md</code></li><li><code>docs/architecture/package-map.md</code>, <code>integration-surface.md</code></li><li><code>adrs/&lt;PREFIX&gt;-ADR-XXX-&lt;slug&gt;.md</code></li></ul>
+<h4>Quy tắc chính</h4><ul><li>UC mới nên vừa container hiện có; cần container mới thì ra ADR.</li><li>Time-box: câu hỏi chưa giải quyết thành ADR <code>Proposed</code>, không chặn M2.</li><li>Mọi ADR trích ≥1 REQ/NFR/UC/BR.</li><li>Mỗi container có logic cần ≥1 test seam.</li><li>Phân loại controller vào tầng theo thứ nó nối tới, không theo tên.</li><li>Ba câu hỏi Bounded Context: ngôn ngữ, tự chủ, sở hữu invariant.</li></ul>`},
+ M2Gate:{x:520,y:820,w:160,h:50,lines:['M2 Gate / PDR','(Traceability)'],t:'gate',title:'M2 Gate — Preliminary Design Review',src:'agents/iconix-traceability.md',html:`
+<p>Traceability kiểm UC → RB → container trước thiết kế chi tiết.</p>
+<ul><li>Mọi RB trích đúng 1 UC; không vi phạm luật kết nối; entity trên RB có trong domain model.</li><li>Mọi NFR được ≥1 ADR hoặc container mapping trích (check #9); danh sách NFR khớp giữa container mapping và nfr-annotations (#15).</li><li>Cột Effective stack không trống (#16); BR-NNN trích trong ADR hợp lệ (#17).</li><li><b>Concurrent-touch detection</b> giữa các UC đang chạy song song → <code>change-impact/CT-&lt;date&gt;.md</code>.</li></ul>
+<p>Còn xung đột HIGH chưa giải quyết/chấp nhận → <code>NOT READY</code>. Sau báo cáo: <b>STOP</b>, chờ người dùng duyệt. PR dùng template <code>m2.md</code>.</p>`},
+ ConcurrentResolve:{x:960,y:815,w:170,h:62,lines:['Concurrent-touch','resolution','(Architect)'],t:'change',title:'Concurrent-touch resolution',src:'agents/iconix-architect.md — Resolving concurrent touches; iconix-traceability.md',html:`
+<p>Mở rộng ngoài sách cho đội nhiều developer: phát hiện sớm ở M2 khi các UC song song cùng đụng một class, controller hay DB.</p>
+<table><tr><th>Xung đột HIGH</th><th>Cách giải Architect đề xuất</th></tr>
+<tr><td>Cùng ghi một entity (trùng tên operation)</td><td>Tách service dùng chung (ADR), tách entity, hoặc cho một UC đi trước qua nhánh <code>arch/&lt;scope&gt;</code></td></tr>
+<tr><td>Trùng tên boundary controller</td><td>Phân biệt theo trách nhiệm (<code>PlaceBetController</code> + <code>CancelBetController</code>) hoặc gộp có ADR</td></tr>
+<tr><td>Cùng ghi một DB container</td><td>Một migration chung có chủ sở hữu, hoặc migration riêng có thứ tự</td></tr></table>
+<p>Architect chỉ đề xuất; đội quyết định chấp nhận, đánh dấu <code>[CT-ACCEPT-XXX]</code> trong PR M2. Sửa UC/RB đi qua PO/Analyst bằng <code>/iconix-next</code>.</p>`},
+ CDRPhase:{comp:1,x:320,y:930,w:560,h:170,t:'plain',lines:['CDR Phase'],title:'CDR Phase (Pha 6–7)',src:'agents/iconix-developer.md, iconix-tester.md',html:`
+<p>Trạng thái hợp gồm <b>Developer</b> và <b>Tester</b>, chạy song song: Tester bắt đầu khi đã có sequence diagram đầu tiên.</p>
+<ul><li>Developer: sequence diagram, class model, code skeleton, unit test stub, <code>cdr-report.md</code>.</li><li>Tester: test case, Gherkin, edge case, <code>test-matrix.md</code>, test plan.</li></ul>
+<p>Lối vào khác: M3 Gate thất bại (chuỗi SD→CLS→TC đứt hoặc thiếu test plan).</p>`},
+ Developer:{x:390,y:998,w:130,h:44,lines:['Developer'],t:'agent',parent:'CDRPhase',title:'Developer',src:'agents/iconix-developer.md',html:`
+<p>Một sequence diagram mỗi UC (basic + alternate), refine class model, sinh code skeleton và unit test stub.</p>
+<h4>Bốn bước dựng SD</h4>
+<ol><li>Chép văn bản UC vào sơ đồ: mỗi bước là một <code>group</code>; alternate tô <code>#Pink</code>.</li><li>Đặt lifeline: actor + boundary + entity từ RB.</li><li>Mỗi controller RB thành ≥1 message.</li><li>Gán operation cho class khi thêm message; cập nhật <code>class-model.puml</code>.</li></ol>
+<h4>Quy tắc</h4><ul><li>Không bịa domain class; interface DI làm lifeline phải có giải thích.</li><li>Prefactor trên SD trước khi code; chỉ sinh skeleton khi SD ổn định.</li><li>Pattern phải hiện trên SD.</li><li>Comment <code>// Traceability: UC-XXX | RB-XXX | SD-XXX</code> trong mọi file nguồn.</li></ul>`},
+ Tester:{x:620,y:998,w:140,h:44,lines:['Tester'],t:'agent',parent:'CDRPhase',title:'Tester',src:'agents/iconix-tester.md',html:`
+<p>Dựng test case từ UC và RB; sở hữu truy vết yêu cầu → test.</p>
+<ul><li>Một TC cho mỗi course (basic + từng alternate).</li><li>Mọi controller RB được ≥1 TC thực thi (unit riêng hoặc gián tiếp qua system TC).</li><li>Unit test mịn, viết từ góc nhìn object gọi controller.</li><li>TC có trước code.</li><li>Edge case 7 họ: biên, đầu vào sai, phân quyền, đồng thời, cạn tài nguyên, sai trạng thái, đặc thù miền.</li></ul>
+<h4>Artifact</h4><p><code>test-cases/TC-XXX-&lt;slug&gt;.md</code>, <code>features/UC-XXX.feature</code>, <code>edge-case-reports/</code>, <code>test-matrix.md</code> (tạo ngay sau lô TC đầu tiên), <code>test-plan/test-plan-&lt;date&gt;.md</code>.</p>`},
+ M3Gate:{x:520,y:1150,w:160,h:50,lines:['M3 Gate / CDR','(Traceability)'],t:'gate',title:'M3 Gate — Critical Design Review',src:'agents/iconix-traceability.md; iconix-tester.md',html:`
+<p>Traceability kiểm SD → CLS → TC trước khi triển khai.</p>
+<ul><li>Mọi SD trích đúng 1 UC và 1 RB; mọi CLS trong SD có trong <code>class-model.puml</code>.</li><li>Mọi TC trích đúng 1 UC; <code>test-matrix.md</code> không có TC mồ côi hay UC thiếu phủ.</li><li>Test plan tồn tại và đầy đủ (sách Ch9 #1).</li><li>Kết hợp CDR readiness check của Developer và coverage gates của Tester.</li></ul>
+<p><b>STOP</b>, chờ duyệt tường minh. Không vào Pha 9 khi M3 chưa được duyệt. PR dùng <code>m3.md</code>.</p>`},
+ Implementation:{comp:1,x:220,y:1260,w:870,h:300,t:'agent',lines:['Implementation Loop'],title:'Implementation Loop (Pha 9)',src:'agents/iconix-orchestrator.md — Phase 9 routing',html:`
+<p>Vòng lặp triển khai do Orchestrator điều phối qua 4 trạng thái con, mỗi UC một vòng, trên nhánh <code>feature/UC-XXX-&lt;slug&gt;</code>.</p>
+<pre>phase9:
+  enabled: true
+  max_iterations_per_uc: 5
+  reviewer_required_for_merge: true</pre>
+<p>Orchestrator ghi nhật ký <code>phase9-cycles/UC-XXX-cycle.md</code>: tạo ở 9.1, thêm một dòng sau mỗi verdict ở 9.2, điền phần Exit ở 9.4.</p>
+<p>Hiện thực hoá sách Ch10: lái code từ thiết kế, sửa thiết kế khi code cho thấy thiết kế sai, inspection định kỳ, giữ code và thiết kế đồng bộ, unit test khi code, hiện thực cả alternate course.</p>`},
+ P91:{x:270,y:1310,w:190,h:50,lines:['9.1 Implementation kickoff','(Developer + Tester in parallel)'],t:'plain',parent:'Implementation',title:'9.1 Implementation kickoff',src:'agents/iconix-orchestrator.md; iconix-developer.md; iconix-tester.md',html:`
+<ul><li>Git agent xác nhận đang ở đúng nhánh feature; sai thì dừng.</li><li>Tạo cycle log từ <code>phase9-cycle-template.md</code>.</li><li><b>Developer</b>: chuyển từng message SD thành lời gọi theo thứ tự; basic trước, alternate sau; viết thân unit test cùng lúc với method (Arrange / Act / Assert theo TC).</li><li><b>Tester</b>: hiện thực TC integration / system / acceptance; kiểm mọi unit TC đã có file test.</li><li>Commit <code>[UC-XXX] Impl: &lt;tóm tắt&gt;</code>.</li></ul>
+<p>UC đến từ migration: chỉ thêm comment truy vết và lấp unit test thiếu, không sửa logic; commit <code>[UC-XXX] Migrate:</code>.</p>`},
+ P92:{x:540,y:1310,w:200,h:50,lines:['9.2 Pre-merge drift check','(Reviewer)'],t:'plain',parent:'Implementation',title:'9.2 Pre-merge drift check',src:'agents/iconix-reviewer.md — Pre-merge drift mode',html:`
+<p><b>Reviewer</b> kiểm diff của PR theo 7 nhóm: code ↔ SD, code ↔ class model, tuân thủ robustness, vệ sinh truy vết, gợi ý NFR, framework vs nghiệp vụ, vị trí container & stack.</p>
+<table><tr><th>Tag</th><th>Chặn merge?</th></tr><tr><td>[DRIFT]</td><td>Có</td></tr><tr><td>[TRACEABILITY]</td><td>Có</td></tr><tr><td>[NFR]</td><td>Có</td></tr><tr><td>[INFO]</td><td>Không</td></tr></table>
+<p>Verdict: <b>APPROVE</b> / <b>APPROVE WITH NOTES</b> → 9.4; <b>REQUEST CHANGES</b> / <b>BLOCK MERGE</b> → 9.3. Báo cáo <code>reviews/REVIEW-&lt;date&gt;-&lt;scope&gt;.md</code>.</p>
+<p>Khi vào từ Bug Type 1, Reviewer dùng <b>Bug-fix verification mode</b>: chỉ kiểm đúng drift mà triage đã nêu.</p>`},
+ P93:{x:540,y:1450,w:200,h:50,lines:['9.3 Drift fix iteration','(Developer + Tester)'],t:'plain',parent:'Implementation',title:'9.3 Drift fix iteration',src:'agents/iconix-developer.md — Drift fix; iconix-tester.md',html:`
+<ul><li><b>Developer</b> chỉ sửa đúng các finding; không refactor xung quanh; không sửa SD, class model, UC.</li><li>Nếu finding buộc phải đổi SD → đó là tín hiệu Type 2, cần escalate.</li><li><b>Tester</b> chạy lại TC liên quan file đã sửa và quét hồi quy các UC dùng chung class; cập nhật <code>test-matrix.md</code>.</li><li>Commit <code>[UC-XXX] Impl: fix drift — …</code>.</li></ul>
+<p>Cũng là điểm vào của <b>Bug Type 1</b> (nhánh <code>bugfix/T1-*</code>, Developer ở Bug fix mode, Tester ở Bug verification mode).</p>`},
+ P94:{x:820,y:1300,w:240,h:72,lines:['9.4 Implementation merge','(STOP: PR confirm → draft PR →','STOP: CI confirm → manual merge)'],t:'plain',parent:'Implementation',title:'9.4 Implementation merge',src:'agents/iconix-orchestrator.md — 9.4',html:`
+<ol><li><b>STOP</b> — Git agent chuẩn bị PR (nhánh, template <code>implementation.md</code>, tiêu đề, reviewer); chờ người dùng xác nhận.</li><li>Mở draft PR bằng <code>/iconix-pr draft</code>.</li><li><b>STOP</b> — chờ người dùng xác nhận CI xanh (validate-traceability.sh + test) và PR đã duyệt.</li><li>In lệnh merge cho <b>người dùng tự chạy</b>; kit không tự merge.</li><li>Ghi phần Exit của cycle log; UC chuyển "Done" trong metrics.</li><li>Gợi ý làm mới docs nếu có trang <code>Generated from UC-XXX</code> (không chặn).</li></ol>`},
+ Escalate:{x:820,y:1450,w:190,h:50,lines:['Escalate to Architect / PO','(iteration cap hit)'],t:'change',parent:'Implementation',title:'Escalate to Architect / PO',src:'agents/iconix-orchestrator.md — 9.3 iteration cap',html:`
+<p>Khi vòng 9.2 ↔ 9.3 chạm <code>phase9.max_iterations_per_uc</code> (mặc định 5), Orchestrator dừng vòng lặp và escalate:</p>
+<ul><li><b>Vấn đề kiến trúc</b> (finding trải nhiều class/container, phân bổ trên SD có vẻ sai) → Architect, quay lại Preliminary Design.</li><li><b>Vấn đề yêu cầu</b> (văn bản UC mơ hồ, phạm vi không rõ) → Product Owner, quay lại Requirements.</li></ul>
+<p>Thực chất là nâng bug Type 1 thành Type 2 (lỗi thiết kế). UC chạm giới hạn không chặn các UC khác trong lô.</p>`},
+ Done:{x:540,y:1610,w:120,h:40,lines:['Done'],t:'plain',title:'Done',src:'agents/iconix-orchestrator.md — Phase 9 exit; iconix-metrics.md',html:`
+<p>Cả lô rời Pha 9 khi mọi UC trong nhóm M3 đã tới 9.4. UC hiện là "Done" trong snapshot <code>/iconix-metrics</code>.</p>
+<p>Từ đây có hai hướng: kết thúc, hoặc quay lại qua <b>Bug Triage</b> khi có lỗi được báo trên tính năng đã phát hành.</p>`},
+ BugTriage:{x:1100,y:1605,w:170,h:50,lines:['Bug Triage','(Reviewer)'],t:'bug',title:'Bug Triage',src:'agents/iconix-reviewer.md — Bug triage; commands/iconix-bug.md',html:`
+<p>Trạng thái riêng duy nhất của luồng bug. Bug luôn phải triage trước; <b>không bao giờ đưa thẳng cho Developer</b> vì lỗi có thể nằm ở thiết kế.</p>
+<table><tr><th>Loại</th><th>Dấu hiệu</th><th>Đi tiếp</th></tr>
+<tr><td>Type 1 — lỗi hiện thực</td><td>Code lệch SD</td><td>Vào lại vòng Pha 9 tại 9.3</td></tr>
+<tr><td>Type 2 — lỗi thiết kế</td><td>Code khớp SD nhưng hành vi vẫn sai</td><td>REQ Change</td></tr></table>
+<p>Đầu vào: UC-ID, đường dẫn file, hoặc file <code>bug-reports/BUG-&lt;date&gt;-&lt;slug&gt;.md</code> (có stack trace). Kết quả: <code>reviews/REVIEW-&lt;today&gt;-bug-&lt;slug&gt;.md</code> với mục <code>## Bug triage</code>.</p>`},
+ REQChange:{x:1060,y:280,w:200,h:56,lines:['REQ Change','(/iconix-impact → CI report)'],t:'change',title:'REQ Change',src:'agents/iconix-orchestrator.md — REQ change flow',html:`
+<p>REQ mới hoặc thay đổi đụng UC đã có artifact: <b>không làm lại từ đầu</b>, chỉ cập nhật lát cắt bị ảnh hưởng.</p>
+<ol><li><code>/iconix-impact REQ-XXX</code> → <code>change-impact/CI-&lt;date&gt;.md</code> (blast radius REQ → UC → RB → SD → CLS → TC, cộng UC dùng chung class).</li><li>PO (change mode) chỉ sửa UC trong báo cáo → M1 lại (theo phạm vi).</li><li>Analyst chỉ sửa RB bị ảnh hưởng; Architect chỉ khi chạm container/NFR → M2 lại.</li><li>Developer ∥ Tester (change mode) → M3 lại.</li><li>Gợi ý làm mới docs (không chặn).</li></ol>
+<p>Kích hoạt bất kỳ lúc nào; luôn đưa đường dẫn CI report vào kế hoạch để mỗi agent tự giới hạn phạm vi.</p>`},
+ rq_start:{k:'start',cx:282,cy:370,parent:'Requirements',title:'Khởi đầu Product Owner',html:`<p>Khi vào composite Product Owner, PO luôn bắt đầu bằng việc trích REQ (DraftREQs).</p>`},
+ rq_end:{k:'end',cx:928,cy:370,parent:'Requirements',title:'Kết thúc Product Owner',html:`<p>M1 checklist đã qua: composite Product Owner hoàn tất và chuyển sang cổng M1.</p>`},
+ pd_start:{k:'start',cx:357,cy:690,parent:'PrelimDesign',title:'Khởi đầu Preliminary Design',html:`<p>Preliminary Design bắt đầu với Analyst (robustness diagram).</p>`},
+ pd_end:{k:'end',cx:850,cy:690,parent:'PrelimDesign',title:'Kết thúc Preliminary Design',html:`<p>Container mapping và ADR đã sẵn sàng: Preliminary Design hoàn tất, sang cổng M2.</p>`},
+ cd_start:{k:'start',cx:357,cy:1020,parent:'CDRPhase',title:'Khởi đầu CDR Phase',html:`<p>CDR Phase bắt đầu với Developer (sequence diagram).</p>`},
+ cd_end:{k:'end',cx:850,cy:1020,parent:'CDRPhase',title:'Kết thúc CDR Phase',html:`<p>TC và test plan đã sẵn sàng: CDR Phase hoàn tất, sang cổng M3.</p>`},
+ im_start:{k:'start',cx:247,cy:1335,parent:'Implementation',title:'Khởi đầu Implementation Loop',html:`<p>Vòng triển khai luôn vào ở 9.1 Implementation kickoff.</p>`},
+ im_end:{k:'end',cx:940,cy:1405,parent:'Implementation',title:'Kết thúc Implementation Loop',html:`<p>UC đã merge ở 9.4.</p>`},
+};
+// Ghi chú (note) trong puml
+const NT = {
+ N1:{x:700,y:610,w:160,h:38,lines:['Analyst and Architect','run in parallel'],title:'Ghi chú: Analyst ∥ Architect',html:`<p>"Analyst and Architect run in parallel." Architect có thể bắt đầu ngay khi có RB đầu tiên, không cần chờ mọi RB xong.</p>`},
+ N2:{x:700,y:940,w:160,h:38,lines:['Developer and Tester','run in parallel'],title:'Ghi chú: Developer ∥ Tester',html:`<p>"Developer and Tester run in parallel." Tester bắt đầu khi có SD đầu tiên; TC phải có trước khi viết code.</p>`},
+ NMig:{x:30,y:452,w:200,h:52,lines:['Entry: existing codebase','/iconix-migration → infra →','structural → semantic …'],title:'Ghi chú: Migration',html:`<pre>Entry: existing codebase
+• /iconix-migration (thin router, reads checkpoint state)
+• /iconix-migration-infra → then structural → then semantic
+Produces: UC-DRAFTs, class model, RB-DRAFTs, sequence diagrams,
+domain model, business-rules.md, handoff report</pre>`},
+ NBug:{x:1060,y:1668,w:210,h:44,lines:['Entry: /iconix-bug <ref>','or /iconix-next (Orchestrator)'],title:'Ghi chú: Bug Triage',html:`<pre>Entry points:
+• /iconix-bug &lt;ref&gt;  (direct — Reviewer triage)
+• /iconix-next  (Orchestrator detects bug;
+  see # Bug flow in iconix-orchestrator.md)</pre><p>Hai lối vào cho cùng một kết quả <code>## Bug triage</code>.</p>`},
+ NReq:{x:1060,y:215,w:200,h:44,lines:['Triggered at any time','by the Orchestrator'],title:'Ghi chú: REQ Change',html:`<pre>Triggered at any time by the Orchestrator
+(see # REQ change flow in iconix-orchestrator.md)</pre>`},
+};
+// Chuyển tiếp: id:[from,to,d,short,lx,ly,anchor,orig,html,back]
+const ED = [
+ ['e01','S0','Idle','M600 37 L600 60','',0,0,'','',`<p>Phiên làm việc bắt đầu ở Idle.</p>`],
+ ['e02','Idle','BranchCreate','M600 100 L600 160','raw input',610,134,'start','raw input\n(BRD / transcript / feature request)',`<p>Có đầu vào thô cho tính năng mới (BRD, transcript phỏng vấn, email, feature request). Orchestrator định tuyến: trước hết Git agent tạo nhánh cho UC, sau đó tới Product Owner.</p><p>Heuristic: "Raw input → Product Owner".</p>`],
+ ['e03','Idle','MigrationFlow','M540 80 C 300 80, 130 200, 130 370','existing codebase',255,165,'middle','existing codebase\n(retrofit migration)',`<p>Dự án đã có code nhưng chưa có artifact ICONIX. Orchestrator gửi sang Migration; nếu <code>knowledge_graph.enabled: true</code> thì chạy chế độ graph-assisted, nếu không thì có thể gợi ý <code>/iconix-graphify</code> trước.</p>`],
+ ['e04','BranchCreate','Requirements','M600 210 L600 270','feature/UC-XXX created',610,244,'start','feature/UC-XXX-<slug>\ncreated + confirmed',`<p>Người dùng đã xác nhận tên nhánh và nhánh đã được tạo (hoặc checkout lại nếu có từ phiên trước). Mọi pha tiếp theo chạy trên nhánh này.</p>`],
+ ['e05','rq_start','DraftREQs','M289 370 L305 370','',0,0,'','',`<p>Bước đầu của Product Owner.</p>`],
+ ['e06','DraftREQs','DraftDomainModel','M425 370 L465 370','REQs written',445,412,'middle','REQ-XXX files written',`<p>Các file <code>requirements/REQ-XXX.md</code> đã viết. Theo sách Ch2 #3, PO vẽ domain model <b>trước</b> khi viết luồng UC.</p>`],
+ ['e07','DraftDomainModel','DraftUCs','M595 370 L635 370','domain model drawn',615,428,'middle','initial domain model drawn\n(real-world entities + is-a/has-a)',`<p>Domain model ban đầu đã có: entity thế giới thực, chỉ thuộc tính, quan hệ is-a / has-a hiển nhiên. UC sẽ dùng đúng tên trong domain model (domain model là glossary).</p>`],
+ ['e08','DraftUCs','M1Checklist','M745 370 L785 370','UC flows written',765,412,'middle','UC two-column flows written',`<p>Luồng UC hai cột (basic + alternate) đã viết và UC đã được xếp vào package.</p>`],
+ ['e09','M1Checklist','rq_end','M905 370 L921 370','passed',913,428,'middle','checklist passed',`<p>Mọi mục của Milestone 1 checklist đạt. PO kết thúc phần việc của mình.</p>`],
+ ['e10','Requirements','M1Gate','M600 440 L600 490','UCs + REQs ready',610,470,'start','UCs + REQs ready',`<p>REQ và UC sẵn sàng. Orchestrator gọi Traceability chạy kiểm tra cổng M1.</p>`],
+ ['e11','M1Gate','Requirements','M520 505 C 465 505, 440 480, 440 440','fail',452,480,'start','[REQ→UC links broken\nor M1 checklist fails]',`<p>Cổng M1 thất bại: liên kết REQ→UC đứt (REQ không có UC, UC không trích REQ), ID sai, orphan/ghost UC, invocation drift, hoặc M1 checklist không đạt. Báo cáo <code>NOT READY</code> liệt kê blocker kèm gợi ý sửa; công việc phía sau bị đóng băng, quay lại PO.</p>`,1],
+ ['e12','M1Gate','PrelimDesign','M600 540 L600 600','all REQ→UC valid',610,573,'start','[all REQ→UC links valid]',`<p>M1 đạt và <b>người dùng đã phê duyệt tường minh</b> (kit không tự duyệt). Orchestrator gửi việc cho Analyst, Architect chạy song song.</p>`],
+ ['e13','MigrationFlow','M1Gate','M230 410 C 370 410, 400 528, 520 528','DRAFTs promoted',335,478,'middle','DRAFTs promoted — handoff\nreviewed; REQs seeded\n(re-enters pipeline at M1)',`<p>Người đã review <code>migration/handoff-&lt;date&gt;.md</code> và các DRAFT; giải quyết hết <code>[VERIFY]</code>; chạy <code>/iconix-promote</code> để cấp ID chính thức (<code>promote.py</code>: cổng VERIFY, ID cao nhất + 1, đổi tên, viết lại tham chiếu). Pipeline vào lại ở cổng M1, thay cho đường PO của dự án mới.</p>`],
+ ['e14','pd_start','Analyst','M364 690 L390 690','',0,0,'','',`<p>Preliminary Design bắt đầu với Analyst.</p>`],
+ ['e15','Analyst','Architect','M520 690 L620 690','RBs + domain model ready',570,738,'middle','RBs + domain model ready\n(Architect may start once\nfirst RBs exist)',`<p>Robustness diagram và domain model đã sẵn sàng. Thực tế Architect có thể bắt đầu ngay khi có RB đầu tiên: Architect phân loại controller vào container dựa trên các kết nối trên RB.</p>`],
+ ['e16','Architect','pd_end','M760 690 L843 690','mapping + ADRs',800,738,'middle','container mapping\n+ ADRs ready',`<p>Container mapping, NFR annotation, package map, integration surface và ADR đã xong; PDR readiness check của Architect đạt.</p>`],
+ ['e17','PrelimDesign','M2Gate','M600 770 L600 820','RBs + mapping done',610,800,'start','RBs + domain model\n+ container mapping done',`<p>Phân tích và kiến trúc xong. Traceability chạy cổng M2, gồm cả concurrent-touch detection.</p>`],
+ ['e18','M2Gate','PrelimDesign','M520 835 C 460 835, 430 805, 430 770','fail',442,810,'start','[RB rule violations\nor UC→RB links invalid]',`<p>Cổng M2 thất bại: vi phạm luật kết nối robustness, UC không khớp RB (highlighter test), entity thiếu trong domain model, NFR không có ADR, Effective stack trống, BR-NNN hỏng. Quay lại Analyst/Architect.</p>`,1],
+ ['e19','M2Gate','ConcurrentResolve','M680 838 L960 838','HIGH conflicts',820,830,'middle','[HIGH concurrent-touch\nconflicts detected\n(write/write, controller\ncollision, DB write/write)]',`<p>Báo cáo <code>change-impact/CT-&lt;date&gt;.md</code> có xung đột HIGH chưa được chấp nhận giữa các UC đang chạy song song: cùng thêm operation trùng tên vào một entity, trùng tên boundary controller, hoặc cùng ghi một DB container. M2 ở trạng thái <code>NOT READY</code>; chuyển Architect giải quyết.</p>`],
+ ['e20','ConcurrentResolve','M2Gate','M960 858 L680 858','ADRs landed; re-run',820,876,'middle','ADRs + UC/RB updates\nlanded; re-run gate',`<p>Phương án đã được đội chấp nhận và áp dụng: ADR mới, UC/RB cập nhật qua PO/Analyst, hoặc xung đột được đánh dấu <code>[CT-ACCEPT-XXX]</code>. Chạy lại cổng M2.</p>`,1],
+ ['e21','M2Gate','CDRPhase','M600 870 L600 930','M2 passed',610,904,'start','[M2 passed — all RBs valid\n+ no HIGH conflicts\n(or accepted)]',`<p>M2 đạt, không còn xung đột HIGH đang hoạt động, và người dùng đã duyệt. Sang thiết kế chi tiết: Developer và Tester song song.</p>`],
+ ['e22','cd_start','Developer','M364 1020 L390 1020','',0,0,'','',`<p>CDR Phase bắt đầu với Developer.</p>`],
+ ['e23','Developer','Tester','M520 1020 L620 1020','SDs + class model ready',570,1068,'middle','SDs + class model ready\n(Tester starts once\nfirst SDs exist)',`<p>Sequence diagram và class model đã có. Tester lấy chi tiết mức unit từ SD; thực tế bắt đầu từ SD đầu tiên.</p>`],
+ ['e24','Tester','cd_end','M760 1020 L843 1020','TCs + test plan',800,1068,'middle','TCs + test plan ready',`<p>TC, Gherkin, edge case report, test-matrix và test plan trước CDR đã sẵn sàng; coverage gates đạt.</p>`],
+ ['e25','CDRPhase','M3Gate','M600 1100 L600 1150','SDs + TCs + plan done',610,1130,'start','SDs + class model\n+ TCs + test plan done',`<p>Thiết kế chi tiết và kiểm thử xong. Traceability chạy cổng M3.</p>`],
+ ['e26','M3Gate','CDRPhase','M520 1165 C 460 1165, 430 1135, 430 1100','fail',442,1140,'start','[SD→CLS→TC links broken\nor test plan missing]',`<p>Cổng M3 thất bại: SD không trích đúng UC/RB, class trong SD thiếu trong class model, TC không trích UC, UC thiếu TC, hoặc chưa có test plan. Quay lại Developer/Tester.</p>`,1],
+ ['e27','M3Gate','Implementation','M600 1200 L600 1260','M3 passed',610,1234,'start','[M3 passed]',`<p>M3 đạt và người dùng đã duyệt tường minh. Orchestrator mở vòng triển khai Pha 9.</p>`],
+ ['e28','im_start','P91','M254 1335 L270 1335','',0,0,'','',`<p>Vào Pha 9 ở 9.1.</p>`],
+ ['e29','P91','P92','M460 1335 L540 1335','ready',500,1326,'middle','code + tests ready',`<p>Developer và Tester báo "ready": basic + alternate đã hiện thực, thân unit test đầy đủ, test integration/system/acceptance xanh. Orchestrator gọi Reviewer.</p>`],
+ ['e30','P92','P94','M740 1335 L820 1335','APPROVE',780,1326,'middle','APPROVE\nor APPROVE WITH NOTES',`<p>Reviewer không có finding chặn (chỉ <code>[INFO]</code> hoặc ghi chú nhỏ). Ghi chú WITH NOTES xử lý sau, không chặn merge. Orchestrator thêm một dòng vào cycle log rồi sang 9.4.</p>`],
+ ['e31','P92','P93','M600 1360 L600 1450','REQUEST CHANGES / BLOCK',592,1410,'end','REQUEST CHANGES\nor BLOCK MERGE',`<p>Có finding <code>[DRIFT]</code>, <code>[TRACEABILITY]</code> hoặc <code>[NFR]</code>. Khi có git provider, Git agent đăng báo cáo lên PR và chuyển PR về draft. Sang 9.3.</p>`],
+ ['e32','P93','P92','M680 1450 L680 1360','fixes; re-review',688,1410,'start','drift fixes applied;\nre-review',`<p>Developer đã sửa đúng các finding, Tester chạy lại TC và quét hồi quy. Quay lại 9.2 để Reviewer kiểm lại.</p>`,1],
+ ['e33','P93','Escalate','M740 1475 L820 1475','cap hit',780,1467,'middle','iteration cap hit\n(phase9.max_iterations_per_uc)',`<p>Đã lặp 9.2 ↔ 9.3 đủ số vòng tối đa (mặc định 5) mà vẫn chưa APPROVE. Orchestrator dừng vòng lặp thay vì tiếp tục sửa.</p>`],
+ ['e34','Escalate','PrelimDesign','M1010 1468 L1150 1468 L1150 700 L880 700','architectural → Architect',1015,692,'middle','architectural — back to Architect',`<p>Finding trải nhiều class/container hoặc phân bổ trên SD có vẻ sai: vấn đề kiến trúc. Quay lại Preliminary Design để Architect xem lại (và Analyst nếu cần sửa RB).</p>`,1],
+ ['e35','Escalate','Requirements','M1010 1485 L1185 1485 L1185 420 L950 420','requirements-shaped → PO',1068,412,'middle','requirements-shaped — back to PO',`<p>Văn bản UC mơ hồ hoặc phạm vi tính năng không rõ: vấn đề yêu cầu. Quay lại Product Owner.</p>`,1],
+ ['e36','P94','im_end','M940 1372 L940 1395','',0,0,'','',`<p>UC đã merge (lệnh merge do người dùng tự chạy).</p>`],
+ ['e38','Implementation','Done','M600 1560 L600 1610','all UCs reach 9.4',610,1590,'start','all UCs reach 9.4',`<p>Mọi UC trong nhóm M3 đã tới 9.4. UC chạm giới hạn vòng lặp đã escalate nhưng không chặn phần còn lại của lô.</p>`],
+ ['e39','Done','SEND','M600 1650 L600 1690','',0,0,'','',`<p>Kết thúc.</p>`],
+ ['e40','Done','BugTriage','M660 1630 L1100 1630','bug reported',880,1622,'middle','bug reported on shipped feature',`<p>Có lỗi được báo trên tính năng đã phát hành. Lối vào: <code>/iconix-bug &lt;UC-ID | đường dẫn file | mô tả&gt;</code>, hoặc <code>/iconix-next</code> khi Orchestrator nhận ra đầu vào là bug.</p>`],
+ ['e41','BugTriage','P93','M1110 1605 C 1100 1545, 660 1565, 640 1500','Type 1 → 9.3',880,1590,'middle','Type 1 — code diverges from SD\n(re-enters Implementation Loop\nat 9.3 on bugfix/T1-* branch;\nReviewer uses Bug-fix verification mode at 9.2)',`<p><b>Lỗi hiện thực:</b> thiết kế đúng, code sai. Không vẽ vòng sửa riêng: dùng lại đúng vòng Pha 9.3 → 9.2 (sách Ch10 #9 coi sửa-và-kiểm là một quy trình), trên nhánh <code>bugfix/T1-&lt;slug&gt;</code>.</p><ul><li>Developer: Bug fix mode, sửa code cho khớp SD hiện có.</li><li>Tester: Bug verification mode, chạy lại TC fail + quét hồi quy.</li><li>Reviewer ở 9.2: Bug-fix verification mode; có thể trả <b>RE-TRIAGE</b> nếu hoá ra là Type 2.</li></ul><p>Không artifact ICONIX nào thay đổi.</p>`],
+ ['e42','BugTriage','REQChange','M1240 1605 L1240 336','Type 2',1248,1000,'start','Type 2 — design is wrong\n→ full REQ change flow\n(eventually re-enters\nImplementation Loop)',`<p><b>Lỗi thiết kế:</b> code làm đúng SD nhưng hành vi vẫn sai. Chạy <code>/iconix-impact UC-XXX</code> rồi theo REQ change flow. Sau khi thay đổi merge, Reviewer chạy <b>Type 2 closure mode</b>: đối chiếu bug report gốc với SD mới và code, ghi mục <code>## Closure</code>, hoặc <code>REOPEN</code>.</p>`],
+ ['e43','REQChange','Requirements','M1060 308 L950 308','scoped pipeline',1005,300,'middle','scoped pipeline\n(only affected artifacts updated)',`<p>PO vào change mode với CI report: chỉ sửa REQ và UC trong blast radius (REQ hoàn toàn mới thì PO tự dò UC ứng viên và chờ người dùng xác nhận). Sau đó M1 → M2 → M3 chạy lại theo phạm vi.</p>`],
+];
+/* ================= TEMPLATE ================= */
+// n: tên file · f: đường dẫn trong kit · g: nhóm · d: mô tả (Mục đích / Ai dùng / Lưu ở / Cấu trúc / Lưu ý)
+const TPL = {
+ cfg:{n:'iconix.config.yaml',f:'templates/iconix.config.yaml',g:'Cấu hình',d:`
+<h4>Mục đích</h4><p>File cấu hình theo dự án, tham số hoá toàn bộ kit. Installer chép vào gốc dự án; mọi agent đọc nó để biết prefix ID, stack, container, NFR catalog và các ngưỡng.</p>
+<h4>Ai dùng</h4><p>Mọi agent; Orchestrator đọc ở Idle để định tuyến. <code>/iconix-upgrade</code> chỉ <b>thêm</b> section thiếu với mặc định bảo thủ.</p>
+<h4>Lưu ở</h4><p><code>iconix.config.yaml</code> (gốc dự án)</p>
+<h4>Cấu trúc</h4><ul><li><code>kit_version</code>, <code>project</code> (name, <b>prefix</b>)</li><li><code>stack</code> (language, test_framework, bdd, bdd_framework)</li><li><code>diagrams</code>, <code>architecture</code> (canonical_doc, containers với stack/path/src_dir/test_dir), <code>dependency_sources</code></li><li><code>nfr_catalog</code>, <code>domain_test_families</code>, <code>milestones</code></li><li><code>concurrent_check</code>, <code>metrics</code>, <code>phase9</code>, <code>git</code>, <code>business_rules</code>, <code>knowledge_graph</code></li></ul>
+<h4>Lưu ý</h4><p>Quy tắc ICONIX nằm trong agent; chi tiết công nghệ nằm ở đây. Bản template đang ghi <code>kit_version: "0.9.9"</code> dù kit đã ở 1.0.85.</p>`},
+ brc:{n:'branch-conventions.md',f:'templates/git-integration/branch-conventions.md',g:'Git',d:`
+<h4>Mục đích</h4><p>Quy ước đặt tên nhánh không phụ thuộc nhà cung cấp git.</p>
+<h4>Ai dùng</h4><p>Git agent khi gợi ý và kiểm tên nhánh (Pha 0, bugfix, PR).</p>
+<h4>Lưu ở</h4><p>Bản tham chiếu: <code>docs/iconix/templates/git-integration/branch-conventions.md</code></p>
+<h4>Cấu trúc</h4><ul><li>Branch types</li><li>Examples</li><li>When to create which</li><li>Strategy options (trunk / gitflow)</li><li>Multi-repo mode</li></ul>
+<h4>Ví dụ</h4><pre>feature/UC-017-place-bet
+arch/payment-provider-abstraction
+bugfix/T1-bet-controller-status-code
+bugfix/T2-UC-017-balance-validation
+hotfix/T1-&lt;slug&gt;</pre><p>Nhánh không có UC-ID (ví dụ <code>feature/place-bet</code>) bị từ chối khi mở PR.</p>`},
+ cmc:{n:'commit-conventions.md',f:'templates/git-integration/commit-conventions.md',g:'Git',d:`
+<h4>Mục đích</h4><p>Định dạng commit message gắn với pha ICONIX; là nguồn dữ liệu cho <code>iconix-metrics</code> tính cycle time.</p>
+<h4>Ai dùng</h4><p>Git agent kiểm commit trước khi push; mọi agent viết commit trong Pha 9.</p>
+<h4>Định dạng</h4><pre>[&lt;artifact-id&gt;] &lt;phase&gt;: &lt;imperative summary&gt;   (≤72 ký tự)
+
+&lt;body tuỳ chọn&gt;
+[Traceability: &lt;upstream IDs&gt;]
+[&lt;work-item-prefix&gt;&lt;N&gt;]   ví dụ AB#3421</pre>
+<p>phase ∈ M1, M2, M3, Impl, Fix, Doc, Refactor, Chore. Commit trộn pha (ví dụ <code>[UC-017] M2:</code> nhưng sửa <code>src/</code>) bị gắn cờ. Git agent không tự rebase hay amend.</p>`},
+ prt:{n:'Template PR theo pha (m1 / m2 / m3 / implementation)',f:'templates/git-integration/github/PULL_REQUEST_TEMPLATE/*.md · azure-devops/pull_request_templates/*.md',g:'Git',d:`
+<h4>Mục đích</h4><p>Mỗi pha có một template PR với checklist cổng tương ứng, để người duyệt PR kiểm đúng tiêu chí của cổng.</p>
+<h4>Ai dùng</h4><p><code>/iconix-pr</code> (Git agent) chọn template theo nội dung diff: M1 (requirements, use-cases, domain model ban đầu), M2 (robustness, container-mapping, adrs), M3 (sequence, class-model, test-cases, test-plan), Implementation (src, tests). Diff trộn lẫn thì từ chối.</p>
+<h4>Lưu ở</h4><p>GitHub: <code>.github/PULL_REQUEST_TEMPLATE/</code>; Azure DevOps: <code>.azuredevops/pull_request_templates/</code></p>
+<h4>Cấu trúc chung</h4><ul><li>Summary · Affected use cases · Artifacts/REQs thay đổi</li><li><b>Gate checklist</b> của pha (ví dụ M2: mỗi UC có RB, 4 luật robustness đạt, domain model có kiểu, UC map tới container, mọi NFR có ADR, không có chữ ký method trên RB, concurrent-touch đã xử lý)</li><li>Reviewer notes · Traceability</li></ul>
+<h4>Lưu ý</h4><p>Checklist M1 ghi "No UC exceeds two paragraphs", trong khi quy tắc PO hiện hành là "vừa một trang".</p>`},
+ vts:{n:'validate-traceability.sh',f:'templates/git-integration/generic/validate-traceability.sh',g:'Git',d:`
+<h4>Mục đích</h4><p>Merge gate trên CI, dùng được với mọi nhà cung cấp (GitHub Actions, Azure Pipelines, GitLab, Jenkins…).</p>
+<h4>Kiểm tra</h4><ol><li>Mọi file source/test thay đổi có comment <code>Traceability:</code> trong 30 dòng đầu</li><li>Mọi ID UC/RB/SD/REQ/TC được trích tồn tại</li><li>Không trỏ tới ID đã xoá/đổi tên</li><li>Container mapping thay đổi có cột Effective stack đầy đủ</li><li>BR-NNN trong ADR khớp <code>docs/business-rules.md</code></li></ol>
+<h4>Lưu ở</h4><p><code>.ci/validate-traceability.sh</code>; chạy tại máy bằng <code>/iconix-trace-check</code>.</p>
+<h4>Lưu ý</h4><p><code>--full-scan</code> cho metrics. Exit 0/1/2. Workflow CI chỉ tư vấn; muốn chặn merge thật phải chạy <code>setup-branch-protection.sh</code> hoặc <code>setup-branch-policies.sh</code>.</p>`},
+ itr:{n:'intake-transcript-template.md',f:'templates/intake-transcript-template.md',g:'Intake',d:`
+<h4>Mục đích</h4><p>Ghi lại phỏng vấn stakeholder / biên bản họp thành đầu vào có cấu trúc cho Product Owner.</p>
+<h4>Cấu trúc</h4><ul><li>Metadata (người phỏng vấn, thời lượng, recording, dự án)</li><li>Stakeholder profile</li><li>Current state · Pain points</li><li>Desired future state (kết quả, không phải giải pháp)</li><li>Scenario walkthrough + "What if it fails?"</li><li>Constraints (mầm NFR) · Open questions</li><li>Analyst summary · <b>Status</b> (Blocked / Ready)</li></ul>
+<h4>Lưu ý</h4><p>PO chỉ trích REQ/UC khi Status là <code>Ready</code> và mọi <code>[VERIFY]</code> đã được trả lời.</p>`},
+ ibrd:{n:'intake-brd-template.md',f:'templates/intake-brd-template.md',g:'Intake',d:`
+<h4>Mục đích</h4><p>Business Requirements Document làm đầu vào cho PO.</p>
+<h4>Cấu trúc (13 mục)</h4><ol><li>Executive summary</li><li>Business objectives (ID, mục tiêu, thước đo)</li><li>Scope</li><li>Stakeholders and actors</li><li>Current state</li><li>Future state — business processes</li><li>Functional requirements</li><li>Non-functional requirements</li><li>Business rules</li><li>Assumptions, constraints, dependencies</li><li>Glossary</li><li>Acceptance criteria</li><li>Approvals</li></ol>
+<h4>Lưu ý</h4><p>BRD do một tác giả viết nên không có khối Status; coi là Ready khi nhận.</p>`},
+ iem:{n:'intake-email-template.md',f:'templates/intake-email-template.md',g:'Intake',d:`
+<h4>Mục đích</h4><p>Chuyển email/yêu cầu viết thành đầu vào có cấu trúc, giữ nguyên văn bản gốc và tách phần suy luận.</p>
+<h4>Cấu trúc</h4><ul><li>Source (từ, tới, thread/ticket, ngày nhận)</li><li>Verbatim text</li><li>PO restatement: yêu cầu nêu ra, <b>mục tiêu suy ra [VERIFY]</b>, <b>actor suy ra [VERIFY]</b>, phạm vi In/Out, mầm NFR (có cột mục tiêu đo được), điểm mơ hồ phải làm rõ</li><li>Candidate artifacts (REQ, UC stub, NFR) — chỉ điền khi yêu cầu không mơ hồ</li><li><b>Status</b>: Blocked / Ready</li></ul>`},
+ ifr:{n:'intake-feature-request-template.md',f:'templates/intake-feature-request-template.md',g:'Intake',d:`
+<h4>Mục đích</h4><p>Feature request / ticket / user story dạng Connextra.</p>
+<h4>Cấu trúc</h4><ul><li>Tiêu đề theo danh từ–động từ–danh từ</li><li>Story: As a &lt;vai trò cụ thể, không phải "user"&gt; / I want &lt;kết quả quan sát được&gt; / So that &lt;lợi ích&gt;</li><li>Context / problem</li><li>Acceptance criteria (Gherkin)</li><li>Out of scope · NFR notes · UI / screens</li><li>Dependencies and assumptions · INVEST self-check · Priority · Linked artifacts</li></ul>`},
+ req:{n:'req-template.md',f:'templates/req-template.md',g:'Yêu cầu & use case',d:`
+<h4>Mục đích</h4><p>Một yêu cầu nguyên tử: một hành vi quan sát được, kiểm thử được.</p>
+<h4>Ai dùng</h4><p>Product Owner (DraftREQs, change mode).</p>
+<h4>Lưu ở</h4><p><code>requirements/&lt;PREFIX&gt;-REQ-XXX-&lt;slug&gt;.md</code></p>
+<h4>Cấu trúc</h4><ul><li><b>Statement</b>: "The system shall &lt;hành vi quan sát được&gt;" (chủ động, một câu)</li><li>Rationale</li><li>Acceptance criteria</li><li><b>Examples</b>: ví dụ và phản ví dụ (sách Ch13 #2)</li><li>Priority</li><li>Traceability (nguồn intake, UC phía sau, NFR liên quan)</li></ul>
+<h4>Lưu ý</h4><p>"Shall" chỉ nằm trong REQ, không nằm trong UC. REQ không được nêu tên công nghệ; công nghệ thuộc ADR.</p>`},
+ dmi:{n:'domain-model-initial-template.puml',f:'templates/domain-model-initial-template.puml',g:'Yêu cầu & use case',d:`
+<h4>Mục đích</h4><p>Domain model duy nhất của dự án, tiến hoá liên tục: PO vẽ bản đầu ở M1, Analyst tinh chỉnh ở M2.</p>
+<h4>Lưu ở</h4><p><code>domain-model/domain-model.puml</code></p>
+<h4>Quy tắc trong header của template</h4><ul><li>PO: time-box ~1 giờ, chỉ từ intake/REQ; đối tượng thế giới thực, không GUI, chỉ thuộc tính.</li><li>Analyst: ~2 giờ mỗi UC; thêm entity phát hiện qua robustness, gõ kiểu thuộc tính, bỏ thứ thực ra là trạng thái/giá trị; không vẽ lại từ đầu.</li><li>Noun chưa chắc: khối <code>' VERIFY:</code> phía trên class; Analyst đổi thành <code>' RESOLVED at M2:</code> hoặc xoá class.</li><li>Chỉ quan hệ is-a / has-a có thật.</li></ul>`},
+ uc:{n:'use-case-template.md',f:'templates/use-case-template.md',g:'Yêu cầu & use case',d:`
+<h4>Mục đích</h4><p>Use case hai cột theo ICONIX. Cả file phải vừa <b>một trang</b> khi hiển thị.</p>
+<h4>Lưu ở</h4><p><code>use-cases/&lt;PREFIX&gt;-UC-XXX-&lt;slug&gt;.md</code></p>
+<h4>Cấu trúc</h4><ul><li><b>Metadata</b>: ID, Actor(s), Preconditions (chỉ tĩnh), Postconditions Success / Rejection</li><li><b>Basic Course</b>: bảng User Action | System Response (happy path)</li><li><b>Alternate Course A, B…</b>: mỗi alternate một H2; dòng đầu bắt đầu bằng "At step N, if &lt;condition&gt;:"</li><li><b>Traceability</b>: Intakes · Requirements · <b>Invokes (UC calls)</b> · <b>UI dependencies</b> · <b>Downstream consumers</b> · entity mới / entity dùng · RB, SD, TC (do agent sau điền)</li></ul>
+<h4>Lưu ý</h4><p>Rẽ nhánh runtime không nằm trong basic course. Mỗi phụ thuộc chéo UC ghi đủ <code>&lt;PREFIX&gt;-UC-XXX | Title | Package</code>; viết <code>(none)</code> nếu không có.</p>`},
+ ucd:{n:'use-case-diagram-template.puml',f:'templates/use-case-diagram-template.puml',g:'Yêu cầu & use case',d:`
+<h4>Mục đích</h4><p>Sơ đồ tổng quan một package use case (một package mỗi sơ đồ).</p>
+<h4>Lưu ở</h4><p><code>use-case-packages/&lt;package-slug&gt;.puml</code></p>
+<h4>Quy tắc trong template</h4><ol><li>Một package mỗi sơ đồ, ranh giới rõ.</li><li>Mọi UC của package xuất hiện đúng một lần.</li><li>Mọi UC trên sơ đồ có file tương ứng.</li><li>UC gọi từ package khác nằm ngoài khung, nét đứt, mũi tên <code>&lt;&lt;include&gt;&gt;</code>/<code>&lt;&lt;extend&gt;&gt;</code>.</li><li>Tiêu đề theo danh từ–động từ–danh từ, khớp chính xác tiêu đề file UC.</li><li>Orphan UC và ghost UC là blocker của M1.</li></ol>
+<p>Kèm bảng tóm tắt quan hệ: association, include, extend (mũi tên từ phần mở rộng tới UC gốc), generalisation.</p>`},
+ brl:{n:'business-rules-template.md',f:'templates/business-rules-template.md',g:'Yêu cầu & use case',d:`
+<h4>Mục đích</h4><p>Danh mục business rule toàn dự án. Greenfield: PO viết; migration: Phase 5d sinh ra, mọi mục INFERRED phải [VERIFY].</p>
+<h4>Lưu ở</h4><p><code>docs/business-rules.md</code> — cập nhật dần, không sinh lại từ đầu.</p>
+<h4>Cấu trúc</h4><ul><li>Invariants (theo entity)</li><li>Preconditions (theo operation)</li><li>Transition guards (theo <code>Entity.StatusField</code>)</li><li>Calculations · Authorization · Workflow</li><li>Candidate missing rules</li><li>What this catalog does not cover · Traceability</li></ul>
+<h4>Lưu ý</h4><p>ID <code>BR-NNN</code> không tái sử dụng. NFR (hiệu năng, SLA) thuộc NFR catalog, không thuộc file này. Architect ra ADR cho rule trải nhiều container.</p>`},
+ ms:{n:'milestone-report-template.md',f:'templates/milestone-report-template.md',g:'Cổng & truy vết',d:`
+<h4>Mục đích</h4><p>Báo cáo sẵn sàng của cổng M1, M2, M3.</p>
+<h4>Ai dùng</h4><p>Traceability viết; Orchestrator chỉ chuyển pha khi Recommendation là <code>READY</code>; <code>iconix-metrics</code> phân tích để tính tỉ lệ fail cổng.</p>
+<h4>Lưu ở</h4><p><code>milestone-reports/M&lt;N&gt;-&lt;YYYY-MM-DD&gt;.md</code></p>
+<h4>Cấu trúc</h4><ul><li>Milestone · Upstream artifact health</li><li>Gate-specific checks: M1 only / M2 only / M3 only</li><li>Concurrent-touch summary (chỉ M2)</li><li>Blockers (mỗi blocker một dòng + gợi ý sửa)</li><li><b>Recommendation</b>: đúng token <code>READY</code> hoặc <code>NOT READY</code></li><li>Traceability</li></ul>`},
+ ids:{n:'ids-registry-template.md',f:'templates/ids-registry-template.md',g:'Cổng & truy vết',d:`
+<h4>Mục đích</h4><p>Sổ cái ID đã cấp. ID <b>không bao giờ tái sử dụng</b>; cấp theo cao nhất + 1 mỗi loại.</p>
+<h4>Ai dùng</h4><p>Traceability, <code>ids.py</code>, <code>promote.py</code>.</p>
+<h4>Lưu ở</h4><p><code>ids.registry.md</code> (gốc dự án)</p>
+<h4>Cấu trúc</h4><pre>| ID | Slug | Path | Note |
+|---|---|---|---|
+| PRJ-UC-001 | checkout | use-cases/PRJ-UC-001-checkout.md | promoted from UC-DRAFT-001 |</pre>
+<h4>Lưu ý</h4><p>Cột ID là cột chịu tải: <code>ids.py</code> chỉ đọc cột đầu, nên ID nhắc trong cột Note không bị đếm nhầm. Mỗi ID một dòng.</p>`},
+ tmx:{n:'traceability-matrix-template.md',f:'templates/traceability-matrix-template.md',g:'Cổng & truy vết',d:`
+<h4>Mục đích</h4><p>Ma trận REQ ↔ UC ↔ RB ↔ SD ↔ CLS ↔ TC, kèm ADR, NFR và BR-NNN. Mọi cột suy ra từ nội dung artifact; không sửa tay.</p>
+<h4>Lưu ở</h4><p><code>traceability-matrix.md</code>; làm mới bằng <code>/iconix-status</code>.</p>
+<h4>Cấu trúc</h4><ul><li>UC chain table (một dòng mỗi UC)</li><li>Chain integrity summary</li><li>Business rules coverage (khi có business-rules.md): rule chưa liên kết UC, rule ⚠ chưa có ADR</li><li>Traceability</li></ul>`},
+ ho:{n:'handoff-report-template.md',f:'templates/handoff-report-template.md',g:'Migration',d:`
+<h4>Mục đích</h4><p>Tài liệu duy nhất cho người review sau mỗi lần migration: đã dựng ngược được gì, tin được đến đâu, chỗ nào cần ý kiến nghiệp vụ, làm gì tiếp. Đọc trước khi chạm vào DRAFT.</p>
+<h4>Lưu ở</h4><p><code>migration/handoff-&lt;YYYY-MM-DD&gt;.md</code></p>
+<h4>Cấu trúc</h4><ul><li>Migration run · Artifact inventory</li><li>Confidence summary + bảng <b>[VERIFY] priority summary</b> và breakdown theo nhóm artifact</li><li>Successfully reverse-engineered</li><li>Phase 5c BDD · Phase 5d business rules trigger scan</li><li>Requires human input: business intent, NFR, alternate course, architecture decisions</li><li>AMBIGUOUS findings (chỉ graph) · Test coverage gaps</li><li>Recommended next steps (xếp theo rủi ro) · Traceability</li></ul>`},
+ gs:{n:'graphify-setup.md',f:'templates/graphify-setup.md',g:'Migration',d:`
+<h4>Mục đích</h4><p>Hướng dẫn bật chế độ graph-assisted cho agent migration (tuỳ chọn; nhanh và chính xác hơn khi có graph).</p>
+<h4>Nội dung</h4><ul><li>Graphify mang lại gì cho migration</li><li>Cài đặt (khuyên dùng pipx)</li><li>Dựng graph: <code>graph.json</code>, <code>GRAPH_REPORT.md</code>, <code>graph.html</code></li><li>Bật trong <code>iconix.config.yaml</code></li><li>Tuỳ chọn MCP server cho truy vấn trực tiếp</li><li>Giữ graph mới (refresh, watch mode, hook)</li><li>.gitignore khuyến nghị · Kiểm tra tích hợp</li></ul>
+<p>Dùng kèm <code>/iconix-graphify</code>.</p>`},
+ sa:{n:'system-architecture-template.md',f:'templates/system-architecture-template.md',g:'Kiến trúc',d:`
+<h4>Mục đích</h4><p>Tài liệu kiến trúc chuẩn của dự án theo kiểu C4; Architect đọc làm bối cảnh khi map UC vào container, ra ADR, gắn NFR.</p>
+<h4>Lưu ở</h4><p><code>docs/architecture/system-architecture.md</code> (đường dẫn <code>architecture.canonical_doc</code>). Installer tạo sẵn; migration Phase 1 tạo bản DRAFT nếu chưa có.</p>
+<h4>Cấu trúc</h4><ol><li>Context (C4 Level 1)</li><li>Containers (C4 Level 2)</li><li>Container interactions</li><li>External systems</li><li>Architectural constraints</li><li>Scalability and deployment notes</li><li>Open architectural questions</li></ol><p>Tuỳ chọn C4 Level 3 — Components; Traceability.</p>`},
+ pm:{n:'architecture-package-map-template.md',f:'templates/architecture-package-map-template.md',g:'Kiến trúc',d:`
+<h4>Mục đích</h4><p>Phân rã package code/triển khai (assembly, module, microservice). <b>Khác</b> <code>use-case-packages/</code> (gom UC cho dễ đọc, do PO sở hữu).</p>
+<h4>Lưu ở</h4><p><code>docs/architecture/package-map.md</code></p>
+<h4>Cấu trúc</h4><ul><li>Package list: tên, tầng, trách nhiệm, <b>Effective stack</b>, <b>Allowed dependencies</b>, <b>Bounded Context reasoning</b></li><li>Cross-package rules</li><li>UC → package allocation</li><li>Quality checks for the Architect at M2 · Traceability</li></ul>
+<h4>Lưu ý</h4><p>Developer đặt code skeleton theo tên package ở đây; file nằm ngoài package map là drift kiến trúc.</p>`},
+ cmap:{n:'container-mapping-template.md',f:'templates/container-mapping-template.md',g:'Kiến trúc',d:`
+<h4>Mục đích</h4><p>Ánh xạ kiến trúc theo từng UC. Reviewer đọc ở PR Implementation để kiểm code nằm đúng container và NFR được thoả.</p>
+<h4>Lưu ở</h4><p><code>container-mapping/&lt;PREFIX&gt;-UC-XXX-containers.md</code> (một file mỗi UC)</p>
+<h4>Cấu trúc</h4><ul><li>Use case</li><li><b>Containers traversed</b>: container, tầng, Source RB nodes, <b>Effective stack</b>, test seam</li><li>NFRs applicable</li><li>Cross-cutting concerns (auth, logging, audit… và ai sở hữu)</li><li>Open architectural questions</li><li>Container-name testability check · Traceability</li></ul>
+<h4>Lưu ý</h4><p>Effective stack trống là blocker M2 (check #16); danh sách NFR phải khớp nfr-annotations (check #15).</p>`},
+ nfra:{n:'nfr-annotations-template.md',f:'templates/nfr-annotations-template.md',g:'Kiến trúc',d:`
+<h4>Mục đích</h4><p>Cách thực thi NFR cho từng UC. Reviewer dùng cho "NFR compliance hints"; Tester dùng để đảm bảo có test cho NFR.</p>
+<h4>Lưu ở</h4><p><code>nfr-annotations/&lt;PREFIX&gt;-UC-XXX-nfr.md</code></p>
+<h4>Cấu trúc</h4><ul><li>Use case</li><li>Applied NFRs (ID từ catalog, tín hiệu thực thi Reviewer kiểm được)</li><li>Out-of-scope NFRs</li><li>Test-design hints for the Tester</li><li>Traceability</li></ul>`},
+ nfrc:{n:'nfr-catalog-template.md',f:'templates/nfr-catalog-template.md',g:'Kiến trúc',d:`
+<h4>Mục đích</h4><p>Danh mục NFR toàn dự án, nguồn chân lý duy nhất. Mỗi NFR có ID ổn định, category, mục tiêu đo được, danh sách UC áp dụng. NFR mới thêm ở đây trước.</p>
+<h4>Lưu ở</h4><p><code>docs/nfr-catalog.md</code> (đường dẫn <code>nfr_catalog</code>)</p>
+<h4>Cấu trúc</h4><ul><li>Categories used in this project</li><li>NFRs: <code>&lt;PREFIX&gt;-NFR-001</code> — tiêu đề, category, target đo được, Applies to UCs</li><li>Quality checks for the Architect at M2 · Traceability</li></ul>`},
+ isf:{n:'integration-surface-template.md',f:'templates/integration-surface-template.md',g:'Kiến trúc',d:`
+<h4>Mục đích</h4><p>Mọi điểm chạm bên ngoài (API, message queue, file drop, SDK bên thứ ba).</p>
+<h4>Lưu ở</h4><p><code>docs/architecture/integration-surface.md</code></p>
+<h4>Cấu trúc</h4><ul><li>Inbound integrations</li><li>Outbound integrations</li><li>Bidirectional integrations</li><li>Per-touchpoint failure modes</li><li>Quality checks for the Architect at M2 · Traceability</li></ul>
+<h4>Lưu ý</h4><p>Outbound của plugin (<code>dependency_sources</code> role plugin) phải có mặt ở đây.</p>`},
+ adr:{n:'adr-template.md',f:'templates/adr-template.md',g:'Kiến trúc',d:`
+<h4>Mục đích</h4><p>Architecture Decision Record cho một quyết định.</p>
+<h4>Lưu ở</h4><p><code>adrs/&lt;PREFIX&gt;-ADR-XXX-&lt;slug&gt;.md</code></p>
+<h4>Cấu trúc</h4><ul><li><b>Status</b>: Proposed | Accepted | Deprecated | Superseded by ADR-YYY</li><li><b>Context</b>: vấn đề/ràng buộc, trích ID phía trên (REQ, NFR, UC, BR)</li><li>Options considered A / B / C</li><li>Decision (kèm lý do)</li><li>Consequences: tích cực, tiêu cực, rủi ro, follow-up</li><li>Traceability</li></ul>
+<h4>Lưu ý</h4><p>ADR không trích ID nào bị gắn cờ. <code>Proposed</code> là lối thoát time-box để không chặn M2.</p>`},
+ ctr:{n:'concurrent-touch-template.md',f:'templates/concurrent-touch-template.md',g:'Cổng & truy vết',d:`
+<h4>Mục đích</h4><p>Báo cáo xung đột class/container giữa các UC đang chạy song song, phát hiện trước khi thành merge conflict.</p>
+<h4>Lưu ở</h4><p><code>change-impact/CT-&lt;date&gt;.md</code></p>
+<h4>Cấu trúc</h4><ul><li>Detection scope · In-flight UCs</li><li>Class-touch map (W / R) · Hot classes</li><li>Conflicts detected: <code>CONFLICT-NNN [HIGH]</code>, <code>[ACCEPTED — CT-&lt;date&gt;]</code>, <code>NOTE-NNN [MEDIUM]</code>, <code>INFO-NNN [LOW]</code></li><li>Recommendations (nơi ghi <code>[CT-ACCEPT-XXX]</code>) · Summary · Configuration · Traceability</li></ul>
+<h4>Lưu ý</h4><p>Mặc định chỉ tư vấn; <code>block_on_high_conflict: true</code> làm fail build PR M2 khi còn HIGH chưa chấp nhận.</p>`},
+ sd:{n:'sequence-template.puml',f:'templates/sequence-template.puml',g:'Thiết kế chi tiết',d:`
+<h4>Mục đích</h4><p>Sequence diagram một UC; mỗi bước UC là một <code>group</code>; mỗi nhãn message thành method trên class trong class model.</p>
+<h4>Lưu ở</h4><p><code>sequence/&lt;PREFIX&gt;-SD-XXX-&lt;slug&gt;.puml</code></p>
+<h4>Quy ước trong header</h4><ul><li>Dòng Traceability: <code>PREFIX-REQ-XXX | PREFIX-UC-XXX | PREFIX-RB-XXX</code></li><li>Lifeline: actor, boundary (màn hình/API/CLI có tên), control, entity</li><li>Tên cụ thể từ UC, không "User" chung chung; nhãn nhiều dòng bằng <code>\\n</code></li><li>Trang dùng lại: stereotype <code>&lt;&lt;from_PREFIX-UC-XXX&gt;&gt;</code></li><li>Mũi tên: <code>-&gt;</code> gọi đồng bộ, <code>--&gt;</code> trả về, <code>..&gt;</code> bàn giao bất đồng bộ (queue/event)</li><li>Alternate course là group riêng tô <code>#Pink</code></li></ul>`},
+ clm:{n:'class-model-template.puml',f:'templates/class-model-template.puml',g:'Thiết kế chi tiết',d:`
+<h4>Mục đích</h4><p>Mô hình tĩnh <b>chi tiết</b> do Developer làm ở M3: class hiện thực có thuộc tính <b>và operation</b>.</p>
+<h4>Khác domain model</h4><p>Domain model là thực thể thế giới thực, chỉ thuộc tính, đóng vai glossary (PO/Analyst). Class model là artifact thiết kế, gồm cả interface kiến trúc/DI.</p>
+<h4>Lưu ở</h4><p><code>class-model/class-model.puml</code></p>
+<h4>Lưu ý</h4><p>Mọi class mà SD tham chiếu phải có ở đây (check #5). Reviewer gắn cờ class entity "attribute-sparse" (≥2 operation, 0 thuộc tính) và thuộc tính không có kiểu.</p>`},
+ cdr:{n:'cdr-report-template.md',f:'templates/cdr-report-template.md',g:'Thiết kế chi tiết',d:`
+<h4>Mục đích</h4><p>Báo cáo sẵn sàng CDR cho một UC, Developer viết sau khi SD ổn định và đã sinh skeleton. Traceability đọc ở cổng M3.</p>
+<h4>Lưu ở</h4><p><code>cdr-report-&lt;PREFIX&gt;-UC-XXX-&lt;date&gt;.md</code></p>
+<h4>Cấu trúc</h4><ul><li>Use case</li><li>SD coverage of RB controllers</li><li>Lifelines introduced beyond the domain model (kèm lý do)</li><li>SD-rendering rules (Invokes, UI deps, downstream, framework helper)</li><li>Behavior allocation summary · Code skeleton paths</li><li>CDR readiness checklist · Open questions for Tester · Traceability</li></ul>`},
+ tc:{n:'test-case-template.md',f:'templates/test-case-template.md',g:'Kiểm thử',d:`
+<h4>Mục đích</h4><p>Một test case, một course hoặc một controller.</p>
+<h4>Lưu ở</h4><p><code>test-cases/&lt;PREFIX&gt;-TC-XXX-&lt;slug&gt;.md</code></p>
+<h4>Cấu trúc</h4><ul><li><b>Type</b>: unit | integration | system | acceptance | acceptance-bdd | regression</li><li><b>Status</b>: active | superseded by &lt;TC-ID&gt;</li><li><b>Traceability</b>: UC, Robustness controllers exercised (danh sách), Sequence diagram, Supersedes TC</li><li>Preconditions · Steps (phản chiếu cột User Action) · Expected results (phản chiếu System Response) · Postconditions</li><li>Priority · Edge case family (chỉ khi là edge case)</li><li><b>Implementation note</b> (stack + framework, ADR): bắt buộc, làm TC chạy được</li></ul>`},
+ feat:{n:'feature-template.feature',f:'templates/feature-template.feature',g:'Kiểm thử',d:`
+<h4>Mục đích</h4><p>File Gherkin cho một UC (khi dự án dùng BDD hoặc có TC acceptance-bdd).</p>
+<h4>Lưu ở</h4><p><code>features/&lt;PREFIX&gt;-UC-XXX-&lt;slug&gt;.feature</code></p>
+<h4>Cấu trúc</h4><pre># Traceability: &lt;PREFIX&gt;-UC-XXX
+Feature: &lt;khớp tiêu đề UC&gt;
+  As a &lt;actor của UC&gt;  I want …  So that …
+  Background: …
+  # &lt;PREFIX&gt;-TC-XXX — basic course
+  Scenario: …  Given / When / Then
+  # &lt;PREFIX&gt;-TC-YYY — alt-A: …
+  Scenario: …</pre>
+<h4>Lưu ý</h4><p>Scenario Outline chỉ cho alternate dạng dữ liệu, bảng Examples ≤ 4 cột. Step definition nằm trong thư mục test, không nằm trong file .feature.</p>`},
+ ecr:{n:'edge-case-report-template.md',f:'templates/edge-case-report-template.md',g:'Kiểm thử',d:`
+<h4>Mục đích</h4><p>Liệt kê edge case của một UC; mỗi dòng ứng với ≥1 TC hoặc một miễn trừ có ghi lý do.</p>
+<h4>Lưu ở</h4><p><code>edge-case-reports/&lt;PREFIX&gt;-UC-XXX-edge-cases.md</code></p>
+<h4>Cấu trúc (7 họ)</h4><ol><li>Boundary values</li><li>Invalid input</li><li>Authorization</li><li>Concurrency</li><li>Resource exhaustion</li><li>State violations</li><li>Domain-specific (<code>domain_test_families</code>)</li></ol><p>Kèm Coverage summary và Traceability.</p>`},
+ tmt:{n:'test-matrix-template.md',f:'templates/test-matrix-template.md',g:'Kiểm thử',d:`
+<h4>Mục đích</h4><p>Ma trận sống REQ ↔ UC ↔ TC ↔ file test tự động ↔ trạng thái chạy cuối. Tester tạo sau lô TC đầu tiên (Pha 7) và cập nhật khi TC thêm, sửa, chạy hay bị thay thế.</p>
+<h4>Lưu ở</h4><p><code>test-matrix.md</code> (gốc dự án)</p>
+<h4>Cấu trúc</h4><ul><li>How to read this file</li><li>Coverage table</li><li><b>Superseded TC ledger</b></li><li>Orphan / gap audit: TC mồ côi, UC chưa phủ, file test không còn tồn tại</li><li>Traceability</li></ul>`},
+ tpl:{n:'test-plan-template.md',f:'templates/test-plan-template.md',g:'Kiểm thử',d:`
+<h4>Mục đích</h4><p>Test plan trước CDR; Traceability kiểm có và đủ ở cổng M3 (sách Ch9 #1); Docs dùng cho release notes.</p>
+<h4>Lưu ở</h4><p><code>test-plan/test-plan-&lt;date&gt;.md</code></p>
+<h4>Cấu trúc</h4><ol><li>Scope (UC trong release)</li><li>TC inventory theo loại</li><li>Automation status</li><li>Coverage status (UC không TC là blocker)</li><li>Outstanding risks</li><li>Test framework / dependencies (kể cả chiến lược cô lập plugin/contracts)</li></ol>`},
+ p9:{n:'phase9-cycle-template.md',f:'templates/phase9-cycle-template.md',g:'Triển khai',d:`
+<h4>Mục đích</h4><p>Nhật ký vòng lặp Pha 9 cho một UC (khi <code>phase9.enabled: true</code>).</p>
+<h4>Vòng đời</h4><ul><li>Orchestrator <b>tạo</b> ở 9.1 (UC, nhánh, SHA qua M3, ngày vào Pha 9).</li><li><b>Thêm một dòng</b> sau mỗi verdict của Reviewer ở 9.2; không sửa dòng cũ.</li><li><b>Điền Exit</b> ở 9.4 (verdict cuối, SHA merge, số vòng, có chạm cap không).</li></ul>
+<h4>Lưu ở</h4><p><code>phase9-cycles/UC-XXX-cycle.md</code></p>
+<h4>Cấu trúc</h4><ul><li>Use case · Iteration log · Exit</li><li>Drift patterns observed (để chép sang <code>reviews/review-checklist.md</code>) · Traceability</li></ul>
+<h4>Lưu ý</h4><p>Cột "Reviewer verdict" chỉ dùng đúng một trong bốn token APPROVE / APPROVE WITH NOTES / REQUEST CHANGES / BLOCK MERGE để metrics đọc được.</p>`},
+ met:{n:'metrics-snapshot-template.md',f:'templates/metrics-snapshot-template.md',g:'Metrics & bảo trì',d:`
+<h4>Mục đích</h4><p>Snapshot chỉ số dự án, là <b>bằng chứng audit</b> (ISO 27001 / 9001); giữ theo chính sách lưu trữ (mặc định 12 bản).</p>
+<h4>Lưu ở</h4><p><code>metrics/snapshot-&lt;date&gt;.md</code> (kèm <code>.json</code>)</p>
+<h4>Cấu trúc</h4><ol><li>Throughput (UC theo pha, tỉ lệ bug Type 2)</li><li>Cycle time</li><li>Quality (tỉ lệ fail cổng, drift mỗi PR, concurrent-touch, vệ sinh truy vết)</li><li>3.5 Phase 9 loop health</li><li>Process compliance (bằng chứng audit)</li><li>Trend</li><li>Blockers and stale state</li></ol><p>Kèm Methodology footnote cho audit ISO.</p>`},
+ msch:{n:'metrics-schema.json',f:'templates/metrics-schema.json',g:'Metrics & bảo trì',d:`
+<h4>Mục đích</h4><p>JSON Schema (draft 2020-12) cho <code>metrics/snapshot-&lt;date&gt;.json</code>, phiên bản ổn định v1 để dashboard (Power BI, Grafana, Azure Workbooks…) không vỡ khi kit nâng cấp.</p>
+<h4>Trường bắt buộc</h4><p><code>schema_version</code>, <code>generated_at</code>, <code>project</code>, <code>throughput</code>, <code>cycle_time</code>, <code>quality</code>, <code>process_compliance</code>.</p>`},
+ bug:{n:'bug-report-template.md',f:'templates/bug-report-template.md',g:'Bug & thay đổi',d:`
+<h4>Mục đích</h4><p>Đầu vào có cấu trúc (tuỳ chọn) cho <code>/iconix-bug</code> khi bug có stack trace hoặc các bước tái hiện dài.</p>
+<h4>Lưu ở</h4><p><code>bug-reports/BUG-&lt;date&gt;-&lt;slug&gt;.md</code>, rồi truyền đường dẫn cho <code>/iconix-bug</code>.</p>
+<h4>Cấu trúc</h4><ul><li>Affected artifact (ít nhất một: UC-ID hoặc file nguồn)</li><li>Observed behaviour · Expected behaviour</li><li>Exception / stack trace (frame ứng dụng trên cùng là mỏ neo đối chiếu method trên SD)</li><li>Reproduction · Triage hint (tuỳ chọn)</li><li>Traceability (điền khi triage)</li><li><b>Closure</b> (Reviewer điền khi xác minh: ngày, CI report, SD mới, PR, kết quả tái hiện)</li></ul>`},
+ cir:{n:'change-impact-template.md',f:'templates/change-impact-template.md',g:'Bug & thay đổi',d:`
+<h4>Mục đích</h4><p>Báo cáo blast radius khi REQ/UC thay đổi; là "hợp đồng phạm vi" mà PO, Analyst, Developer, Tester dùng ở change mode.</p>
+<h4>Lưu ở</h4><p><code>change-impact/CI-&lt;date&gt;.md</code> (do <code>/iconix-impact</code> tạo)</p>
+<h4>Cấu trúc</h4><ul><li>Trigger: artifact thay đổi, tóm tắt, người yêu cầu</li><li>Blast radius (cây REQ → UC → RB → SD → CLS → TC, cộng UC dùng chung class)</li><li>Affected artifacts (danh sách phẳng theo bán kính, hành động cần làm)</li><li>Artifacts NOT affected</li><li>Recommended dispatch order</li></ul>`},
+ upg:{n:'upgrade-report-template.md',f:'templates/upgrade-report-template.md',g:'Metrics & bảo trì',d:`
+<h4>Mục đích</h4><p>Ghi lại một lần nâng cấp phiên bản kit: cái gì tự áp dụng, cái gì cần người xem. Là bằng chứng audit về sự tiến hoá phương pháp.</p>
+<h4>Lưu ở</h4><p><code>upgrades/upgrade-&lt;from&gt;-to-&lt;to&gt;-&lt;date&gt;.md</code></p>
+<h4>Cấu trúc</h4><ul><li>Summary</li><li>Auto-applied: A thư mục, B config, C template tham chiếu, E CI/git</li><li>Detected for review (Layer D): UC, source, bug report, milestone report</li><li>Suggested config flips · Recommended manual actions · Rollback notes</li></ul>
+<p>Không gắn với trạng thái nào trên sơ đồ; dùng với <code>/iconix-upgrade</code>.</p>`},
+};
+// Template dùng ở từng trạng thái / chuyển tiếp trên sơ đồ
+const TMAP = {
+ Idle:['cfg'], BranchCreate:['brc','cmc'],
+ Requirements:['itr','ibrd','iem','ifr','req','dmi','uc','ucd','brl'],
+ DraftREQs:['itr','ibrd','iem','ifr','req'], DraftDomainModel:['dmi'], DraftUCs:['uc','ucd'], M1Checklist:['uc','brl'],
+ M1Gate:['ms','ids','tmx','prt'],
+ MigrationFlow:['ho','brl','sa','pm','gs'],
+ PrelimDesign:['dmi','sa','cmap','nfra','nfrc','pm','isf','adr'],
+ Analyst:['dmi'], Architect:['sa','cmap','nfra','nfrc','pm','isf','adr'],
+ M2Gate:['ms','ctr','tmx','prt'], ConcurrentResolve:['ctr','adr'],
+ CDRPhase:['sd','clm','cdr','tc','feat','ecr','tmt','tpl'],
+ Developer:['sd','clm','cdr'], Tester:['tc','feat','ecr','tmt','tpl'],
+ M3Gate:['ms','tpl','tmx','prt'],
+ Implementation:['p9','prt','vts','cmc'],
+ P91:['p9','cmc'], P92:['p9'], P93:['tmt','cmc'], P94:['prt','vts','p9'], Escalate:['p9'],
+ Done:['met','msch'], BugTriage:['bug'], REQChange:['cir'],
+ e13:['ho'], e40:['bug'], e42:['cir'], e43:['cir'],
+};
+// Analyst sở hữu robustness-template (thêm ở đây để giữ thứ tự hiển thị)
+TPL.rbt={n:'robustness-template.puml',f:'templates/robustness-template.puml',g:'Phân tích',d:`
+<h4>Mục đích</h4><p>Robustness diagram cho một UC; mỗi controller đánh số ứng với một câu/bước của UC và sẽ thành message trên SD và test case.</p>
+<h4>Lưu ở</h4><p><code>robustness/&lt;PREFIX&gt;-RB-XXX-&lt;slug&gt;.puml</code></p>
+<h4>Cấu trúc</h4><ul><li>Khối comment đầu file: <b>chép nguyên văn UC</b> (basic + alternate, đánh số khớp UC)</li><li>Bảng luật kết nối: cho phép Actor↔Boundary, Boundary↔Controller, Controller↔Controller, Controller↔Entity; cấm Actor→Controller/Entity, Boundary→Boundary, Boundary→Entity, Entity→Entity</li><li>Khai báo actor, boundary, entity, control; alternate tô màu khác</li></ul>
+<h4>Ghi chú trong template</h4><ul><li>Thành phần UI con (nút, trường, dropdown) không phải boundary.</li><li>UC được gọi dùng node <code>usecase</code>, không dùng <code>control</code>.</li><li>Tách controller Display và Load khi cả hai xảy ra.</li></ul>`};
+['Analyst','PrelimDesign'].forEach(k=>TMAP[k].unshift('rbt'));
+
+const SCEN = [
+ {n:'Luồng chính (dự án mới)',ids:['S0','e01','Idle','e02','BranchCreate','e04','Requirements','e05','DraftREQs','e06','DraftDomainModel','e07','DraftUCs','e08','M1Checklist','e09','e10','M1Gate','e12','PrelimDesign','e14','Analyst','e15','Architect','e16','e17','M2Gate','e21','CDRPhase','e22','Developer','e23','Tester','e24','e25','M3Gate','e27','Implementation','e28','P91','e29','P92','e30','P94','e36','e38','Done','e39','SEND']},
+ {n:'Cổng thất bại',ids:['Requirements','e10','M1Gate','e11','Requirements','e10','M1Gate','e12','PrelimDesign','e17','M2Gate','e18','PrelimDesign','e17','M2Gate','e21','CDRPhase','e25','M3Gate','e26','CDRPhase','e25','M3Gate','e27','Implementation']},
+ {n:'Concurrent touch',ids:['PrelimDesign','e17','M2Gate','e19','ConcurrentResolve','e20','M2Gate','e21','CDRPhase']},
+ {n:'Vòng drift & escalate',ids:['P91','e29','P92','e31','P93','e32','P92','e31','P93','e33','Escalate','e34','PrelimDesign','e35','Requirements']},
+ {n:'Bug Type 1',ids:['Done','e40','BugTriage','e41','P93','e32','P92','e30','P94','e36','e38','Done']},
+ {n:'Bug Type 2',ids:['Done','e40','BugTriage','e42','REQChange','e43','Requirements','e10','M1Gate','e12','PrelimDesign','e17','M2Gate','e21','CDRPhase','e25','M3Gate','e27','Implementation']},
+ {n:'Migration',ids:['S0','e01','Idle','e03','MigrationFlow','e13','M1Gate','e12','PrelimDesign','e17','M2Gate','e21','CDRPhase']},
+];
+const KIND = {plain:['Trạng thái','--plain','--plain-b'],agent:['«agent»','--agent','--agent-b'],gate:['«gate»','--gate','--gate-b'],change:['«change»','--change','--change-b'],bug:['«bug»','--bug','--bug-b'],mig:['«migration»','--mig','--mig-b']};
+
+/* ================= VẼ SVG ================= */
+const NS='http://www.w3.org/2000/svg', svg=document.getElementById('sm');
+const VW=1300, VH=1735;
+svg.setAttribute('viewBox',`0 0 ${VW} ${VH}`);
+const mk=(t,a={},p=svg)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);p.appendChild(e);return e;};
+const defs=mk('defs');
+const mkr=mk('marker',{id:'ar',viewBox:'0 0 10 10',refX:'9',refY:'5',markerWidth:'8',markerHeight:'8',orient:'auto-start-reverse'},defs); mk('path',{d:'M0 0 L10 5 L0 10 z',class:'pt'},mkr);
+const mkr2=mk('marker',{id:'ar2',viewBox:'0 0 10 10',refX:'9',refY:'5',markerWidth:'8',markerHeight:'8',orient:'auto-start-reverse'},defs); mk('path',{d:'M0 0 L10 5 L0 10 z',style:'fill:var(--accent)'},mkr2);
+const EL={}; // id -> group element
+const lyrComp=mk('g'), lyrEdge=mk('g'), lyrNode=mk('g');
+function texts(g,lines,cx,cy,cls,lh=15){ const y0=cy-(lines.length-1)*lh/2+4; lines.forEach((l,i)=>{const t=mk('text',{x:cx,y:y0+i*lh,'text-anchor':'middle',class:i===0?(cls||'t1'):''},g); t.textContent=l;}); }
+function focusable(g,id,label){ g.setAttribute('tabindex','0'); g.setAttribute('role','button'); g.setAttribute('aria-label',label); g.dataset.id=id;
+  g.addEventListener('click',e=>{e.stopPropagation(); show(id);}); g.addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' '){e.preventDefault(); show(id);} });
+  g.addEventListener('mouseenter',()=>rel(id,true)); g.addEventListener('mouseleave',()=>rel(id,false)); }
+for(const id in ST){ const s=ST[id];
+  if(s.comp){ const g=mk('g',{class:'cp'},lyrComp); const [, f, b]=KIND[s.t];
+    mk('rect',{x:s.x,y:s.y,width:s.w,height:s.h,rx:14,class:'frame',style:`stroke:var(${b})`},g);
+    const hb=mk('rect',{x:s.x,y:s.y,width:s.w,height:30,rx:14,style:`fill:var(${f});stroke:var(${b});stroke-width:1.6`},g);
+    mk('line',{x1:s.x,y1:s.y+30,x2:s.x+s.w,y2:s.y+30,style:`stroke:var(${b});stroke-width:1.2`},g);
+    const t=mk('text',{x:s.x+14,y:s.y+20,class:'ctitle'},g); t.textContent=s.lines[0];
+    if(s.t!=='plain'){ const tg=mk('text',{x:s.x+s.w-12,y:s.y+20,'text-anchor':'end',class:'ctag'},g); tg.textContent='«'+(s.t==='mig'?'migration':s.t)+'»'; }
+    const hit=mk('rect',{x:s.x,y:s.y,width:s.w,height:30,rx:14,fill:'transparent',class:'cp-hit'},g);
+    mk('rect',{x:s.x,y:s.y,width:s.w,height:s.h,rx:14,class:'cp-hl'},g);
+    focusable(hit,id,s.title); EL[id]=g; continue; }
+  if(s.k){ const g=mk('g',{class:'st pt-g'},lyrNode);
+    if(s.k==='start') mk('circle',{cx:s.cx,cy:s.cy,r:s.parent?7:9,class:'pt',style:'stroke:transparent;stroke-width:2'},g);
+    else { mk('circle',{cx:s.cx,cy:s.cy,r:s.parent?8:10,class:'pt-end'},g); mk('circle',{cx:s.cx,cy:s.cy,r:s.parent?4.5:6,class:'pt'},g); }
+    mk('circle',{cx:s.cx,cy:s.cy,r:14,fill:'transparent'},g);
+    focusable(g,id,s.title); EL[id]=g; continue; }
+  const g=mk('g',{class:'st'},lyrNode); const [, f, b]=KIND[s.t];
+  mk('rect',{x:s.x,y:s.y,width:s.w,height:s.h,rx:9,class:'box',style:`fill:var(${f});stroke:var(${b})`},g);
+  texts(g,s.lines,s.x+s.w/2,s.y+s.h/2,'t1',14.5);
+  focusable(g,id,s.title); EL[id]=g; }
+for(const id in NT){ const n=NT[id]; const g=mk('g',{class:'nt'},lyrNode); const {x,y,w,h}=n;
+  mk('path',{d:`M${x} ${y} H${x+w-10} L${x+w} ${y+10} V${y+h} H${x} Z`},g);
+  n.lines.forEach((l,i)=>{ const t=mk('text',{x:x+8,y:y+15+i*13},g); t.textContent=l; });
+  focusable(g,id,n.title); EL[id]=g; }
+const EDGE={};
+ED.forEach(r=>{ const [id,from,to,d,short,lx,ly,anc,orig,html,back]=r; EDGE[id]={id,from,to,d,short,orig,html,back};
+  const g=mk('g',{class:'eg'+(back?' back':'')},lyrEdge);
+  mk('path',{d,class:'hit'},g); const v=mk('path',{d,class:'vis','marker-end':'url(#ar)'},g);
+  if(short){ const t=mk('text',{x:lx,y:ly,'text-anchor':anc},g); t.textContent=short; }
+  focusable(g,id,'Chuyển tiếp: '+short); EL[id]=g; });
+
+// Huy hiệu template trên sơ đồ
+const lyrBadge=mk('g');
+for(const id in TMAP){ const s=ST[id]; if(!s||s.k) continue; const n=TMAP[id].length; let bx,by;
+  if(s.comp){ const t=EL[id].querySelector('.ctitle'); bx=s.x+14+(t?t.getComputedTextLength():90)+12; by=s.y+7; }
+  else { bx=s.x+s.w-24; by=s.y-9; }
+  const g=mk('g',{class:'tb',tabindex:'0',role:'button','aria-label':n+' template dùng ở '+s.title},lyrBadge);
+  mk('rect',{x:bx,y:by,width:32,height:17,rx:4},g);
+  mk('path',{d:`M${bx+6} ${by+4} h6 l2.5 2.5 v6.5 h-8.5 z`,style:'fill:none;stroke:var(--ink-2)'},g);
+  const t=mk('text',{x:bx+18,y:by+12.5},g); t.textContent=n;
+  const go=e=>{ e.stopPropagation(); show(id); const h=document.getElementById('tplsec'); if(h) h.scrollIntoView({block:'start'}); };
+  g.addEventListener('click',go); g.addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); go(e);} }); }
+
+/* ================= TƯƠNG TÁC ================= */
+const titleOf=id=> ST[id]?ST[id].title : NT[id]?NT[id].title : EDGE[id]? (titleOf(EDGE[id].from)+' → '+titleOf(EDGE[id].to)) : id;
+function rel(id,on){ ED.forEach(r=>{ if(r[1]===id||r[2]===id){ EL[r[0]].classList.toggle('rel',on); EL[r[0]].querySelector('path.vis').setAttribute('marker-end',on||EL[r[0]].classList.contains('sel')?'url(#ar2)':'url(#ar)'); } }); }
+let selId=null, scen=null, step=-1;
+let hist=[], cur={t:'intro'}, keepHist=false;
+function clearTplu(){ Object.values(EL).forEach(e=>e.classList.remove('tplu')); }
+function viewTitle(v){ return v.t==='tpl'?TPL[v.id].n : v.t==='idx'?'Danh mục template' : v.t==='intro'?'Hướng dẫn' : titleOf(v.id); }
+function backHtml(){ if(!hist.length) return ''; return `<button class="back" type="button" data-back="1">← Quay lại: ${esc(viewTitle(hist[hist.length-1]))}</button>`; }
+function render(v){ keepHist=true; if(v.t==='el') show(v.id,true); else if(v.t==='tpl') showTpl(v.id); else if(v.t==='idx') showIdx(); else intro(); keepHist=false; }
+function tplSection(ids){ return `<h4 id="tplsec">Template sử dụng (${ids.length})</h4><div class="tpls">${ids.map(t=>`<button class="lk tpl" type="button" data-tpl="${t}"><span class="fn">${esc(TPL[t].n)}</span><span class="g">${esc(TPL[t].g)}</span></button>`).join('')}</div>`; }
+function showTpl(tid){
+  if(!keepHist) hist=[]; cur={t:'tpl',id:tid}; clearTplu();
+  const t=TPL[tid]; const users=Object.keys(TMAP).filter(k=>TMAP[k].includes(tid));
+  users.forEach(u=>{ if(EL[u]) EL[u].classList.add('tplu'); });
+  $('pk').innerHTML='Template · '+esc(t.g); $('pt').textContent=t.n; $('po').textContent=t.f; $('po').hidden=false;
+  const useHtml=users.length?`<div class="links">${users.map(u=>linkBtn(u)).join('')}</div>`:'<p>Không gắn với trạng thái nào trên sơ đồ.</p>';
+  $('pb').innerHTML=backHtml()+t.d+`<h4>Dùng ở trên sơ đồ</h4>${useHtml}<p class="src">File trong kit: <code>${esc(t.f)}</code>. Sau khi cài, bản tham chiếu nằm trong <code>docs/iconix/templates/</code>.</p>`;
+  $('pb').scrollTop=0; $('panel').classList.add('open'); }
+function showIdx(){
+  if(!keepHist) hist=[]; cur={t:'idx'}; clearTplu();
+  const groups={}; Object.keys(TPL).forEach(k=>{ (groups[TPL[k].g]=groups[TPL[k].g]||[]).push(k); });
+  $('pk').textContent='Danh mục'; $('pt').textContent='Danh mục template ('+Object.keys(TPL).length+')'; $('po').hidden=true;
+  $('pb').innerHTML=backHtml()+`<p>Template của kit, nhóm theo giai đoạn. Nhấn một template để xem mục đích, cấu trúc và các bước dùng nó; các bước đó được viền nét đứt trên sơ đồ.</p>`+
+    Object.keys(groups).map(g=>`<div class="tg-h">${esc(g)}</div><div class="tpls">${groups[g].map(t=>`<button class="lk tpl" type="button" data-tpl="${t}"><span class="fn">${esc(TPL[t].n)}</span><span class="g">${Object.keys(TMAP).filter(k=>TMAP[k].includes(t)).length} bước</span></button>`).join('')}</div>`).join('');
+  $('pb').scrollTop=0; $('panel').classList.add('open'); }
+const $=i=>document.getElementById(i);
+function esc(s){return String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));}
+function linkBtn(id,label){ return `<button class="lk" type="button" data-go="${id}">${esc(label||titleOf(id))}</button>`; }
+function show(id,fromScen){
+  if(selId&&EL[selId]){ EL[selId].classList.remove('sel'); const p=EL[selId].querySelector('path.vis'); if(p) p.setAttribute('marker-end','url(#ar)'); }
+  if(!keepHist) hist=[]; cur={t:'el',id}; clearTplu();
+  selId=id; const el=EL[id]; if(el){ el.classList.add('sel'); const p=el.querySelector('path.vis'); if(p) p.setAttribute('marker-end','url(#ar2)'); }
+  let kind='', sw='', orig='', body='';
+  if(ST[id]){ const s=ST[id];
+    if(s.k){ kind=s.k==='start'?'Pseudo-state khởi đầu':'Pseudo-state kết thúc'; }
+    else { const k=KIND[s.t]; kind=(s.comp?'Trạng thái hợp · ':'Trạng thái · ')+k[0]; sw=`<i style="background:var(${k[1]});border-color:var(${k[2]})"></i>`; orig=s.lines.join('\n'); }
+    body=s.html;
+    if(TMAP[id]) body+=tplSection(TMAP[id]);
+    if(s.parent) body+=`<h4>Thuộc</h4><div class="links">${linkBtn(s.parent)}</div>`;
+    const kids=Object.keys(ST).filter(k=>ST[k].parent===id); if(kids.length) body+=`<h4>Trạng thái con</h4><div class="links">${kids.map(k=>linkBtn(k)).join('')}</div>`;
+    const inc=ED.filter(r=>r[2]===id), out=ED.filter(r=>r[1]===id);
+    if(inc.length) body+=`<h4>Vào từ</h4><div class="links">${inc.map(r=>linkBtn(r[0],'← '+titleOf(r[1])+(r[4]?' · '+r[4]:''))).join('')}</div>`;
+    if(out.length) body+=`<h4>Đi tới</h4><div class="links">${out.map(r=>linkBtn(r[0],'→ '+titleOf(r[2])+(r[4]?' · '+r[4]:''))).join('')}</div>`;
+    if(s.src) body+=`<p class="src">Nguồn: <code>${esc(s.src)}</code></p>`;
+  } else if(NT[id]){ kind='Ghi chú (note)'; body=NT[id].html; }
+  else if(EDGE[id]){ const e=EDGE[id]; kind=e.back?'Chuyển tiếp quay lại':'Chuyển tiếp'; orig=e.orig||'(không có nhãn)';
+    body=`<div class="links">${linkBtn(e.from,'Từ: '+titleOf(e.from))}${linkBtn(e.to,'Đến: '+titleOf(e.to))}</div><h4>Ý nghĩa</h4>`+e.html+(TMAP[id]?tplSection(TMAP[id]):''); }
+  $('pk').innerHTML=sw+esc(kind); $('pt').textContent=titleOf(id); $('po').textContent=orig; $('po').hidden=!orig;
+  if(scen) body=scenHtml()+body;
+  body=backHtml()+body;
+  $('pb').innerHTML=body; $('pb').scrollTop=0;
+  $('panel').classList.add('open');
+  if(el && !fromScen) {}
+  if(fromScen && el) reveal(el);
+}
+function reveal(el){ const b=$('board'), r=el.getBoundingClientRect(), br=b.getBoundingClientRect();
+  if(r.top<br.top+40||r.bottom>br.bottom-10||r.left<br.left||r.right>br.right) b.scrollBy({top:(r.top+r.height/2)-(br.top+br.height/2),left:(r.left+r.width/2)-(br.left+br.width/2),behavior:'smooth'}); }
+$('pb').addEventListener('click',e=>{
+  const bk=e.target.closest('[data-back]'); if(bk){ const v=hist.pop(); if(v) render(v); return; }
+  const tp=e.target.closest('[data-tpl]'); if(tp){ hist.push(cur); keepHist=true; showTpl(tp.dataset.tpl); keepHist=false; return; }
+  const ix=e.target.closest('[data-idx]'); if(ix){ hist.push(cur); keepHist=true; showIdx(); keepHist=false; return; }
+  const g=e.target.closest('[data-go]'); if(g){ hist.push(cur); keepHist=true; show(g.dataset.go,true); keepHist=false; return; } const st=e.target.closest('[data-step]'); if(st){ step=+st.dataset.step; show(scen.ids[step],true); updNav(); } });
+$('pclose').addEventListener('click',()=>$('panel').classList.remove('open'));
+$('tplIdx').addEventListener('click',()=>{ hist.push(cur); keepHist=true; showIdx(); keepHist=false; });
+
+// Kịch bản
+function scenHtml(){ return `<h4 style="margin-top:0">Kịch bản: ${esc(scen.n)}</h4><ol class="steps">${scen.ids.map((id,i)=>`<li><button type="button" data-step="${i}" class="${EDGE[id]?'edge':''}${i===step?' cur':''}"><span class="n">${i+1}</span><span>${EDGE[id]?'↳ '+esc(EDGE[id].short||'chuyển tiếp'):esc(titleOf(id))}</span></button></li>`).join('')}</ol><hr style="border:0;border-top:1px solid var(--line);margin:4px 0 10px">`; }
+const scBar=$('scen');
+SCEN.forEach((s,i)=>{ const b=document.createElement('button'); b.type='button'; b.className='chip'; b.textContent=s.n; b.setAttribute('aria-pressed','false');
+  b.addEventListener('click',()=>setScen(scen===s?null:s)); s.btn=b; scBar.appendChild(b); });
+function setScen(s){
+  SCEN.forEach(x=>x.btn.setAttribute('aria-pressed',x===s?'true':'false'));
+  Object.values(EL).forEach(e=>e.classList.remove('on'));
+  scen=s; svg.classList.toggle('scen-on',!!s); $('pnav').hidden=!s;
+  if(!s){ intro(); return; }
+  s.ids.forEach(id=>{ if(EL[id]) EL[id].classList.add('on'); if(ST[id]&&ST[id].parent&&EL[ST[id].parent]) EL[ST[id].parent].classList.add('on'); });
+  step=0; show(s.ids[0],true); updNav();
+}
+function updNav(){ $('sprev').disabled=step<=0; $('snext').disabled=!scen||step>=scen.ids.length-1; }
+$('sprev').addEventListener('click',()=>{ if(step>0){ step--; show(scen.ids[step],true); updNav(); } });
+$('snext').addEventListener('click',()=>{ if(scen&&step<scen.ids.length-1){ step++; show(scen.ids[step],true); updNav(); } });
+
+function intro(){
+  if(!keepHist) hist=[]; cur={t:'intro'}; clearTplu();
+  if(selId&&EL[selId]) EL[selId].classList.remove('sel'); selId=null;
+  $('pk').textContent='Hướng dẫn'; $('pt').textContent='State machine của ICONIX kit'; $('po').hidden=true;
+  $('pb').innerHTML=`<p>Sơ đồ này dựng lại <code>iconix-state-machine.puml</code>: toàn bộ vòng đời một tính năng trong kit, từ đầu vào thô tới merge, cùng ba luồng phụ: <b>Migration</b> (code legacy), <b>Bug</b> và <b>REQ Change</b>.</p>
+<ul><li>Nhấn một <b>trạng thái</b> để xem agent phụ trách, việc làm, artifact và các chuyển tiếp vào/ra.</li><li>Nhấn một <b>mũi tên hoặc nhãn</b> để xem điều kiện kích hoạt và chuyện gì xảy ra. Nhãn gốc trong puml hiện ở đầu khung.</li><li>Nhấn tiêu đề của khung lớn (Product Owner, Preliminary Design, CDR Phase, Implementation Loop) để xem trạng thái hợp.</li><li>Chọn một <b>kịch bản</b> phía trên để làm nổi đường đi và bước qua từng chặng.</li><li>Rê chuột lên trạng thái để làm sáng các chuyển tiếp liên quan.</li><li>Huy hiệu <b>template</b> ở góc mỗi bước cho biết số template bước đó dùng. Trong khung chi tiết, nhấn tên template để xem mục đích và cấu trúc; nút <b>← Quay lại</b> đưa về màn hình trước.</li></ul>
+<h4>Ba cổng duyệt</h4><p>M1 (Requirements Review), M2 (PDR), M3 (CDR) đều do Traceability kiểm; mỗi cổng <b>dừng chờ người dùng phê duyệt</b>, kit không tự duyệt và không tự merge.</p>
+<h4>Chuỗi truy vết</h4><pre>REQ → UC → RB → SD → CLS → TC</pre>
+<div class="links">${linkBtn('Idle','Bắt đầu từ Idle')}${linkBtn('M1Gate')}${linkBtn('Implementation')}${linkBtn('BugTriage')}<button class="lk" type="button" data-idx="1">Danh mục template</button></div>`;
+}
+svg.addEventListener('click',()=>{});
+
+// Zoom
+let zoom=1; const board=$('board');
+function setZoom(z){ zoom=Math.max(.35,Math.min(2,z)); svg.style.width=(VW*zoom)+'px'; svg.style.height=(VH*zoom)+'px'; $('zl').textContent=Math.round(zoom*100)+'%'; }
+function fit(){ setZoom((board.clientWidth-24)/VW); }
+$('zi').addEventListener('click',()=>setZoom(+(zoom+.1).toFixed(2)));
+$('zo').addEventListener('click',()=>setZoom(+(zoom-.1).toFixed(2)));
+$('zf').addEventListener('click',fit);
+function hh(){ document.documentElement.style.setProperty('--hh',$('hdr').offsetHeight+'px'); }
+window.addEventListener('resize',hh); hh();
+fit(); if(zoom<.55 && window.innerWidth<=860) setZoom(.6);
+intro();
+</script>
+</body>
+</html>
