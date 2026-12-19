@@ -40,7 +40,7 @@ If `python3` is unavailable or the script exits non-zero, fall back to the manua
 <gate id="tbd-backfill" mandatory="true">
 On every invocation, before the validation checks, grep `use-cases/` and `use-case-packages/` for `<PREFIX>-UC-TBD-<slug>` (the Product Owner's placeholder for a cited UC that has no ID yet). For each distinct slug:
 1. If `ids.registry.md` already has a row for that slug, reuse its ID. Otherwise allocate one with `ids.py next --type UC` and append the row `<ID>|<slug>|(not drafted)|RESERVED <date> — <title>`.
-2. Replace every occurrence of the placeholder with the ID, in every file that cites it.
+2. Replace every occurrence of the placeholder with the ID, in every file that cites it. In the same lines, drop wording that says the ID is still to be assigned (keep `(downstream — not yet drafted)`). Registry notes name the UC by title, not by placeholder.
 A bare `<PREFIX>-UC-TBD` with no slug cannot be resolved: report it under check 18 and ask the Product Owner to add the slug.
 </gate>
 

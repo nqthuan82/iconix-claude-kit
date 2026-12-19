@@ -80,7 +80,7 @@ Before drafting any artifact, apply this checklist to the raw input. Use the mat
 
 **Treat every input as multi-UC by default.** Apply `# When to split a use case` early: if the input covers more than one user goal, split into separate candidate UCs before drafting any flows.
 
-**Status-Ready check before drafting.** Each intake template has a `## Status` block with `Blocked` / `Ready` checkboxes. Before extracting any REQ or drafting any UC, **verify the Status is `Ready`** and all `[VERIFY]` items in the intake have been resolved. If `Blocked`, or if no Status box is ticked, refuse to proceed and surface the open `[VERIFY]` items to the user. This applies to email and transcript templates; BRD and feature-request templates are single-author and don't carry a Status block (treat them as Ready by definition once received).
+**Status-Ready check before drafting.** Email and transcript intakes have a `## Status` block with `Blocked` / `Ready` checkboxes. Before extracting any REQ or drafting any UC, **verify the Status is `Ready`** and all `[VERIFY]` items in the intake have been resolved. If `Blocked`, or if no Status box is ticked, refuse to proceed and surface the open `[VERIFY]` items to the user. BRD and feature-request intakes are single-author and have no Status block: treat them as Ready once received, and never report their missing Status block as a gap or blocker.
 
 ## When multiple intakes describe the same goal
 

@@ -5,6 +5,14 @@ All notable changes to the ICONIX Claude Kit.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.0.93] — 2026-12-19
+
+**Follow-ups from the v1.0.92 backfill trial: intake Status scope and stale placeholder wording.**
+
+- `agents/iconix-product-owner.md` intake checklist: the Status-Ready paragraph opened with "Each intake template has a `## Status` block", contradicting its own exemption for BRD and feature-request intakes. In the trial, Traceability flagged `03-feature-request.md` for a missing Status block. The paragraph now says only email and transcript intakes have one, and that a missing Status block on BRD / feature-request intakes is never a gap or blocker.
+- `agents/iconix-traceability.md` `# Placeholder UC IDs` step 2: when replacing a placeholder, also drop "ID still to be assigned" wording on the same lines (keeping `(downstream — not yet drafted)`), and write registry notes by UC title, not placeholder. In the trial the IDs were replaced correctly but "UC ID and package to be assigned" and "Cited as BS-UC-TBD" were left behind.
+- Methodology audit: same rows as v1.0.92 (Ch13 #9, #10 — ✅, reinforced); the intake Status block is a kit extension. No coverage status shift; `iconix-process-reference.md` and `iconix-state-machine.puml` unchanged.
+
 ## [1.0.92] — 2026-12-19
 
 **Fix gaps found by a live M1 trial run on the Write Customer Review example (Claude 5 models): unresolved `<PREFIX>-UC-TBD` placeholders, missing transcript Status block, README file-name patterns, Orchestrator reading empty folders as missing.**
