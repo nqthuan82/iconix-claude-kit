@@ -10,7 +10,7 @@ Design constraints (see BACKLOG.md "SDK Hybrid — Option B"):
   exactly as the bash installer and `validate-traceability.sh` already do.
 - **Honors `ICONIX_CONFIG_PATH`** so the scripts work from a service repo whose
   artifacts live in a separate meta-project checkout (multi-repo CI).
-- Python 3.9+.
+- Python 3.10+.
 """
 
 import glob

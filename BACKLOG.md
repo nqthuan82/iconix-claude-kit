@@ -631,7 +631,7 @@ Migration-first slice — 8 scripts, 97 pytest cases, Linux + Windows CI green:
 | `migration_promoted.py` | ✅ Shipped -- already-promoted entry-point check (semantic Phase 5) |
 | `promote.py` | ✅ Shipped -- DRAFT scan, [VERIFY] gate, ID assign, rename, xref rewrite, registry append |
 
-Installer: `iconix-init` / `iconix-init.ps1` copy `.claude/scripts/` to target projects. Python 3.9+ documented as optional prerequisite (fallback to in-prompt logic if absent).
+Installer: `iconix-init` / `iconix-init.ps1` copy `.claude/scripts/` to target projects. Python 3.10+ documented as optional prerequisite (fallback to in-prompt logic if absent; minimum raised from 3.9 in v1.0.90).
 
 Known token savings (honest, post-audit): migration-side ~2,290 tokens/run + ~1,400/promote. Primary value is **determinism and correctness**, not token relief.
 
@@ -718,7 +718,7 @@ file glob matching, entry-point name normalisation). Moving them to Python:
 ### Open questions (resolved)
 
 - **Installer:** ✅ `iconix-init` and `iconix-init.ps1` copy `.claude/scripts/` to all target projects (project + global scope).
-- **Python version requirement:** ✅ Python 3.9+ documented in README as optional prerequisite; installer warns if absent; agents fall back to in-prompt logic.
+- **Python version requirement:** ✅ Python 3.10+ documented in README as optional prerequisite (raised from 3.9 in v1.0.90); installer warns if absent; agents fall back to in-prompt logic.
 - **CI integration for `validate.py`:** deferred -- out of scope until the script is written.
 
 ### Rejected alternatives

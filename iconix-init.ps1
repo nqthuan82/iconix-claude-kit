@@ -219,7 +219,7 @@ try {
         }
     }
 
-    # Python preflight -- scripts need Python 3.9+ on PATH. WARN only; agents fall back
+    # Python preflight -- scripts need Python 3.10+ on PATH. WARN only; agents fall back
     # to in-prompt logic when absent. Get-Command only, no exec (avoids PS 5.1 side effects).
     $py = Get-Command python -ErrorAction SilentlyContinue
     if (-not $py) { $py = Get-Command python3 -ErrorAction SilentlyContinue }
@@ -227,7 +227,7 @@ try {
         Write-Host "  python found: $($py.Source)"
     } else {
         Write-Host "  [warn] Python not found on PATH -- .claude/scripts/ helpers will fall back"
-        Write-Host "         to in-prompt logic. Install Python 3.9+ to enable them."
+        Write-Host "         to in-prompt logic. Install Python 3.10+ to enable them."
     }
 
     Write-Host ""

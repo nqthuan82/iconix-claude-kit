@@ -126,7 +126,7 @@ When both scopes define the same agent, project scope wins (Claude Code behavior
 
 - [Claude Code](https://docs.claude.com/en/docs/claude-code/overview) installed and authenticated
 - `bash`, `git`, `sed` (standard on macOS/Linux; use WSL on Windows)
-- **Python 3.9+** on PATH (invoked as `python3`) — recommended. Powers the
+- **Python 3.10+** on PATH (invoked as `python3`) — recommended. Powers the
   deterministic `.claude/scripts/` helpers (migration routing, checkpoint I/O, ID
   allocation, DRAFT promotion). They are **stdlib-only** (no `pip install`). If Python
   is absent the agents fall back to their in-prompt logic, so the kit still works — it

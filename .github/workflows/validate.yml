@@ -10,7 +10,7 @@ jobs:
   validate-agents:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Check agent file frontmatter
         run: |
@@ -224,7 +224,7 @@ jobs:
     # See CHANGELOG entries for v0.9.13 and v0.9.15.
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Install PlantUML
         run: |
@@ -292,7 +292,7 @@ jobs:
   smoke-test-installer:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Make installer executable
         run: chmod +x ./iconix-init
@@ -401,7 +401,7 @@ jobs:
     # not a valid proxy for this test.
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Install into a scratch project
         shell: powershell
@@ -498,8 +498,9 @@ jobs:
     # pytest suite for the .claude/scripts/ Python helpers (SDK Hybrid — Option B).
     # Runs on Linux AND Windows: the user's primary platform is Windows and agents
     # shell out to these scripts on both. The scripts are stdlib-only (no PyYAML);
-    # pytest is the sole dev dependency. Pinned to Python 3.9 — the documented
-    # minimum — so a 3.10+-only construct can't slip in unnoticed.
+    # pytest is the sole dev dependency. Pinned to Python 3.10 — the documented
+    # minimum — so a 3.11+-only construct can't slip in unnoticed. (Was 3.9 until
+    # v1.0.90; setup-python has no 3.9 build for the Ubuntu 26.04 ubuntu-latest image.)
     #
     # NOTE: validate.py-style gate enforcement is intentionally NOT wired into CI for
     # this slice (see BACKLOG.md "SDK Hybrid — Option B"); only the unit tests run here.
@@ -509,10 +510,10 @@ jobs:
         os: [ubuntu-latest, windows-latest]
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
-          python-version: '3.9'
+          python-version: '3.10'
       - name: Install pytest
         run: python -m pip install --quiet pytest
       - name: Run script tests

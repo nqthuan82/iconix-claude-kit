@@ -112,13 +112,13 @@ for f in "${WORKDIR}/scripts/"*.py; do
   fi
 done
 
-# Python preflight — the scripts need Python 3.9+ on PATH (invoked as `python3`).
+# Python preflight — the scripts need Python 3.10+ on PATH (invoked as `python3`).
 # WARN only: agents fall back to their in-prompt logic when python3 is absent.
 if command -v python3 >/dev/null 2>&1; then
   echo "  python3 detected: $(python3 --version 2>&1)"
 else
   echo "  ⚠ python3 not found on PATH — .claude/scripts/ helpers will fall back to"
-  echo "    in-prompt logic. Install Python 3.9+ to enable the deterministic scripts."
+  echo "    in-prompt logic. Install Python 3.10+ to enable the deterministic scripts."
 fi
 
 # Seed project-level config (only at project scope)

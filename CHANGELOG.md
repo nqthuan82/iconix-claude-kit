@@ -5,6 +5,16 @@ All notable changes to the ICONIX Claude Kit.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.0.90] — 2026-12-19
+
+**Raise the Python minimum for `.claude/scripts/` from 3.9 to 3.10; bump GitHub Actions to Node 24 versions. Fixes the `test-scripts (ubuntu-latest)` CI failure.**
+
+- CI failure (run 50474030341): `ubuntu-latest` is now Ubuntu 26.04, and `actions/setup-python` has no Python 3.9 build for it ("The version '3.9' with architecture 'x64' was not found for Ubuntu 26.04"). Python 3.9 is end-of-life; 3.10 is the oldest version still built for 26.04.
+- `.github/workflows/validate.yml`: `test-scripts` now pins `python-version: '3.10'`; `actions/checkout@v4` → `@v7` (5 places) and `actions/setup-python@v5` → `@v7`, which removes the Node.js 20 deprecation warnings.
+- "Python 3.9+" → "Python 3.10+" in `README.md` (Required tooling), `CLAUDE.md` (Validation & Testing), `iconix-init` and `iconix-init.ps1` (preflight warning text), `scripts/_common.py` (docstring) and `BACKLOG.md` (SDK Hybrid entry). The installers still only check that Python is on PATH and only warn; agents still fall back to in-prompt logic without Python.
+- Verified locally: `pytest scripts/tests/` passes on Python 3.14 (97 tests). Python 3.10 itself is exercised by CI only.
+- Methodology audit: tooling-only change. No ICONIX process rule, gate or phase step modified.
+
 ## [1.0.89] — 2026-12-19
 
 **CLAUDE.md: rewrite the Validation & Testing CI summary to match `validate.yml`.**

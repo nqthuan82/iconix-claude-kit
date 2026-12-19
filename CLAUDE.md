@@ -25,7 +25,7 @@ The workflow has five jobs:
 2. **`validate-plantuml`**: every `.puml` must pass `plantuml -checkonly` and contain at least one declaration or arrow.
 3. **`smoke-test-installer`** (Linux, bash): runs `iconix-init` in a scratch directory and asserts the expected files, folders and config sections exist.
 4. **`smoke-test-installer-windows`** (Windows PowerShell 5.1): the same for `iconix-init.ps1`. When you add a file the installer must copy, add an assertion to **both** smoke tests.
-5. **`test-scripts`**: `python -m pytest scripts/tests/ -q` on Python 3.9, Linux and Windows.
+5. **`test-scripts`**: `python -m pytest scripts/tests/ -q` on Python 3.10 (the documented minimum), Linux and Windows.
 
 To manually smoke-test the installer:
 ```bash
