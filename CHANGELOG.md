@@ -5,6 +5,16 @@ All notable changes to the ICONIX Claude Kit.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.0.86] — 2026-12-19
+
+**README.md: fix stale agent/command counts and Model assignments table (docs-only).**
+
+- Project layout: `commands/` count corrected from 13 to 14 (the tree already listed 14 files, including `iconix-promote.md`).
+- `What's inside` tree: added the missing `commands/iconix-promote.md` entry.
+- Philosophy: "ten agents, seven commands" corrected to "sixteen agents, fourteen commands".
+- Model assignments: table now matches the `model:` frontmatter of all 16 agents. `iconix-analyst` and `iconix-architect` moved from Opus to Sonnet (their frontmatter has been `claude-sonnet-4-6` since v1.0.82). The Opus row now shows `claude-opus-4-8` instead of `claude-opus-4-7`, and the previously unlisted `iconix-docs` and `iconix-upgrade` were added to the Sonnet row. The closing note now says "two Opus agents" instead of four.
+- Methodology audit: docs-only change. No ICONIX process rule, gate or phase step was modified; `iconix-process-reference.md` and `iconix-state-machine.puml` are unchanged.
+
 ## [1.0.85] — 2026-06-01
 
 **Trim `iconix-migration-semantic.md` from ~11,355 to ~9,717 tokens — extract Phase 5d/6 lookup tables + [VERIFY] tier tables to on-demand reference files.**

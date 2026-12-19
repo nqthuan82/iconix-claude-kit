@@ -41,6 +41,7 @@ iconix-kit/
 │   ├── iconix-upgrade.md      # migrate kit installation to current version (v0.9.9+)
 │   ├── iconix-docs.md
 │   ├── iconix-migrate.md
+│   ├── iconix-promote.md      # promote reviewed migration DRAFTs to permanent IDs
 │   └── iconix-graphify.md     # bootstrap Graphify integration (optional)
 └── templates/               # per-project templates
     ├── iconix.config.yaml
@@ -191,7 +192,7 @@ After `iconix-init` the project gains two layers: **kit machinery** (agents, com
 │   ├── iconix-migration-infra.md    ← pre-flight + dep recon (v1.0.47+)
 │   ├── iconix-migration-structural.md ← survey + class model + SDs + RBs (v1.0.47+)
 │   └── iconix-migration-semantic.md   ← UCs + BDD + rules + handoff (v1.0.47+)
-├── commands/                        ← 13 slash commands
+├── commands/                        ← 14 slash commands
 │   ├── iconix-next.md               /iconix-next
 │   ├── iconix-status.md             /iconix-status
 │   ├── iconix-impact.md             /iconix-impact
@@ -924,11 +925,11 @@ Each agent is pinned to the optimal Claude model via the `model:` field in its f
 
 | Model | Agents | Rationale |
 |---|---|---|
-| **Opus** (`claude-opus-4-7`) | `iconix-analyst`, `iconix-architect`, `iconix-migration-structural`, `iconix-migration-semantic` | Heavy reasoning: domain model, ADR design decisions, graph path analysis, UC drafting from code |
-| **Sonnet** (`claude-sonnet-4-6`) | `iconix-orchestrator`, `iconix-developer`, `iconix-tester`, `iconix-product-owner`, `iconix-reviewer`, `iconix-migration`, `iconix-migration-infra` | Structured rules + judgment; Sonnet is sufficient and substantially cheaper than Opus |
+| **Opus** (`claude-opus-4-8`) | `iconix-migration-structural`, `iconix-migration-semantic` | Heavy reasoning: graph path analysis, class/sequence recovery, UC and BDD drafting from code |
+| **Sonnet** (`claude-sonnet-4-6`) | `iconix-orchestrator`, `iconix-product-owner`, `iconix-analyst`, `iconix-architect`, `iconix-developer`, `iconix-tester`, `iconix-reviewer`, `iconix-docs`, `iconix-upgrade`, `iconix-migration`, `iconix-migration-infra` | Structured rules + judgment (incl. domain model, robustness, ADRs); Sonnet is sufficient and substantially cheaper than Opus |
 | **Haiku** (`claude-haiku-4-5-20251001`) | `iconix-traceability`, `iconix-git`, `iconix-metrics` | Pattern matching, ID validation, counting — no open-ended reasoning required |
 
-The four Opus agents are the kit's most expensive invocations. They cover design-quality-critical work where model capability has a direct impact on artifact correctness.
+The two Opus agents are the kit's most expensive invocations. They cover reverse-engineering work on legacy code, where model capability has a direct impact on the correctness of the recovered artifacts.
 
 ## Updating the kit
 
@@ -1048,5 +1049,5 @@ code directly.
 
 ## Philosophy
 
-Faithful to ICONIX's minimalism: ten agents, seven commands, one pipeline.
+Faithful to ICONIX's minimalism: sixteen agents, fourteen commands, one pipeline.
 No ceremony beyond what drives the work from use case to code.
