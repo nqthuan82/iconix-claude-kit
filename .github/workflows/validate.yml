@@ -159,6 +159,63 @@ jobs:
             echo "(advisory only — version tags don't fail the build)"
           fi
 
+      - name: README Model assignments sync
+        # README.md '## Model assignments' must match each agent's `model:` frontmatter.
+        # Drift went unnoticed from v1.0.82 (analyst/architect moved to Sonnet, Opus
+        # bumped to 4-8) until v1.0.86 fixed the table by hand. Rules: every agents/*.md
+        # has a model: field, appears exactly once in the table, under the row whose
+        # backticked model ID equals its frontmatter; the table names no missing agents.
+        run: |
+          set -e
+          fail=0
+          section=$(awk '/^## Model assignments/{f=1;next} /^## /{f=0} f' README.md)
+          if [ -z "$section" ]; then
+            echo "ERROR: README.md has no '## Model assignments' section"
+            exit 1
+          fi
+          declare -A readme_model readme_count
+          while IFS= read -r row; do
+            [ -z "$row" ] && continue
+            model=$(echo "$row" | cut -d'|' -f2 | grep -oE '`[^`]+`' | head -1 | tr -d '`')
+            for a in $(echo "$row" | cut -d'|' -f3 | grep -oE '`[^`]+`' | tr -d '`'); do
+              readme_model[$a]="$model"
+              readme_count[$a]=$(( ${readme_count[$a]:-0} + 1 ))
+            done
+          done <<< "$(echo "$section" | grep -E '^\| \*\*' || true)"
+
+          printf '%-35s %-28s %-28s %s\n' "Agent" "Frontmatter model" "README model" "Status"
+          printf '%-35s %-28s %-28s %s\n' "-----------------------------------" "----------------------------" "----------------------------" "------"
+          for f in agents/*.md; do
+            agent=$(basename "$f" .md)
+            fm=$(awk 'NR==1 && /^---$/ {f=1; next} f && /^---$/ {exit} f && /^model:/ {sub(/^model:[ \t]*/, ""); print; exit}' "$f" | tr -d "\"'\r")
+            rm_model="${readme_model[$agent]:-}"
+            count="${readme_count[$agent]:-0}"
+            status="ok"
+            if [ -z "$fm" ]; then
+              status="FAIL — no model: in frontmatter"; fail=1
+            elif [ "$count" -eq 0 ]; then
+              status="FAIL — missing from README table"; fail=1
+            elif [ "$count" -gt 1 ]; then
+              status="FAIL — listed $count times in README table"; fail=1
+            elif [ "$fm" != "$rm_model" ]; then
+              status="FAIL — model mismatch"; fail=1
+            fi
+            printf '%-35s %-28s %-28s %s\n' "$agent" "${fm:-(none)}" "${rm_model:-(none)}" "$status"
+          done
+          for a in "${!readme_model[@]}"; do
+            if [ ! -f "agents/$a.md" ]; then
+              echo "FAIL: README table lists '$a' but agents/$a.md does not exist"; fail=1
+            fi
+          done
+          if [ "$fail" -ne 0 ]; then
+            echo ""
+            echo "ERROR: README.md '## Model assignments' table is out of sync with agent frontmatter."
+            echo "Update the table (or the agent's model: field) so each agent appears once with its frontmatter model."
+            exit 1
+          fi
+          echo ""
+          echo "OK — README Model assignments table matches agent frontmatter."
+
   validate-plantuml:
     # Catches PlantUML rendering bugs that previously slipped past prompt review
     # and only surfaced when a human opened the file in a previewer:

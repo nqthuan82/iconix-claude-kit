@@ -20,6 +20,8 @@ The workflow does three things:
 2. **Uniqueness check** — no duplicate agent `name` values
 3. **Installer smoke test** — runs `iconix-init` against a scratch directory and asserts the expected files exist with the correct structure
 
+**Model assignments sync (v1.0.87+):** step `README Model assignments sync` fails if the `## Model assignments` table in `README.md` disagrees with any agent's `model:` frontmatter. When you change an agent's `model:`, update that table in the same change.
+
 To manually smoke-test the installer:
 ```bash
 bash iconix-init --source . --prefix TEST --language typescript /tmp/smoke-test-project

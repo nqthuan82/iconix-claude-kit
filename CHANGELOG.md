@@ -5,6 +5,16 @@ All notable changes to the ICONIX Claude Kit.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.0.87] — 2026-12-19
+
+**CI: add `README Model assignments sync` check so the README model table cannot drift from agent frontmatter again.**
+
+- `.github/workflows/validate.yml` (job `validate-agents`): new step parses the `## Model assignments` table in `README.md` and compares it with every `agents/*.md` `model:` field. Fails when an agent has no `model:`, is missing from the table, is listed more than once, sits in a row whose model ID differs from its frontmatter, or when the table names an agent file that does not exist. Prints a per-agent table like the token-budget step.
+- Motivation: the table was stale from v1.0.82 to v1.0.86 (analyst/architect had moved to Sonnet, Opus had moved to `claude-opus-4-8`) and no check caught it.
+- `CLAUDE.md` (Validation & Testing) and `README.md` (Model assignments) now mention the check.
+- Verified locally with Git Bash: passes on the current tree; fails as expected on a copy with a changed `model:`, an agent removed from the table and a non-existent agent added.
+- Methodology audit: tooling-only change (CI). No ICONIX process rule, gate or phase step modified; `iconix-process-reference.md` and `iconix-state-machine.puml` unchanged.
+
 ## [1.0.86] — 2026-12-19
 
 **README.md: fix stale agent/command counts and Model assignments table (docs-only).**

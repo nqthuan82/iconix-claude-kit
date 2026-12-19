@@ -921,7 +921,7 @@ The following agents emit artifact content inline as fenced code blocks when `Wr
 
 ## Model assignments (v1.0.53+)
 
-Each agent is pinned to the optimal Claude model via the `model:` field in its frontmatter. The kit produces correct-quality output regardless of which model is selected in the user's session.
+Each agent is pinned to the optimal Claude model via the `model:` field in its frontmatter. The kit produces correct-quality output regardless of which model is selected in the user's session. CI (`README Model assignments sync`) fails if this table drifts from the frontmatter.
 
 | Model | Agents | Rationale |
 |---|---|---|
