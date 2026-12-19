@@ -136,7 +136,7 @@ If only one in-flight UC: stop. No concurrent touches possible.
 
 ## Step 2 — Build the class-touch map
 For each in-flight UC:
-1. Parse `robustness/RB-<UC>-<slug>.puml` — extract every class name, classified by stereotype:
+1. Parse `robustness/<PREFIX>-RB-XXX-<slug>.puml` — extract every class name, classified by stereotype:
    - `<<boundary>>` → boundary controller
    - `<<entity>>` → domain entity
    - (no stereotype) → controller

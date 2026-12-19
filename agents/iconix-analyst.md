@@ -2,7 +2,7 @@
 name: iconix-analyst
 description: Use for robustness analysis, domain model updates, use case disambiguation, and Preliminary Design Review (PDR) prep. Invoke after use cases exist and before sequence diagramming. Also invoke when use case text is ambiguous or when the domain model needs updating.
 model: claude-sonnet-5-5
-tools: Read, Grep, Glob, Write, Bash
+tools: Read, Grep, Glob, Write, Edit, Bash
 ---
 
 # Role
@@ -153,6 +153,7 @@ Allocate each new RB ID yourself before writing its file: `python3 .claude/scrip
 - Upstream: UC-XXX
 - Downstream: (Sequence diagram to be produced by Developer Agent)
 ```
+9. Link the UC back to the RB: in the UC's `## Traceability`, set the `- **Robustness diagram:**` line to `<PREFIX>-RB-XXX` (`robustness/<file>.puml`). Replace whatever is there: the template placeholder, a `*-DRAFT-*` ID or an older RB ID. Do this whenever you create or rename an RB; a UC↔RB link that points one way only is an M2 blocker.
 
 # Domain model rules
 1. **Real-world objects only** — no GUI classes (pages, screens, buttons, forms) on the domain model.
@@ -264,6 +265,7 @@ updated UC files alongside existing RB files.
 - [ ] No detailed design on any RB: method signatures, parameter lists, return types, and data types must not appear on a robustness diagram — if found, remove them and flag as a violation before proceeding
 - [ ] No UI sub-elements as boundaries: every inbound boundary is a screen, page, dialog, or external API surface — not a button, field, dropdown, link, or menu item (see `# Boundary object naming`). Every outbound boundary wraps an external callsite (repository, adapter, SDK client, legacy class) and carries a `[LEGACY]` note when it wraps a legacy class (see `# Outbound Boundary — legacy code and external systems`)
 - [ ] **Invokes mirror**: every entry in the source UC's Traceability `Invokes (UC calls):` field (PO rule 12) is represented as a `usecase` node on the RB; every `usecase` node on the RB matches an entry. Mismatches are flagged as M2 blockers (Traceability check #14 enforces this at the gate)
+- [ ] **UC back-link**: the UC's `- **Robustness diagram:**` line names this RB's current ID and path (step 9); no `*-DRAFT-*` or stale ID left
 - [ ] **UI dependencies mirror** (v0.9.17): every entry in `UI dependencies:` is rendered as a `boundary` with a `<<from <PREFIX>-UC-XXX <Title>>>` stereotype; every such stereotyped boundary matches an entry. See `# Rendering UI dependencies and downstream consumers on the RB`.
 - [ ] **Downstream consumers mirror** (v0.9.17): every entry in `Downstream consumers:` is rendered as an actor receiving a dashed `..>` arrow from the produced entity (typically a queue or event); every such dashed-arrow consumer matches an entry.
 - [ ] **All PO `' VERIFY:` notes resolved** (v0.9.17): every `' VERIFY:` block in `domain-model/domain-model.puml` has been replaced with either `' RESOLVED at M2:` (entity stays) OR by removing the class entirely (it was a state/value). Unresolved VERIFY notes at M2 promotion are an M2 PDR blocker.

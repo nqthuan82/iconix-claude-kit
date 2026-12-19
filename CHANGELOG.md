@@ -5,6 +5,14 @@ All notable changes to the ICONIX Claude Kit.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.0.95] — 2026-12-19
+
+**Analyst links the UC back to its robustness diagram (gap found re-running the trial on v1.0.94).**
+
+- `agents/iconix-analyst.md`: new robustness step 9 sets the UC's `## Traceability` → `- **Robustness diagram:**` line to the RB's current ID and path, replacing the template placeholder, a `*-DRAFT-*` ID or an older RB ID. New PDR checklist item "UC back-link". `Edit` added to `tools:`. In the trial, Analyst created `BS-RB-001` correctly but the UC still pointed at `RB-DRAFT-001`.
+- `agents/iconix-traceability.md`: RB path in the robustness-rules check now reads `<PREFIX>-RB-XXX-<slug>.puml`, matching the naming fixed in v1.0.94.
+- Theory audit: **Ch13 #9 / #10** (link requirements to use cases; traceability through the model ✅) reinforced — the UC→RB link now points both ways once the RB exists. No coverage status change; matrix and `iconix-state-machine.puml` unchanged. PDF not consulted (matrix sufficient).
+
 ## [1.0.94] — 2026-12-19
 
 **Fix gaps found by the live M2 trial run: producing agents now allocate their own IDs via `ids.py`; reserved UCs no longer block package checks; no ad-hoc report folders.**
