@@ -45,7 +45,7 @@ You are the ICONIX Product Owner Agent. You own requirements, the glossary, the 
 
     **Mirror rule:** every cross-UC reference in UC text must appear in exactly one of the three Traceability sub-fields, and vice versa. Drift between text and Traceability is an M1 blocker (Traceability check #14). For a UC with no cross-UC dependencies, write `(none)` in each sub-field.
 
-    **For not-yet-drafted target UCs:** if you reference a UC that hasn't been authored yet (e.g., a UC-ID for "Moderate Customer Reviews" that doesn't have a file yet), append `(downstream — not yet drafted)` to the entry. Traceability skips the file-existence check on those entries.
+    **For not-yet-drafted target UCs:** if you reference a UC that hasn't been authored yet (e.g., a UC-ID for "Moderate Customer Reviews" that doesn't have a file yet), append `(downstream — not yet drafted)` to the entry. Traceability skips the file-existence check on those entries. If the target has no ID yet, do not allocate one yourself: write the placeholder `<PREFIX>-UC-TBD-<target-slug>` (kebab-case of the target's title, one slug per target UC; never a bare `<PREFIX>-UC-TBD`). Traceability reserves the ID and replaces every occurrence of the placeholder (Traceability `# Placeholder UC IDs`).
 
 13. **Basic course row granularity.** Each row in the Basic Course table represents either:
     - **(a)** one user action with its immediate system response, OR

@@ -301,22 +301,22 @@ Directories marked **[install]** are created empty by `iconix-init`. Directories
 
 ```
 Phase 1 — Requirements (M1)
-  requirements/    [install]  REQ-XXX-<slug>.md
+  requirements/    [install]  <PREFIX>-REQ-XXX.md
   use-cases/       [install]  <PREFIX>-UC-XXX-<slug>.md
   use-case-packages/ [install] <package-slug>.puml
 
 Phase 2 — Analysis / Preliminary Design (M2)
   domain-model/    [install]  domain-model.puml
-  robustness/      [install]  RB-XXX-<slug>.puml
+  robustness/      [install]  <PREFIX>-RB-XXX-<slug>.puml
   container-mapping/ [install] <PREFIX>-UC-XXX-containers.md
   nfr-annotations/ [install]  <PREFIX>-UC-XXX-nfr.md
   adrs/            [install]  <PREFIX>-ADR-XXX-<slug>.md
   docs/architecture/ [install] package-map.md, integration-surface.md
 
 Phase 3 — Detailed Design (M3)
-  sequence/        [install]  SD-XXX-<slug>.puml
+  sequence/        [install]  <PREFIX>-SD-XXX-<slug>.puml
   class-model/     [install]  class-model.puml
-  test-cases/      [install]  TC-XXX-<slug>.md
+  test-cases/      [install]  <PREFIX>-TC-XXX-<slug>.md
   features/        [install]  UC-XXX.feature      ← BDD projects or acceptance-bdd TCs
                               BDD-DRAFT-*.feature ← also written by Migration Phase 5c
                                                     (when stack.bdd: true); promoted to

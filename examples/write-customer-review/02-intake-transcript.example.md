@@ -73,5 +73,11 @@ There is no review feature on the bookstore today. Customers email customer-care
   - The system shall reject submissions whose Book Review length is outside `[10, 1 MB]` or whose Book Rating is outside `[1, 5]`.
 - **Candidate NFRs:** performance (`<2 s p95`), compliance (no review visible without moderation), scalability (50 submissions/s peak).
 - **Gaps / must clarify before extraction:**
-  - [ ] Multiple reviews per Customer per Book — defer to v2 *(confirmed with Doug 2026-04-16)*.
-  - [ ] Email notification on publish — defer to v2 *(confirmed with Doug 2026-04-16)*.
+  - [x] Multiple reviews per Customer per Book — defer to v2 *(confirmed with Doug 2026-04-16)*.
+  - [x] Email notification on publish — defer to v2 *(confirmed with Doug 2026-04-16)*.
+
+---
+
+## Status
+- [x] **Ready** — gaps resolved with Doug on 2026-04-16. Proceed to REQ + UC drafting.
+- [ ] Blocked — pending clarification.

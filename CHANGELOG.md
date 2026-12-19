@@ -5,6 +5,19 @@ All notable changes to the ICONIX Claude Kit.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.0.92] — 2026-12-19
+
+**Fix gaps found by a live M1 trial run on the Write Customer Review example (Claude 5 models): unresolved `<PREFIX>-UC-TBD` placeholders, missing transcript Status block, README file-name patterns, Orchestrator reading empty folders as missing.**
+
+- **UC placeholders (trial blocker B5).** PO rule 12 requires explicit UC-IDs for cross-UC references, but the PO does not allocate IDs, so the trial UC cited `BS-UC-TBD` three times; Traceability then reserved BS-UC-002..004 in `ids.registry.md` and nobody replaced the placeholders.
+  - `agents/iconix-product-owner.md` rule 12: a cited UC with no ID is written as `<PREFIX>-UC-TBD-<target-slug>` (one slug per target, never a bare `-UC-TBD`); the PO does not allocate it.
+  - `agents/iconix-traceability.md`: new `# Placeholder UC IDs` gate — on every invocation, reserve (or reuse) an ID per placeholder slug via `ids.py`, append the RESERVED registry row and replace every occurrence. New validation check 18 (M1 blocker) for any placeholder left. `Edit` added to `tools:` for the in-place replacement.
+- **Transcript Status block (trial blocker B1).** The PO's Status-Ready check covers email and transcript intakes, but `templates/intake-transcript-template.md` had no `## Status` block. Added one (same wording as the email template). `examples/write-customer-review/02-intake-transcript.example.md` gains a ticked `Ready` block and ticks its two already-confirmed gaps.
+- **README Project layout:** artifact file names now match the agents and `validate-traceability.sh`: `<PREFIX>-REQ-XXX.md` (no slug), `<PREFIX>-RB-XXX-<slug>.puml`, `<PREFIX>-SD-XXX-<slug>.puml`, `<PREFIX>-TC-XXX-<slug>.md`.
+- **Orchestrator:** routing heuristic added — judge phase state by artifact files, not folders (the installer creates every folder empty). The trial Orchestrator reported installed folders as missing.
+- `CLAUDE.md` token table: traceability ~5,262 → ~5,496.
+- Methodology audit: Ch13 #10 (modeling tool with linkage and traceability between REQs and UCs — ✅ via Traceability + `ids.registry.md`) and Ch13 #9 (link requirements to use cases — ✅) are reinforced: cross-UC references now always resolve to registry IDs before M1. Ch3/Ch4 #6 (UC packages, ✅) unaffected except that package diagrams get real IDs. The intake Status block is a kit extension with no book rule. No coverage status shifted, so `iconix-process-reference.md` is unchanged. `iconix-state-machine.puml` unchanged (no new state, transition or gate).
+
 ## [1.0.91] — 2026-12-19
 
 **Move every agent to the Claude 5 generation of its tier: Opus 4.8 → Opus 5.5, Sonnet 4.6 → Sonnet 5.5, Haiku 4.5 → Haiku 5.5.**

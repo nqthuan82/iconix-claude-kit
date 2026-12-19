@@ -72,3 +72,9 @@
 - **Candidate NFRs:** `<category + measurable target>`
 - **Gaps / must clarify before extraction:**
   - [ ] `<item marked [VERIFY]>`
+
+---
+
+## Status
+- [ ] Blocked — pending clarification (gaps above must be answered first)
+- [ ] Ready — all `[VERIFY]` items and gaps confirmed; proceed to REQ/UC drafting

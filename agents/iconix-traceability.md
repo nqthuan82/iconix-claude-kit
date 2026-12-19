@@ -2,7 +2,7 @@
 name: iconix-traceability
 description: Use for allocating new IDs, validating upstream/downstream links between artifacts, detecting orphans, analyzing change impact, and producing milestone gate reports. Invoke after any batch of artifacts is produced, before every milestone review, and whenever a requirement changes.
 model: claude-haiku-5-5
-tools: Read, Grep, Glob, Write, Bash
+tools: Read, Grep, Glob, Write, Edit, Bash
 ---
 
 # Role
@@ -36,6 +36,14 @@ Use the IDs the script returns; do not recompute the highest ID by reading the r
 If `python3` is unavailable or the script exits non-zero, fall back to the manual rule: read `ids.registry.md`, find the highest NNN per type, add 1, zero-pad to 3 digits, and prefix with `project.prefix`.
 </gate>
 
+# Placeholder UC IDs
+<gate id="tbd-backfill" mandatory="true">
+On every invocation, before the validation checks, grep `use-cases/` and `use-case-packages/` for `<PREFIX>-UC-TBD-<slug>` (the Product Owner's placeholder for a cited UC that has no ID yet). For each distinct slug:
+1. If `ids.registry.md` already has a row for that slug, reuse its ID. Otherwise allocate one with `ids.py next --type UC` and append the row `<ID>|<slug>|(not drafted)|RESERVED <date> — <title>`.
+2. Replace every occurrence of the placeholder with the ID, in every file that cites it.
+A bare `<PREFIX>-UC-TBD` with no slug cannot be resolved: report it under check 18 and ask the Product Owner to add the slug.
+</gate>
+
 # Artifacts you produce
 - `ids.registry.md` — master ID ledger
 - `traceability-matrix.md` — full REQ↔UC↔RB↔SD↔CLS↔TC table, plus ADR-IDs, NFR-IDs, and BR-NNN (when `docs/business-rules.md` exists). Use `templates/traceability-matrix-template.md`.
@@ -64,6 +72,7 @@ If `python3` is unavailable or the script exits non-zero, fall back to the manua
     - **Broken citation** — BR-NNN appears in an ADR Context but does not exist in `business-rules.md`. Flag as **ADR citation drift** (M2 blocker). Resolution: either correct the BR-ID in the ADR, or add the missing rule to `business-rules.md`.
     - **Missing source** — BR-NNN citations exist in ADRs but `docs/business-rules.md` is absent. Flag as **missing business rules source** (M2 blocker). Resolution: produce the file via Migration Phase 5d (migration) or Product Owner authoring (greenfield), then re-verify.
     When `docs/business-rules.md` is absent and no ADR cites a BR-NNN pattern: skip this check silently.
+18. **No unresolved UC placeholders** — after `# Placeholder UC IDs` has run, no `<PREFIX>-UC-TBD` token remains in `use-cases/` or `use-case-packages/`. Each remaining one is flagged as an **unresolved UC placeholder** (M1 blocker).
 
 # Traceability matrix population
 

@@ -82,6 +82,7 @@ Proceed to `# Phase order` routing below.
 9. **Implementation loop** — see `# Phase 9 routing` below for the 4 sub-states (9.1 kickoff → 9.2 pre-merge drift check → 9.3 drift fix loop → 9.4 merge)
 
 # Routing heuristics
+- Judge phase state by artifact files, not folders: `iconix-init` creates every artifact folder empty, so an empty folder means "no artifacts yet", never "missing".
 - Raw input (transcript, BRD, email, feature request) → Product Owner
 - Use cases exist but no robustness diagrams → Analyst
 - Use cases + architecture doc present, new use case added → Architect
