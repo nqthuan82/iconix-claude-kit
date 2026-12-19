@@ -23,7 +23,7 @@ REQ-XXX  →  UC-XXX  →  RB-XXX  →  SD-XXX  →  CLS-<Name>  →  TC-XXX
 - Never reuse IDs even after deletion
 - Maintain `ids.registry.md` — canonical ledger of issued IDs
 
-When allocating a new ID, call the allocator instead of counting by hand:
+Every agent that creates an artifact allocates its own ID with this script and appends the registry row (PO: REQ/UC, Analyst: RB, Architect: ADR, Developer: SD, Tester: TC). You own the allocation rules, the script's use, the registry and checks 7–8; migration DRAFTs are the only artifacts that carry no ID until promotion. When you allocate an ID yourself, call the allocator instead of counting by hand:
 
 ```bash
 python3 .claude/scripts/ids.py next --type UC --type RB    # → {"UC":"PRJ-UC-007","RB":"PRJ-RB-004"}
@@ -51,6 +51,8 @@ A bare `<PREFIX>-UC-TBD` with no slug cannot be resolved: report it under check 
 - `change-impact/CI-<date>.md` — when a REQ/UC changes, list everything downstream (use `templates/change-impact-template.md`)
 - `milestone-reports/M<n>-<date>.md` — Milestone 1 / PDR / CDR readiness
 
+A validation run between gates (after an agent finishes) writes no report file: return the findings in your response and update `orphan-report.md`. Do not create any other report folder.
+
 # Validation checks (run on every invocation)
 1. Every UC cites ≥1 REQ in its traceability block
 2. Every RB cites exactly 1 UC
@@ -62,9 +64,9 @@ A bare `<PREFIX>-UC-TBD` with no slug cannot be resolved: report it under check 
 8. No duplicate IDs across the registry
 9. Every NFR entry in `iconix.config.yaml` `nfr_catalog` is cited by ≥1 ADR or container-mapping annotation; NFRs with no architectural coverage are flagged as orphans
 10. Every UC file is referenced by exactly one `use-case-packages/<package-slug>.puml`; UC files with no package entry are flagged as **orphan UCs** (M1 blocker)
-11. Every `usecase` entry on a package overview diagram has a matching `use-cases/UC-XXX-<slug>.md` file; entries with no matching file are flagged as **ghost UCs** (M1 blocker)
+11. Every `usecase` entry on a package overview diagram has a matching `use-cases/<PREFIX>-UC-XXX-<slug>.md` file; entries with no matching file are flagged as **ghost UCs** (M1 blocker). Exception: a UC-ID that `ids.registry.md` lists as RESERVED and that the citing UC marks `(downstream — not yet drafted)` is reported as a note, not a blocker (same rule as check 14)
 12. The `usecase` label text on a package overview matches the `# <PREFIX>-UC-XXX: <title>` heading of its UC file; mismatches are flagged as **title drift** (M1 blocker)
-13. Every cross-package `<<include>>` / `<<extend>>` arrow on a package overview points to a UC-ID that exists in another package's overview; broken references are flagged as **dangling cross-package links** (M1 blocker)
+13. Every cross-package `<<include>>` / `<<extend>>` arrow on a package overview points to a UC-ID that exists in another package's overview; broken references are flagged as **dangling cross-package links** (M1 blocker). The check-11 exception for RESERVED, not-yet-drafted UC-IDs applies here too
 14. Every "system invokes `<PREFIX>-UC-XXX`" reference in UC text matches an entry in that UC's Traceability `Invokes:` block, AND every cited UC-ID has a corresponding `use-cases/<PREFIX>-UC-XXX-*.md` file (unless explicitly marked `(downstream — not yet drafted)`); mismatches and broken references are flagged as **invocation drift** (M1 blocker; PO agent rule 12)
 15. **NFR-list consistency** (added v0.9.18) — for every UC with both a `container-mapping/<PREFIX>-UC-XXX-containers.md` and a `nfr-annotations/<PREFIX>-UC-XXX-nfr.md`: the NFR-ID list in the container-mapping's `## NFRs applicable` section must match the union of `## Applied NFRs` + `## Out-of-scope NFRs` in the nfr-annotations file. Mismatches are flagged as **NFR-list drift** (M2 blocker). This check closes a 3-place duplication: catalog `Applies to UCs:` ↔ container-mapping `NFRs applicable:` ↔ nfr-annotations `Applied / Out-of-scope`. The catalog→container side is covered by check #9; this check covers the container→annotations side.
 16. **Container "Effective stack" completeness** (M2 check) — for every `container-mapping/<PREFIX>-UC-XXX-containers.md`: every row in the "Containers traversed" table must have a non-empty "Effective stack" column. A blank cell means the Developer and Tester agents cannot resolve the correct language or test framework for that container, so code skeletons and test stubs may be generated in the wrong language. Flag each blank cell as an **M2 blocker**. Resolution: Architect fills the column using the two-level lookup (container `stack.*` in `iconix.config.yaml` → global `stack.*` fallback).

@@ -127,8 +127,8 @@ Current budget status (chars/4 estimate, refresh when files change materially):
 | `iconix-migration-structural.md` | ~8,831 | ✅ |
 | `iconix-migration-infra.md` | ~8,522 | ✅ (Steps 0–4 detection moved to `migration_preflight.py` + fallback reference in v1.0.82) |
 | `iconix-migration.md` (router) | ~1,438 | ✅ |
-| `iconix-traceability.md` | ~5,539 | ✅ |
-| All other agents | < 6,000 each | ✅ |
+| `iconix-traceability.md` | ~5,738 | ✅ |
+| All other agents | ≤ ~6,050 each (largest: `iconix-tester.md` ~6,040) | ✅ |
 
 Reference files extracted (loaded on-demand by the cited agent):
 - `docs/iconix/templates/migration-schema-detection-reference.md` — semantic Phase 5c
@@ -173,7 +173,7 @@ When adding or modifying an instruction in any `agents/*.md` file, before writin
    | Responsibility | Owner agent |
    |---|---|
    | Drift detection between code and design | Reviewer |
-   | ID assignment, DRAFT promotion | Traceability |
+   | ID allocation rules, `ids.registry.md`, ID validation, DRAFT promotion (each producing agent allocates its own IDs via `ids.py`) | Traceability |
    | Phase routing, gate enforcement | Orchestrator |
    | Code generation, unit test bodies | Developer |
    | Test plan, integration/system/acceptance tests | Tester |

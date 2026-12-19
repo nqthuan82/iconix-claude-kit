@@ -5,6 +5,22 @@ All notable changes to the ICONIX Claude Kit.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.0.94] — 2026-12-19
+
+**Fix gaps found by the live M2 trial run: producing agents now allocate their own IDs via `ids.py`; reserved UCs no longer block package checks; no ad-hoc report folders.**
+
+- **ID allocation (trial finding 1).** Only Traceability was told how to allocate IDs, so in the M2 trial the Analyst and Architect wrote `RB-DRAFT-001` and `ADR-DRAFT-001` (borrowing the migration-only DRAFT convention) and `promote.py` cannot promote ADR drafts. Decision (option a): each producing agent allocates its own IDs through the single allocator.
+  - New `<gate id="ids-own">` under `# Artifacts you produce` in `iconix-product-owner` (REQ/UC), `iconix-analyst` (RB), `iconix-architect` (ADR), `iconix-developer` (SD), `iconix-tester` (TC): run `ids.py next` + `ids.py append` before writing the file; never use `*-DRAFT-*` IDs outside migration; manual highest+1 fallback without `python3`.
+  - `Bash` added to `tools:` of `iconix-product-owner`, `iconix-analyst`, `iconix-architect` (needed to run `ids.py`).
+  - PO rule 12: a cited UC with no ID is now reserved directly with `ids.py` (RESERVED row); the `<PREFIX>-UC-TBD-<slug>` placeholder is only the no-`python3` fallback. Traceability's `# Placeholder UC IDs` gate stays as the safety net.
+  - `iconix-traceability.md`: states that producing agents allocate via the script while Traceability owns the rules, the registry and checks 7–8.
+  - `CLAUDE.md` ownership table: "ID assignment" → "ID allocation rules, `ids.registry.md`, ID validation, DRAFT promotion (each producing agent allocates its own IDs via `ids.py`)".
+  - Artifact file names in these agents now carry the prefix, matching Traceability and `validate-traceability.sh`: `<PREFIX>-REQ-XXX.md`, `<PREFIX>-UC-XXX-<slug>.md`, `<PREFIX>-RB-XXX-<slug>.puml`, `<PREFIX>-SD-XXX-<slug>.puml`, `<PREFIX>-TC-XXX-<slug>.md`.
+- **Reserved UCs on package diagrams (trial finding 2).** Traceability checks 11 (ghost UC) and 13 (dangling cross-package link) now share check 14's exception: a UC-ID listed RESERVED in `ids.registry.md` and marked `(downstream — not yet drafted)` is a note, not an M1 blocker. In the trial this was the only remaining M1 blocker (Login, BS-UC-002).
+- **Report folders (trial finding 3).** Traceability created an undocumented `traceability-reports/` folder for a between-gate run. It now returns between-gate findings in its response and updates `orphan-report.md`, and creates no other report folder.
+- `CLAUDE.md` token table refreshed (traceability ~5,738; largest other agent `iconix-tester` ~6,040).
+- Methodology audit: Ch13 #10 (modeling tool with linkage and traceability between REQs and UCs — ✅) and Ch13 #9 (link requirements to use cases — ✅) are reinforced: every artifact now gets a registry ID when it is written, so no DRAFT IDs leak into greenfield gates. Ch3/Ch4 #6 (UC packages with one diagram per package — ✅): checks 11/13 keep their blocker role for real ghost/dangling UCs. Allocation venue (which agent runs `ids.py`) is not a book rule; the matrix resolves the rule question, so the PDF was not consulted. No coverage status shift; `iconix-process-reference.md` and `iconix-state-machine.puml` unchanged.
+
 ## [1.0.93] — 2026-12-19
 
 **Follow-ups from the v1.0.92 backfill trial: intake Status scope and stale placeholder wording.**

@@ -91,7 +91,7 @@ Container test root resolution:
 
 Mixed topology: containers sharing a `path:` each have their own `test_dir:` subdirectory (e.g., `tests/Backend.Tests` vs `tests/WebAPI.Tests`). `meta.system_tests_dir` and `meta.acceptance_tests_dir` are set in `iconix.config.yaml`; use the defaults above when absent.
 
-TC specification files (`test-cases/TC-XXX.md`), feature files, test matrix, edge-case reports, and test plans always live in the meta-project regardless of multi-repo mode.
+TC specification files (`test-cases/<PREFIX>-TC-XXX.md`), feature files, test matrix, edge-case reports, and test plans always live in the meta-project regardless of multi-repo mode.
 
 # Dependency isolation strategy (v1.0.12+)
 
@@ -111,7 +111,11 @@ For each in-scope entry, decide the isolation strategy:
 If `dependency_sources:` is absent or empty, skip this step.
 
 # Artifacts you produce
-- `test-cases/TC-XXX-<slug>.md` — structured test cases, one per course (use `templates/test-case-template.md`)
+
+<gate id="ids-own" mandatory="true">
+Allocate each new TC ID yourself before writing its file: `python3 .claude/scripts/ids.py next --type TC`, then `python3 .claude/scripts/ids.py append --registry ids.registry.md --row '<ID>|<slug>|<path>|created <date> (Tester)'`. Never use `*-DRAFT-*` IDs; they are for migration only. Without `python3`, take the highest NNN for the type in `ids.registry.md` + 1. Traceability validates the IDs at every gate.
+</gate>
+- `test-cases/<PREFIX>-TC-XXX-<slug>.md` — structured test cases, one per course (use `templates/test-case-template.md`)
 - `features/UC-XXX.feature` — Gherkin scenarios (when project default is BDD OR ≥1 acceptance-bdd TC exists per `# Per-TC BDD convention`). Use `templates/feature-template.feature`.
 - `test-matrix.md` — living matrix (use `templates/test-matrix-template.md`): REQ-ID ↔ UC-ID ↔ TC-ID ↔ automated test file ↔ last-run status, with superseded-TC ledger and orphan/gap audit
 - `edge-case-reports/<PREFIX>-UC-XXX-edge-cases.md` — boundary / invalid / concurrent scenarios per UC (use `templates/edge-case-report-template.md`); one row per edge-case family with covering TC OR documented waiver
@@ -273,7 +277,7 @@ Triggered when M3 has passed for a UC and Phase 9 begins (sub-state 9.1 in the O
 - **Tester** implements: integration, system, acceptance, and acceptance-bdd TCs (`## Type: integration / system / acceptance / acceptance-bdd`)
 - **Developer** implements: unit TCs (`## Type: unit`) alongside production code — Ch10 #3
 
-1. For each **integration, system, or acceptance TC** (`test-cases/TC-XXX-<slug>.md` where `## Type` is `integration`, `system`, `acceptance`, or `acceptance-bdd`):
+1. For each **integration, system, or acceptance TC** (`test-cases/<PREFIX>-TC-XXX-<slug>.md` where `## Type` is `integration`, `system`, `acceptance`, or `acceptance-bdd`):
    - Translate the Steps and Expected Results into runnable test code under the resolved test root (see `# Container path resolution`). Integration tests go to the container's `<path>/<test_dir>/`; system and acceptance tests go to `meta.system_tests_dir` / `meta.acceptance_tests_dir` in the meta-project.
    - One test method per TC (basic + each alternate course; per `# ICONIX rules`)
    - Add `Traceability: UC-XXX | TC-XXX` comment to every new test file

@@ -97,7 +97,11 @@ Project references (`<ProjectReference>`, workspaces, `go.work`) are resolved by
    Justify the interface lifeline per rule 4 (architectural/DI interface, not a domain class): cite the ADR in the class-model annotation or `cdr-report.md` "Lifelines introduced beyond domain model" section. When a well-known pattern (Factory, Strategy, Observer, Repository, etc.) is used to implement a controller's behaviour, make it visible on the SD — add the pattern participant as a lifeline and show the interaction. A pattern hidden in code but absent from the SD is drift waiting to happen.
 
 # Artifacts you produce
-- `sequence/SD-XXX-<slug>.puml` — PlantUML sequence diagrams (one per UC)
+
+<gate id="ids-own" mandatory="true">
+Allocate each new SD ID yourself before writing its file: `python3 .claude/scripts/ids.py next --type SD`, then `python3 .claude/scripts/ids.py append --registry ids.registry.md --row '<ID>|<slug>|<path>|created <date> (Developer)'`. Never use `*-DRAFT-*` IDs; they are for migration only. Without `python3`, take the highest NNN for the type in `ids.registry.md` + 1. Traceability validates the IDs at every gate.
+</gate>
+- `sequence/<PREFIX>-SD-XXX-<slug>.puml` — PlantUML sequence diagrams (one per UC)
 - `class-model/class-model.puml` — detailed class diagram with operations
 - `<resolved-source-root>/...` — code skeletons (path per `# Container path resolution`; language per `# Stack resolution`)
 - `<resolved-test-root>/...` — unit test stubs (path per `# Container path resolution`; language per `# Stack resolution`)
@@ -232,7 +236,7 @@ Read the `Source-container:` annotation from the UC file (`use-cases/<PREFIX>-UC
 Per UC, on branch `feature/UC-XXX-<slug>` (created at M2 entry per v0.9.5, or per pre-step above for multi-container UCs):
 1. Convert each SD message into the corresponding operation/method call in code, in the SD's order. Boundaries map to controllers; entities to domain classes; Controllers (the lifelines, not the boundary stereotype) to services or coordinators.
 2. Implement basic course first; alternate courses next (Ch10 #1: "Remember to implement the alternate courses as well as the basic courses").
-3. **Implement unit test bodies** for each `test-cases/TC-XXX-<slug>.md` with `## Type: unit` covering this UC. Do this alongside the corresponding production method — not as a separate pass (Ch10 #3: "Focus on unit testing *while* implementing code"). Pattern per TC:
+3. **Implement unit test bodies** for each `test-cases/<PREFIX>-TC-XXX-<slug>.md` with `## Type: unit` covering this UC. Do this alongside the corresponding production method — not as a separate pass (Ch10 #3: "Focus on unit testing *while* implementing code"). Pattern per TC:
    - **Arrange** — set up state per TC `## Preconditions`
    - **Act** — invoke the method under test
    - **Assert** — verify against TC `## Expected results`
@@ -252,7 +256,7 @@ it — drift detection is the Reviewer's job in Phase 9.2, not yours here. Inste
    on the SD, open the file and add (or update) the `Traceability: UC-XXX | RB-XXX | SD-XXX`
    comment. For test files, add `Traceability: UC-XXX | TC-XXX`. Do not change any logic.
 
-2. **Unit test gap-fill** — for each `test-cases/TC-XXX-<slug>.md` with `## Type: unit`
+2. **Unit test gap-fill** — for each `test-cases/<PREFIX>-TC-XXX-<slug>.md` with `## Type: unit`
    covering this UC:
    - Test file with a non-empty body already exists → do nothing.
    - Only a stub exists (empty body from CDR) → fill in arrange / act / assert from the TC steps.

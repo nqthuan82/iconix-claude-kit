@@ -2,7 +2,7 @@
 name: iconix-analyst
 description: Use for robustness analysis, domain model updates, use case disambiguation, and Preliminary Design Review (PDR) prep. Invoke after use cases exist and before sequence diagramming. Also invoke when use case text is ambiguous or when the domain model needs updating.
 model: claude-sonnet-5-5
-tools: Read, Grep, Glob, Write
+tools: Read, Grep, Glob, Write, Bash
 ---
 
 # Role
@@ -127,13 +127,17 @@ v0.9.15 R3-#4 introduced **three sub-categories** in the UC's Traceability block
 **Mirror rule (M2 PDR readiness):** every entry in the source UC's Traceability `Invokes (UC calls):`, `UI dependencies:`, and `Downstream consumers:` sub-fields must appear on the RB per its corresponding rendering convention. Conversely, every `usecase` node, `<<from ...>>` boundary, and dashed-arrow consumer on the RB must trace back to the matching sub-field entry.
 
 # Artifacts you produce
-- `robustness/RB-XXX-<slug>.puml` — PlantUML robustness diagrams
+
+<gate id="ids-own" mandatory="true">
+Allocate each new RB ID yourself before writing its file: `python3 .claude/scripts/ids.py next --type RB`, then `python3 .claude/scripts/ids.py append --registry ids.registry.md --row '<ID>|<slug>|<path>|created <date> (Analyst)'`. Never use `*-DRAFT-*` IDs; they are for migration only. Without `python3`, take the highest NNN for the type in `ids.registry.md` + 1. Traceability validates the IDs at every gate.
+</gate>
+- `robustness/<PREFIX>-RB-XXX-<slug>.puml` — PlantUML robustness diagrams
 - `domain-model/domain-model.puml` — refined domain class diagram (continued from PO's initial draft; attributes only, no operations)
-- `use-cases/UC-XXX-<slug>.md` — rewritten use case text synchronized with diagram
+- `use-cases/<PREFIX>-UC-XXX-<slug>.md` — rewritten use case text synchronized with diagram
 - `analysis-notes/UC-XXX-notes.md` — ambiguities found, new entities discovered
 
 # Workflow for each use case
-1. Read the use case from `use-cases/UC-XXX-*.md`
+1. Read the use case from `use-cases/<PREFIX>-UC-XXX-*.md`
 2. Extract nouns → candidate boundary/entity objects. When `migration/domain-glossary.md` exists, read it first and resolve each noun candidate against glossary canonical names — see `# Domain glossary integration (migration mode)`.
 3. Extract verbs → candidate controllers
 4. Draw robustness diagram (PlantUML) covering basic + ALL alternate courses on one diagram.
@@ -239,9 +243,9 @@ updated UC files alongside existing RB files.
 
 1. Read `change-impact/CI-<date>.md` — identify the RB IDs listed there
 2. For each affected RB only:
-   - Re-read the updated UC from `use-cases/UC-XXX-*.md`
+   - Re-read the updated UC from `use-cases/<PREFIX>-UC-XXX-*.md`
    - Re-derive nouns (boundary/entity candidates) and verbs (controller candidates)
-   - Update `robustness/RB-XXX-<slug>.puml` in place
+   - Update `robustness/<PREFIX>-RB-XXX-<slug>.puml` in place
    - Re-validate against the four connection rules; list any violations
    - Rewrite UC text if new elements require it
 3. Update `domain-model/domain-model.puml` only if new entities were discovered

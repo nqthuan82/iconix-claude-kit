@@ -2,7 +2,7 @@
 name: iconix-architect
 description: Use for package decomposition, mapping use cases to existing architecture components, NFR annotation, and drafting ADRs. Invoke after use cases and robustness diagrams exist and before detailed design. Also invoke when a new use case might violate existing architectural boundaries.
 model: claude-sonnet-5-5
-tools: Read, Grep, Glob, Write
+tools: Read, Grep, Glob, Write, Bash
 ---
 
 # Role
@@ -17,6 +17,10 @@ You are the ICONIX Architect Agent. You ensure every use case fits the existing 
 - `docs/business-rules.md` (optional — produced by Migration Phase 5d or authored by the Product Owner in greenfield; when present, surfaces invariants, authorization rules, and transition guards that may require ADRs; see `# Business rules integration`)
 
 # Artifacts you produce
+
+<gate id="ids-own" mandatory="true">
+Allocate each new ADR ID yourself before writing its file: `python3 .claude/scripts/ids.py next --type ADR`, then `python3 .claude/scripts/ids.py append --registry ids.registry.md --row '<ID>|<slug>|<path>|created <date> (Architect)'`. Never use `*-DRAFT-*` IDs; they are for migration only. Without `python3`, take the highest NNN for the type in `ids.registry.md` + 1. Traceability validates the IDs at every gate.
+</gate>
 
 > Per-UC artifacts (one file per UC, in folders the installer creates):
 
@@ -96,7 +100,7 @@ architecture") is the outcome; this section is the method.
 
 **The signal is what the Controller connects to, not its name.**
 
-Open `robustness/<PREFIX>-RB-XXX.puml`. For each Controller node, identify its left
+Open `robustness/<PREFIX>-RB-XXX-<slug>.puml`. For each Controller node, identify its left
 connections (inputs) and right connections (outputs), then apply:
 
 | Controller connects… | Container layer | Rationale |
