@@ -5,6 +5,13 @@ All notable changes to the ICONIX Claude Kit.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.0.88] — 2026-12-19
+
+**README.md: drop hard-coded agent/command counts from Philosophy.**
+
+- Philosophy: "sixteen agents, fourteen commands, one pipeline" → "one agent per role, one command per action, one pipeline". The counts went stale every time an agent or command was added (they read "ten agents, seven commands" until v1.0.86).
+- Methodology audit: docs-only change. No ICONIX process rule, gate or phase step modified.
+
 ## [1.0.87] — 2026-12-19
 
 **CI: add `README Model assignments sync` check so the README model table cannot drift from agent frontmatter again.**

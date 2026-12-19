@@ -1049,5 +1049,5 @@ code directly.
 
 ## Philosophy
 
-Faithful to ICONIX's minimalism: sixteen agents, fourteen commands, one pipeline.
+Faithful to ICONIX's minimalism: one agent per role, one command per action, one pipeline.
 No ceremony beyond what drives the work from use case to code.
