@@ -5,6 +5,14 @@ All notable changes to the ICONIX Claude Kit.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.0.89] — 2026-12-19
+
+**CLAUDE.md: rewrite the Validation & Testing CI summary to match `validate.yml`.**
+
+- Replaced the stale "The workflow does three things" list with the five real jobs: `validate-agents` (frontmatter lint, uniqueness, token budget, tool consistency, README model sync), `validate-plantuml`, `smoke-test-installer`, `smoke-test-installer-windows` and `test-scripts`.
+- Added the reminder that a new installer-copied file needs an assertion in both smoke tests.
+- Methodology audit: docs-only change. No ICONIX process rule, gate or phase step modified.
+
 ## [1.0.88] — 2026-12-19
 
 **README.md: drop hard-coded agent/command counts from Philosophy.**

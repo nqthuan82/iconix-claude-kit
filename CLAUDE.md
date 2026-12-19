@@ -15,12 +15,17 @@ There is no build step. Correctness is verified via CI:
 cat .github/workflows/validate.yml
 ```
 
-The workflow does three things:
-1. **Frontmatter lint** — every `agents/*.md` must have `name` and `description`; every `commands/*.md` must have `description`
-2. **Uniqueness check** — no duplicate agent `name` values
-3. **Installer smoke test** — runs `iconix-init` against a scratch directory and asserts the expected files exist with the correct structure
-
-**Model assignments sync (v1.0.87+):** step `README Model assignments sync` fails if the `## Model assignments` table in `README.md` disagrees with any agent's `model:` frontmatter. When you change an agent's `model:`, update that table in the same change.
+The workflow has five jobs:
+1. **`validate-agents`**
+   - **Frontmatter lint**: every `agents/*.md` must have `name` and `description`; every `commands/*.md` must have `description`.
+   - **Uniqueness check**: no duplicate agent `name` values.
+   - **Agent token budget**: chars/4 per agent; warns above 10,000, fails above 12,000 (see `## Agent token budget`).
+   - **Agent tool consistency check**: fails if an agent's body writes files but `tools:` lacks `Write`/`Edit` (see `## Adding or Modifying Agents/Commands`).
+   - **README Model assignments sync** (v1.0.87+): fails if the `## Model assignments` table in `README.md` disagrees with any agent's `model:` frontmatter. When you change an agent's `model:`, update that table in the same change.
+2. **`validate-plantuml`**: every `.puml` must pass `plantuml -checkonly` and contain at least one declaration or arrow.
+3. **`smoke-test-installer`** (Linux, bash): runs `iconix-init` in a scratch directory and asserts the expected files, folders and config sections exist.
+4. **`smoke-test-installer-windows`** (Windows PowerShell 5.1): the same for `iconix-init.ps1`. When you add a file the installer must copy, add an assertion to **both** smoke tests.
+5. **`test-scripts`**: `python -m pytest scripts/tests/ -q` on Python 3.9, Linux and Windows.
 
 To manually smoke-test the installer:
 ```bash
