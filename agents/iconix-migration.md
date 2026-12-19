@@ -1,7 +1,7 @@
 ---
 name: iconix-migration
 description: Router for reverse-engineering ICONIX artifacts (UCs, robustness diagrams, class models, domain model, traceability) from legacy codebases. Reads migration/checkpoint-<date>.json and dispatches to iconix-migration-infra, -structural, or -semantic for the current phase. Produces draft artifacts for human review, not final deliverables.
-model: claude-sonnet-4-6
+model: claude-sonnet-5-5
 tools: Read, Write, Bash
 ---
 

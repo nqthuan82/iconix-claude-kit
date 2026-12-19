@@ -925,9 +925,9 @@ Each agent is pinned to the optimal Claude model via the `model:` field in its f
 
 | Model | Agents | Rationale |
 |---|---|---|
-| **Opus** (`claude-opus-4-8`) | `iconix-migration-structural`, `iconix-migration-semantic` | Heavy reasoning: graph path analysis, class/sequence recovery, UC and BDD drafting from code |
-| **Sonnet** (`claude-sonnet-4-6`) | `iconix-orchestrator`, `iconix-product-owner`, `iconix-analyst`, `iconix-architect`, `iconix-developer`, `iconix-tester`, `iconix-reviewer`, `iconix-docs`, `iconix-upgrade`, `iconix-migration`, `iconix-migration-infra` | Structured rules + judgment (incl. domain model, robustness, ADRs); Sonnet is sufficient and substantially cheaper than Opus |
-| **Haiku** (`claude-haiku-4-5-20251001`) | `iconix-traceability`, `iconix-git`, `iconix-metrics` | Pattern matching, ID validation, counting — no open-ended reasoning required |
+| **Opus** (`claude-opus-5-5`) | `iconix-migration-structural`, `iconix-migration-semantic` | Heavy reasoning: graph path analysis, class/sequence recovery, UC and BDD drafting from code |
+| **Sonnet** (`claude-sonnet-5-5`) | `iconix-orchestrator`, `iconix-product-owner`, `iconix-analyst`, `iconix-architect`, `iconix-developer`, `iconix-tester`, `iconix-reviewer`, `iconix-docs`, `iconix-upgrade`, `iconix-migration`, `iconix-migration-infra` | Structured rules + judgment (incl. domain model, robustness, ADRs); Sonnet is sufficient and substantially cheaper than Opus |
+| **Haiku** (`claude-haiku-5-5`) | `iconix-traceability`, `iconix-git`, `iconix-metrics` | Pattern matching, ID validation, counting — no open-ended reasoning required |
 
 The two Opus agents are the kit's most expensive invocations. They cover reverse-engineering work on legacy code, where model capability has a direct impact on the correctness of the recovered artifacts.
 

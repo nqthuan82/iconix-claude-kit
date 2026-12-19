@@ -5,6 +5,19 @@ All notable changes to the ICONIX Claude Kit.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.0.91] — 2026-12-19
+
+**Move every agent to the Claude 5 generation of its tier: Opus 4.8 → Opus 5.5, Sonnet 4.6 → Sonnet 5.5, Haiku 4.5 → Haiku 5.5.**
+
+- `agents/*.md` frontmatter `model:` (all 16 agents):
+  - `claude-opus-4-8` → `claude-opus-5-5` (`iconix-migration-structural`, `iconix-migration-semantic`)
+  - `claude-sonnet-4-6` → `claude-sonnet-5-5` (11 agents)
+  - `claude-haiku-4-5-20251001` → `claude-haiku-5-5` (`iconix-traceability`, `iconix-git`, `iconix-metrics`)
+- Tier assignment unchanged (analyst/architect stay on Sonnet). Per-token list prices drop at every tier: Opus $5/$25 → $4/$20, Sonnet $3/$15 → $2/$10, Haiku $1/$5 → $0.10/$0.50 (input/output per 1M tokens, Anthropic first-party API).
+- `README.md` Model assignments table updated; the `README Model assignments sync` CI check passes locally.
+- Behaviour note: agent prompts were written against 4.x models. The 5.x models may follow highly prescriptive instructions more literally; watch the first pipeline runs for over-literal output.
+- Methodology audit: execution-venue change only (which model runs each agent). No ICONIX process rule, gate, artifact format or phase step modified; `iconix-process-reference.md` and `iconix-state-machine.puml` unchanged.
+
 ## [1.0.90] — 2026-12-19
 
 **Raise the Python minimum for `.claude/scripts/` from 3.9 to 3.10; bump GitHub Actions to Node 24 versions. Fixes the `test-scripts (ubuntu-latest)` CI failure.**
