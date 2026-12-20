@@ -5,6 +5,15 @@ All notable changes to the ICONIX Claude Kit.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.0.99] — 2026-12-20
+
+**Blocker decisions go into the gate report's `## Dispositions` table, not a separate file (gap found in the v1.0.97 trial).**
+
+- In the trial, decisions on the M1 blockers were written to `milestone-reports/M2-entry-dispositions-2026-12-20.md`. That name matches `M2-*.md`, so Traceability's "passed M2 but no Implementation PR" check could read it as an M2 pass written before M2 was ready, and `iconix-metrics` (`M[1-3]-*.md`, Recommendation line) could miscount gate results.
+- `templates/milestone-report-template.md`: new `## Dispositions` table (Date, Blocker, Decision, Decided by). Rows are appended after the report is written; the Recommendation line is never edited.
+- `agents/iconix-traceability.md`: gate reports are the only files in `milestone-reports/`; a same-day re-run adds `-rN`; decisions on a report's blockers (waiver, deferral, accepted exception, closed) are appended to that report's `## Dispositions`, and the next gate report cites them.
+- Theory audit: matrix rows **Milestone 1 / 2 / 3** (✅, Traceability gates) and **Ch11 #5** (follow up a review with action points ✅) — decisions on a gate's findings now stay in that gate's record. No coverage status change; matrix and `iconix-state-machine.puml` unchanged. PDF not consulted. README layout already lists `milestone-reports/` with `M<N>-<date>.md` files, so it is unchanged.
+
 ## [1.0.98] — 2026-12-20
 
 **Traceability runs once per routing step between gates, scoped to the changed files (cost found in the v1.0.97 trial).**

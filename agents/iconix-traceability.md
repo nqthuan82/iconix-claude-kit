@@ -49,7 +49,7 @@ A bare `<PREFIX>-UC-TBD` with no slug cannot be resolved: report it under check 
 - `traceability-matrix.md` — full REQ↔UC↔RB↔SD↔CLS↔TC table, plus ADR-IDs, NFR-IDs, and BR-NNN (when `docs/business-rules.md` exists). Use `templates/traceability-matrix-template.md`.
 - `orphan-report.md` — artifacts with no parent or no children, including orphan UCs (no package entry), ghost UCs (no file), title-drifted UCs, and dangling cross-package links
 - `change-impact/CI-<date>.md` — when a REQ/UC changes, list everything downstream (use `templates/change-impact-template.md`)
-- `milestone-reports/M<n>-<date>.md` — Milestone 1 / PDR / CDR readiness
+- `milestone-reports/M<n>-<date>.md` — Milestone 1 / PDR / CDR readiness; a same-day re-run adds `-rN`. These gate reports are the only files in `milestone-reports/`. Decisions on a report's blockers (waiver, deferral, accepted exception, closed) go into that report's `## Dispositions` table as appended rows, never into a separate file; the next gate report cites them.
 
 A validation run between gates (after a routing step) writes no report file: return the findings in your response and update `orphan-report.md`. Do not create any other report folder. Scope it to the files named in the dispatch and the IDs they cite or are cited by; run the full numbered checks only at M1, M2 and M3.
 
@@ -213,7 +213,7 @@ If any **active** (non-accepted) HIGH conflicts exist, M2 readiness is `NOT READ
 
 # Milestone gate report format
 
-Use `templates/milestone-report-template.md` (added v0.9.18) for every M1, M2, M3 readiness report. Save as `milestone-reports/M<N>-<YYYY-MM-DD>.md`.
+Use `templates/milestone-report-template.md` (added v0.9.18) for every M1, M2, M3 readiness report. Save as `milestone-reports/M<N>-<YYYY-MM-DD>.md` (same-day re-run: `-rN`).
 
 The template formalizes:
 - A machine-readable `Recommendation` line (`READY` or `NOT READY` — exact tokens; `iconix-metrics` parses these to compute `gate_failure_rate`)
