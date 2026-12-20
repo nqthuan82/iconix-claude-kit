@@ -210,6 +210,7 @@ After `iconix-init` the project gains two layers: **kit machinery** (agents, com
 └── scripts/                         ← deterministic Python helpers, invoked via Bash (v1.0.82+)
     ├── _common.py                   shared: config/prefix resolve, ID regex, checkpoint selector
     ├── checkpoint.py                migration checkpoint read/write/update/validate
+    ├── check_puml.py                PlantUML syntax + content check (Traceability check #19; needs PLANTUML_JAR + Java, or plantuml on PATH)
     ├── ids.py                       ID allocation (highest+1 per type, never reuse)
     ├── migration_params.py          normalize --scope / --max-uc / --entry-point
     ├── router.py                    migration routing (checkpoint Cases A–E)

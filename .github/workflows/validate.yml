@@ -387,7 +387,7 @@ jobs:
           test -d use-case-packages || { echo "use-case-packages/ folder missing"; exit 1; }
           test -f docs/iconix/templates/use-case-diagram-template.puml || { echo "use-case-diagram-template.puml missing"; exit 1; }
           # SDK Hybrid (Option B): .claude/scripts/ Python helpers + fallback references
-          for s in _common checkpoint ids router migration_params migration_preflight migration_promoted promote; do
+          for s in _common checkpoint check_puml ids router migration_params migration_preflight migration_promoted promote; do
             test -f ".claude/scripts/${s}.py" || { echo ".claude/scripts/${s}.py missing"; exit 1; }
           done
           test -f docs/iconix/templates/migration-preflight-fallback-reference.md || { echo "migration-preflight-fallback-reference.md missing"; exit 1; }
@@ -485,7 +485,7 @@ jobs:
           Assert-File "docs\iconix\templates\use-case-diagram-template.puml"
 
           # SDK Hybrid (Option B): .claude/scripts/ Python helpers + fallback references
-          foreach ($s in @("_common","checkpoint","ids","router","migration_params","migration_preflight","migration_promoted","promote")) {
+          foreach ($s in @("_common","checkpoint","check_puml","ids","router","migration_params","migration_preflight","migration_promoted","promote")) {
             Assert-File ".claude\scripts\$s.py"
           }
           Assert-File "docs\iconix\templates\migration-preflight-fallback-reference.md"

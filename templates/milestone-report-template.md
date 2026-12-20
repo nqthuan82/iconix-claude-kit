@@ -51,6 +51,7 @@
 
 ### M2 only
 - [ ] Every UC has a robustness diagram; zero RB rule violations
+- [ ] RB, domain model and package `.puml` files well-formed (Traceability check #19, `check_puml.py`), or noted "not syntax-checked" when no renderer
 - [ ] Every UC has `container-mapping/UC-XXX-containers.md` with ≥1 container, ≥1 testability seam noted
 - [ ] Every UC has `nfr-annotations/UC-XXX-nfr.md` consistent with the catalog
 - [ ] `docs/architecture/package-map.md` exists; every UC in allocation table
@@ -65,6 +66,7 @@
 - [ ] Every UC has a sequence diagram (`sequence/SD-XXX-<slug>.puml`)
 - [ ] Every controller on the matching RB has corresponding messages on the SD
 - [ ] Class model has attributes + operations; no attribute-sparse entities
+- [ ] SD and class model `.puml` files well-formed (Traceability check #19, `check_puml.py`), or noted "not syntax-checked" when no renderer
 - [ ] Every controller has ≥1 test case; test plan complete
 - [ ] No code under `src/` in M3 PR (Implementation is separate)
 

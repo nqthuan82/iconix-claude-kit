@@ -5,6 +5,19 @@ All notable changes to the ICONIX Claude Kit.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.0.100] — 2026-12-20
+
+**New `check_puml.py` lets Traceability syntax-check a project's PlantUML at M2 / M3 (gap found checking the trial diagrams).**
+
+- In the trial, Analyst and Traceability had no PlantUML renderer and checked `.puml` files by eye; the kit's `validate-plantuml` CI job covers only the kit repo's own diagrams. Rendering the three trial diagrams with `plantuml.jar` confirmed they were valid, but nothing in a project checked them.
+- `scripts/check_puml.py` (stdlib, installed to `.claude/scripts/`): runs `-checkonly` per file via `--jar` / `$PLANTUML_JAR` (Java) or `plantuml` on PATH, and applies the CI content rule (at least one declaration or arrow). Default scope: `robustness/`, `sequence/`, `domain-model/`, `class-model/`, `use-case-packages/`. JSON out; exit 0 ok or no renderer, 1 errors, 2 bad path. On a syntax error it adds the failing line from `-syntax`. No renderer → `status: "unavailable"`, content check still runs.
+- `scripts/tests/test_check_puml.py`: 8 tests (content rule, no renderer, empty diagram, renderer ok, syntax error, jar lookup, default folders, bad path). Suite: 105 passed locally on Python 3.14.
+- `agents/iconix-traceability.md`: new check 19 "PlantUML well-formed" (M2: RB, domain model, packages; M3: SD, class model). Errors are blockers; "unavailable" is a report note "diagrams not syntax-checked".
+- `templates/milestone-report-template.md`: M2 and M3 checklist rows for check 19.
+- `.github/workflows/validate.yml`: both installer smoke tests assert `.claude/scripts/check_puml.py`.
+- `README.md` (layout) and `CLAUDE.md` (deterministic-logic venue, token table) updated.
+- Theory audit: matrix rows **Milestone 2 / 3** (✅, Traceability gates) and **Ch6 #5** (PDR: syntax rules for robustness analysis not violated ✅) — a diagram that does not parse cannot be checked against those rules, so this strengthens existing gates. No coverage status change; matrix and `iconix-state-machine.puml` unchanged. PDF not consulted.
+
 ## [1.0.99] — 2026-12-20
 
 **Blocker decisions go into the gate report's `## Dispositions` table, not a separate file (gap found in the v1.0.97 trial).**

@@ -75,6 +75,7 @@ A validation run between gates (after a routing step) writes no report file: ret
     - **Missing source** — BR-NNN citations exist in ADRs but `docs/business-rules.md` is absent. Flag as **missing business rules source** (M2 blocker). Resolution: produce the file via Migration Phase 5d (migration) or Product Owner authoring (greenfield), then re-verify.
     When `docs/business-rules.md` is absent and no ADR cites a BR-NNN pattern: skip this check silently.
 18. **No unresolved UC placeholders** — after `# Placeholder UC IDs` has run, no `<PREFIX>-UC-TBD` token remains in `use-cases/` or `use-case-packages/`. Each remaining one is flagged as an **unresolved UC placeholder** (M1 blocker).
+19. **PlantUML well-formed** (M2 and M3) — run `python3 .claude/scripts/check_puml.py` and trust its JSON. A file with `syntax: "error"` or `content: false` is a blocker: robustness, domain model and package diagrams at M2; sequence and class model at M3. `status: "unavailable"` (no renderer: set `PLANTUML_JAR` to a `plantuml.jar` with Java on PATH, or put `plantuml` on PATH) is a report note "diagrams not syntax-checked", not a blocker; the same note applies without `python3`.
 
 # Traceability matrix population
 
