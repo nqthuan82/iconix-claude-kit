@@ -5,6 +5,17 @@ All notable changes to the ICONIX Claude Kit.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.0.97] — 2026-12-20
+
+**`/iconix-next`: the main session acts as the Orchestrator instead of starting it as a sub-agent (gap found in the v1.0.96 trial).**
+
+- In the trial the Orchestrator reported "no way to start other agents" and inspected files in Traceability's place. Cause: `/iconix-next` started `iconix-orchestrator` as a sub-agent, its `tools:` has no Agent tool, and a Claude Code sub-agent cannot start other sub-agents. Routing and gates held only because the main session happened to follow the plan.
+- `commands/iconix-next.md`: the main session reads `.claude/agents/iconix-orchestrator.md` (or the global copy), follows it as its own instructions and starts each specialist with the Agent tool. It still produces no ICONIX artifact itself.
+- `agents/iconix-orchestrator.md`: new `dispatch-venue` gate. Run as a sub-agent, it returns a dispatch plan and stops, and never does a specialist's work in its place.
+- `README.md`: Command routing table, `/iconix-next` pipeline, AI agent patterns and Model assignments note the new venue (the main session's model applies under `/iconix-next`).
+- `/iconix-migrate` was checked: its router already tells the user which sub-agent to run next, so it is unchanged.
+- Theory audit: **Phase order** (Requirements → Analysis/PD → DD → Implementation ✅, Orchestrator phase detection) and **Ch7 mistake #2** (TA before user needs ✅, Orchestrator enforces PO → Analyst → Architect) — enforcement is now direct rather than relying on the main session copying a plan. No coverage status change; matrix unchanged. Pipeline states, transitions and gates are unchanged, so `iconix-state-machine.puml` is unchanged. PDF not consulted.
+
 ## [1.0.96] — 2026-12-20
 
 **Orchestrator confirmation wizard accepts batch replies (cost found in the M2 trial).**

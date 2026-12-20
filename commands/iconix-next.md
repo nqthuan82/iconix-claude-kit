@@ -2,7 +2,9 @@
 description: Run the full ICONIX pipeline on the next unprocessed use case
 ---
 
-Invoke the iconix-orchestrator agent. Tell it:
+You, the main session, act as the ICONIX Orchestrator for this command. Read `.claude/agents/iconix-orchestrator.md` (or `~/.claude/agents/iconix-orchestrator.md` for a global install) and follow it as your own instructions. Do **not** start `iconix-orchestrator` as a sub-agent: a sub-agent cannot start other agents, so it could only describe the dispatch. Start each specialist agent (Product Owner, Analyst, Architect, Developer, Tester, Traceability, Git, Reviewer) yourself with the Agent tool, one routing step at a time. The Orchestrator rules still bind you: you produce no ICONIX artifact yourself; the only file you write is `phase9-cycles/UC-XXX-cycle.md`.
+
+Then:
 
 "Pick the next use case in `use-cases/` that has no robustness diagram yet, or if all UCs are processed, pick the next UC with no sequence diagram. Route the work through the appropriate agents (Analyst → Architect → Developer → Tester) in order. After each agent finishes, invoke the iconix-traceability agent to validate.
 

@@ -390,7 +390,7 @@ issue is resolved.
 
 | Command | Dispatches to | Purpose |
 |---|---|---|
-| `/iconix-next` | Orchestrator → current phase agent | Advance the pipeline one step |
+| `/iconix-next` | Main session acting as Orchestrator → current phase agent | Advance the pipeline one step |
 | `/iconix-status` | Traceability (read-only) | Artifact inventory, NFR coverage, test matrix, open CI reports, milestone readiness, next action |
 | `/iconix-impact <ID>` | Traceability | Downstream blast-radius of a change |
 | `/iconix-review` | Reviewer | Code ↔ design drift on current git diff |
@@ -408,7 +408,9 @@ issue is resolved.
 ### `/iconix-next` pipeline
 
 The Orchestrator inspects the current artifact state and dispatches to whichever phase is
-incomplete. It never produces artifacts itself.
+incomplete. It never produces artifacts itself. `/iconix-next` runs the Orchestrator's
+instructions in the main session rather than as a sub-agent, because only the main session
+can start other agents in Claude Code.
 
 ```
 /iconix-next
@@ -931,6 +933,8 @@ Each agent is pinned to the optimal Claude model via the `model:` field in its f
 
 The two Opus agents are the kit's most expensive invocations. They cover reverse-engineering work on legacy code, where model capability has a direct impact on the correctness of the recovered artifacts.
 
+`/iconix-next` runs the Orchestrator's instructions in the main session, so they use the session's model; the `model:` in `iconix-orchestrator.md` applies only when it is started as a sub-agent.
+
 ## Updating the kit
 
 Re-run the installer with `--force` to overwrite agent definitions. Your
@@ -1013,7 +1017,8 @@ The kit applies four patterns from Anthropic's agent design taxonomy:
 
 `iconix-orchestrator` inspects current artifact state and dispatches to whichever
 specialist is needed. It never produces artifacts itself — it only routes and enforces
-phase gates.
+phase gates. The main session follows its instructions (via `/iconix-next`) and starts
+each specialist sub-agent; run as a sub-agent itself, it can only return a dispatch plan.
 
 ```
 /iconix-next → Orchestrator → [detect phase] → Product Owner | Analyst | Architect | …
