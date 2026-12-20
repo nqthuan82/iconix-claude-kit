@@ -5,6 +5,14 @@ All notable changes to the ICONIX Claude Kit.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.0.103] — 2026-12-20
+
+### Changed
+- **Robustness layout: every loop-back arrow is written reversed.** The v1.0.102 live trial showed the Analyst reversing only arrows back to the actor; arrows looping back to a reused controller (`WriteReviewPage --> CheckLogin`), a redisplay controller (`RejectInput --> DisplayWrite`) or from an invoked UC (`LoginUC --> LoadBook`) stayed forward-written, pushed their targets to the far right and the Graphviz render hit the 4096 px cut-off. The LAYOUT block in `templates/robustness-template.puml` now covers any arrow back to an element met earlier (actor, page, reused controller, invoked UC), with two examples; the Analyst bullet says the same. Reversing those four arrows in the trial diagram brought the render from 4096 px (cut) to 3386 px (whole).
+
+### ICONIX audit
+- Ch5 #5 "Don't worry about the direction of the arrows" (✅): unaffected — same pairs, same arrowheads; presentation only. Follows the book's top-left to bottom-right reading convention (Ch6). No coverage status change; matrix and state machine unchanged.
+
 ## [1.0.102] — 2026-12-20
 
 **RB arrow labels name UC steps; Analyst and Developer run `check_puml.py` before handoff.**

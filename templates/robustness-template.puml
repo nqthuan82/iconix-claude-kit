@@ -49,10 +49,15 @@
 ' LAYOUT (reading order: left to right, then top to bottom):
 ' - Declare the primary actor first; it must render at the far LEFT.
 ' - Write each arrow with the element met EARLIER in the UC on the left.
-' - A return arrow (page back to the actor, error back to a page) is written
-'   reversed: `Actor1 <-- PageA`, NOT `PageA --> Actor1`. Arrowheads still
-'   point the same way; a forward-written return arrow forms a cycle that
-'   pushes the actor to the middle or right when rendered with Graphviz.
+' - Any arrow that points BACK to an element already met earlier in the UC
+'   (the actor, a page, a reused controller, an invoked UC) is written
+'   reversed, with that earlier element on the left:
+'     `Actor1 <-- PageA`            NOT `PageA --> Actor1`
+'     `CheckLogin <-- WritePage`    (step 2 re-runs the step-1 check)
+'     `DisplayPage <-- RejectInput` (error loops back to redisplay)
+'   Arrowheads still point the same way; a forward-written loop-back arrow
+'   forms a cycle that pushes its target to the far right (or the actor to
+'   the middle) when rendered with Graphviz.
 ' - Basic course first, alternate courses below it.
 ' LABELS:
 ' - The arrow that STARTS a UC step carries the step number from the UC plus
