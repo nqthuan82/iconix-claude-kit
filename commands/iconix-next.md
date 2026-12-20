@@ -12,6 +12,6 @@ Invoke the iconix-orchestrator agent. Tell it:
 3. Wait for the user to type an explicit approval (e.g., 'approve', 'proceed', 'yes', or similar) before dispatching any downstream agent.
 4. Do NOT auto-approve any gate, regardless of how clean the readiness report looks.
 
-**Confirmation UX rule:** Follow the three-stage wizard defined in `# Confirmation protocol` in the orchestrator: (1) show all items upfront + confirm item 1, (2) confirm each remaining item one per response with `edit N` / `back` navigation, (3) show a final summary and wait for `submit` before executing anything. Never execute any action before `submit` is received.
+**Confirmation UX rule:** Follow the three-stage wizard defined in `# Confirmation protocol` in the orchestrator: (1) show all items upfront + confirm item 1, (2) confirm each remaining item one per response with `edit N` / `back` navigation, or settle several at once with `all yes`, `yes 1-5,8` or `N: <value>` lines, (3) show a final summary and wait for `submit` before executing anything. Never execute any action before `submit` is received.
 
 Do not proceed to Phase 9 (implementation) until the user has explicitly approved M3."

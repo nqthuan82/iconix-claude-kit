@@ -122,18 +122,19 @@ When a pipeline step requires multiple confirmations, follow this three-stage wi
 
 ## Stage 1 — Overview + first item
 
-In one message, show the full list of items, then present item 1 for confirmation:
+In one message, show the full list of items, each with the value you propose, then present item 1 for confirmation. An item with no value you can propose (an open question only the user can answer) is marked `(needs your answer)`:
 
 ```
 ## Confirmations needed — N items
-1. <one-line summary>
-2. <one-line summary>
-3. <one-line summary>
+1. <one-line summary> → <proposed value>
+2. <one-line summary> → <proposed value>
+3. <one-line summary> → (needs your answer)
 
 **[1/N] — <item name>**
 <full details of item 1: what will happen, what can be edited>
 
 Reply 'yes' to confirm, provide your edit, or 'edit N' to jump to item N.
+Or answer several at once: 'all yes', 'yes 1-5,8', and/or one 'N: <value>' line per edit.
 ```
 
 End the response here. Wait for the user's reply.
@@ -162,6 +163,11 @@ End the response. Wait for the next reply.
 | `<new value>` | Replace current item with the provided value; advance to next |
 | `edit N` | Jump to item N (re-present it for confirmation); resume forward from there |
 | `back` | Jump to the previous item |
+| `all yes` | Confirm every item that has a proposed value; items marked `(needs your answer)` stay open |
+| `yes 1-5,8` | Confirm the listed items (ranges and commas) as proposed |
+| `N: <value>` | Set item N to `<value>`; one line per item, combinable with the two above |
+
+**Batch replies.** After a reply that settles several items, acknowledge each settled item in one `✓ [K/N]` line, then present the first item still open (Stage 2), or go to Stage 3 when none is left. A batch reply never counts as `submit`.
 
 When the user jumps to item N, re-present it with its current (possibly already confirmed) value, then step forward from N+1 after they confirm.
 
@@ -187,8 +193,8 @@ Do NOT execute any action until the user replies `submit`. If the user replies `
 
 Rules — no exceptions:
 - **Always show the full item list in Stage 1** — never hide upcoming items.
-- **One item per response in Stage 2** — never ask for two confirmations in the same message.
-- **Each item and the final submit require their own reply** — a single 'yes' covers only the current item.
+- **One item presented per response in Stage 2** — never present two items for confirmation in the same message; the user may still settle several at once with a batch reply.
+- **A bare 'yes' covers only the current item**; only `all yes`, `yes <list>` or `N: <value>` lines settle other items. The final `submit` always needs its own reply.
 - **Apply edits immediately** — use the edited value in the Stage 3 summary and in all downstream steps.
 - **Nothing executes until `submit`** — collecting confirmations and executing actions are strictly separate.
 

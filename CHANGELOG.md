@@ -5,6 +5,14 @@ All notable changes to the ICONIX Claude Kit.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.0.96] — 2026-12-20
+
+**Orchestrator confirmation wizard accepts batch replies (cost found in the M2 trial).**
+
+- `agents/iconix-orchestrator.md` `# Confirmation protocol`: Stage 1 now lists every item with its proposed value (or `(needs your answer)`). New replies `all yes`, `yes 1-5,8` and `N: <value>` lines settle several items in one turn; the wizard then presents the first open item or goes to Stage 3. A bare `yes` still covers only the current item, a batch reply never counts as `submit`, and nothing executes before `submit`. In the M2 trial the 15-item wizard needed one full Orchestrator turn per item.
+- `commands/iconix-next.md`: Confirmation UX rule mentions the batch replies.
+- Theory audit considered and skipped: the confirmation wizard is kit UX, not an ICONIX rule; no process-reference matrix row covers it. Pipeline order and gates are unchanged, so `iconix-state-machine.puml` is unchanged.
+
 ## [1.0.95] — 2026-12-19
 
 **Analyst links the UC back to its robustness diagram (gap found re-running the trial on v1.0.94).**
