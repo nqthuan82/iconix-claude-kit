@@ -46,6 +46,14 @@
 ' - Arrow labels (after the colon) MUST be plain text without < > -- bare
 '   angle brackets there break PlantUML rendering. The placeholder labels
 '   below use square brackets [like this] -- replace with real text.
+' LAYOUT (reading order: left to right, then top to bottom):
+' - Declare the primary actor first; it must render at the far LEFT.
+' - Write each arrow with the element met EARLIER in the UC on the left.
+' - A return arrow (page back to the actor, error back to a page) is written
+'   reversed: `Actor1 <-- PageA`, NOT `PageA --> Actor1`. Arrowheads still
+'   point the same way; a forward-written return arrow forms a cycle that
+'   pushes the actor to the middle or right when rendered with Graphviz.
+' - Basic course first, alternate courses below it.
 ' ============================================================
 
 left to right direction
@@ -94,11 +102,11 @@ Actor1      --> PageA          : [action label]
 PageA       --> Step1
 Step1       --> Ent1           : [data passed]
 Step1       --> DisplayPage
-DisplayPage --> PageA
+PageA       <-- DisplayPage
 
 ' -- Alternate course wiring --
 Step1       --> AltStep1       : [branch condition]
-AltStep1    --> PageA          : [recovery]
+PageA       <-- AltStep1       : [recovery]
 
 ' -- Invoked use case (example -- delete if not applicable) --
 ' Step1     --> OtherUC        : [when invoked]

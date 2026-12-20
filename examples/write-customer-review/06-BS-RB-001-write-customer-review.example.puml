@@ -89,7 +89,7 @@ SaveReview   --> AddToQueue
 AddToQueue   --> Queue               : enqueue(review)
 AddToQueue   --> DisplayConf
 DisplayConf  --> ConfPage
-ConfPage     --> Cust
+Cust <-- ConfPage
 
 ' ── Alternate A: not logged in ──────────────────────────────
 IsLoggedIn   --> InvokeLogin         : no
@@ -98,16 +98,16 @@ LoginPage    --> DisplayWR           : on success, return here
 
 ' ── Alternate B/C: review length out of bounds ─────────────
 IsLengthOk         --> DisplayLengthErr  : too short / too long
-DisplayLengthErr   --> WRPage            : redisplay with error
+WRPage <-- DisplayLengthErr : redisplay with error
 
 ' ── Alternate D: rating out of range ───────────────────────
 IsRatingOk         --> DisplayRatingErr  : not in [1..5]
-DisplayRatingErr   --> WRPage            : redisplay with error
+WRPage <-- DisplayRatingErr : redisplay with error
 
 ' ── Alternate E: book not found ────────────────────────────
 LoadBook           --> DisplayBNF        : NotFoundException
 DisplayBNF         --> BNFPage
-BNFPage            --> Cust
+Cust <-- BNFPage
 
 ' ── Downstream link to moderation ──────────────────────────
 Queue              --> Mod               : (read by Moderate Customer Reviews UC)

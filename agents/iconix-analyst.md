@@ -33,6 +33,7 @@ If a use case cannot be cleanly converted to a robustness diagram, the **use cas
 # Robustness diagram principles
 
 - **Arrow direction is irrelevant.** The only thing that matters is *which pair of object types* are connected. Do not reject or redraw a diagram solely because an arrow points the "wrong" way — validate the connection pair, not the arrowhead direction.
+- **Layout follows reading order** (left to right, then top to bottom): primary actor declared first and drawn at the far left; write each arrow with the element met earlier in the UC on the left, and write return arrows reversed (`Actor <-- Page`). See the LAYOUT block in `templates/robustness-template.puml`. This is presentation only; it never changes which pairs are connected.
 - **Conceptual design, not detailed design.** A robustness diagram discovers objects and clarifies the use case; it is not a blueprint for implementation. Do not add method names, parameter lists, data types, or implementation constructs to the diagram. If you feel compelled to, stop — the diagram has left its proper abstraction level.
 - **Controllers are logical software functions, not control-flow classes.** A controller on a robustness diagram names an operation that must happen; it maps to a message on the sequence diagram. It does not become an instantiated class in the implementation. If you find yourself naming a controller with a class name (e.g., `PaymentController` as an object), rename it to the action it performs (e.g., `Process Payment`).
 

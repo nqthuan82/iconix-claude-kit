@@ -5,6 +5,21 @@ All notable changes to the ICONIX Claude Kit.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.0.101] — 2026-12-20
+
+**Robustness diagrams read left to right, top to bottom, starting from the actor.**
+
+Rendered with Graphviz (the engine IDE previews and GitHub use), the example RB and the M2-trial RB both put the Customer actor in the middle or at the right. Cause: return arrows written forward (`ConfPage --> Cust`, `DisplayLengthErr --> WRPage`) form cycles that Graphviz breaks by pulling the actor rightwards.
+
+- `templates/robustness-template.puml`: new LAYOUT block. Primary actor declared first and drawn at the far left; each arrow written with the element met earlier in the UC on the left; return arrows written reversed (`Actor <-- Page`); basic course first, alternate courses below. Template wiring follows it.
+- `agents/iconix-analyst.md`: one bullet under the robustness principles pointing to the LAYOUT block (~6,140 tokens).
+- `examples/write-customer-review/06-BS-RB-001-…puml`: four return arrows reversed; Customer now renders at the far left.
+- `CLAUDE.md`: token table.
+
+Verified: both files render with Graphviz (plantuml/plantuml container) with the actor at the left; `check_puml.py` reports syntax ok.
+
+**ICONIX theory audit:** Ch5 #5 "Don't worry about the direction of the arrows" (✅): arrowheads and connected pairs are unchanged, only how an arrow is written; Analyst still validates the pair, not the arrowhead. The book's finished "Write Customer Review" RB (Ch6): "it's now possible to read the use case on the left of the diagram and walk your way through the diagram at the same time. (A common convention is to start the use case at the top-left of the diagram and finish at the bottom-right, although this is by no means essential.)" The kit now adopts that convention. No coverage status change; matrix and state machine unchanged.
+
 ## [1.0.100] — 2026-12-20
 
 **New `check_puml.py` lets Traceability syntax-check a project's PlantUML at M2 / M3 (gap found checking the trial diagrams).**
