@@ -5,6 +5,22 @@ All notable changes to the ICONIX Claude Kit.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.0.102] — 2026-12-20
+
+**RB arrow labels name UC steps; Analyst and Developer run `check_puml.py` before handoff.**
+
+Follow-ups to v1.0.100 and v1.0.101. Long, sentence-length arrow labels made RBs too wide to read (the M2-trial RB was cropped at 4096 px), and a broken `.puml` was only caught at the M2/M3 gate by Traceability check 19.
+
+- `templates/robustness-template.puml`: new LABELS rules. The arrow that starts a UC step carries the step number plus 2-4 words (`3: click Send`, `A1: not logged in`; a shared controller lists all, `B1/C1: length out of range`); other arrows have no label or at most 3 words; detail goes in a note; no method names. Numbers point back to UC steps, not call order.
+- `agents/iconix-analyst.md`: one bullet for the label rule; workflow step 5 now runs `check_puml.py` on the RB and domain model and fixes errors before handoff; new PDR checklist item "PlantUML clean" (~6,327 tokens).
+- `agents/iconix-developer.md`: CDR checklist item runs `check_puml.py` on the SD and class model; "not syntax-checked" goes into `cdr-report.md` when no renderer (~5,939 tokens).
+- `examples/write-customer-review/06-BS-RB-001-…puml`: labels rewritten with step numbers (1-5, A1-A2, B1/C1, D1, E1); method-style labels `new(book, customer, text, rating)` and `enqueue(review)` replaced. The diagram now renders without the right edge cut off.
+- `CLAUDE.md`: token table.
+
+Verified: example renders with Graphviz, actor at the left, full width; `check_puml.py` syntax ok on template and example.
+
+**ICONIX theory audit:** Ch5 #10 "Paste the use case text directly onto the robustness diagram" and Ch5 #1 "RB is an object picture of a UC" (✅): step numbers tie each arrow to the pasted UC text, which makes the book's "highlighter test" (Ch5 Exercise 5-3: diagram must cover every sentence) mechanical. Ch5 #3 "conceptual design, not detailed design" (✅): labels forbid method names, and the example drops two that broke this. Ch5 #2 (controllers become SD messages, ✅): numbers are UC steps, not call order. Ch6 #5 and Milestone 3 (✅): producing agents now self-check syntax before Traceability check 19. No coverage status change; matrix and state machine unchanged.
+
 ## [1.0.101] — 2026-12-20
 
 **Robustness diagrams read left to right, top to bottom, starting from the actor.**

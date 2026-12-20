@@ -54,6 +54,13 @@
 '   point the same way; a forward-written return arrow forms a cycle that
 '   pushes the actor to the middle or right when rendered with Graphviz.
 ' - Basic course first, alternate courses below it.
+' LABELS:
+' - The arrow that STARTS a UC step carries the step number from the UC plus
+'   2-4 words: `3: click Send`, `A1: not logged in`. A controller shared by
+'   several alternates lists them all: `B1/C1: length out of range`.
+' - Other arrows: no label, or at most 3 words (`Book`, `redisplay`).
+'   Longer detail goes in a `note`, never on the arrow. No method names.
+' - Numbers point back to UC steps; they are NOT call order (that is the SD).
 ' ============================================================
 
 left to right direction
@@ -98,14 +105,14 @@ control "Load <Entity>"         as LoadData
 control "<Error / branch action>"   as AltStep1   #Pink
 
 ' -- Basic course wiring --
-Actor1      --> PageA          : [action label]
+Actor1      --> PageA          : [1: action]
 PageA       --> Step1
 Step1       --> Ent1           : [data passed]
 Step1       --> DisplayPage
 PageA       <-- DisplayPage
 
 ' -- Alternate course wiring --
-Step1       --> AltStep1       : [branch condition]
+Step1       --> AltStep1       : [A1: condition]
 PageA       <-- AltStep1       : [recovery]
 
 ' -- Invoked use case (example -- delete if not applicable) --

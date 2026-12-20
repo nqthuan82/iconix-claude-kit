@@ -72,40 +72,40 @@ control "Display rating error"          as DisplayRatingErr      #Pink
 control "Display Book Not Found page"   as DisplayBNF            #Pink
 
 ' ── Basic course wiring ──────────────────────────────────────
-Cust         --> BDPage              : click Write Review
+Cust         --> BDPage              : 1: click Write Review
 BDPage       --> IsLoggedIn
-IsLoggedIn   --> CS                  : isLoggedIn?
-IsLoggedIn   --> DisplayWR           : yes
+IsLoggedIn   --> CS
+IsLoggedIn   --> DisplayWR           : 2: logged in
 DisplayWR    --> WRPage
 WRPage       --> LoadBook
 LoadBook     --> Book
 
-Cust         --> WRPage              : enter text + rating, click Send
+Cust         --> WRPage              : 3: review + rating, Send
 WRPage       --> IsLengthOk
 IsLengthOk   --> IsRatingOk          : ok
-IsRatingOk   --> SaveReview          : ok
-SaveReview   --> CR                  : new(book, customer, text, rating)
+IsRatingOk   --> SaveReview          : 4: valid
+SaveReview   --> CR                  : new review
 SaveReview   --> AddToQueue
-AddToQueue   --> Queue               : enqueue(review)
-AddToQueue   --> DisplayConf
+AddToQueue   --> Queue               : pending
+AddToQueue   --> DisplayConf         : 5: done
 DisplayConf  --> ConfPage
 Cust <-- ConfPage
 
 ' ── Alternate A: not logged in ──────────────────────────────
-IsLoggedIn   --> InvokeLogin         : no
+IsLoggedIn   --> InvokeLogin         : A1: not logged in
 InvokeLogin  --> LoginPage
-LoginPage    --> DisplayWR           : on success, return here
+LoginPage    --> DisplayWR           : A2: login ok
 
 ' ── Alternate B/C: review length out of bounds ─────────────
-IsLengthOk         --> DisplayLengthErr  : too short / too long
-WRPage <-- DisplayLengthErr : redisplay with error
+IsLengthOk         --> DisplayLengthErr  : B1/C1: length out of range
+WRPage <-- DisplayLengthErr : redisplay
 
 ' ── Alternate D: rating out of range ───────────────────────
-IsRatingOk         --> DisplayRatingErr  : not in [1..5]
-WRPage <-- DisplayRatingErr : redisplay with error
+IsRatingOk         --> DisplayRatingErr  : D1: rating out of range
+WRPage <-- DisplayRatingErr : redisplay
 
 ' ── Alternate E: book not found ────────────────────────────
-LoadBook           --> DisplayBNF        : NotFoundException
+LoadBook           --> DisplayBNF        : E1: no such Book
 DisplayBNF         --> BNFPage
 Cust <-- BNFPage
 

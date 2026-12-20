@@ -203,6 +203,7 @@ For projects without a multi-project layout (small monoliths), use the package-m
 - [ ] Code skeletons compile / lint cleanly
 - [ ] Unit test stubs exist for every course and every controller
 - [ ] Traceability comments present in every source file
+- [ ] `python3 .claude/scripts/check_puml.py sequence/<file>.puml class-model/class-model.puml` reports no `syntax: "error"` or `content: false`; fix before handoff (`status: "unavailable"`: note "not syntax-checked" in `cdr-report.md`)
 - [ ] `cdr-report.md` produced (use `templates/cdr-report-template.md`)
 
 # Implementation mode (Phase 9)
