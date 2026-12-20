@@ -51,7 +51,7 @@ A bare `<PREFIX>-UC-TBD` with no slug cannot be resolved: report it under check 
 - `change-impact/CI-<date>.md` — when a REQ/UC changes, list everything downstream (use `templates/change-impact-template.md`)
 - `milestone-reports/M<n>-<date>.md` — Milestone 1 / PDR / CDR readiness
 
-A validation run between gates (after an agent finishes) writes no report file: return the findings in your response and update `orphan-report.md`. Do not create any other report folder.
+A validation run between gates (after a routing step) writes no report file: return the findings in your response and update `orphan-report.md`. Do not create any other report folder. Scope it to the files named in the dispatch and the IDs they cite or are cited by; run the full numbered checks only at M1, M2 and M3.
 
 # Validation checks (run on every invocation)
 1. Every UC cites ≥1 REQ in its traceability block

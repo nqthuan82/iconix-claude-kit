@@ -5,6 +5,16 @@ All notable changes to the ICONIX Claude Kit.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.0.98] — 2026-12-20
+
+**Traceability runs once per routing step between gates, scoped to the changed files (cost found in the v1.0.97 trial).**
+
+- In the M2 trial the main session ran Traceability 14 times in one session, because `/iconix-next` said "After each agent finishes, invoke the iconix-traceability agent". It was the largest cost item.
+- `agents/iconix-orchestrator.md`: new `trace-cadence` gate. Between gates, Traceability runs once per routing step, after all of that step's agents finish (parallel agents count as one step), scoped to the files the step changed. A broken link found there is fixed before the next routing step. Gate checks at M1, M2 and M3 are unchanged.
+- `commands/iconix-next.md`: same rule in the dispatch text.
+- `agents/iconix-traceability.md`: a between-gate run checks only the files named in the dispatch and the IDs they cite or are cited by; the full numbered checks run only at M1, M2 and M3.
+- Theory audit: matrix rows **Milestone 1 / 2 / 3** (✅, `iconix-traceability.md` gates) and **Traceability chain REQ → UC → RB → SD → CLS → TC** (✅, validated at every gate) — gate checks are unchanged, so no status shift. The rule "if traceability is broken, freeze downstream work" still holds because the step check runs before the next routing step. Matrix and `iconix-state-machine.puml` unchanged. PDF not consulted.
+
 ## [1.0.97] — 2026-12-20
 
 **`/iconix-next`: the main session acts as the Orchestrator instead of starting it as a sub-agent (gap found in the v1.0.96 trial).**

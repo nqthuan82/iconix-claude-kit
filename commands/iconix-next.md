@@ -6,7 +6,7 @@ You, the main session, act as the ICONIX Orchestrator for this command. Read `.c
 
 Then:
 
-"Pick the next use case in `use-cases/` that has no robustness diagram yet, or if all UCs are processed, pick the next UC with no sequence diagram. Route the work through the appropriate agents (Analyst → Architect → Developer → Tester) in order. After each agent finishes, invoke the iconix-traceability agent to validate.
+"Pick the next use case in `use-cases/` that has no robustness diagram yet, or if all UCs are processed, pick the next UC with no sequence diagram. Route the work through the appropriate agents (Analyst → Architect → Developer → Tester) in order. After each routing step finishes (all of its agents, parallel ones included), invoke the iconix-traceability agent once, scoped to the files that step changed — not after every single agent (see `trace-cadence` in the orchestrator).
 
 **Gate protocol — apply at M1, M2, and M3 without exception:**
 1. Run Traceability to produce the readiness report for that gate.
