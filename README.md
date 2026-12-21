@@ -939,7 +939,10 @@ The two Opus agents are the kit's most expensive invocations. They cover reverse
 ## Updating the kit
 
 Re-run the installer with `--force` to overwrite agent definitions. Your
-`iconix.config.yaml` and generated artifacts are never touched.
+`iconix.config.yaml` and generated artifacts are never touched. Then run
+`/iconix-upgrade` to add any new config sections and update `kit_version`.
+A fresh install stamps `kit_version` with the kit's current version, and the
+installer adds `.claude/scripts/__pycache__/` to `.gitignore`.
 
 ## Portable across projects — what does and doesn't change
 

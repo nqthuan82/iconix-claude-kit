@@ -134,9 +134,22 @@ if [[ "${SCOPE}" == "project" ]]; then
     if [[ -n "${LANGUAGE}" ]]; then
       sed -i.bak "s/language: \"csharp\"/language: \"${LANGUAGE}\"/" "${CONFIG_FILE}" && rm -f "${CONFIG_FILE}.bak"
     fi
-    echo "  created iconix.config.yaml"
+    # Stamp the kit version being installed (top CHANGELOG entry), so
+    # /iconix-upgrade later knows which config sections this project already has.
+    KIT_VERSION="$(grep -m1 -oE '^## \[[0-9]+\.[0-9]+\.[0-9]+\]' "${WORKDIR}/CHANGELOG.md" 2>/dev/null | tr -d '#[] ' || true)"
+    if [[ -n "${KIT_VERSION}" ]]; then
+      sed -i.bak "s/^kit_version: \"[^\"]*\"/kit_version: \"${KIT_VERSION}\"/" "${CONFIG_FILE}" && rm -f "${CONFIG_FILE}.bak"
+    fi
+    echo "  created iconix.config.yaml (kit_version ${KIT_VERSION:-unknown})"
   else
-    echo "  iconix.config.yaml kept (never overwritten, even with --force; compare with templates/iconix.config.yaml for new sections)"
+    echo "  iconix.config.yaml kept (never overwritten, even with --force)."
+    echo "  → run /iconix-upgrade in Claude Code to add new config sections and update kit_version"
+  fi
+
+  # Keep Python bytecode from the helper scripts out of git
+  if ! grep -qxF '.claude/scripts/__pycache__/' .gitignore 2>/dev/null; then
+    printf '%s\n' '.claude/scripts/__pycache__/' >> .gitignore
+    echo "  added .claude/scripts/__pycache__/ to .gitignore"
   fi
 
   # Seed folder structure

@@ -5,6 +5,17 @@ All notable changes to the ICONIX Claude Kit.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.0.108] — 2026-12-21
+
+### Fixed
+Two installer gaps surfaced when the trial project was put under git before Phase 9.
+- **`kit_version` stayed `"0.9.9"`.** `templates/iconix.config.yaml` carries a fixed `kit_version: "0.9.9"`, so every fresh install claimed 0.9.9 and `/iconix-upgrade` would treat a current project as old. Both installers now stamp a freshly created config with the kit's version (top `CHANGELOG.md` entry). An existing config is still never touched (v1.0.104); with `--force` / `-Force` the installer now says to run `/iconix-upgrade`, which adds new config sections and updates `kit_version`. README "Updating the kit" says the same. `/iconix-upgrade` command text: supported range is "v0.9.0 and later" (was "v0.9.x").
+- **Helper bytecode got committed.** Running the `.claude/scripts/` helpers writes `.claude/scripts/__pycache__/`, and the kit never ignored it. Both installers now add `.claude/scripts/__pycache__/` to the project's `.gitignore` (created if absent, added once).
+- Both smoke tests assert the stamped `kit_version` equals the top CHANGELOG version and that `.gitignore` has the entry.
+
+### ICONIX audit
+- Installer and command text only; considered and skipped. No coverage status change.
+
 ## [1.0.107] — 2026-12-21
 
 ### Changed

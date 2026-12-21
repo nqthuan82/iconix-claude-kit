@@ -87,9 +87,26 @@ try {
             Copy-Item (Join-Path $WorkDir "templates\iconix.config.yaml") $ConfigFile -Force
             if ($Prefix)   { (Get-Content $ConfigFile) -replace 'prefix: "PRJ"', "prefix: `"$Prefix`"" | Set-Content $ConfigFile }
             if ($Language) { (Get-Content $ConfigFile) -replace 'language: "csharp"', "language: `"$Language`"" | Set-Content $ConfigFile }
-            Write-Host "  created iconix.config.yaml"
+            # Stamp the kit version being installed (top CHANGELOG entry), so
+            # /iconix-upgrade later knows which config sections this project already has.
+            $KitVersion = $null
+            $ChangeLog = Join-Path $WorkDir "CHANGELOG.md"
+            if (Test-Path $ChangeLog) {
+                $m = Select-String -Path $ChangeLog -Pattern '^## \[(\d+\.\d+\.\d+)\]' | Select-Object -First 1
+                if ($m) { $KitVersion = $m.Matches[0].Groups[1].Value }
+            }
+            if ($KitVersion) { (Get-Content $ConfigFile) -replace '^kit_version: "[^"]*"', "kit_version: `"$KitVersion`"" | Set-Content $ConfigFile }
+            Write-Host "  created iconix.config.yaml (kit_version $KitVersion)"
         } else {
-            Write-Host "  iconix.config.yaml kept (never overwritten, even with -Force; compare with templates\iconix.config.yaml for new sections)"
+            Write-Host "  iconix.config.yaml kept (never overwritten, even with -Force)."
+            Write-Host "  -> run /iconix-upgrade in Claude Code to add new config sections and update kit_version"
+        }
+
+        # Keep Python bytecode from the helper scripts out of git
+        $IgnoreLine = '.claude/scripts/__pycache__/'
+        if (-not ((Test-Path .gitignore) -and (Select-String -Path .gitignore -SimpleMatch -Pattern $IgnoreLine -Quiet))) {
+            Add-Content -Path .gitignore -Value $IgnoreLine
+            Write-Host "  added $IgnoreLine to .gitignore"
         }
 
         $folders = @(

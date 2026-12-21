@@ -394,6 +394,9 @@ jobs:
           test -f docs/iconix/templates/promote-fallback-reference.md || { echo "promote-fallback-reference.md missing"; exit 1; }
           test -f docs/iconix/templates/ids-registry-template.md || { echo "ids-registry-template.md missing"; exit 1; }
           test -f docs/iconix/templates/feature-template.feature || { echo "feature-template.feature missing"; exit 1; }
+          kv="$(grep -m1 -oE '^## \[[0-9.]+\]' "${GITHUB_WORKSPACE}/CHANGELOG.md" | tr -d '#[] ')"
+          grep -q "^kit_version: \"${kv}\"" iconix.config.yaml || { echo "kit_version not stamped as ${kv}"; exit 1; }
+          grep -qxF '.claude/scripts/__pycache__/' .gitignore || { echo ".gitignore missing __pycache__ entry"; exit 1; }
           echo "OK — installation validated"
 
       - name: Re-run with --force keeps iconix.config.yaml
@@ -501,6 +504,9 @@ jobs:
           Assert-File "docs\iconix\templates\promote-fallback-reference.md"
           Assert-File "docs\iconix\templates\ids-registry-template.md"
           Assert-File "docs\iconix\templates\feature-template.feature"
+          $kv = (Select-String -Path "$env:GITHUB_WORKSPACE\CHANGELOG.md" -Pattern '^## \[(\d+\.\d+\.\d+)\]' | Select-Object -First 1).Matches[0].Groups[1].Value
+          Assert-Content "iconix.config.yaml" "^kit_version: `"$kv`"" "kit_version not stamped as $kv"
+          Assert-Content ".gitignore" "__pycache__" ".gitignore missing __pycache__ entry"
 
           Write-Host "OK - installation validated"
 

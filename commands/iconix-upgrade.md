@@ -32,7 +32,7 @@ If `$ARGUMENTS` includes `--layers <list>` (comma-separated subset of `A,B,C,D,E
 - `--layers A,B` — structural setup only (folders + config); skip templates, artifacts, CI
 - `--layers A,B,C,D` — everything except CI (when CI is handled separately)
 
-If the detected version is older than v0.9.0, refuse and tell the user to run a fresh `iconix-init` instead. v0.9.x is the supported upgrade range.
+If the detected version is older than v0.9.0, refuse and tell the user to run a fresh `iconix-init` instead. v0.9.0 and later is the supported upgrade range.
 
 If no `iconix.config.yaml` is found at the project root, refuse with a clear message — see the agent's Step 1a for resolution rules. The upgrade agent operates on installed projects only; kit examples (`iconix.config.example.yaml`) are not valid targets.
 
