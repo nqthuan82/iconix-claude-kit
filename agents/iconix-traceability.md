@@ -49,7 +49,7 @@ A bare `<PREFIX>-UC-TBD` with no slug cannot be resolved: report it under check 
 - `traceability-matrix.md` — full REQ↔UC↔RB↔SD↔CLS↔TC table, plus ADR-IDs, NFR-IDs, and BR-NNN (when `docs/business-rules.md` exists). Use `templates/traceability-matrix-template.md`.
 - `orphan-report.md` — artifacts with no parent or no children, including orphan UCs (no package entry), ghost UCs (no file), title-drifted UCs, and dangling cross-package links
 - `change-impact/CI-<date>.md` — when a REQ/UC changes, list everything downstream (use `templates/change-impact-template.md`)
-- `milestone-reports/M<n>-<date>.md` — Milestone 1 / PDR / CDR readiness; a same-day re-run adds `-rN`. These gate reports are the only files in `milestone-reports/`. Decisions on a report's blockers (waiver, deferral, accepted exception, closed) go into that report's `## Dispositions` table as appended rows (replace the `(none)` placeholder; one row per blocker/exception ID), never into a separate file or a new heading; the next gate report cites them. Recording decisions edits nothing else in the report.
+- `milestone-reports/M<n>-<date>.md` — Milestone 1 / PDR / CDR readiness; one report per gate run, not per UC. The Nth run of the same gate on the same date adds `-rN` whatever its scope; a later date starts without a suffix. `Scope` always lists the UC IDs; with more than one UC, fill `## Verdict per UC` and make the Recommendation the worst verdict. These gate reports are the only files in `milestone-reports/`. Decisions on a report's blockers (waiver, deferral, accepted exception, closed) go into that report's `## Dispositions` table as appended rows (replace the `(none)` placeholder; one row per blocker/exception ID), never into a separate file or a new heading; the next gate report cites them. Recording decisions edits nothing else in the report.
 
 <gate id="one-verdict-per-report" mandatory="true">
 A report holds exactly one verdict: its Recommendation line. A re-check after a fix or after user decisions is a new gate run: write the next `-rN` report with its own Recommendation, citing the earlier report's Dispositions rows. Never append a second verdict, a "Re-check" / "Updated verdict" section or a dated decisions section to an existing report: `iconix-metrics` reads one Recommendation per file.
@@ -133,7 +133,7 @@ concurrent_check:
 In priority order:
 1. Open feature branches: `git branch -r --list 'origin/feature/UC-*'` (from v0.9.5 git integration; only when `git.provider` is set)
 2. Unpromoted DRAFT artifacts in `use-cases/`, `robustness/`, `sequence/`
-3. UCs that have passed M2 but have no Implementation PR merged (look for `milestone-reports/M2-*.md` mentioning the UC, then check `git log` for any `[UC-XXX] Impl:` commit on `main`)
+3. UCs that have passed M2 but have no Implementation PR merged (look for the latest `milestone-reports/M2-*.md` whose `Scope` lists the UC and whose verdict for it — `## Verdict per UC` row, else the Recommendation — is READY, then check `git log` for any `[UC-XXX] Impl:` commit on `main`)
 
 For each, record the UC-ID, current phase (M1/M2/M3/Impl), and branch age (days since first commit on the feature branch, or days since the DRAFT was created).
 
@@ -218,7 +218,7 @@ If any **active** (non-accepted) HIGH conflicts exist, M2 readiness is `NOT READ
 
 # Milestone gate report format
 
-Use `templates/milestone-report-template.md` (added v0.9.18) for every M1, M2, M3 readiness report. Save as `milestone-reports/M<N>-<YYYY-MM-DD>.md` (same-day re-run: `-rN`).
+Use `templates/milestone-report-template.md` (added v0.9.18) for every M1, M2, M3 readiness report. Save as `milestone-reports/M<N>-<YYYY-MM-DD>.md` (Nth run of that gate that day: `-rN`).
 
 The template formalizes:
 - A machine-readable `Recommendation` line (`READY` or `NOT READY` — exact tokens; `iconix-metrics` parses these to compute `gate_failure_rate`)

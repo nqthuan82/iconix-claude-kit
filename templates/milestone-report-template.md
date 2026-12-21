@@ -1,7 +1,9 @@
 # Milestone `<N>` Readiness — `<YYYY-MM-DD>`
 
 > Produced by the Traceability agent at every milestone gate (M1, M2, M3).
-> Save as `milestone-reports/M<N>-<YYYY-MM-DD>.md`.
+> Save as `milestone-reports/M<N>-<YYYY-MM-DD>.md`. The Nth run of the same gate
+> on the same date adds `-rN` (N ≥ 2), whatever UCs it covers; a run on a later
+> date starts again without a suffix. One report per gate run, not per UC.
 >
 > Read by:
 > - The Orchestrator: routes to the next phase only when this report's
@@ -18,7 +20,7 @@
 - **Gate:** M1 (Requirements Review) | M2 (Preliminary Design Review) | M3 (Critical Design Review)
 - **Date:** `<YYYY-MM-DD>`
 - **Run by:** `iconix-traceability` agent
-- **Scope:** `<full project | scoped to UCs: list>`
+- **Scope:** `<full project | UCs: <PREFIX>-UC-XXX, <PREFIX>-UC-YYY>` (always list the UC IDs)
 
 ## Upstream artifact health
 
@@ -86,6 +88,15 @@
 > failing check above, or both.
 
 - (none) | `<artifact-id> — <one-line issue> — <suggested fix>`
+
+## Verdict per UC
+
+> Only when the scope has more than one UC; delete otherwise. The
+> Recommendation below is the worst verdict in this table.
+
+| UC | Verdict | Blockers |
+|---|---|---|
+| `<PREFIX>-UC-XXX` | READY \| NOT READY | `<blocker IDs or —>` |
 
 ## Recommendation
 

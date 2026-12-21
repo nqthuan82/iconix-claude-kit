@@ -5,6 +5,18 @@ All notable changes to the ICONIX Claude Kit.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.0.109] — 2026-12-21
+
+### Changed
+- **Gate report naming and scope: one report per gate run, not per UC.** The trial produced `M3-2026-12-21-r3.md` (a new date numbered on from the previous day's runs), and the rule "a same-day re-run adds `-rN`" left open what happens when two different UCs reach the same gate on one day. Now, in `agents/iconix-traceability.md` and `templates/milestone-report-template.md`:
+  - the Nth run of the same gate on the same date adds `-rN` whatever UCs it covers; a later date starts again without a suffix;
+  - `Scope` always lists the UC IDs;
+  - a run covering more than one UC fills a new `## Verdict per UC` table, and the Recommendation is the worst verdict in it (so `iconix-metrics`, which reads one Recommendation per file, is unchanged);
+  - the "passed M2 but no Implementation PR" check looks for the latest M2 report whose `Scope` lists the UC with a READY verdict for it.
+
+### ICONIX audit
+- Milestone 1/2/3 (✅): a gate stays a review of a set of artifacts at one point in time; the per-UC table makes each UC's outcome explicit. No coverage status change; matrix and state machine unchanged.
+
 ## [1.0.108] — 2026-12-21
 
 ### Fixed

@@ -127,7 +127,7 @@ Current budget status (chars/4 estimate, refresh when files change materially):
 | `iconix-migration-structural.md` | ~8,831 | ✅ |
 | `iconix-migration-infra.md` | ~8,522 | ✅ (Steps 0–4 detection moved to `migration_preflight.py` + fallback reference in v1.0.82) |
 | `iconix-migration.md` (router) | ~1,438 | ✅ |
-| `iconix-traceability.md` | ~6,156 | ✅ |
+| `iconix-traceability.md` | ~6,250 | ✅ |
 | All other agents | ≤ ~6,350 each (largest: `iconix-analyst.md` ~6,346) | ✅ |
 
 Reference files extracted (loaded on-demand by the cited agent):
