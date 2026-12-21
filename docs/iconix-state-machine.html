@@ -146,6 +146,7 @@ svg.scen-on .eg.on path.vis{stroke:var(--accent);stroke-opacity:.9;stroke-width:
     <span><svg width="30" height="16" viewBox="0 0 30 16" aria-hidden="true" style="vertical-align:-3px"><rect x="0.5" y="0.5" width="29" height="15" rx="4" fill="var(--sheet)" stroke="var(--ink-2)"/><path d="M6 4h6l2 2v6H6z" fill="none" stroke="var(--ink-2)"/><text x="18" y="12" font-size="10.5" font-family="var(--f-mono)" fill="var(--ink-2)">3</text></svg> số template dùng ở bước</span>
     <span>Nhấn vào trạng thái, mũi tên hoặc nhãn để xem mô tả.</span>
     <button class="chip idx" id="tplIdx" type="button">Danh mục template</button>
+    <button class="chip idx" id="cmdIdx" type="button">Danh mục command</button>
   </div>
   <div class="scen" id="scen"><span class="lab">Kịch bản:</span></div>
 </header>
@@ -681,6 +682,40 @@ TPL.ilog={n:'intake-log-template.md',f:'templates/intake-log-template.md',g:'Yê
 <h4>Lưu ý</h4><p>Mỗi intake đúng một dòng. Intake Blocked được ghi lại và xử lý lại khi chuyển sang Ready.</p>`};
 TMAP.IntakeTriage=['ilog','itr','ibrd','iem','ifr']; TMAP.ReleaseScope=['ucd','uc']; TMAP.Requirements.unshift('ilog'); TMAP.e44=['ilog','cir'];
 
+// Command (slash command) của kit: n tên, a tham số, g nhóm, ag agent, on trạng thái liên quan, d mô tả
+const CMD = {
+ next:{n:'/iconix-next',a:'',g:'Luồng chính',ag:'Phiên chính đóng vai Orchestrator, gửi việc cho các agent chuyên trách',on:['Idle','BranchCreate','Requirements','M1Gate','PrelimDesign','M2Gate','CDRPhase','M3Gate','Implementation'],d:`<p>Chạy bước tiếp theo của pipeline. Đây là lệnh dùng hằng ngày.</p><ul><li>Định tuyến theo thứ tự: intake chưa có trong intake log → gate đang mở → UC thuộc release hiện tại cần RB hoặc SD (UC được Invokes trước, rồi ID nhỏ nhất).</li><li>Tạo nhánh qua Git agent, gửi việc cho PO, Analyst, Architect, Developer, Tester; Traceability chạy một lần mỗi bước.</li><li>Dừng ở mỗi gate và mỗi wizard để người dùng xác nhận; wizard nhận trả lời theo lô.</li><li>Không bao giờ tự duyệt gate, tự commit hay tự merge.</li></ul>`},
+ status:{n:'/iconix-status',a:'',g:'Luồng chính',ag:'Traceability (read-only)',on:['Idle','ReleaseScope','M1Gate','M2Gate','M3Gate'],d:`<p>Báo cáo tình trạng dự án, không sửa file nào.</p><ul><li><b>Mục 0:</b> bảng UC theo release hiện tại (Release, RB/SD/TC, gate gần nhất, bước tiếp theo); ★ đánh dấu UC mà <code>/iconix-next</code> sẽ chọn; UC backlog xếp riêng.</li><li>Kiểm kê artifact, độ phủ NFR và business rule, độ phủ test, báo cáo change impact đang mở.</li><li>Mức sẵn sàng M1 / M2 / M3 kèm blocker, và một bước nên làm tiếp.</li></ul>`},
+ impact:{n:'/iconix-impact',a:'<ARTIFACT-ID>',g:'Thay đổi & lỗi',ag:'Traceability',on:['REQChange'],d:`<p>Phân tích tác động khi đổi một artifact phía trên, ví dụ <code>/iconix-impact SH-REQ-003</code>.</p><ul><li>Lần theo chuỗi REQ → UC → RB → SD → CLS → TC và các UC dùng chung class.</li><li>Viết <code>change-impact/CI-&lt;date&gt;.md</code>; báo cáo này giới hạn phạm vi cho REQ change flow.</li></ul>`},
+ bug:{n:'/iconix-bug',a:'<mô tả | đường dẫn | UC-ID>',g:'Thay đổi & lỗi',ag:'Reviewer',on:['BugTriage'],d:`<p>Phân loại một lỗi, chỉ triage, không sửa.</p><ul><li><b>Type 1</b>: code lệch SD → vòng 9.3 trên nhánh <code>bugfix/T1-&lt;slug&gt;</code>.</li><li><b>Type 2</b>: thiết kế sai → <code>/iconix-impact</code> và REQ change flow.</li></ul>`},
+ concurrent:{n:'/iconix-concurrent',a:'[UC-ID]',g:'Thay đổi & lỗi',ag:'Traceability',on:['M2Gate','ConcurrentResolve'],d:`<p>Tìm xung đột ở mức class và container giữa các UC đang làm song song (nhánh feature đang mở hoặc DRAFT chưa promote). Mặc định chỉ khuyến nghị; gate M2 chạy cùng kiểm tra này và chặn khi còn xung đột HIGH.</p>`},
+ review:{n:'/iconix-review',a:'',g:'Review & Git',ag:'Reviewer',on:['P92'],d:`<p>Review thay đổi hiện tại: so code với sequence diagram, class model và truy vết. Kết quả là các finding <code>[DRIFT]</code>, <code>[TRACEABILITY]</code>, <code>[NFR]</code> và verdict APPROVE / REQUEST CHANGES / BLOCK MERGE.</p>`},
+ pr:{n:'/iconix-pr',a:'[draft|ready] [--reviewers <u1,u2>]',g:'Review & Git',ag:'Git',on:['M1Gate','M2Gate','M3Gate','P94'],d:`<p>Mở pull request cho nhánh hiện tại, dùng template theo pha (m1 / m2 / m3 / implementation). Hỗ trợ GitHub và Azure DevOps; provider khác thì in URL gợi ý.</p><ul><li>Nhánh <code>feature/</code> phải có UC-ID.</li><li>Nhánh lô <code>requirements/&lt;release&gt;-&lt;slug&gt;</code> chỉ mở được PR M1.</li></ul>`},
+ tracecheck:{n:'/iconix-trace-check',a:'[base-ref]',g:'Review & Git',ag:'Git',on:['P94'],d:`<p>Chạy <code>validate-traceability.sh</code> trên máy, cùng kiểm tra như merge gate trên CI: định dạng ID, liên kết trong chuỗi, class được trích có trong class model.</p>`},
+ migrate:{n:'/iconix-migrate',a:'<đường dẫn | module | all>',g:'Migration',ag:'Migration (router → infra → structural → semantic)',on:['MigrationFlow'],d:`<p>Dựng ngược artifact ICONIX từ codebase có sẵn. Kết quả là các DRAFT (UC, RB, SD, domain model, class model, business rules) và báo cáo handoff để người review.</p>`},
+ graphify:{n:'/iconix-graphify',a:'',g:'Migration',ag:'Migration',on:['MigrationFlow'],d:`<p>Bật tích hợp Graphify: kiểm tra cài đặt, dựng knowledge graph, bật <code>knowledge_graph.enabled</code> trong config. Migration khi đó truy vấn graph thay vì đọc thẳng code.</p>`},
+ promote:{n:'/iconix-promote',a:'[DRAFT-slug | all]',g:'Migration',ag:'Traceability (chế độ promote)',on:['MigrationFlow','M1Gate'],d:`<p>Cấp ID chính thức cho các DRAFT đã được người review (<code>promote.py</code>): kiểm cổng <code>[VERIFY]</code>, cấp ID tiếp theo, đổi tên file và viết lại tham chiếu. Sau đó pipeline vào lại ở gate M1.</p>`},
+ docs:{n:'/iconix-docs',a:'user|dev|api|release|ops [UC-ID|all]',g:'Tiện ích',ag:'Docs',on:['Done'],d:`<p>Sinh tài liệu cho người dùng hoặc đội phát triển từ artifact ICONIX: hướng dẫn người dùng, tài liệu dev, API, release notes, vận hành.</p>`},
+ metrics:{n:'/iconix-metrics',a:'[trend]',g:'Tiện ích',ag:'Metrics',on:['Done'],d:`<p>Chụp số liệu dự án (markdown + JSON) từ artifact và lịch sử git, ví dụ tỉ lệ fail gate đọc từ dòng Recommendation của báo cáo gate. <code>trend</code> so sánh với snapshot trước.</p>`},
+ upgrade:{n:'/iconix-upgrade',a:'[--dry-run] [--from <version>] [--source <kit-path>]',g:'Tiện ích',ag:'Upgrade',on:['Idle'],d:`<p>Nâng cấp bản cài kit trong dự án lên phiên bản hiện tại. Tự thêm những thay đổi an toàn (thư mục, mục config với mặc định bảo thủ, template tham chiếu, file CI) và cập nhật <code>kit_version</code>; với artifact dự án thì chỉ phát hiện và báo cáo. Không sửa UC, code, test hay bug report.</p>`},
+};
+const CMDFILE={tracecheck:'trace-check'};
+function cmdSection(id){ const c=Object.keys(CMD).filter(k=>CMD[k].on.includes(id)); return c.length?`<h4>Command liên quan</h4><div class="links">${c.map(k=>`<button class="lk" type="button" data-cmd="${k}">${esc(CMD[k].n)}</button>`).join('')}</div>`:''; }
+function showCmd(cid){
+  if(!keepHist) hist=[]; cur={t:'cmd',id:cid}; clearTplu();
+  const c=CMD[cid]; c.on.forEach(u=>{ if(EL[u]) EL[u].classList.add('tplu'); });
+  $('pk').innerHTML='Command · '+esc(c.g); $('pt').textContent=c.n; $('po').textContent=(c.n+' '+c.a).trim(); $('po').hidden=false;
+  $('pb').innerHTML=backHtml()+c.d+`<h4>Agent</h4><p>${esc(c.ag)}</p><h4>Liên quan trên sơ đồ</h4><div class="links">${c.on.map(u=>linkBtn(u)).join('')}</div><p class="src">File trong kit: <code>commands/iconix-${CMDFILE[cid]||cid}.md</code></p>`;
+  $('pb').scrollTop=0; $('panel').classList.add('open'); }
+function showCmdIdx(){
+  if(!keepHist) hist=[]; cur={t:'cidx'}; clearTplu();
+  const groups={}; Object.keys(CMD).forEach(k=>{ (groups[CMD[k].g]=groups[CMD[k].g]||[]).push(k); });
+  $('pk').textContent='Danh mục'; $('pt').textContent='Danh mục command ('+Object.keys(CMD).length+')'; $('po').hidden=true;
+  $('pb').innerHTML=backHtml()+`<p>Các slash command của kit, gõ trong Claude Code. Nhấn một command để xem việc nó làm, agent thực hiện và các bước liên quan; các bước đó được viền nét đứt trên sơ đồ.</p>`+
+    Object.keys(groups).map(g=>`<div class="tg-h">${esc(g)}</div><div class="tpls">${groups[g].map(k=>`<button class="lk tpl" type="button" data-cmd="${k}"><span class="fn">${esc(CMD[k].n)}</span><span class="g">${esc(CMD[k].a||'không tham số')}</span></button>`).join('')}</div>`).join('');
+  $('pb').scrollTop=0; $('panel').classList.add('open'); }
+
+
 const SCEN = [
  {n:'Luồng chính (dự án mới)',ids:['S0','e01','Idle','e02','BranchCreate','e04','Requirements','e05','IntakeTriage','e45','DraftREQs','e06','DraftDomainModel','e07','ReleaseScope','e46','DraftUCs','e08','M1Checklist','e09','e10','M1Gate','e12','PrelimDesign','e14','Analyst','e15','Architect','e16','e17','M2Gate','e21','CDRPhase','e22','Developer','e23','Tester','e24','e25','M3Gate','e27','Implementation','e28','P91','e29','P92','e30','P94','e36','e38','Done','e39','SEND']},
  {n:'Cổng thất bại',ids:['Requirements','e10','M1Gate','e11','Requirements','e10','M1Gate','e12','PrelimDesign','e17','M2Gate','e18','PrelimDesign','e17','M2Gate','e21','CDRPhase','e25','M3Gate','e26','CDRPhase','e25','M3Gate','e27','Implementation']},
@@ -756,9 +791,9 @@ function rel(id,on){ ED.forEach(r=>{ if(r[1]===id||r[2]===id){ EL[r[0]].classLis
 let selId=null, scen=null, step=-1;
 let hist=[], cur={t:'intro'}, keepHist=false;
 function clearTplu(){ Object.values(EL).forEach(e=>e.classList.remove('tplu')); }
-function viewTitle(v){ return v.t==='tpl'?TPL[v.id].n : v.t==='idx'?'Danh mục template' : v.t==='intro'?'Hướng dẫn' : titleOf(v.id); }
+function viewTitle(v){ return v.t==='tpl'?TPL[v.id].n : v.t==='idx'?'Danh mục template' : v.t==='cmd'?CMD[v.id].n : v.t==='cidx'?'Danh mục command' : v.t==='intro'?'Hướng dẫn' : titleOf(v.id); }
 function backHtml(){ if(!hist.length) return ''; return `<button class="back" type="button" data-back="1">← Quay lại: ${esc(viewTitle(hist[hist.length-1]))}</button>`; }
-function render(v){ keepHist=true; if(v.t==='el') show(v.id,true); else if(v.t==='tpl') showTpl(v.id); else if(v.t==='idx') showIdx(); else intro(); keepHist=false; }
+function render(v){ keepHist=true; if(v.t==='el') show(v.id,true); else if(v.t==='tpl') showTpl(v.id); else if(v.t==='idx') showIdx(); else if(v.t==='cmd') showCmd(v.id); else if(v.t==='cidx') showCmdIdx(); else intro(); keepHist=false; }
 function tplSection(ids){ return `<h4 id="tplsec">Template sử dụng (${ids.length})</h4><div class="tpls">${ids.map(t=>`<button class="lk tpl" type="button" data-tpl="${t}"><span class="fn">${esc(TPL[t].n)}</span><span class="g">${esc(TPL[t].g)}</span></button>`).join('')}</div>`; }
 function showTpl(tid){
   if(!keepHist) hist=[]; cur={t:'tpl',id:tid}; clearTplu();
@@ -788,6 +823,7 @@ function show(id,fromScen){
     else { const k=KIND[s.t]; kind=(s.comp?'Trạng thái hợp · ':'Trạng thái · ')+k[0]; sw=`<i style="background:var(${k[1]});border-color:var(${k[2]})"></i>`; orig=s.lines.join('\n'); }
     body=s.html;
     if(TMAP[id]) body+=tplSection(TMAP[id]);
+    body+=cmdSection(id);
     if(s.parent) body+=`<h4>Thuộc</h4><div class="links">${linkBtn(s.parent)}</div>`;
     const kids=Object.keys(ST).filter(k=>ST[k].parent===id); if(kids.length) body+=`<h4>Trạng thái con</h4><div class="links">${kids.map(k=>linkBtn(k)).join('')}</div>`;
     const inc=ED.filter(r=>r[2]===id), out=ED.filter(r=>r[1]===id);
@@ -810,10 +846,13 @@ function reveal(el){ const b=$('board'), r=el.getBoundingClientRect(), br=b.getB
 $('pb').addEventListener('click',e=>{
   const bk=e.target.closest('[data-back]'); if(bk){ const v=hist.pop(); if(v) render(v); return; }
   const tp=e.target.closest('[data-tpl]'); if(tp){ hist.push(cur); keepHist=true; showTpl(tp.dataset.tpl); keepHist=false; return; }
+  const cm=e.target.closest('[data-cmd]'); if(cm){ hist.push(cur); keepHist=true; showCmd(cm.dataset.cmd); keepHist=false; return; }
+  const cx=e.target.closest('[data-cidx]'); if(cx){ hist.push(cur); keepHist=true; showCmdIdx(); keepHist=false; return; }
   const ix=e.target.closest('[data-idx]'); if(ix){ hist.push(cur); keepHist=true; showIdx(); keepHist=false; return; }
   const g=e.target.closest('[data-go]'); if(g){ hist.push(cur); keepHist=true; show(g.dataset.go,true); keepHist=false; return; } const st=e.target.closest('[data-step]'); if(st){ step=+st.dataset.step; show(scen.ids[step],true); updNav(); } });
 $('pclose').addEventListener('click',()=>$('panel').classList.remove('open'));
 $('tplIdx').addEventListener('click',()=>{ hist.push(cur); keepHist=true; showIdx(); keepHist=false; });
+$('cmdIdx').addEventListener('click',()=>{ hist.push(cur); keepHist=true; showCmdIdx(); keepHist=false; });
 
 // Kịch bản
 function scenHtml(){ return `<h4 style="margin-top:0">Kịch bản: ${esc(scen.n)}</h4><ol class="steps">${scen.ids.map((id,i)=>`<li><button type="button" data-step="${i}" class="${EDGE[id]?'edge':''}${i===step?' cur':''}"><span class="n">${i+1}</span><span>${EDGE[id]?'↳ '+esc(EDGE[id].short||'chuyển tiếp'):esc(titleOf(id))}</span></button></li>`).join('')}</ol><hr style="border:0;border-top:1px solid var(--line);margin:4px 0 10px">`; }
@@ -849,7 +888,7 @@ function intro(){
 <li><b>v1.0.94, 112</b>: mỗi agent tự cấp ID qua <code>ids.py</code> và kiểm dòng registry trước khi bàn giao.</li>
 <li><b>v1.0.100–104</b>: <code>check_puml.py</code> (check #19); RB đọc từ trái sang phải, nhãn theo bước UC; mũi tên downstream trên SD là <code>--&gt;&gt;</code>.</li>
 <li><b>v1.0.107</b>: ID class theo tên.</li></ul>
-<div class="links">${linkBtn('Idle','Bắt đầu từ Idle')}${linkBtn('IntakeTriage')}${linkBtn('ReleaseScope')}${linkBtn('e44')}${linkBtn('M1Gate')}${linkBtn('Implementation')}${linkBtn('BugTriage')}<button class="lk" type="button" data-idx="1">Danh mục template</button></div>`;
+<div class="links">${linkBtn('Idle','Bắt đầu từ Idle')}${linkBtn('IntakeTriage')}${linkBtn('ReleaseScope')}${linkBtn('e44')}${linkBtn('M1Gate')}${linkBtn('Implementation')}${linkBtn('BugTriage')}<button class="lk" type="button" data-idx="1">Danh mục template</button><button class="lk" type="button" data-cidx="1">Danh mục command</button></div>`;
 }
 svg.addEventListener('click',()=>{});
 

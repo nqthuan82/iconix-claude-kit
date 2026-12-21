@@ -5,6 +5,12 @@ All notable changes to the ICONIX Claude Kit.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.0.123] — 2026-12-21
+
+### Added
+- **"Danh mục command" in `docs/iconix-state-machine.html`**, next to "Danh mục template" in the header (and in the intro panel). It lists the 14 slash commands in five groups (main flow, change & bugs, review & Git, migration, utilities) with their arguments. Each command opens a panel (Vietnamese) saying what it does, which agent runs it and which states it relates to; those states get the dashed outline the template catalogue uses, and the panel names the command file. Every state panel gains a "Command liên quan" list. Back navigation works as for templates.
+- Theory audit: documentation only; no rule, gate or phase changed.
+
 ## [1.0.122] — 2026-12-21
 
 ### Added
