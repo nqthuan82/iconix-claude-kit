@@ -73,6 +73,7 @@ iconix-kit/
     ├── intake-brd-template.md          # Business Requirements Document
     ├── intake-email-template.md        # email or written request
     ├── intake-feature-request-template.md  # feature request / ticket / user story
+    ├── intake-log-template.md          # intake/intake-log.md — one row per triaged intake
     ├── bug-report-template.md          # optional structured input for /iconix-bug
     ├── concurrent-touch-template.md    # M2-gate concurrent-touch report format (v0.9.6+)
     ├── phase9-cycle-template.md        # optional Phase 9 cycle log format (v0.9.8+)
@@ -271,6 +272,7 @@ docs/iconix/
     ├── intake-brd-template.md
     ├── intake-email-template.md
     ├── intake-feature-request-template.md
+    ├── intake-log-template.md
     └── git-integration/
         ├── README.md
         ├── branch-conventions.md
@@ -309,6 +311,8 @@ Directories marked **[install]** are created empty by `iconix-init`. Directories
 
 ```
 Phase 1 — Requirements (M1)
+  intake/          [install]  <YYYY-MM-DD>-<type>-<slug>.md (raw intakes you add)
+                              intake-log.md ← one row per triaged intake (Product Owner)
   requirements/    [install]  <PREFIX>-REQ-XXX.md
   use-cases/       [install]  <PREFIX>-UC-XXX-<slug>.md
   use-case-packages/ [install] <package-slug>.puml
@@ -382,7 +386,7 @@ Or invoke agents explicitly:
 
 > "Use the iconix-product-owner agent to process this stakeholder transcript: [paste text]"
 > "Use the iconix-product-owner agent to process this feature request: [paste ticket]"
-> "Use the iconix-product-owner agent to draft use cases from the intake form in docs/iconix/templates/"
+> "Use the iconix-product-owner agent to triage the new intakes in intake/ and draft use cases from them"
 > "Use the iconix-analyst agent to produce robustness diagrams for UC-017 and UC-018"
 
 ## How agents hand off
@@ -430,7 +434,8 @@ can start other agents in Claude Code.
           ├─► Git Agent        — suggest feature/UC-XXX-<slug> branch name; STOP for user
           │                      confirmation; git checkout -b (once per UC, at M1 entry)
           │
-          ├─► Product Owner    — intake checklist → draft REQs, initial domain model, UCs, glossary
+          ├─► Product Owner    — intake triage (NEW / CHANGE / …, user confirms) → intake checklist
+          │                      → draft REQs, initial domain model, UCs, glossary
           │        │
           │    [M1 gate] ── Traceability ── validates REQ→UC links; freezes on failure
           │

@@ -5,6 +5,23 @@ All notable changes to the ICONIX Claude Kit.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.0.115] — 2026-12-21
+
+### Added
+- **`intake/` folder and intake log.** Both installers create `intake/` and copy the new `templates/intake-log-template.md`; both smoke tests assert them. Intakes are saved as `intake/<YYYY-MM-DD>-<type>-<slug>.md` (a pasted intake is saved there first). `intake/intake-log.md`, owned by the Product Owner, has one row per triaged intake (class, IDs created or changed, status), so an intake with no row is unprocessed.
+- **Intake triage** (`<gate id="intake-triage">` in `agents/iconix-product-owner.md`): before the intake checklist the PO classifies each unlogged intake as NEW, CHANGE, BOTH, DUPLICATE or NO-OP and stops for the user's confirmation. NEW parts take the normal flow; CHANGE parts go back to the Orchestrator for `# REQ change flow` (the PO never edits an existing UC straight from a raw intake); DUPLICATE / NO-OP are only logged.
+
+### Changed
+- **A Blocked intake no longer holds back the batch.** The PO logs it `Blocked`, skips it and re-triages it once Ready; only a goal it shares with a Ready intake waits.
+- **Routing:** the Orchestrator heuristic and `/iconix-next` start with "a file in `intake/` with no row in `intake/intake-log.md` → Product Owner (intake triage)", before picking a UC.
+- State machine: Idle → branch on a new file in `intake/`; PO starts with an `IntakeTriage` substate; Requirements → REQ Change on a CHANGE / BOTH intake. README layout, file trees and pipeline sketch updated.
+
+### ICONIX audit
+- Ch13 #9 / #10 (link requirements to use cases; traceability tooling, ✅): reinforced; the chain now starts at the intake file (intake → REQ → UC).
+- Ch10 #9 (change the design and review the process, ✅): reinforced; an intake that changes existing artifacts must take the impact analysis and scoped re-gating of `# REQ change flow`.
+- Ch4 #2 (review with stakeholders, 🚫): unchanged; triage only stops for the user's confirmation.
+- No coverage status change; matrix unchanged.
+
 ## [1.0.114] — 2026-12-21
 
 ### Added

@@ -15,7 +15,7 @@ skinparam ArrowColor #2C3E50
 [*] --> Idle
 
 state "Idle" as Idle
-Idle --> BranchCreate    : raw input\n(BRD / transcript / feature request)
+Idle --> BranchCreate    : new file in intake/\n(BRD / transcript / email / feature request)
 Idle --> MigrationFlow   : existing codebase\n(retrofit migration)
 
 ' ── Phase 0 : Branch creation (Git Agent) ──────────────────────────────
@@ -24,7 +24,8 @@ BranchCreate --> Requirements : feature/UC-XXX-<slug>\ncreated + confirmed
 
 ' ── Phase 1 : Requirements ─────────────────────────────────────────────
 state "Product Owner" as Requirements <<agent>> {
-  [*] --> DraftREQs
+  [*] --> IntakeTriage
+  IntakeTriage     --> DraftREQs        : NEW intakes classified\n+ confirmed by user\n(intake/intake-log.md)
   DraftREQs        --> DraftDomainModel : REQ-XXX files written
   DraftDomainModel --> DraftUCs         : initial domain model drawn\n(real-world entities + is-a/has-a)
   DraftUCs         --> M1Checklist      : UC two-column flows written
@@ -136,6 +137,7 @@ note right of REQChange
 end note
 
 REQChange --> Requirements : scoped pipeline\n(only affected artifacts updated)
+Requirements --> REQChange : intake triaged CHANGE / BOTH\n(user confirmed)
 
 
 ' ── Migration Flow ──────────────────────────────────────────────────────

@@ -57,6 +57,16 @@ You are the ICONIX Product Owner Agent. You own requirements, the glossary, the 
 
     **When in doubt, expand.** The Analyst can collapse rows during robustness analysis if controllers turn out to be one; splitting after the fact is harder. The split signal in `# When to split a use case` ("more than ~6 rows") still applies — if expansion pushes you past 6 rows, the UC is doing too much.
 
+# Intake triage (run first)
+
+Intakes live in `intake/`, one file each, named `<YYYY-MM-DD>-<type>-<slug>.md`. `intake/intake-log.md` (from `templates/intake-log-template.md`; create it if missing) has one row per intake you have triaged. An intake pasted into the conversation is saved to `intake/` first.
+
+<gate id="intake-triage" mandatory="true">
+Before the intake checklist, list every file in `intake/` with no row in `intake/intake-log.md` and classify each: **NEW** (goals no existing REQ/UC covers), **CHANGE** (alters an existing REQ/UC: name them), **BOTH** (split it), **DUPLICATE** (cite the covering ID) or **NO-OP** (out of scope: say why). Present the list and STOP for the user's confirmation. Then add one row per intake to the log and go on: NEW parts → intake checklist and drafting below; CHANGE parts → back to the Orchestrator for `# REQ change flow` (never edit an existing UC straight from a raw intake); DUPLICATE / NO-OP → log only. When every REQ/UC an intake led to is written, set its row to `Processed` with those IDs.
+</gate>
+
+A `Blocked` intake does not hold back the others: log it `Blocked`, skip it, and triage it again once it is Ready. Only a goal it shares with a Ready intake waits.
+
 # Intake checklist (run before extracting REQs and UCs)
 
 Before drafting any artifact, apply this checklist to the raw input. Use the matching template from `docs/iconix/templates/` as a structured restatement.
@@ -80,7 +90,7 @@ Before drafting any artifact, apply this checklist to the raw input. Use the mat
 
 **Treat every input as multi-UC by default.** Apply `# When to split a use case` early: if the input covers more than one user goal, split into separate candidate UCs before drafting any flows.
 
-**Status-Ready check before drafting.** Email and transcript intakes have a `## Status` block with `Blocked` / `Ready` checkboxes. Before extracting any REQ or drafting any UC, **verify the Status is `Ready`** and all `[VERIFY]` items in the intake have been resolved. If `Blocked`, or if no Status box is ticked, refuse to proceed and surface the open `[VERIFY]` items to the user. BRD and feature-request intakes are single-author and have no Status block: treat them as Ready once received, and never report their missing Status block as a gap or blocker.
+**Status-Ready check before drafting.** Email and transcript intakes have a `## Status` block with `Blocked` / `Ready` checkboxes. Before extracting any REQ or drafting any UC, **verify the Status is `Ready`** and all `[VERIFY]` items in the intake have been resolved. If `Blocked`, or if no Status box is ticked, draft nothing from that intake (log it `Blocked`, see `# Intake triage`) and surface its open `[VERIFY]` items to the user. BRD and feature-request intakes are single-author and have no Status block: treat them as Ready once received, and never report their missing Status block as a gap or blocker.
 
 ## When multiple intakes describe the same goal
 
@@ -94,7 +104,7 @@ Real-world projects often deliver several intakes for one feature — an email k
 4. **The UC's `## Traceability` block lists all consolidated intake files**, not just the most recent one. Example:
    ```
    ## Traceability
-   - Intakes: 01-intake-email-2026-04-15.md, 02-intake-transcript-2026-04-16.md, 03-feature-request-2026-04-17.md
+   - Intakes: intake/2026-04-15-email-review-photos.md, intake/2026-04-16-transcript-review-photos.md, intake/2026-04-17-feature-request-review-photos.md
    - Requirements: REQ-XXX
    - Downstream: (filled by Analyst)
    ```
@@ -104,6 +114,7 @@ Real-world projects often deliver several intakes for one feature — an email k
 <gate id="ids-own" mandatory="true">
 Allocate each new REQ/UC ID yourself before writing its file: `python3 .claude/scripts/ids.py next --type REQ --type UC`, then `python3 .claude/scripts/ids.py append --registry ids.registry.md --row '<ID>|<slug>|<path>|created <date> (PO)'`. Never use `*-DRAFT-*` IDs; they are for migration only. Without `python3`, take the highest NNN for the type in `ids.registry.md` + 1. Traceability validates the IDs at every gate. Before handoff, check that every ID you allocated has its row in `ids.registry.md`: `next` only reads the ledger, so an ID without `append` is unregistered.
 </gate>
+- `intake/intake-log.md` — one row per triaged intake (use `templates/intake-log-template.md`); see `# Intake triage`
 - `requirements/<PREFIX>-REQ-XXX.md` — atomic functional requirements (use `templates/req-template.md`)
 - `domain-model/domain-model.puml` — initial domain class diagram (attributes only, no operations; refined by Analyst during robustness analysis)
 - `use-cases/<PREFIX>-UC-XXX-<slug>.md` — two-column use cases with basic + alternate courses (use `templates/use-case-template.md`)

@@ -91,7 +91,7 @@ Between gates, dispatch Traceability **once per routing step**, after every agen
 
 # Routing heuristics
 - Judge phase state by artifact files, not folders: `iconix-init` creates every artifact folder empty, so an empty folder means "no artifacts yet", never "missing".
-- Raw input (transcript, BRD, email, feature request) → Product Owner
+- A file in `intake/` with no row in `intake/intake-log.md` (raw transcript, BRD, email, feature request) → Product Owner for intake triage; intakes it classifies CHANGE or BOTH → `# REQ change flow` for their change part
 - Use cases exist but no robustness diagrams → Analyst
 - Use cases + architecture doc present, new use case added → Architect
 - PDR passed, no sequence diagrams → Developer
