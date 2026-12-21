@@ -20,7 +20,7 @@ Idle --> MigrationFlow   : existing codebase\n(retrofit migration)
 
 ' ── Phase 0 : Branch creation (Git Agent) ──────────────────────────────
 state "Branch creation\n(Git Agent — user confirms)" as BranchCreate <<agent>>
-BranchCreate --> Requirements : feature/UC-XXX-<slug>\ncreated + confirmed
+BranchCreate --> Requirements : feature/UC-XXX-<slug> (one UC)\nor requirements/<release>-<slug> (batch)\ncreated + confirmed
 
 ' ── Phase 1 : Requirements ─────────────────────────────────────────────
 state "Product Owner" as Requirements <<agent>> {
@@ -38,7 +38,7 @@ Requirements --> M1Gate : UCs + REQs ready
 ' ── Gate M1 ────────────────────────────────────────────────────────────
 state "M1 Gate\n(Traceability)" as M1Gate <<gate>>
 M1Gate --> Requirements : [REQ→UC links broken\nor M1 checklist fails]
-M1Gate --> PrelimDesign  : [all REQ→UC links valid]
+M1Gate --> PrelimDesign  : [all REQ→UC links valid]\n+ M1 approved (batch: requirements PR merged,\nthen feature/UC-XXX-<slug> per current-release UC)
 
 ' ── Phase 2 : Preliminary Design (Analyst ∥ Architect) ─────────────────
 state "Preliminary Design" as PrelimDesign {

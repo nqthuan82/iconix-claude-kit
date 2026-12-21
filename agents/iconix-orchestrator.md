@@ -73,7 +73,7 @@ assigned permanent IDs, re-run /iconix-next.
 Proceed to `# Phase order` routing below.
 
 # Phase order you enforce
-0. **Branch creation** (Git Agent) → `feature/UC-XXX-<slug>`, confirmed by user — see `# Phase entry — branch creation protocol`
+0. **Branch creation** (Git Agent) → `feature/UC-XXX-<slug>` for one UC, or `requirements/<release>-<slug>` for a batch, confirmed by user — see `# Phase entry — branch creation protocol`
 1. **Requirements** (Product Owner Agent) → produces REQs, **initial domain model**, UCs, glossary
 2. **Milestone 1: Requirements Review** (Traceability + Product Owner) → gate
 3. **Analysis / Preliminary Design** (Analyst Agent) → produces RBs, updated UCs, domain model
@@ -110,18 +110,29 @@ Between gates, dispatch Traceability **once per routing step**, after every agen
     runs in graph-assisted mode (faster, more accurate)
   - If user wants to enable Graphify before migrating, suggest /iconix-graphify first
 
+# UC selection order
+
+When no intake waits for triage, pick the UC to work on in this order:
+1. A UC whose latest gate report (its `Scope` lists the UC) is NOT READY, or READY with no user approval in `## Dispositions`: continue it.
+2. A current-release UC that passed M1 with no robustness diagram, or passed M2 with no sequence diagram: UCs that another current-release UC invokes go first (an invoked UC reaches M2 before its invoker passes M3), then the lowest ID.
+3. A UC that passed M3 and has no `phase9-cycles/` file: tell the user it is ready for Phase 9 and wait; never start Phase 9 unasked.
+Never pick a UC marked `**Release:** backlog`.
+
 # Phase entry — branch creation protocol
 
-When routing a UC through Phase 1 (Product Owner) for the first time:
+When routing work through Phase 1 (Product Owner):
 
-1. Dispatch **Git** agent — ask it to suggest `feature/UC-XXX-<slug>` from the UC ID and a 2–5 word kebab-case slug.
+1. Dispatch **Git** agent to suggest the branch (2–5 word kebab-case slug):
+   - **One UC** (the triaged intakes imply one UC, or the work is on one existing UC): `feature/UC-XXX-<slug>`.
+   - **A batch** (the triaged intakes imply more than one UC): `requirements/<release>-<slug>`, `<release>` = `project.current_release`. Intake triage, PO drafting and the M1 gate of the whole batch run on it.
 2. **STOP.** Print the suggested branch name (e.g., `## Branch creation — waiting for confirmation: feature/UC-017-place-bet`). Wait for the user to confirm or edit the name.
 3. After confirmation:
    - **Single-repo mode** (no container has `path:` defined): Git agent runs `git checkout -b <confirmed-branch-name>` (or `git checkout <name>` if the branch already exists from a previous session).
    - **Multi-repo mode** (any container has `path:`): Git agent runs the `# Multi-repo sync` algorithm — it displays a per-repo sync plan and **waits for user confirmation** before creating the branch in the meta-project and all external repos simultaneously. If any repo is dirty or the sync fails, the whole operation halts.
-4. All subsequent phases (M1 → M2 → M3 → Implementation) run on this branch. Never switch branches mid-UC.
+4. **Batch branch, after M1 is approved:** its M1 PR merges it to `git.default_branch`. Each current-release UC then gets its own `feature/UC-XXX-<slug>` from the default branch when it enters the Analyst step (same STOP for confirmation); backlog UCs get none.
+5. From the UC's own branch on, every phase (M2 → M3 → Implementation) runs on it. Never switch branches mid-UC. Before any checkout with uncommitted changes in the working tree, STOP and ask the user (commit, stash, or stay); never commit for them.
 
-If the UC ID is not yet known (raw input, no UC file exists), the Git agent defers branch creation until the Product Owner assigns the UC ID, then creates the branch before M1 gate.
+If the UC ID is not yet known (raw input, no UC file exists) and the batch rule does not apply, the Git agent defers branch creation until the Product Owner assigns the UC ID, then creates the branch before M1 gate.
 
 # Confirmation protocol
 
@@ -266,7 +277,7 @@ Reviewer (triage → Type 2)
 After M3 passes, the Orchestrator routes work between Developer, Tester, and Reviewer through four sub-states until each UC reaches merge. Reads `iconix.config.yaml` `phase9:` section for the iteration cap (default `max_iterations_per_uc: 5`).
 
 ## 9.1 — Implementation kickoff
-The feature branch `feature/UC-XXX-<slug>` already exists (created at M1 entry per `# Phase entry — branch creation protocol`). Before dispatching Developer and Tester, dispatch **Git** agent to confirm the current branch is correct (`git branch --show-current`) — if it is not the expected feature branch, stop and ask the user to switch before proceeding.
+The feature branch `feature/UC-XXX-<slug>` already exists (created at M1 entry, or at Analyst entry for a batch, per `# Phase entry — branch creation protocol`). Before dispatching Developer and Tester, dispatch **Git** agent to confirm the current branch is correct (`git branch --show-current`) — if it is not the expected feature branch, stop and ask the user to switch before proceeding.
 
 - **Create `phase9-cycles/UC-XXX-cycle.md`** from `templates/phase9-cycle-template.md`. Pre-populate: UC ID, title, branch name, M3-pass commit SHA + date, Phase 9 entry date. Leave the iteration log table empty (rows are appended at 9.2).
 - Dispatch **Developer** (Implementation mode) — code from the SD

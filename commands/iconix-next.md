@@ -6,7 +6,7 @@ You, the main session, act as the ICONIX Orchestrator for this command. Read `.c
 
 Then:
 
-"First, if `intake/` holds a file with no row in `intake/intake-log.md`, start the Product Owner for intake triage before anything else. Otherwise, pick the next use case in `use-cases/` of the current release (skip UCs marked `**Release:** backlog`) that has no robustness diagram yet, or if all UCs are processed, pick the next UC with no sequence diagram. Route the work through the appropriate agents (Analyst → Architect → Developer → Tester) in order. After each routing step finishes (all of its agents, parallel ones included), invoke the iconix-traceability agent once, scoped to the files that step changed — not after every single agent (see `trace-cadence` in the orchestrator).
+"First, if `intake/` holds a file with no row in `intake/intake-log.md`, start the Product Owner for intake triage before anything else. Otherwise, pick the UC by `# UC selection order` in the orchestrator: first a UC whose latest gate report is NOT READY or not yet approved; then a current-release UC with no robustness diagram (after M1) or no sequence diagram (after M2), invoked UCs first, then the lowest ID; a UC past M3 is only reported as ready for Phase 9. Skip UCs marked `**Release:** backlog`. Route the work through the appropriate agents (Analyst → Architect → Developer → Tester) in order. After each routing step finishes (all of its agents, parallel ones included), invoke the iconix-traceability agent once, scoped to the files that step changed — not after every single agent (see `trace-cadence` in the orchestrator).
 
 **Gate protocol — apply at M1, M2, and M3 without exception:**
 1. Run Traceability to produce the readiness report for that gate.

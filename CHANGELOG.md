@@ -5,6 +5,21 @@ All notable changes to the ICONIX Claude Kit.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.0.119] — 2026-12-21
+
+### Added
+- **UC selection order** (`# UC selection order` in `agents/iconix-orchestrator.md`; `/iconix-next` refers to it). Replaces "first UC without a robustness diagram, else first without a sequence diagram", which looked only at files: (1) continue a UC whose latest gate report is NOT READY or not yet approved; (2) then a current-release UC that needs its robustness diagram (after M1) or sequence diagram (after M2), UCs that another current-release UC invokes first, then the lowest ID; (3) a UC past M3 is only reported as ready for Phase 9, never started unasked; backlog UCs never.
+- **Batch branch `requirements/<release>-<slug>`.** When the triaged intakes imply more than one UC, intake triage, PO drafting and the M1 gate of the whole batch run on one branch; its M1 PR merges it, and each current-release UC then gets its own `feature/UC-XXX-<slug>` from the default branch when it enters the Analyst step. One-UC work keeps `feature/UC-XXX-<slug>` from Phase 1. Added to `templates/git-integration/branch-conventions.md`, the Git agent's branch table and validation, and `/iconix-pr` (a batch branch may open only an M1 PR).
+
+### Changed
+- Branch protocol: before any checkout with uncommitted changes, the Orchestrator stops and asks (commit, stash or stay) and never commits for the user. Seen in the v1.0.115 trial, where uncommitted BS-UC-002 work blocked a new branch.
+- State machine: BranchCreate names both branch kinds; M1 → Preliminary Design notes the per-UC branch after a batch. README pipeline sketch and a UC-selection note.
+
+### ICONIX audit
+- No book rule fixes the order of UCs: ICONIX is a "pluggable process" and the order is the team's choice. The new matrix row in Ch1 is marked as a kit extension and not counted. The invoked-first default leans on **Ch10 #9** (find design errors before code is built on them): in the trial, BS-UC-001 passed M3 before the Login UC it invokes was drafted, and Login's M1 then reopened a BS-UC-001 decision.
+- Branch naming is git integration, not an ICONIX rule; gate order M1 → M2 → M3 per UC is unchanged.
+- No coverage status change; Summary Coverage Matrix unchanged.
+
 ## [1.0.118] — 2026-12-21
 
 ### Fixed

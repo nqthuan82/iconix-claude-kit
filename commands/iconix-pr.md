@@ -8,7 +8,7 @@ Invoke the iconix-git agent with: $ARGUMENTS
 The agent should:
 
 1. Read `iconix.config.yaml` `git:` section. If missing or `git.provider` is not set, refuse and tell the user to add it (and offer to do so via `iconix-init` re-run or manual edit).
-2. Detect the current branch and validate its name against the convention in `docs/iconix/templates/git-integration/branch-conventions.md` (installed by `iconix-init`). Reject branches that don't carry an artifact ID (e.g., `place-bet` without `UC-XXX`).
+2. Detect the current branch and validate its name against the convention in `docs/iconix/templates/git-integration/branch-conventions.md` (installed by `iconix-init`). Reject branches that don't carry an artifact ID (e.g., `place-bet` without `UC-XXX`); a `requirements/<release>-<slug>` batch branch carries the release instead and may open only an M1 PR.
 3. Detect the current phase by inspecting the diff against `git.default_branch`:
    - `requirements/` + `use-cases/` + initial `domain-model/` → **M1**
    - `robustness/` + refined `domain-model/` + `container-mapping/` + `adrs/` → **M2**

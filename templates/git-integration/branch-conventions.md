@@ -7,6 +7,7 @@ Provider-agnostic branch naming used by `iconix-git` and `/iconix-pr`. These wor
 | Pattern | Purpose | Lifetime | Merges to |
 |---|---|---|---|
 | `feature/UC-<id>-<slug>` | One per use case, all phases | Bootstrap → release | `main` (via milestone PRs) |
+| `requirements/<release>-<slug>` | Phase 1 for a batch of UCs: intake triage, PO drafting, M1 | Until M1 is approved | `main` (via the M1 PR) |
 | `arch/<scope>` | Cross-UC architecture work | One iteration | `main` |
 | `bugfix/T1-<slug>` | **Type 1** — code drift; no artifacts change | Short | `main` |
 | `bugfix/T2-UC-<id>-<slug>` | **Type 2** — design defect; rejoins REQ change flow | Same as feature | `main` |
@@ -19,6 +20,7 @@ Provider-agnostic branch naming used by `iconix-git` and `/iconix-pr`. These wor
 
 ```
 feature/UC-017-place-bet
+requirements/R1-wishlist
 arch/payment-provider-abstraction
 bugfix/T1-bet-controller-status-code
 bugfix/T2-UC-017-balance-validation
@@ -29,6 +31,7 @@ release/2.4.0
 ## When to create which
 
 - **Starting a new use case?** → `feature/UC-<id>-<slug>`. Created at M1 entry; lives until the Implementation PR merges.
+- **Intakes that imply several use cases?** → `requirements/<release>-<slug>` (`<release>` = `project.current_release`, e.g. `requirements/R1-wishlist`). Intake triage, drafting and M1 of the whole batch happen there; after M1 is approved its M1 PR merges, and each current-release UC then gets its own `feature/UC-<id>-<slug>` from `main` when it enters analysis. Backlog UCs get no branch.
 - **Reviewer triages a Type 1 bug?** → `bugfix/T1-<slug>`. No artifact files in this branch — code only.
 - **Reviewer triages a Type 2 bug?** → `bugfix/T2-UC-<id>-<slug>`. This branch will accumulate REQ/UC/RB/SD/TC changes through the scoped REQ change flow, then code.
 - **Architect doing cross-UC work?** → `arch/<scope>`. PRs to `main`; downstream UCs rebase or merge from `main` once landed.

@@ -28,6 +28,7 @@ agent, template, or command in the iconix-kit. Use it to audit coverage gaps.
 | Persona analysis | 🚫 | Out-of-scope — see README footnote (requires primary user research) |
 | TDD red-green-refactor cycle | 🚫 | Out-of-scope — kit derives TCs from RBs (design-driven test-first); see README footnote. **Distinct from "test-first thinking"** which IS in scope (Ch12 #7 ⚠️) |
 | Driving test cases from robustness diagrams | ✅ | `iconix-tester.md` — one TC per controller |
+| Order in which UCs move through the pipeline (kit extension, not counted) | ✅ | `iconix-orchestrator.md` `# UC selection order` (v1.0.119): a UC with an open gate first; invoked UCs reach M2 before their invokers pass M3; Phase 9 only on request; backlog UCs never. **Not in the book**: it leaves the order to the team ("pluggable process"); the invoked-first default follows Ch10 #9 (find design errors before they are coded on) |
 
 ---
 

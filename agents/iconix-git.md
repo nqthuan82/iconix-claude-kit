@@ -76,12 +76,13 @@ On a phase-entry trigger (user starts M1 work, Reviewer triages a bug, etc.), su
 | Trigger | Branch |
 |---|---|
 | Starting work on UC-017 | `feature/UC-017-<slug>` |
+| Phase 1 for a batch of UCs (intake triage → M1) | `requirements/<release>-<slug>` (e.g. `requirements/R1-wishlist`) |
 | Cross-UC arch decision | `arch/<scope>` |
 | Reviewer triage → Type 1 | `bugfix/T1-<slug>` |
 | Reviewer triage → Type 2 on UC-017 | `bugfix/T2-UC-017-<slug>` |
 | Emergency fix on release | `hotfix/T1-<slug>` |
 
-Validate the current branch name against the convention before opening PRs. Reject ambiguous branches (e.g., `feature/place-bet` without a UC ID). See `docs/iconix/templates/git-integration/branch-conventions.md` (installed by `iconix-init`) for the full reference.
+Validate the current branch name against the convention before opening PRs. Reject ambiguous branches (e.g., `feature/place-bet` without a UC ID); `requirements/<release>-<slug>` carries the release instead of a UC ID and opens only M1 PRs. See `docs/iconix/templates/git-integration/branch-conventions.md` (installed by `iconix-init`) for the full reference.
 
 ## 2. Commit message format checking
 Before pushing, scan recent commits for convention compliance:
