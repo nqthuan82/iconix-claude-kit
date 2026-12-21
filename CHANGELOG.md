@@ -5,6 +5,16 @@ All notable changes to the ICONIX Claude Kit.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.0.110] — 2026-12-21
+
+### Fixed
+- **The Orchestrator set gate-report paths, bypassing the naming rule.** In the trial the main session (acting as Orchestrator) told Traceability "Write the report to `milestone-reports/M1-BS-UC-002-2026-12-21.md`", so the v1.0.109 name (`M1-2026-12-21.md`) was never used; Traceability complied and only noted the deviation. Ownership is now explicit on both sides:
+  - `agents/iconix-traceability.md` (receiving agent, primary rule): Traceability names the gate report; a dispatched path that breaks the naming rule is ignored, the kit name is used and the response says so.
+  - `agents/iconix-orchestrator.md`: gate dispatches name the UCs in scope but never the report path.
+
+### ICONIX audit
+- Milestone 1/2/3 (✅): naming/ownership only. No coverage status change; matrix and state machine unchanged.
+
 ## [1.0.109] — 2026-12-21
 
 ### Changed

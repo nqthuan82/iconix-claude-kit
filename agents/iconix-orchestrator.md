@@ -86,7 +86,7 @@ Proceed to `# Phase order` routing below.
 9. **Implementation loop** — see `# Phase 9 routing` below for the 4 sub-states (9.1 kickoff → 9.2 pre-merge drift check → 9.3 drift fix loop → 9.4 merge)
 
 <gate id="trace-cadence" mandatory="true">
-Between gates, dispatch Traceability **once per routing step**, after every agent of that step has finished (agents run in parallel count as one step), scoped to the files that step changed: name them in the dispatch. Never after each single agent. At M1, M2 and M3, Traceability runs its full gate check as before. If the step check finds a broken link, fix it before the next routing step.
+Between gates, dispatch Traceability **once per routing step**, after every agent of that step has finished (agents run in parallel count as one step), scoped to the files that step changed: name them in the dispatch. Never after each single agent. At M1, M2 and M3, Traceability runs its full gate check as before; name the UCs in scope but never the report path (Traceability names the gate report). If the step check finds a broken link, fix it before the next routing step.
 </gate>
 
 # Routing heuristics
