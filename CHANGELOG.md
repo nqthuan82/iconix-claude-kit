@@ -5,6 +5,15 @@ All notable changes to the ICONIX Claude Kit.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.0.111] — 2026-12-21
+
+### Fixed
+- **Traceability now computes the gate-report name.** The v1.0.110 sentence ("ignore a dispatched path that breaks the rule") did not hold in the trial: the dispatch said "Write the result as a new report: `milestone-reports/M1-BS-UC-002-2026-12-21-r2.md`", the previous report already carried that non-conforming name, and Traceability followed both without comment. The sentence is replaced by `<gate id="report-name" mandatory="true">` in `agents/iconix-traceability.md`: the name is always the first free one in `M<N>-<YYYY-MM-DD>.md`, `-r2`, `-r3`, … for that gate and date; a dispatched path is overridden and recorded as `Report path in dispatch ignored: <path>` under `## Milestone`; non-conforming earlier names are never a precedent.
+- Note: the trial could not test the v1.0.110 Orchestrator sentence, because a resumed session keeps the Orchestrator instructions it read at its first `/iconix-next`. A fresh `/iconix-next` session is needed for that.
+
+### ICONIX audit
+- Milestone 1/2/3 (✅): naming only. No coverage status change; matrix and state machine unchanged.
+
 ## [1.0.110] — 2026-12-21
 
 ### Fixed
