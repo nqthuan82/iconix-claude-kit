@@ -5,6 +5,17 @@ All notable changes to the ICONIX Claude Kit.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.0.104] — 2026-12-21
+
+### Fixed
+Three defects surfaced by the live M2→M3 trial run.
+- **Sequence diagrams: downstream handoff arrow is `-->>`, not `..>`.** `agents/iconix-developer.md` (Downstream consumers) and `templates/sequence-template.puml` (arrow legend, downstream example) prescribed `..>`, which is a PlantUML syntax error in a sequence diagram. The Developer's own `check_puml.py` self-check (v1.0.102) caught it in the trial SD. CI missed it because the template carries the arrow only in comments.
+- **`check_puml.py` hung on Windows** when a diagram had a character outside the console code page (e.g. box-drawing characters in comments): `subprocess.run(text=True)` encoded the `-syntax` stdin as cp1252 and the writer thread failed. Both PlantUML calls now pass `encoding="utf-8", errors="replace"`. New test `test_subprocess_uses_utf8`.
+- **`iconix-init --force` / `iconix-init.ps1 -Force` overwrote `iconix.config.yaml`**, contradicting README "Updating the kit" ("Your iconix.config.yaml and generated artifacts are never touched"). In the trial a kit refresh reset the project's containers to the template ones and M2 raised a blocker. An existing config is now always kept; `--force` refreshes agents, commands, scripts and templates only. Both smoke tests re-run the installer with `--force` and assert a marker line in the config survives.
+
+### ICONIX audit
+- Sequence-arrow change is PlantUML syntax only; the downstream-consumer rule (consumer lifeline at the right edge, dashed async message, no omission) is unchanged. Considered and skipped: no matrix row covers arrow notation. Installer and script fixes are tooling-only. No coverage status change.
+
 ## [1.0.103] — 2026-12-20
 
 ### Changed

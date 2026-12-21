@@ -147,17 +147,17 @@ The stereotype keeps the reuse signal visible at design-review time and helps th
 
 ## Downstream consumers (Traceability `Downstream consumers:` field)
 
-The RB uses a dashed `..>` arrow from the produced entity to the consumer actor. **On the SD: include the consumer as a lifeline at the right edge of the diagram, and use a dashed message** from the producing entity:
+The RB uses a dashed `..>` arrow from the produced entity to the consumer actor. **On the SD: include the consumer as a lifeline at the right edge of the diagram, and use a dashed open-head message `-->>`** from the producing entity (`..>` is a syntax error in a sequence diagram):
 ```
 actor "Moderator" as Mod
 ...
 group Step 5 — Confirmation
   ...
-  Queue ..> Mod : (downstream — read by BS-UC-XXX Moderate Customer Reviews; async)
+  Queue -->> Mod : (downstream — read by BS-UC-XXX Moderate Customer Reviews; async)
 end
 ```
 
-The dashed `..>` distinguishes the async/decoupled handoff from the synchronous flow. **Do not omit downstream consumers from the SD** — they are visible on the RB; their absence on the SD is a Reviewer finding (drift between RB and SD).
+The dashed `-->>` distinguishes the async/decoupled handoff from the synchronous flow. **Do not omit downstream consumers from the SD** — they are visible on the RB; their absence on the SD is a Reviewer finding (drift between RB and SD).
 
 ## Framework-helper lifelines
 

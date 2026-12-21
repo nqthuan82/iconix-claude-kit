@@ -110,3 +110,23 @@ def test_default_folders_from_artifact_root(tmp_path, capsys, monkeypatch):
 def test_missing_path_is_io_error(tmp_path, capsys):
     code, out = run([str(tmp_path / "nope.puml")], capsys)
     assert code == 2 and out is None
+
+
+def test_subprocess_uses_utf8(tmp_path, capsys, monkeypatch):
+    # On Windows the default code page (cp1252) cannot encode box-drawing
+    # characters; piping such a file to `-syntax` hung the command (v1.0.104).
+    monkeypatch.delenv("PLANTUML_JAR", raising=False)
+    monkeypatch.setattr(check_puml.shutil, "which", lambda name: "/usr/bin/plantuml" if name == "plantuml" else None)
+    seen = []
+
+    def _run(cmd, **kw):
+        seen.append(kw)
+        if "-syntax" in cmd:
+            return subprocess.CompletedProcess(cmd, 0, stdout="ERROR\n2\nSyntax Error?", stderr="")
+        return subprocess.CompletedProcess(cmd, 1, stdout="Syntax Error?", stderr="")
+
+    monkeypatch.setattr(check_puml.subprocess, "run", _run)
+    p = tmp_path / "sd.puml"
+    p.write_text("@startuml\n' ── box ──\nA -> B\n@enduml\n", encoding="utf-8")
+    check_puml.main([str(p)])
+    assert seen and all(kw.get("encoding") == "utf-8" for kw in seen)

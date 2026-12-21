@@ -23,7 +23,8 @@
 ' Arrow types:
 '   ->   synchronous call
 '   -->  return / response
-'   ..>  async / downstream handoff (use for queue / event handoffs)
+'   -->> async / downstream handoff (use for queue / event handoffs;
+'        `..>` is a syntax error in a sequence diagram)
 '
 ' Group label format: "Step N - [UC step description]"
 ' Alternate courses: append #Pink to the group header line
@@ -97,7 +98,7 @@ end
 ' actor "DownstreamConsumer" as Consumer
 ' group Step N - [save and publish]
 '   Ctrl -> Ent    : save()
-'   Ent  ..> Consumer : downstream - read by PREFIX-UC-XXX
+'   Ent  -->> Consumer : downstream - read by PREFIX-UC-XXX
 ' end
 
 ' ── Traceability ──

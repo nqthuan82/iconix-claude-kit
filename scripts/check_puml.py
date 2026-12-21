@@ -87,7 +87,8 @@ def collect(paths, root):
 def check_syntax(cmd, path):
     """Run -checkonly. Returns (ok, message)."""
     try:
-        proc = subprocess.run(cmd + ["-checkonly", path], capture_output=True, text=True, timeout=TIMEOUT_S)
+        proc = subprocess.run(cmd + ["-checkonly", path], capture_output=True, text=True,
+                              encoding="utf-8", errors="replace", timeout=TIMEOUT_S)
     except (OSError, subprocess.TimeoutExpired) as exc:
         return False, "renderer failed: %s" % exc
     output = ((proc.stdout or "") + (proc.stderr or "")).strip()
@@ -100,7 +101,8 @@ def _error_line(cmd, path):
     """Best effort: ask `-syntax` (reads stdin) for the failing line number."""
     try:
         with open(path, encoding="utf-8-sig", errors="replace") as fh:
-            proc = subprocess.run(cmd + ["-syntax"], input=fh.read(), capture_output=True, text=True, timeout=TIMEOUT_S)
+            proc = subprocess.run(cmd + ["-syntax"], input=fh.read(), capture_output=True, text=True,
+                                  encoding="utf-8", errors="replace", timeout=TIMEOUT_S)
     except (OSError, subprocess.TimeoutExpired):
         return ""
     lines = [l.strip() for l in (proc.stdout or "").splitlines() if l.strip()]

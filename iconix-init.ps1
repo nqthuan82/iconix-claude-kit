@@ -83,13 +83,13 @@ try {
     # Project-scope seeding
     if (-not $Global) {
         $ConfigFile = Join-Path (Get-Location) "iconix.config.yaml"
-        if ((-not (Test-Path $ConfigFile)) -or $Force) {
+        if (-not (Test-Path $ConfigFile)) {
             Copy-Item (Join-Path $WorkDir "templates\iconix.config.yaml") $ConfigFile -Force
             if ($Prefix)   { (Get-Content $ConfigFile) -replace 'prefix: "PRJ"', "prefix: `"$Prefix`"" | Set-Content $ConfigFile }
             if ($Language) { (Get-Content $ConfigFile) -replace 'language: "csharp"', "language: `"$Language`"" | Set-Content $ConfigFile }
             Write-Host "  created iconix.config.yaml"
         } else {
-            Write-Host "  iconix.config.yaml already exists (use -Force to overwrite)"
+            Write-Host "  iconix.config.yaml kept (never overwritten, even with -Force; compare with templates\iconix.config.yaml for new sections)"
         }
 
         $folders = @(

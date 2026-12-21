@@ -395,6 +395,14 @@ jobs:
           test -f docs/iconix/templates/ids-registry-template.md || { echo "ids-registry-template.md missing"; exit 1; }
           echo "OK — installation validated"
 
+      - name: Re-run with --force keeps iconix.config.yaml
+        run: |
+          cd /tmp/test-project
+          echo "# project-edit-marker" >> iconix.config.yaml
+          "${GITHUB_WORKSPACE}/iconix-init" --source "${GITHUB_WORKSPACE}" --prefix CI --language python --force
+          grep -q 'project-edit-marker' iconix.config.yaml || { echo "--force overwrote iconix.config.yaml"; exit 1; }
+          echo "OK — config preserved"
+
   smoke-test-installer-windows:
     # Verifies iconix-init.ps1 on Windows PowerShell 5.1 — the actual shell
     # Windows users run. PowerShell Core (pwsh) differs in behaviour and is
@@ -493,6 +501,15 @@ jobs:
           Assert-File "docs\iconix\templates\ids-registry-template.md"
 
           Write-Host "OK - installation validated"
+
+      - name: Re-run with -Force keeps iconix.config.yaml
+        shell: powershell
+        run: |
+          Set-Location "$env:RUNNER_TEMP\iconix-test"
+          Add-Content iconix.config.yaml "# project-edit-marker"
+          & "$env:GITHUB_WORKSPACE\iconix-init.ps1" -Source $env:GITHUB_WORKSPACE -Prefix CI -Language python -Force
+          if (-not (Select-String -Path iconix.config.yaml -Pattern "project-edit-marker" -Quiet)) { Write-Error "-Force overwrote iconix.config.yaml"; exit 1 }
+          Write-Host "OK - config preserved"
 
   test-scripts:
     # pytest suite for the .claude/scripts/ Python helpers (SDK Hybrid — Option B).

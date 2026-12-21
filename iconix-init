@@ -6,7 +6,8 @@
 #   iconix-init --global                 # install into ~/.claude (user scope, all projects)
 #   iconix-init --prefix RGS             # set the project ID prefix
 #   iconix-init --language csharp        # set the stack language
-#   iconix-init --force                  # overwrite existing agent files
+#   iconix-init --force                  # overwrite existing agent files and templates
+#                                        # (an existing iconix.config.yaml is never overwritten)
 #   iconix-init --source <path|url>      # pull agents from a local path or git URL
 #
 # After install, open Claude Code in the project and run:
@@ -124,7 +125,7 @@ fi
 # Seed project-level config (only at project scope)
 if [[ "${SCOPE}" == "project" ]]; then
   CONFIG_FILE="$(pwd)/iconix.config.yaml"
-  if [[ ! -f "${CONFIG_FILE}" || "${FORCE}" == true ]]; then
+  if [[ ! -f "${CONFIG_FILE}" ]]; then
     cp "${WORKDIR}/templates/iconix.config.yaml" "${CONFIG_FILE}"
     # Patch prefix / language if provided
     if [[ -n "${PREFIX}" ]]; then
@@ -135,7 +136,7 @@ if [[ "${SCOPE}" == "project" ]]; then
     fi
     echo "  created iconix.config.yaml"
   else
-    echo "  iconix.config.yaml already exists (use --force to overwrite)"
+    echo "  iconix.config.yaml kept (never overwritten, even with --force; compare with templates/iconix.config.yaml for new sections)"
   fi
 
   # Seed folder structure
