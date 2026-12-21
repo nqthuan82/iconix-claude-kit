@@ -5,6 +5,21 @@ All notable changes to the ICONIX Claude Kit.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.0.116] — 2026-12-21
+
+### Fixed
+- **Wrong path to `branch-conventions.md`.** In the v1.0.115 trial the Git agent tried to read `templates/git-integration/branch-conventions.md`, a path that exists only in the kit repo, and got "No such file". `iconix-init` installs it at `docs/iconix/templates/git-integration/branch-conventions.md`. `agents/iconix-git.md` now cites that path; `commands/iconix-pr.md` cited a second wrong one (`docs/iconix/templates/branch-conventions.md`, without `git-integration/`) and now cites it too.
+
+### Changed
+- README `## Required tooling`, Code Mode note: agents in Code Mode tend to write compound shell commands (`cd <dir> && grep …`), which match fewer `Bash(...)` allow rules, so a permission-asking session may prompt more often. Seen in the trial: 5 such commands were denied under a narrow allowlist; the agents worked around them.
+
+### Verified
+- v1.0.115 intake triage on the trial project (fresh `/iconix-next`, Code Mode on): the Orchestrator routed the unlogged intakes to the PO first; the PO classified three old intakes NEW/Processed and a new one BOTH, stopped for confirmation, then wrote `intake/intake-log.md` and planned `/iconix-impact` for the CHANGE part without editing BS-UC-001.
+- Code Mode in sub-agents: PO, Traceability and Git all ran through `REPL`; their Read, Write and Bash calls ran inside the scripts (`ranByToolUseId`), and file writes worked.
+
+### ICONIX audit
+- Path fix and docs only. No methodology surface touched; matrix and state machine unchanged.
+
 ## [1.0.115] — 2026-12-21
 
 ### Added

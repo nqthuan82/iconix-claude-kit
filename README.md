@@ -139,7 +139,9 @@ When both scopes define the same agent, project scope wins (Claude Code behavior
   `~/.claude/settings.json` (project settings cannot enable it). For `claude -p` and
   Agent SDK runs the environment variable alone is not enough: pass it in the `env`
   block of `--settings`, e.g. `--settings '{"env":{"CLAUDE_CODE_EXPERIMENTAL_CODE_MODE":"1"}}'`.
-  Without it the agents use ordinary tool calls.
+  Without it the agents use ordinary tool calls. In Code Mode, agents tend to write compound
+  shell commands (`cd <dir> && grep …`), which match fewer `Bash(...)` allow rules, so a session
+  that asks for permission may prompt more often.
 
 ## Per-project configuration
 

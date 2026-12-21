@@ -81,7 +81,7 @@ On a phase-entry trigger (user starts M1 work, Reviewer triages a bug, etc.), su
 | Reviewer triage → Type 2 on UC-017 | `bugfix/T2-UC-017-<slug>` |
 | Emergency fix on release | `hotfix/T1-<slug>` |
 
-Validate the current branch name against the convention before opening PRs. Reject ambiguous branches (e.g., `feature/place-bet` without a UC ID). See `templates/git-integration/branch-conventions.md` for the full reference.
+Validate the current branch name against the convention before opening PRs. Reject ambiguous branches (e.g., `feature/place-bet` without a UC ID). See `docs/iconix/templates/git-integration/branch-conventions.md` (installed by `iconix-init`) for the full reference.
 
 ## 2. Commit message format checking
 Before pushing, scan recent commits for convention compliance:
