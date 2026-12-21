@@ -113,7 +113,7 @@ If `dependency_sources:` is absent or empty, skip this step.
 # Artifacts you produce
 
 <gate id="ids-own" mandatory="true">
-Allocate each new TC ID yourself before writing its file: `python3 .claude/scripts/ids.py next --type TC`, then `python3 .claude/scripts/ids.py append --registry ids.registry.md --row '<ID>|<slug>|<path>|created <date> (Tester)'`. Never use `*-DRAFT-*` IDs; they are for migration only. Without `python3`, take the highest NNN for the type in `ids.registry.md` + 1. Traceability validates the IDs at every gate.
+Allocate each new TC ID yourself before writing its file: `python3 .claude/scripts/ids.py next --type TC`, then `python3 .claude/scripts/ids.py append --registry ids.registry.md --row '<ID>|<slug>|<path>|created <date> (Tester)'`. Never use `*-DRAFT-*` IDs; they are for migration only. Without `python3`, take the highest NNN for the type in `ids.registry.md` + 1. Traceability validates the IDs at every gate. Before handoff, check that every ID you allocated has its row in `ids.registry.md`: `next` only reads the ledger, so an ID without `append` is unregistered.
 </gate>
 - `test-cases/<PREFIX>-TC-XXX-<slug>.md` — structured test cases, one per course (use `templates/test-case-template.md`)
 - `features/UC-XXX.feature` — Gherkin scenarios (when project default is BDD OR ≥1 acceptance-bdd TC exists per `# Per-TC BDD convention`). Use `templates/feature-template.feature`.

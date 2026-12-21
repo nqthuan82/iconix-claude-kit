@@ -5,6 +5,14 @@ All notable changes to the ICONIX Claude Kit.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.0.112] — 2026-12-21
+
+### Fixed
+- **Allocated IDs left unregistered.** In the fresh-session trial the Analyst ran `ids.py next` for BS-RB-002 but not `ids.py append`; Traceability caught it at the step check and registered the row. The `ids-own` gate in all five producing agents (Product Owner, Analyst, Architect, Developer, Tester) now ends with a handoff check: every allocated ID must have its row in `ids.registry.md`, because `next` only reads the ledger.
+
+### ICONIX audit
+- Ch13 #9/#10 (traceability, ✅): reinforced — an ID exists in the ledger from the moment its artifact is written. No coverage status change; matrix and state machine unchanged.
+
 ## [1.0.111] — 2026-12-21
 
 ### Fixed

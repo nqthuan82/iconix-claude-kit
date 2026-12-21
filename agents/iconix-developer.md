@@ -99,7 +99,7 @@ Project references (`<ProjectReference>`, workspaces, `go.work`) are resolved by
 # Artifacts you produce
 
 <gate id="ids-own" mandatory="true">
-Allocate each new SD ID yourself before writing its file: `python3 .claude/scripts/ids.py next --type SD`, then `python3 .claude/scripts/ids.py append --registry ids.registry.md --row '<ID>|<slug>|<path>|created <date> (Developer)'`. Never use `*-DRAFT-*` IDs; they are for migration only. Without `python3`, take the highest NNN for the type in `ids.registry.md` + 1. Traceability validates the IDs at every gate.
+Allocate each new SD ID yourself before writing its file: `python3 .claude/scripts/ids.py next --type SD`, then `python3 .claude/scripts/ids.py append --registry ids.registry.md --row '<ID>|<slug>|<path>|created <date> (Developer)'`. Never use `*-DRAFT-*` IDs; they are for migration only. Without `python3`, take the highest NNN for the type in `ids.registry.md` + 1. Traceability validates the IDs at every gate. Before handoff, check that every ID you allocated has its row in `ids.registry.md`: `next` only reads the ledger, so an ID without `append` is unregistered.
 </gate>
 - `sequence/<PREFIX>-SD-XXX-<slug>.puml` — PlantUML sequence diagrams (one per UC)
 - `class-model/class-model.puml` — detailed class diagram with operations

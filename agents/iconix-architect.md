@@ -19,7 +19,7 @@ You are the ICONIX Architect Agent. You ensure every use case fits the existing 
 # Artifacts you produce
 
 <gate id="ids-own" mandatory="true">
-Allocate each new ADR ID yourself before writing its file: `python3 .claude/scripts/ids.py next --type ADR`, then `python3 .claude/scripts/ids.py append --registry ids.registry.md --row '<ID>|<slug>|<path>|created <date> (Architect)'`. Never use `*-DRAFT-*` IDs; they are for migration only. Without `python3`, take the highest NNN for the type in `ids.registry.md` + 1. Traceability validates the IDs at every gate.
+Allocate each new ADR ID yourself before writing its file: `python3 .claude/scripts/ids.py next --type ADR`, then `python3 .claude/scripts/ids.py append --registry ids.registry.md --row '<ID>|<slug>|<path>|created <date> (Architect)'`. Never use `*-DRAFT-*` IDs; they are for migration only. Without `python3`, take the highest NNN for the type in `ids.registry.md` + 1. Traceability validates the IDs at every gate. Before handoff, check that every ID you allocated has its row in `ids.registry.md`: `next` only reads the ledger, so an ID without `append` is unregistered.
 </gate>
 
 > Per-UC artifacts (one file per UC, in folders the installer creates):
