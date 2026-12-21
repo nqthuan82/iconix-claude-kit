@@ -5,6 +5,17 @@ All notable changes to the ICONIX Claude Kit.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.0.106] — 2026-12-21
+
+### Fixed
+Three smaller defects surfaced by the live M2→M3 trial.
+- **CDR report name.** `agents/iconix-developer.md` (5 places) and `agents/iconix-reviewer.md` said `cdr-report.md`, while `templates/cdr-report-template.md` says one file per UC named `cdr-report-<PREFIX>-UC-XXX-<date>.md`. The agents now use the template's name.
+- **`ids.py append` wrote below a trailing section.** It appended at end of file, so after Traceability added a `## Notes` section to `ids.registry.md` new rows landed under the notes. It now inserts right after the last row of the ledger table (header `| ID |`), and appends at the end only when no ledger header exists. Two new tests.
+- **`feature-template.feature` was never installed.** The Tester and Migration agents use `templates/feature-template.feature` and README's Project layout lists it under `docs/iconix/templates/`, but neither installer copied it. Both installers now copy it; both smoke tests assert it.
+
+### ICONIX audit
+- Tooling and naming only; no ICONIX rule, gate or template structure changes. Considered and skipped. No coverage status change.
+
 ## [1.0.105] — 2026-12-21
 
 ### Fixed

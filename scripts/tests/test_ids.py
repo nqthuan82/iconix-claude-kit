@@ -159,3 +159,24 @@ def test_scan_and_read_rows_agree(tmp_path):
     # both see only the well-formed row (UC-003); the blank-ID row is ignored by both
     assert highest.get("UC") == 3
     assert [r["id"] for r in rows] == ["PRJ-UC-003"]
+
+
+def test_append_goes_above_trailing_section(tmp_path):
+    # v1.0.106: a section after the ledger (e.g. "## Notes") must stay below it.
+    reg = tmp_path / "ids.registry.md"
+    reg.write_text(
+        "# ID Registry\n\n| ID | Slug | Path | Note |\n|---|---|---|---|\n"
+        "| PRJ-UC-001 | a | p | n |\n\n## Notes\n\n- a note\n",
+        encoding="utf-8",
+    )
+    run(["append", "--registry", str(reg), "--row", "PRJ-UC-002|b|p|n"])
+    text = reg.read_text(encoding="utf-8")
+    assert text.index("PRJ-UC-002") < text.index("## Notes")
+    assert text.index("PRJ-UC-001") < text.index("PRJ-UC-002")
+
+
+def test_append_without_ledger_header_appends_at_end(tmp_path):
+    reg = tmp_path / "ids.registry.md"
+    reg.write_text("# free text, no table", encoding="utf-8")
+    run(["append", "--registry", str(reg), "--row", "PRJ-UC-003|c|p|n"])
+    assert reg.read_text(encoding="utf-8").endswith("| PRJ-UC-003 | c | p | n |\n")

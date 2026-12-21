@@ -126,6 +126,19 @@ def cmd_next(args):
     return _common.EXIT_OK
 
 
+def _ledger_end(lines):
+    """Index just after the last row of the ledger table (the table whose
+    header starts with `| ID |`), so a section written after the table
+    (e.g. `## Notes`) stays below the ledger. None when no ledger header."""
+    for i, line in enumerate(lines):
+        if line.lstrip().startswith("| ID |"):
+            j = i + 1
+            while j < len(lines) and lines[j].lstrip().startswith("|"):
+                j += 1
+            return j
+    return None
+
+
 def cmd_append(args):
     parts = [p.strip() for p in args.row.split("|")]
     while len(parts) < 4:
@@ -135,10 +148,22 @@ def cmd_append(args):
         _common.die("ids: --row must start with an ID (ID|slug|path|note)")
     new_file = not os.path.isfile(args.registry)
     os.makedirs(os.path.dirname(os.path.abspath(args.registry)) or ".", exist_ok=True)
-    with open(args.registry, "a", encoding="utf-8") as fh:
-        if new_file:
-            fh.write(REGISTRY_HEADER)
-        fh.write(f"| {ident} | {slug} | {path} | {note} |\n")
+    row = f"| {ident} | {slug} | {path} | {note} |\n"
+    if new_file:
+        with open(args.registry, "w", encoding="utf-8") as fh:
+            fh.write(REGISTRY_HEADER + row)
+    else:
+        with open(args.registry, encoding="utf-8") as fh:
+            lines = fh.readlines()
+        at = _ledger_end(lines)
+        if at is None:
+            if lines and not lines[-1].endswith("\n"):
+                lines[-1] += "\n"
+            lines.append(row)
+        else:
+            lines.insert(at, row)
+        with open(args.registry, "w", encoding="utf-8") as fh:
+            fh.writelines(lines)
     _common.emit({"appended": ident, "registry": args.registry, "created": new_file})
     return _common.EXIT_OK
 

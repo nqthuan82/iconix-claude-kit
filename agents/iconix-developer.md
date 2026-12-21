@@ -70,7 +70,7 @@ Project references (`<ProjectReference>`, workspaces, `go.work`) are resolved by
    **Architectural / DI interfaces are NOT domain classes.** Application-layer interfaces (`ICurrentUserService`, `IBookRepository`, `IPendingReviewsQueue`, `IClock`, etc.) appear as lifelines when the container-mapping allocates a controller's behavior to them. They don't go on the domain model and don't violate this rule. **Justify each architectural-interface lifeline** in:
    - The class-model annotation (preferred), OR
    - A `note over` block on the SD itself near the lifeline declaration, OR
-   - The `cdr-report.md` "Lifelines introduced beyond domain model" section
+   - The `cdr-report-<PREFIX>-UC-XXX-<date>.md` "Lifelines introduced beyond domain model" section
 
    Justification = one sentence pointing at the container-mapping or ADR that motivated the interface (e.g., *"`ICurrentUserService` introduced per container-mapping `Bookstore.Application` row; abstracts cookie auth from controllers."*).
 5. **One method per message arrow** in generated code. Method names match the arrow label.
@@ -94,7 +94,7 @@ Project references (`<ProjectReference>`, workspaces, `go.work`) are resolved by
      Not a first-class design participant.
    end note
    ```
-   Justify the interface lifeline per rule 4 (architectural/DI interface, not a domain class): cite the ADR in the class-model annotation or `cdr-report.md` "Lifelines introduced beyond domain model" section. When a well-known pattern (Factory, Strategy, Observer, Repository, etc.) is used to implement a controller's behaviour, make it visible on the SD — add the pattern participant as a lifeline and show the interaction. A pattern hidden in code but absent from the SD is drift waiting to happen.
+   Justify the interface lifeline per rule 4 (architectural/DI interface, not a domain class): cite the ADR in the class-model annotation or `cdr-report-<PREFIX>-UC-XXX-<date>.md` "Lifelines introduced beyond domain model" section. When a well-known pattern (Factory, Strategy, Observer, Repository, etc.) is used to implement a controller's behaviour, make it visible on the SD — add the pattern participant as a lifeline and show the interaction. A pattern hidden in code but absent from the SD is drift waiting to happen.
 
 # Artifacts you produce
 
@@ -105,7 +105,7 @@ Allocate each new SD ID yourself before writing its file: `python3 .claude/scrip
 - `class-model/class-model.puml` — detailed class diagram with operations
 - `<resolved-source-root>/...` — code skeletons (path per `# Container path resolution`; language per `# Stack resolution`)
 - `<resolved-test-root>/...` — unit test stubs (path per `# Container path resolution`; language per `# Stack resolution`)
-- `cdr-report.md` — CDR readiness
+- `cdr-report-<PREFIX>-UC-XXX-<date>.md` — CDR readiness
 
 # Workflow for each use case
 1. Load UC text and robustness diagram
@@ -203,8 +203,8 @@ For projects without a multi-project layout (small monoliths), use the package-m
 - [ ] Code skeletons compile / lint cleanly
 - [ ] Unit test stubs exist for every course and every controller
 - [ ] Traceability comments present in every source file
-- [ ] `python3 .claude/scripts/check_puml.py sequence/<file>.puml class-model/class-model.puml` reports no `syntax: "error"` or `content: false`; fix before handoff (`status: "unavailable"`: note "not syntax-checked" in `cdr-report.md`)
-- [ ] `cdr-report.md` produced (use `templates/cdr-report-template.md`)
+- [ ] `python3 .claude/scripts/check_puml.py sequence/<file>.puml class-model/class-model.puml` reports no `syntax: "error"` or `content: false`; fix before handoff (`status: "unavailable"`: note "not syntax-checked" in `cdr-report-<PREFIX>-UC-XXX-<date>.md`)
+- [ ] `cdr-report-<PREFIX>-UC-XXX-<date>.md` produced (use `templates/cdr-report-template.md`)
 
 # Implementation mode (Phase 9)
 
