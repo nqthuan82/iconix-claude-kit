@@ -5,6 +5,12 @@ All notable changes to the ICONIX Claude Kit.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.0.120] — 2026-12-21
+
+### Changed
+- **`docs/iconix-state-machine.html` brought up to v1.0.119** (it still described v1.0.85). Diagram: the Product Owner composite now has six substates in two rows (new **IntakeTriage** and **ReleaseScope**), a new Requirements → REQ Change transition for intakes triaged CHANGE / BOTH, and new labels on Idle → Branch creation, Branch creation → Requirements (one-UC vs batch branch) and M1 → Preliminary Design (batch PR merge, then one feature branch per UC). Detail panels (Vietnamese) cover the v1.0.86–v1.0.119 process changes: routing and UC selection order, main-session Orchestrator, trace cadence, batch wizard replies, user-only choices in dispatches, gate-report naming / Scope / Verdict per UC / Dispositions, `ids.py` allocation and registry check, `check_puml.py` (check #19), RB layout and step labels, named CLS IDs. New template entry `intake-log-template.md`; updated config, branch-conventions, milestone-report, use-case and use-case-diagram entries; two new scenarios ("Lô nhiều UC theo release", "Intake sửa UC đã có"); intro lists the changes since v1.0.85.
+- Theory audit: documentation of already-audited process changes (v1.0.115, v1.0.117–119); no rule, gate or phase changed, so the process-reference matrix and `iconix-state-machine.puml` are unchanged.
+
 ## [1.0.119] — 2026-12-21
 
 ### Added

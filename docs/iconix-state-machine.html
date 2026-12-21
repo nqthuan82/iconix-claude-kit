@@ -135,7 +135,7 @@ svg.scen-on .eg.on path.vis{stroke:var(--accent);stroke-opacity:.9;stroke-width:
 </head>
 <body>
 <header id="hdr">
-  <div class="ttl"><h1>ICONIX State Machine</h1><span class="sub">iconix-state-machine.puml · iconix-kit v1.0.85</span></div>
+  <div class="ttl"><h1>ICONIX State Machine</h1><span class="sub">iconix-state-machine.puml · iconix-kit v1.0.119</span></div>
   <div class="legend">
     <span><i style="background:var(--agent);border-color:var(--agent-b)"></i>«agent»</span>
     <span><i style="background:var(--gate);border-color:var(--gate-b)"></i>«gate» cổng duyệt</span>
@@ -167,55 +167,100 @@ svg.scen-on .eg.on path.vis{stroke:var(--accent);stroke-opacity:.9;stroke-width:
 const ST = {
  S0:{k:'start',cx:600,cy:28,title:'Khởi đầu [*]',html:`<p>Điểm khởi đầu của toàn bộ state machine. Kit luôn bắt đầu ở trạng thái <b>Idle</b>.</p>`},
  SEND:{k:'end',cx:600,cy:1700,title:'Kết thúc [*]',html:`<p>Trạng thái kết thúc sau <b>Done</b>: mọi UC trong lô đã đi hết Pha 9 và được merge. Từ Done vẫn có thể quay lại qua <b>Bug Triage</b> khi có lỗi trên tính năng đã phát hành.</p>`},
- Idle:{x:540,y:60,w:120,h:40,lines:['Idle'],t:'plain',title:'Idle',src:'agents/iconix-orchestrator.md',html:`
-<p>Trạng thái chờ đầu mỗi phiên. Người dùng gọi <code>/iconix-next</code>; <b>Orchestrator</b> đọc <code>iconix.config.yaml</code> cùng trạng thái artifact hiện có để quyết định gửi việc cho agent nào. Orchestrator không tự tạo artifact.</p>
+ Idle:{x:540,y:60,w:120,h:40,lines:['Idle'],t:'plain',title:'Idle',src:'agents/iconix-orchestrator.md; commands/iconix-next.md',html:`
+<p>Trạng thái chờ đầu mỗi phiên. Người dùng gọi <code>/iconix-next</code>; <b>phiên chính</b> đọc <code>iconix-orchestrator.md</code> và tự đóng vai Orchestrator, vì sub-agent không gọi được agent khác. Orchestrator đọc <code>iconix.config.yaml</code> và artifact hiện có để quyết định gửi việc cho agent nào; nó không tự tạo artifact.</p>
 <h4>Pre-flight trước khi định tuyến</h4>
 <ul><li><b>Case A</b> — migration đã chạy xong nhưng DRAFT chưa promote: gợi ý <code>/iconix-promote</code>, hoặc người dùng trả lời "new feature" để làm tính năng mới (DRAFT sẽ nhận ID sau).</li>
 <li><b>Case B</b> — migration đang dở: dừng, yêu cầu chạy tiếp migration.</li>
 <li><b>Case C</b> — không có DRAFT: định tuyến bình thường.</li></ul>
+<h4>Thứ tự định tuyến</h4>
+<ol><li>File trong <code>intake/</code> chưa có dòng trong <code>intake/intake-log.md</code> → Product Owner (IntakeTriage).</li>
+<li>Gate đang mở (báo cáo mới nhất NOT READY, hoặc READY nhưng chưa có dòng duyệt trong <code>## Dispositions</code>) → làm tiếp gate đó.</li>
+<li>UC thuộc release hiện tại cần RB (sau M1) hoặc SD (sau M2): UC được UC khác <b>Invokes</b> đi trước, sau đó ID nhỏ nhất.</li>
+<li>UC đã qua M3 chỉ được báo là sẵn sàng cho Pha 9. UC backlog không bao giờ được chọn.</li></ol>
+<h4>Quy tắc khi gửi việc</h4>
+<ul><li>Giữa các gate, Traceability chạy <b>một lần mỗi bước định tuyến</b> (các agent chạy song song tính là một bước), chỉ trên các file vừa đổi. Kiểm tra đầy đủ chỉ chạy ở M1, M2, M3.</li>
+<li>Không tự đưa ra trong lời gọi agent một lựa chọn mà gate dành cho người dùng, ví dụ UC nào vào release. Chỉ chuyển tiếp câu trả lời của người dùng, có trích dẫn.</li>
+<li>Không chỉ định đường dẫn báo cáo gate; Traceability tự đặt tên.</li>
+<li>Wizard xác nhận nhận trả lời theo lô: <code>all yes</code>, <code>yes 1-5,8</code>, <code>N: &lt;giá trị&gt;</code>. Không việc gì chạy trước <code>submit</code>.</li></ul>
 <h4>Hai lối ra</h4>
-<ul><li>Đầu vào thô (BRD, transcript, email, feature request) → <b>Branch creation</b>.</li>
+<ul><li>Intake mới trong <code>intake/</code> (BRD, transcript, email, feature request) → <b>Branch creation</b>.</li>
 <li>Codebase có sẵn, chưa có artifact ICONIX → <b>Migration</b>.</li></ul>`},
  BranchCreate:{x:480,y:160,w:240,h:50,lines:['Branch creation','(Git Agent — user confirms)'],t:'agent',title:'Branch creation (Pha 0)',src:'agents/iconix-orchestrator.md — Phase entry; agents/iconix-git.md',html:`
-<p><b>Agent:</b> Git (model Haiku). Chạy một lần cho mỗi UC, trước M1.</p>
-<ol><li>Git agent gợi ý tên <code>feature/UC-XXX-&lt;slug&gt;</code> (slug kebab-case 2–5 từ).</li>
+<p><b>Agent:</b> Git (model Haiku). Chạy trước M1.</p>
+<h4>Một UC hay một lô</h4>
+<ul><li><b>Một UC:</b> nhánh <code>feature/UC-XXX-&lt;slug&gt;</code> dùng suốt M1 → M2 → M3 → Pha 9.</li>
+<li><b>Lô nhiều UC</b> (các intake sinh ra hơn một UC): IntakeTriage, phần viết của PO và gate M1 của cả lô chạy trên <code>requirements/&lt;release&gt;-&lt;slug&gt;</code>. Nhánh này chỉ mở được PR M1. Sau khi M1 được duyệt và PR đó merge, mỗi UC thuộc release hiện tại nhận nhánh <code>feature/UC-XXX-&lt;slug&gt;</code> riêng khi vào Analyst.</li></ul>
+<h4>Các bước</h4>
+<ol><li>Git agent gợi ý tên nhánh (slug kebab-case 2–5 từ).</li>
 <li><b>STOP</b>: in tên nhánh, chờ người dùng xác nhận hoặc sửa.</li>
-<li>Single-repo: <code>git checkout -b</code>. Multi-repo: hiện kế hoạch đồng bộ theo từng repo, chờ xác nhận, tạo cùng nhánh ở meta-project và mọi repo container; repo nào bẩn thì dừng toàn bộ.</li>
-<li>Mọi pha sau (M1 → M2 → M3 → Implementation) chạy trên nhánh này; không đổi nhánh giữa chừng.</li></ol>
-<p>Nếu UC chưa có ID (đầu vào thô), việc tạo nhánh được hoãn tới khi Product Owner cấp ID, nhưng vẫn trước cổng M1.</p>
+<li>Có thay đổi chưa commit: <b>STOP</b> và hỏi trước khi checkout. Kit không bao giờ commit thay người dùng.</li>
+<li>Single-repo: <code>git checkout -b</code>. Multi-repo: hiện kế hoạch đồng bộ theo từng repo, chờ xác nhận, tạo cùng nhánh ở meta-project và mọi repo container; repo nào bẩn thì dừng toàn bộ.</li></ol>
+<p>Quy ước đầy đủ: <code>docs/iconix/templates/git-integration/branch-conventions.md</code>.</p>
 <h4>Quy ước nhánh khác</h4>
 <p><code>arch/&lt;scope&gt;</code>, <code>bugfix/T1-&lt;slug&gt;</code>, <code>bugfix/T2-UC-XXX-&lt;slug&gt;</code>, <code>hotfix/T1-&lt;slug&gt;</code>.</p>`},
  Requirements:{comp:1,x:250,y:270,w:700,h:170,t:'agent',lines:['Product Owner'],title:'Product Owner — Requirements (Pha 1)',src:'agents/iconix-product-owner.md',html:`
-<p>Trạng thái hợp (composite) do <b>Product Owner</b> sở hữu: yêu cầu, glossary, <b>domain model ban đầu</b> và bản nháp use case. PO đặc tả hành vi quan sát được, không thiết kế.</p>
-<h4>Bốn bước con</h4>
-<ol><li><b>DraftREQs</b> — intake checklist, trích REQ nguyên tử.</li><li><b>DraftDomainModel</b> — vẽ domain model trước khi viết luồng UC.</li><li><b>DraftUCs</b> — use case hai cột, basic + alternate.</li><li><b>M1Checklist</b> — tự kiểm trước khi giao.</li></ol>
+<p>Trạng thái hợp (composite) do <b>Product Owner</b> sở hữu: phân loại intake, yêu cầu, glossary, <b>domain model ban đầu</b>, phạm vi release và use case. PO đặc tả hành vi quan sát được, không thiết kế.</p>
+<h4>Sáu bước con</h4>
+<ol><li><b>IntakeTriage</b> — phân loại từng intake mới (NEW / CHANGE / BOTH / DUPLICATE / NO-OP), chờ xác nhận, ghi intake log.</li><li><b>DraftREQs</b> — intake checklist, trích REQ nguyên tử.</li><li><b>DraftDomainModel</b> — vẽ domain model trước khi viết luồng UC.</li><li><b>ReleaseScope</b> — liệt kê UC ứng viên, người dùng chọn UC nào vào release hiện tại.</li><li><b>DraftUCs</b> — UC đầy đủ cho release hiện tại, file khung cho UC backlog.</li><li><b>M1Checklist</b> — tự kiểm trước khi giao.</li></ol>
 <h4>Artifact</h4>
-<p><code>requirements/REQ-XXX.md</code>, <code>domain-model/domain-model.puml</code>, <code>use-cases/UC-XXX-&lt;slug&gt;.md</code>, <code>use-case-packages/*.puml</code>, <code>glossary.md</code>, <code>docs/business-rules.md</code>.</p>
+<p><code>intake/intake-log.md</code>, <code>requirements/&lt;PREFIX&gt;-REQ-XXX.md</code>, <code>domain-model/domain-model.puml</code>, <code>use-cases/&lt;PREFIX&gt;-UC-XXX-&lt;slug&gt;.md</code>, <code>use-case-packages/*.puml</code>, <code>glossary.md</code>, <code>docs/business-rules.md</code>.</p>
+<p>ID REQ và UC do PO tự cấp bằng <code>ids.py next</code> rồi <code>ids.py append</code>; trước khi bàn giao, mọi ID đã cấp phải có dòng trong <code>ids.registry.md</code>.</p>
 <h4>Ba lối vào khác ngoài luồng chính</h4>
-<ul><li>M1 Gate thất bại → quay lại sửa.</li><li>REQ Change → change mode, chỉ sửa UC trong blast radius.</li><li>Escalate từ Pha 9 khi vấn đề mang tính yêu cầu.</li></ul>`},
- DraftREQs:{x:305,y:348,w:120,h:44,lines:['DraftREQs'],t:'plain',parent:'Requirements',title:'DraftREQs',src:'agents/iconix-product-owner.md — Intake checklist, rules 5, 6, 8, 10',html:`
-<p>PO đọc đầu vào thô qua template intake phù hợp (transcript, BRD, email, feature request) và chạy <b>intake checklist</b>:</p>
-<ul><li>Actor có tên cụ thể; đầu vào mô tả mục tiêu, không phải giải pháp.</li><li>Có ít nhất một đường thay thế (lỗi, validation).</li><li>NFR định lượng được ("&lt; 500 ms"); màn hình và domain object có tên; phạm vi rõ.</li><li>Email/transcript phải ở Status <code>Ready</code>; <code>Blocked</code> thì từ chối.</li><li>Mọi suy luận gắn <code>[VERIFY]</code>, chờ stakeholder xác nhận.</li></ul>
+<ul><li>M1 Gate thất bại → quay lại sửa.</li><li>REQ Change → change mode, chỉ sửa UC trong blast radius.</li><li>Escalate từ Pha 9 khi vấn đề mang tính yêu cầu.</li></ul>
+<h4>Lối ra phụ</h4>
+<ul><li>Intake được phân loại CHANGE hoặc BOTH (người dùng đã xác nhận) → phần sửa đi sang <b>REQ Change</b>.</li></ul>`},
+ IntakeTriage:{x:300,y:312,w:115,h:36,lines:['IntakeTriage'],t:'plain',parent:'Requirements',title:'IntakeTriage',src:'agents/iconix-product-owner.md — Intake triage (gate intake-triage)',html:`
+<p>Bước đầu tiên của PO. Mỗi intake chưa có dòng trong <code>intake/intake-log.md</code> được phân loại:</p>
+<table><tr><th>Loại</th><th>Ý nghĩa</th><th>Đi tiếp</th></tr>
+<tr><td>NEW</td><td>Mục tiêu mới</td><td>DraftREQs</td></tr>
+<tr><td>CHANGE</td><td>Sửa REQ hoặc UC đã có</td><td>REQ Change</td></tr>
+<tr><td>BOTH</td><td>Có cả hai phần</td><td>Phần mới → DraftREQs; phần sửa → REQ Change</td></tr>
+<tr><td>DUPLICATE</td><td>Trùng intake đã xử lý</td><td>Chỉ ghi log</td></tr>
+<tr><td>NO-OP</td><td>Không có yêu cầu nào</td><td>Chỉ ghi log</td></tr></table>
+<ul><li><b>STOP</b>: PO trình bảng phân loại và chờ người dùng xác nhận.</li>
+<li>Mỗi intake một dòng trong log: Intake, Received, Class, IDs, Status, Notes.</li>
+<li>Intake <code>Blocked</code> được ghi log và bỏ qua, không giữ cả lô lại; chỉ mục tiêu dùng chung với một intake Ready mới phải chờ.</li>
+<li>Intake dán thẳng vào chat được lưu vào <code>intake/</code> trước khi phân loại.</li></ul>
+<p>Nhờ vậy chuỗi truy vết bắt đầu từ file intake (Ch13 #9/#10), và intake làm thay đổi artifact đã có luôn đi qua impact analysis (Ch10 #9).</p>`},
+ ReleaseScope:{x:800,y:312,w:115,h:36,lines:['ReleaseScope'],t:'plain',parent:'Requirements',title:'ReleaseScope',src:'agents/iconix-product-owner.md — Release scoping (gate release-scope); sách Ch3 #9',html:`
+<p>Sau domain model, PO liệt kê <b>mọi UC ứng viên</b> mà các intake NEW sinh ra (ID, tên, package, actor, Invokes) và vẽ chúng lên package diagram.</p>
+<ol><li><b>STOP</b>: người dùng đánh dấu UC nào thuộc release hiện tại (<code>project.current_release</code> trong config).</li>
+<li>UC thuộc release: viết đầy đủ ở DraftUCs.</li>
+<li>UC còn lại: file khung (Metadata + Traceability, <code>**Release:** backlog</code>) và stereotype <code>&lt;&lt;backlog&gt;&gt;</code> trên diagram.</li></ol>
+<ul><li>Chỉ câu trả lời của người dùng mới có giá trị: lời gọi agent tự gán release mà không trích câu trả lời đó không thay được bước STOP.</li>
+<li>UC không ghi Release được coi là thuộc release hiện tại.</li>
+<li>UC backlog không bao giờ nằm trong Scope của gate và không được định tuyến qua M1. Traceability chỉ chạy các check 1, 6, 7, 8, 10–14, 18 trên chúng; file khung giữ cho check "no ghost UC" vẫn có hiệu lực.</li></ul>
+<p>Theo sách: <i>"identify all the use cases within a functional area on the use case diagram, but write the narrative descriptions only for the use cases that will participate in the current release"</i> (Ch3 #9).</p>`},
+ DraftREQs:{x:465,y:312,w:100,h:36,lines:['DraftREQs'],t:'plain',parent:'Requirements',title:'DraftREQs',src:'agents/iconix-product-owner.md — Intake checklist, rules 5, 6, 8, 10',html:`
+<p>PO đọc các intake NEW (và phần mới của intake BOTH) qua template intake phù hợp (transcript, BRD, email, feature request) và chạy <b>intake checklist</b>:</p>
+<ul><li>Actor có tên cụ thể; đầu vào mô tả mục tiêu, không phải giải pháp.</li><li>Có ít nhất một đường thay thế (lỗi, validation).</li><li>NFR định lượng được ("&lt; 500 ms"); màn hình và domain object có tên; phạm vi rõ.</li><li>Chỉ email và transcript có khối <code>## Status</code>, và phải là <code>Ready</code>. BRD và feature request không có khối này; thiếu nó không phải lỗi.</li><li>Intake <code>Blocked</code> đã được ghi log và bỏ qua ở IntakeTriage; nó không chặn cả lô.</li><li>Mọi suy luận gắn <code>[VERIFY]</code>, chờ stakeholder xác nhận.</li></ul>
 <h4>Quy tắc REQ</h4>
 <ul><li>Một REQ cho một hành vi kiểm thử được; alternate cùng mục tiêu nằm trong REQ cha.</li><li>Không nêu công nghệ: "shall use Redis" → "trả kết quả cache trong 50 ms". Công nghệ thuộc ADR.</li><li>Không bịa yêu cầu; thiếu thì hỏi.</li></ul>
-<p>Kết quả: các file <code>requirements/REQ-XXX.md</code> theo <code>req-template.md</code> (có mục Examples).</p>`},
- DraftDomainModel:{x:465,y:348,w:130,h:44,lines:['DraftDomainModel'],t:'plain',parent:'Requirements',title:'DraftDomainModel',src:'agents/iconix-product-owner.md — rule 9; sách Ch2 #3',html:`
+<p>Kết quả: các file <code>requirements/&lt;PREFIX&gt;-REQ-XXX.md</code> theo <code>req-template.md</code> (có mục Examples). ID cấp bằng <code>ids.py</code>.</p>`},
+ DraftDomainModel:{x:615,y:312,w:135,h:36,lines:['DraftDomainModel'],t:'plain',parent:'Requirements',title:'DraftDomainModel',src:'agents/iconix-product-owner.md — rule 9; sách Ch2 #3',html:`
 <p><b>Vẽ domain model ban đầu trước khi viết luồng UC</b> (sách Ch2, guideline #3).</p>
 <ul><li>Lấy danh từ của miền bài toán từ REQ; vẽ sơ đồ lớp <b>chỉ có thuộc tính</b>, không operation.</li><li>Chỉ đối tượng thế giới thực; quan hệ is-a / has-a hiển nhiên.</li><li>Time-box khoảng 1 giờ: đây là "glossary dạng sơ đồ", chưa phải class model.</li><li>Danh từ chưa chắc là entity hay trạng thái/giá trị: gắn khối <code>' VERIFY:</code> phía trên class để Analyst giải quyết ở M2.</li></ul>
 <p>File: <code>domain-model/domain-model.puml</code> (template <code>domain-model-initial-template.puml</code>).</p>`},
- DraftUCs:{x:635,y:348,w:110,h:44,lines:['DraftUCs'],t:'plain',parent:'Requirements',title:'DraftUCs',src:'agents/iconix-product-owner.md — rules 1–4, 7, 11–13; Use case packaging rules',html:`
-<p>Viết use case theo các quy tắc ICONIX:</p>
-<ul><li>Hai cột <b>User Action | System Response</b>, chủ động, thì hiện tại.</li><li>Cụ thể, gắn GUI: gọi tên màn hình, nút, trường.</li><li>Mỗi câu theo <b>danh từ–động từ–danh từ</b>; không có "shall" trong UC.</li><li>Basic course là happy path; rẽ nhánh runtime thành alternate ("At step N, if…").</li><li>Cả UC vừa một trang; basic &gt; ~6 dòng hoặc &gt; ~4 alternate là tín hiệu tách UC.</li><li>Phụ thuộc chéo UC chia ba loại trong Traceability: <b>Invokes</b>, <b>UI dependencies</b>, <b>Downstream consumers</b>.</li></ul>
+ DraftUCs:{x:330,y:388,w:115,h:36,lines:['DraftUCs'],t:'plain',parent:'Requirements',title:'DraftUCs',src:'agents/iconix-product-owner.md — rules 1–4, 7, 11–13; Use case packaging rules; Release scoping',html:`
+<p>Viết <b>đầy đủ</b> các UC thuộc release hiện tại theo quy tắc ICONIX:</p>
+<ul><li>Hai cột <b>User Action | System Response</b>, chủ động, thì hiện tại.</li><li>Cụ thể, gắn GUI: gọi tên màn hình, nút, trường.</li><li>Mỗi câu theo <b>danh từ–động từ–danh từ</b>; không có "shall" trong UC.</li><li>Basic course là happy path; rẽ nhánh runtime thành alternate ("At step N, if…").</li><li>Cả UC vừa một trang; basic &gt; ~6 dòng hoặc &gt; ~4 alternate là tín hiệu tách UC.</li><li>Phụ thuộc chéo UC chia ba loại trong Traceability: <b>Invokes</b>, <b>UI dependencies</b>, <b>Downstream consumers</b>.</li><li>UC được trích nhưng chưa có ID viết là <code>&lt;PREFIX&gt;-UC-TBD-&lt;slug&gt;</code> (mỗi UC đích một slug); Traceability giữ chỗ ID và thay placeholder.</li><li>Metadata có trường <code>**Release:**</code>.</li></ul>
+<p>UC backlog chỉ có file khung (Metadata + Traceability, <code>Release: backlog</code>), không có luồng.</p>
 <p>Mỗi UC thuộc đúng một package; mỗi package có sơ đồ <code>use-case-packages/&lt;slug&gt;.puml</code> với nhãn khớp tiêu đề UC.</p>`},
- M1Checklist:{x:785,y:348,w:120,h:44,lines:['M1Checklist'],t:'plain',parent:'Requirements',title:'M1Checklist',src:'agents/iconix-product-owner.md — Milestone 1 checklist',html:`
+ M1Checklist:{x:495,y:388,w:110,h:36,lines:['M1Checklist'],t:'plain',parent:'Requirements',title:'M1Checklist',src:'agents/iconix-product-owner.md — Milestone 1 checklist',html:`
 <p>PO tự kiểm trước khi giao cho Analyst:</p>
-<ul><li>Domain model ban đầu có và được vẽ trước luồng UC.</li><li>UC ↔ REQ liên kết hai chiều.</li><li>Basic + ≥1 alternate; chủ động; mỗi UC không quá một trang; không có "shall".</li><li>Không trừu tượng ("the system", "a page", "the data").</li><li>Danh từ có trong glossary và domain model; danh từ thiếu được gắn cờ cho Analyst.</li><li><code>docs/business-rules.md</code> tồn tại, rule có <code>BR-NNN</code>.</li><li>UC thể hiện mục tiêu người dùng.</li><li>Package: không orphan, không ghost, không liên kết treo; "system invokes" khớp trường Invokes.</li></ul>`},
- M1Gate:{x:520,y:490,w:160,h:50,lines:['M1 Gate','(Traceability)'],t:'gate',title:'M1 Gate — Requirements Review',src:'agents/iconix-traceability.md; commands/iconix-next.md',html:`
+<ul><li>Mọi intake có dòng trong <code>intake/intake-log.md</code>.</li><li>Domain model ban đầu có và được vẽ trước luồng UC.</li><li>Người dùng đã chọn release cho mọi UC ứng viên; UC backlog có file khung.</li><li>UC ↔ REQ liên kết hai chiều.</li><li>Basic + ≥1 alternate; chủ động; mỗi UC không quá một trang; không có "shall".</li><li>Không trừu tượng ("the system", "a page", "the data").</li><li>Danh từ có trong glossary và domain model; danh từ thiếu được gắn cờ cho Analyst.</li><li><code>docs/business-rules.md</code> tồn tại, rule có <code>BR-NNN</code>.</li><li>UC thể hiện mục tiêu người dùng.</li><li>Package: không orphan, không ghost, không liên kết treo; "system invokes" khớp trường Invokes.</li><li>Mọi ID đã cấp có dòng trong <code>ids.registry.md</code>.</li></ul>`},
+ M1Gate:{x:520,y:490,w:160,h:50,lines:['M1 Gate','(Traceability)'],t:'gate',title:'M1 Gate — Requirements Review',src:'agents/iconix-traceability.md; templates/milestone-report-template.md; commands/iconix-next.md',html:`
 <p><b>Agent:</b> Traceability (model Haiku), kiểm toán viên: chỉ kiểm liên kết, không tạo artifact.</p>
 <h4>Kiểm tra chính</h4>
-<ul><li>Mọi UC trích ≥1 REQ; mọi REQ có ≥1 UC (trừ <code>deferred</code>/<code>out-of-scope</code>).</li><li>ID khớp tên file, không trùng ID trong <code>ids.registry.md</code>.</li><li>Orphan UC, ghost UC, title drift, liên kết cross-package treo (check #10–13).</li><li>Invocation drift (check #14).</li></ul>
+<ul><li>Mọi UC trích ≥1 REQ; mọi REQ có ≥1 UC (trừ <code>deferred</code>/<code>out-of-scope</code>).</li><li>ID khớp tên file, không trùng ID trong <code>ids.registry.md</code>; placeholder <code>UC-TBD-&lt;slug&gt;</code> đã được giữ chỗ ID.</li><li>Orphan UC, ghost UC, title drift, liên kết cross-package treo (check #10–13).</li><li>Invocation drift (check #14).</li></ul>
+<h4>Báo cáo gate</h4>
+<ul><li>Traceability <b>tự tính tên</b>: <code>milestone-reports/M&lt;N&gt;-&lt;date&gt;.md</code>; lần chạy thứ N của gate đó trong cùng ngày thêm <code>-rN</code>, ngày mới bắt đầu lại không hậu tố. Đường dẫn ghi trong lời gọi bị bỏ qua và được ghi chú lại.</li>
+<li>Một báo cáo cho mỗi lần chạy gate, không phải mỗi UC. <code>Scope</code> luôn liệt kê ID các UC; UC backlog không bao giờ nằm trong Scope. Nhiều UC thì có bảng <code>## Verdict per UC</code>, và Recommendation là verdict xấu nhất.</li>
+<li>Mỗi báo cáo có đúng một dòng <code>Recommendation: READY | NOT READY</code>. Chạy lại sau khi sửa thì tạo báo cáo mới, không viết thêm verdict vào báo cáo cũ.</li>
+<li>Quyết định về blocker (miễn, hoãn, ngoại lệ được chấp nhận, phê duyệt gate) ghi thành dòng trong bảng <code>## Dispositions</code> của báo cáo đó.</li></ul>
 <h4>Giao thức cổng</h4>
-<ol><li>Traceability xuất <code>milestone-reports/M1-&lt;date&gt;.md</code> với dòng <code>Recommendation: READY | NOT READY</code>.</li><li><b>STOP</b>: in báo cáo, kết thúc lượt trả lời.</li><li>Chờ người dùng phê duyệt tường minh; <b>không bao giờ tự duyệt</b>.</li></ol>
+<ol><li><b>STOP</b>: in báo cáo, kết thúc lượt trả lời.</li><li>Chờ người dùng phê duyệt tường minh; <b>không bao giờ tự duyệt</b>.</li><li>Với lô nhiều UC: PR M1 của nhánh <code>requirements/&lt;release&gt;-&lt;slug&gt;</code> merge trước, sau đó mỗi UC thuộc release có nhánh feature riêng.</li></ol>
 <p>PR của pha này dùng template <code>m1.md</code>. Cổng cũng là điểm vào lại của luồng Migration sau khi DRAFT được promote.</p>`},
  MigrationFlow:{x:30,y:370,w:200,h:56,lines:['Migration','(infra → structural → semantic)'],t:'mig',title:'Migration',src:'agents/iconix-migration*.md; commands/iconix-migrate.md, iconix-promote.md',html:`
 <p>Dựng ngược artifact ICONIX từ codebase có sẵn, thay cho đường PO → M1 của dự án mới. Router <code>iconix-migration</code> đọc checkpoint và chỉ ra sub-agent tiếp theo.</p>
@@ -229,24 +274,27 @@ const ST = {
  PrelimDesign:{comp:1,x:320,y:600,w:560,h:170,t:'plain',lines:['Preliminary Design'],title:'Preliminary Design (Pha 3–4)',src:'agents/iconix-analyst.md, iconix-architect.md',html:`
 <p>Trạng thái hợp gồm <b>Analyst</b> và <b>Architect</b>, chạy song song: Architect có thể bắt đầu khi đã có robustness diagram đầu tiên.</p>
 <ul><li>Analyst: robustness diagram cho mỗi UC, tinh chỉnh domain model, viết lại UC khi lệch.</li><li>Architect: container mapping, NFR annotation, package map, integration surface, ADR, test seam.</li></ul>
+<p>Với lô nhiều UC: mỗi UC thuộc release hiện tại có nhánh <code>feature/UC-XXX-&lt;slug&gt;</code> riêng khi vào Analyst. UC được UC khác Invokes được làm trước.</p>
 <p>Mỗi agent chạy <b>PDR readiness check</b> riêng trước khi bàn giao sang cổng M2.</p>
 <h4>Lối vào khác</h4><ul><li>M2 Gate thất bại (vi phạm luật RB, liên kết UC→RB sai).</li><li>Escalate từ Pha 9 khi vấn đề mang tính kiến trúc.</li></ul>`},
  Analyst:{x:390,y:668,w:130,h:44,lines:['Analyst'],t:'agent',parent:'PrelimDesign',title:'Analyst',src:'agents/iconix-analyst.md',html:`
-<p>Sở hữu robustness diagram (<code>robustness/RB-XXX-&lt;slug&gt;.puml</code>) và việc viết lại UC; tinh chỉnh domain model của PO.</p>
+<p>Sở hữu robustness diagram (<code>robustness/&lt;PREFIX&gt;-RB-XXX-&lt;slug&gt;.puml</code>) và việc viết lại UC; tinh chỉnh domain model của PO.</p>
 <h4>Ba stereotype</h4><p><b>Boundary</b> (danh từ: màn hình, API; Outbound: repository, gateway, adapter) · <b>Entity</b> (danh từ: lớp miền) · <b>Controller</b> (động từ: chức năng logic).</p>
 <h4>Luật kết nối</h4>
 <table><tr><th>Cho phép</th><th>Cấm</th></tr><tr><td>Actor ↔ Boundary<br>Boundary ↔ Controller<br>Controller ↔ Controller<br>Controller ↔ Entity</td><td>Actor → Controller/Entity<br>Boundary ↔ Boundary<br>Boundary ↔ Entity<br>Entity ↔ Entity</td></tr></table>
 <h4>Quy trình mỗi UC</h4>
-<ol><li>Dán văn bản UC làm comment đầu file <code>.puml</code>.</li><li>Danh từ → boundary/entity; động từ → controller.</li><li>Vẽ basic + mọi alternate trên một sơ đồ.</li><li>Kiểm luật kết nối; đối chiếu từng câu UC với phần tử.</li><li>Thêm entity mới vào domain model, giải quyết mọi <code>' VERIFY:</code>.</li></ol>
-<p>Không thể vẽ gọn RB thì <b>use case sai</b>, phải viết lại.</p>`},
+<ol><li>Dán văn bản UC làm comment đầu file <code>.puml</code>.</li><li>Danh từ → boundary/entity; động từ → controller.</li><li>Vẽ basic + mọi alternate trên một sơ đồ.</li><li>Kiểm luật kết nối; đối chiếu từng câu UC với phần tử.</li><li>Thêm entity mới vào domain model, giải quyết mọi <code>' VERIFY:</code>.</li>
+<li>Cập nhật dòng <code>Robustness diagram:</code> trong mục Traceability của UC trỏ tới RB.</li><li>Chạy <code>check_puml.py</code> trên RB và domain model, sửa lỗi trước khi bàn giao.</li></ol>
+<h4>Bố cục và nhãn</h4><ul><li>Actor chính khai báo đầu tiên, nằm ở mép trái; sơ đồ đọc từ trái sang phải, trên xuống dưới; basic course ở trên, alternate ở dưới.</li><li>Mọi mũi tên quay về phần tử gặp trước đó (actor, trang, controller dùng lại, UC được gọi) viết ngược: <code>Actor &lt;-- Page</code>.</li><li>Mũi tên bắt đầu một bước UC mang số bước và 2–4 từ: <code>3: click Send</code>, <code>A1: not logged in</code>. Mũi tên khác không nhãn hoặc tối đa 3 từ; không ghi tên method.</li></ul>
+<p>ID RB cấp bằng <code>ids.py</code>. Không thể vẽ gọn RB thì <b>use case sai</b>, phải viết lại.</p>`},
  Architect:{x:620,y:668,w:140,h:44,lines:['Architect'],t:'agent',parent:'PrelimDesign',title:'Architect',src:'agents/iconix-architect.md',html:`
 <p>Đảm bảo mỗi UC vừa kiến trúc hiện có và gắn ràng buộc phi chức năng.</p>
 <h4>Artifact</h4><ul><li><code>container-mapping/&lt;PREFIX&gt;-UC-XXX-containers.md</code> (có cột Effective stack, test seam)</li><li><code>nfr-annotations/&lt;PREFIX&gt;-UC-XXX-nfr.md</code></li><li><code>docs/architecture/package-map.md</code>, <code>integration-surface.md</code></li><li><code>adrs/&lt;PREFIX&gt;-ADR-XXX-&lt;slug&gt;.md</code></li></ul>
 <h4>Quy tắc chính</h4><ul><li>UC mới nên vừa container hiện có; cần container mới thì ra ADR.</li><li>Time-box: câu hỏi chưa giải quyết thành ADR <code>Proposed</code>, không chặn M2.</li><li>Mọi ADR trích ≥1 REQ/NFR/UC/BR.</li><li>Mỗi container có logic cần ≥1 test seam.</li><li>Phân loại controller vào tầng theo thứ nó nối tới, không theo tên.</li><li>Ba câu hỏi Bounded Context: ngôn ngữ, tự chủ, sở hữu invariant.</li></ul>`},
  M2Gate:{x:520,y:820,w:160,h:50,lines:['M2 Gate / PDR','(Traceability)'],t:'gate',title:'M2 Gate — Preliminary Design Review',src:'agents/iconix-traceability.md',html:`
 <p>Traceability kiểm UC → RB → container trước thiết kế chi tiết.</p>
-<ul><li>Mọi RB trích đúng 1 UC; không vi phạm luật kết nối; entity trên RB có trong domain model.</li><li>Mọi NFR được ≥1 ADR hoặc container mapping trích (check #9); danh sách NFR khớp giữa container mapping và nfr-annotations (#15).</li><li>Cột Effective stack không trống (#16); BR-NNN trích trong ADR hợp lệ (#17).</li><li><b>Concurrent-touch detection</b> giữa các UC đang chạy song song → <code>change-impact/CT-&lt;date&gt;.md</code>.</li></ul>
-<p>Còn xung đột HIGH chưa giải quyết/chấp nhận → <code>NOT READY</code>. Sau báo cáo: <b>STOP</b>, chờ người dùng duyệt. PR dùng template <code>m2.md</code>.</p>`},
+<ul><li>Mọi RB trích đúng 1 UC; không vi phạm luật kết nối; entity trên RB có trong domain model.</li><li>Mọi NFR được ≥1 ADR hoặc container mapping trích (check #9); danh sách NFR khớp giữa container mapping và nfr-annotations (#15).</li><li>Cột Effective stack không trống (#16); BR-NNN trích trong ADR hợp lệ (#17).</li><li><b>Cú pháp PlantUML</b> của RB, domain model và package diagram (check #19, <code>check_puml.py</code>).</li><li><b>Concurrent-touch detection</b> giữa các UC đang chạy song song → <code>change-impact/CT-&lt;date&gt;.md</code>.</li></ul>
+<p>Còn xung đột HIGH chưa giải quyết/chấp nhận → <code>NOT READY</code>. Báo cáo theo cùng quy tắc như M1 (tên do Traceability tính, Scope theo UC, một verdict, bảng Dispositions). Sau báo cáo: <b>STOP</b>, chờ người dùng duyệt. PR dùng template <code>m2.md</code>.</p>`},
  ConcurrentResolve:{x:960,y:815,w:170,h:62,lines:['Concurrent-touch','resolution','(Architect)'],t:'change',title:'Concurrent-touch resolution',src:'agents/iconix-architect.md — Resolving concurrent touches; iconix-traceability.md',html:`
 <p>Mở rộng ngoài sách cho đội nhiều developer: phát hiện sớm ở M2 khi các UC song song cùng đụng một class, controller hay DB.</p>
 <table><tr><th>Xung đột HIGH</th><th>Cách giải Architect đề xuất</th></tr>
@@ -262,15 +310,15 @@ const ST = {
 <p>Một sequence diagram mỗi UC (basic + alternate), refine class model, sinh code skeleton và unit test stub.</p>
 <h4>Bốn bước dựng SD</h4>
 <ol><li>Chép văn bản UC vào sơ đồ: mỗi bước là một <code>group</code>; alternate tô <code>#Pink</code>.</li><li>Đặt lifeline: actor + boundary + entity từ RB.</li><li>Mỗi controller RB thành ≥1 message.</li><li>Gán operation cho class khi thêm message; cập nhật <code>class-model.puml</code>.</li></ol>
-<h4>Quy tắc</h4><ul><li>Không bịa domain class; interface DI làm lifeline phải có giải thích.</li><li>Prefactor trên SD trước khi code; chỉ sinh skeleton khi SD ổn định.</li><li>Pattern phải hiện trên SD.</li><li>Comment <code>// Traceability: UC-XXX | RB-XXX | SD-XXX</code> trong mọi file nguồn.</li></ul>`},
+<h4>Quy tắc</h4><ul><li>Không bịa domain class; interface DI làm lifeline phải có giải thích.</li><li>Prefactor trên SD trước khi code; chỉ sinh skeleton khi SD ổn định.</li><li>Pattern phải hiện trên SD.</li><li>Comment <code>// Traceability: UC-XXX | RB-XXX | SD-XXX</code> trong mọi file nguồn.</li><li>Class ghi theo tên: <code>&lt;PREFIX&gt;-CLS-&lt;ClassName&gt;</code>. ID SD cấp bằng <code>ids.py</code>.</li><li>Mũi tên chuyển giao cho downstream consumer là <code>--&gt;&gt;</code>.</li><li>Chạy <code>check_puml.py</code> trên SD và class model trước khi bàn giao.</li></ul>`},
  Tester:{x:620,y:998,w:140,h:44,lines:['Tester'],t:'agent',parent:'CDRPhase',title:'Tester',src:'agents/iconix-tester.md',html:`
 <p>Dựng test case từ UC và RB; sở hữu truy vết yêu cầu → test.</p>
-<ul><li>Một TC cho mỗi course (basic + từng alternate).</li><li>Mọi controller RB được ≥1 TC thực thi (unit riêng hoặc gián tiếp qua system TC).</li><li>Unit test mịn, viết từ góc nhìn object gọi controller.</li><li>TC có trước code.</li><li>Edge case 7 họ: biên, đầu vào sai, phân quyền, đồng thời, cạn tài nguyên, sai trạng thái, đặc thù miền.</li></ul>
+<ul><li>Một TC cho mỗi course (basic + từng alternate).</li><li>Mọi controller RB được ≥1 TC thực thi (unit riêng hoặc gián tiếp qua system TC).</li><li>Unit test mịn, viết từ góc nhìn object gọi controller.</li><li>TC có trước code.</li><li>ID TC cấp bằng <code>ids.py</code>; mọi ID đã cấp có dòng trong <code>ids.registry.md</code> trước khi bàn giao.</li><li>Edge case 7 họ: biên, đầu vào sai, phân quyền, đồng thời, cạn tài nguyên, sai trạng thái, đặc thù miền.</li></ul>
 <h4>Artifact</h4><p><code>test-cases/TC-XXX-&lt;slug&gt;.md</code>, <code>features/UC-XXX.feature</code>, <code>edge-case-reports/</code>, <code>test-matrix.md</code> (tạo ngay sau lô TC đầu tiên), <code>test-plan/test-plan-&lt;date&gt;.md</code>.</p>`},
  M3Gate:{x:520,y:1150,w:160,h:50,lines:['M3 Gate / CDR','(Traceability)'],t:'gate',title:'M3 Gate — Critical Design Review',src:'agents/iconix-traceability.md; iconix-tester.md',html:`
 <p>Traceability kiểm SD → CLS → TC trước khi triển khai.</p>
-<ul><li>Mọi SD trích đúng 1 UC và 1 RB; mọi CLS trong SD có trong <code>class-model.puml</code>.</li><li>Mọi TC trích đúng 1 UC; <code>test-matrix.md</code> không có TC mồ côi hay UC thiếu phủ.</li><li>Test plan tồn tại và đầy đủ (sách Ch9 #1).</li><li>Kết hợp CDR readiness check của Developer và coverage gates của Tester.</li></ul>
-<p><b>STOP</b>, chờ duyệt tường minh. Không vào Pha 9 khi M3 chưa được duyệt. PR dùng <code>m3.md</code>.</p>`},
+<ul><li>Mọi SD trích đúng 1 UC và 1 RB; mọi CLS trong SD có trong <code>class-model.puml</code>. ID class theo tên: <code>&lt;PREFIX&gt;-CLS-&lt;ClassName&gt;</code>, không đánh số và không cấp qua <code>ids.py</code>.</li><li>Mọi TC trích đúng 1 UC; <code>test-matrix.md</code> không có TC mồ côi hay UC thiếu phủ.</li><li>Test plan tồn tại và đầy đủ (sách Ch9 #1).</li><li>Cú pháp PlantUML của SD và class model (check #19).</li><li>Kết hợp CDR readiness check của Developer và coverage gates của Tester.</li></ul>
+<p>Báo cáo theo cùng quy tắc như M1. <b>STOP</b>, chờ duyệt tường minh. Không vào Pha 9 khi M3 chưa được duyệt. PR dùng <code>m3.md</code>.</p>`},
  Implementation:{comp:1,x:220,y:1260,w:870,h:300,t:'agent',lines:['Implementation Loop'],title:'Implementation Loop (Pha 9)',src:'agents/iconix-orchestrator.md — Phase 9 routing',html:`
 <p>Vòng lặp triển khai do Orchestrator điều phối qua 4 trạng thái con, mỗi UC một vòng, trên nhánh <code>feature/UC-XXX-&lt;slug&gt;</code>.</p>
 <pre>phase9:
@@ -280,7 +328,7 @@ const ST = {
 <p>Orchestrator ghi nhật ký <code>phase9-cycles/UC-XXX-cycle.md</code>: tạo ở 9.1, thêm một dòng sau mỗi verdict ở 9.2, điền phần Exit ở 9.4.</p>
 <p>Hiện thực hoá sách Ch10: lái code từ thiết kế, sửa thiết kế khi code cho thấy thiết kế sai, inspection định kỳ, giữ code và thiết kế đồng bộ, unit test khi code, hiện thực cả alternate course.</p>`},
  P91:{x:270,y:1310,w:190,h:50,lines:['9.1 Implementation kickoff','(Developer + Tester in parallel)'],t:'plain',parent:'Implementation',title:'9.1 Implementation kickoff',src:'agents/iconix-orchestrator.md; iconix-developer.md; iconix-tester.md',html:`
-<ul><li>Git agent xác nhận đang ở đúng nhánh feature; sai thì dừng.</li><li>Tạo cycle log từ <code>phase9-cycle-template.md</code>.</li><li><b>Developer</b>: chuyển từng message SD thành lời gọi theo thứ tự; basic trước, alternate sau; viết thân unit test cùng lúc với method (Arrange / Act / Assert theo TC).</li><li><b>Tester</b>: hiện thực TC integration / system / acceptance; kiểm mọi unit TC đã có file test.</li><li>Commit <code>[UC-XXX] Impl: &lt;tóm tắt&gt;</code>.</li></ul>
+<ul><li>Git agent xác nhận đang ở đúng nhánh <code>feature/UC-XXX-&lt;slug&gt;</code> (với lô, nhánh này được tạo khi UC vào Analyst sau M1); sai thì dừng.</li><li>Tạo cycle log từ <code>phase9-cycle-template.md</code>.</li><li><b>Developer</b>: chuyển từng message SD thành lời gọi theo thứ tự; basic trước, alternate sau; viết thân unit test cùng lúc với method (Arrange / Act / Assert theo TC).</li><li><b>Tester</b>: hiện thực TC integration / system / acceptance; kiểm mọi unit TC đã có file test.</li><li>Commit <code>[UC-XXX] Impl: &lt;tóm tắt&gt;</code>.</li></ul>
 <p>UC đến từ migration: chỉ thêm comment truy vết và lấp unit test thiếu, không sửa logic; commit <code>[UC-XXX] Migrate:</code>.</p>`},
  P92:{x:540,y:1310,w:200,h:50,lines:['9.2 Pre-merge drift check','(Reviewer)'],t:'plain',parent:'Implementation',title:'9.2 Pre-merge drift check',src:'agents/iconix-reviewer.md — Pre-merge drift mode',html:`
 <p><b>Reviewer</b> kiểm diff của PR theo 7 nhóm: code ↔ SD, code ↔ class model, tuân thủ robustness, vệ sinh truy vết, gợi ý NFR, framework vs nghiệp vụ, vị trí container & stack.</p>
@@ -308,9 +356,10 @@ const ST = {
  REQChange:{x:1060,y:280,w:200,h:56,lines:['REQ Change','(/iconix-impact → CI report)'],t:'change',title:'REQ Change',src:'agents/iconix-orchestrator.md — REQ change flow',html:`
 <p>REQ mới hoặc thay đổi đụng UC đã có artifact: <b>không làm lại từ đầu</b>, chỉ cập nhật lát cắt bị ảnh hưởng.</p>
 <ol><li><code>/iconix-impact REQ-XXX</code> → <code>change-impact/CI-&lt;date&gt;.md</code> (blast radius REQ → UC → RB → SD → CLS → TC, cộng UC dùng chung class).</li><li>PO (change mode) chỉ sửa UC trong báo cáo → M1 lại (theo phạm vi).</li><li>Analyst chỉ sửa RB bị ảnh hưởng; Architect chỉ khi chạm container/NFR → M2 lại.</li><li>Developer ∥ Tester (change mode) → M3 lại.</li><li>Gợi ý làm mới docs (không chặn).</li></ol>
+<p>Lối vào: intake được phân loại CHANGE hoặc BOTH ở IntakeTriage (người dùng đã xác nhận), Bug Type 2, hoặc Orchestrator nhận ra thay đổi REQ.</p>
 <p>Kích hoạt bất kỳ lúc nào; luôn đưa đường dẫn CI report vào kế hoạch để mỗi agent tự giới hạn phạm vi.</p>`},
- rq_start:{k:'start',cx:282,cy:370,parent:'Requirements',title:'Khởi đầu Product Owner',html:`<p>Khi vào composite Product Owner, PO luôn bắt đầu bằng việc trích REQ (DraftREQs).</p>`},
- rq_end:{k:'end',cx:928,cy:370,parent:'Requirements',title:'Kết thúc Product Owner',html:`<p>M1 checklist đã qua: composite Product Owner hoàn tất và chuyển sang cổng M1.</p>`},
+ rq_start:{k:'start',cx:282,cy:330,parent:'Requirements',title:'Khởi đầu Product Owner',html:`<p>Khi vào composite Product Owner, PO luôn bắt đầu bằng việc phân loại các intake chưa có trong intake log (IntakeTriage).</p>`},
+ rq_end:{k:'end',cx:650,cy:406,parent:'Requirements',title:'Kết thúc Product Owner',html:`<p>M1 checklist đã qua: composite Product Owner hoàn tất và chuyển sang cổng M1.</p>`},
  pd_start:{k:'start',cx:357,cy:690,parent:'PrelimDesign',title:'Khởi đầu Preliminary Design',html:`<p>Preliminary Design bắt đầu với Analyst (robustness diagram).</p>`},
  pd_end:{k:'end',cx:850,cy:690,parent:'PrelimDesign',title:'Kết thúc Preliminary Design',html:`<p>Container mapping và ADR đã sẵn sàng: Preliminary Design hoàn tất, sang cổng M2.</p>`},
  cd_start:{k:'start',cx:357,cy:1020,parent:'CDRPhase',title:'Khởi đầu CDR Phase',html:`<p>CDR Phase bắt đầu với Developer (sequence diagram).</p>`},
@@ -331,23 +380,26 @@ domain model, business-rules.md, handoff report</pre>`},
 • /iconix-bug &lt;ref&gt;  (direct — Reviewer triage)
 • /iconix-next  (Orchestrator detects bug;
   see # Bug flow in iconix-orchestrator.md)</pre><p>Hai lối vào cho cùng một kết quả <code>## Bug triage</code>.</p>`},
- NReq:{x:1060,y:215,w:200,h:44,lines:['Triggered at any time','by the Orchestrator'],title:'Ghi chú: REQ Change',html:`<pre>Triggered at any time by the Orchestrator
-(see # REQ change flow in iconix-orchestrator.md)</pre>`},
+ NReq:{x:1060,y:215,w:200,h:44,lines:['Triggered at any time','(Orchestrator or intake triage)'],title:'Ghi chú: REQ Change',html:`<pre>Triggered at any time by the Orchestrator
+(see # REQ change flow in iconix-orchestrator.md)
+or by an intake triaged CHANGE / BOTH</pre>`},
 };
 // Chuyển tiếp: id:[from,to,d,short,lx,ly,anchor,orig,html,back]
 const ED = [
  ['e01','S0','Idle','M600 37 L600 60','',0,0,'','',`<p>Phiên làm việc bắt đầu ở Idle.</p>`],
- ['e02','Idle','BranchCreate','M600 100 L600 160','raw input',610,134,'start','raw input\n(BRD / transcript / feature request)',`<p>Có đầu vào thô cho tính năng mới (BRD, transcript phỏng vấn, email, feature request). Orchestrator định tuyến: trước hết Git agent tạo nhánh cho UC, sau đó tới Product Owner.</p><p>Heuristic: "Raw input → Product Owner".</p>`],
+ ['e02','Idle','BranchCreate','M600 100 L600 160','new intake',610,134,'start','new file in intake/\n(BRD / transcript / email / feature request)',`<p>Có file mới trong <code>intake/</code> chưa có dòng trong <code>intake/intake-log.md</code> (BRD, transcript, email, feature request). Orchestrator định tuyến: Git agent tạo nhánh trước, sau đó Product Owner bắt đầu bằng IntakeTriage.</p><p>Heuristic: "a file in intake/ with no row in intake/intake-log.md → Product Owner (intake triage)".</p>`],
  ['e03','Idle','MigrationFlow','M540 80 C 300 80, 130 200, 130 370','existing codebase',255,165,'middle','existing codebase\n(retrofit migration)',`<p>Dự án đã có code nhưng chưa có artifact ICONIX. Orchestrator gửi sang Migration; nếu <code>knowledge_graph.enabled: true</code> thì chạy chế độ graph-assisted, nếu không thì có thể gợi ý <code>/iconix-graphify</code> trước.</p>`],
- ['e04','BranchCreate','Requirements','M600 210 L600 270','feature/UC-XXX created',610,244,'start','feature/UC-XXX-<slug>\ncreated + confirmed',`<p>Người dùng đã xác nhận tên nhánh và nhánh đã được tạo (hoặc checkout lại nếu có từ phiên trước). Mọi pha tiếp theo chạy trên nhánh này.</p>`],
- ['e05','rq_start','DraftREQs','M289 370 L305 370','',0,0,'','',`<p>Bước đầu của Product Owner.</p>`],
- ['e06','DraftREQs','DraftDomainModel','M425 370 L465 370','REQs written',445,412,'middle','REQ-XXX files written',`<p>Các file <code>requirements/REQ-XXX.md</code> đã viết. Theo sách Ch2 #3, PO vẽ domain model <b>trước</b> khi viết luồng UC.</p>`],
- ['e07','DraftDomainModel','DraftUCs','M595 370 L635 370','domain model drawn',615,428,'middle','initial domain model drawn\n(real-world entities + is-a/has-a)',`<p>Domain model ban đầu đã có: entity thế giới thực, chỉ thuộc tính, quan hệ is-a / has-a hiển nhiên. UC sẽ dùng đúng tên trong domain model (domain model là glossary).</p>`],
- ['e08','DraftUCs','M1Checklist','M745 370 L785 370','UC flows written',765,412,'middle','UC two-column flows written',`<p>Luồng UC hai cột (basic + alternate) đã viết và UC đã được xếp vào package.</p>`],
- ['e09','M1Checklist','rq_end','M905 370 L921 370','passed',913,428,'middle','checklist passed',`<p>Mọi mục của Milestone 1 checklist đạt. PO kết thúc phần việc của mình.</p>`],
- ['e10','Requirements','M1Gate','M600 440 L600 490','UCs + REQs ready',610,470,'start','UCs + REQs ready',`<p>REQ và UC sẵn sàng. Orchestrator gọi Traceability chạy kiểm tra cổng M1.</p>`],
+ ['e04','BranchCreate','Requirements','M600 210 L600 270','branch created',610,244,'start','feature/UC-XXX-<slug> (one UC)\nor requirements/<release>-<slug> (batch)\ncreated + confirmed',`<p>Người dùng đã xác nhận tên nhánh và nhánh đã được tạo (hoặc checkout lại nếu có từ phiên trước). Một UC: <code>feature/UC-XXX-&lt;slug&gt;</code>, dùng cho mọi pha sau. Lô nhiều UC: <code>requirements/&lt;release&gt;-&lt;slug&gt;</code>, dùng tới hết M1.</p>`],
+ ['e05','rq_start','IntakeTriage','M289 330 L300 330','',0,0,'','',`<p>Bước đầu của Product Owner: phân loại intake.</p>`],
+ ['e45','IntakeTriage','DraftREQs','M415 330 L465 330','intakes triaged',440,362,'middle','NEW intakes classified\n+ confirmed by user\n(intake/intake-log.md)',`<p>Người dùng đã xác nhận bảng phân loại; mỗi intake có một dòng trong <code>intake/intake-log.md</code>. Các intake NEW (và phần mới của intake BOTH) đi tiếp vào DraftREQs.</p>`],
+ ['e06','DraftREQs','DraftDomainModel','M565 330 L615 330','REQs written',590,362,'middle','REQ-XXX files written',`<p>Các file <code>requirements/REQ-XXX.md</code> đã viết. Theo sách Ch2 #3, PO vẽ domain model <b>trước</b> khi viết luồng UC.</p>`],
+ ['e07','DraftDomainModel','ReleaseScope','M750 330 L800 330','domain model drawn',775,362,'middle','initial domain model drawn\n(real-world entities + is-a/has-a)',`<p>Domain model ban đầu đã có: entity thế giới thực, chỉ thuộc tính, quan hệ is-a / has-a hiển nhiên, và phủ mọi UC ứng viên. Tiếp theo PO liệt kê các UC ứng viên để người dùng chọn release (Ch2 #3: domain model vẫn đi trước use case).</p>`],
+ ['e46','ReleaseScope','DraftUCs','M857 348 L857 370 L387 370 L387 388','release chosen by user',700,384,'middle','user marks current release\n(others: backlog stub UCs)',`<p>Người dùng đã chọn UC nào thuộc release hiện tại. PO viết đầy đủ các UC đó; UC còn lại thành file khung <code>Release: backlog</code>.</p>`],
+ ['e08','DraftUCs','M1Checklist','M445 406 L495 406','UC flows written',470,437,'middle','UC two-column flows written',`<p>Luồng UC hai cột (basic + alternate) đã viết và UC đã được xếp vào package.</p>`],
+ ['e09','M1Checklist','rq_end','M605 406 L643 406','passed',625,437,'middle','checklist passed',`<p>Mọi mục của Milestone 1 checklist đạt. PO kết thúc phần việc của mình.</p>`],
+ ['e10','Requirements','M1Gate','M600 440 L600 490','UCs + REQs ready',610,470,'start','UCs + REQs ready',`<p>REQ và UC của release hiện tại sẵn sàng. Orchestrator gọi Traceability chạy kiểm tra cổng M1.</p>`],
  ['e11','M1Gate','Requirements','M520 505 C 465 505, 440 480, 440 440','fail',452,480,'start','[REQ→UC links broken\nor M1 checklist fails]',`<p>Cổng M1 thất bại: liên kết REQ→UC đứt (REQ không có UC, UC không trích REQ), ID sai, orphan/ghost UC, invocation drift, hoặc M1 checklist không đạt. Báo cáo <code>NOT READY</code> liệt kê blocker kèm gợi ý sửa; công việc phía sau bị đóng băng, quay lại PO.</p>`,1],
- ['e12','M1Gate','PrelimDesign','M600 540 L600 600','all REQ→UC valid',610,573,'start','[all REQ→UC links valid]',`<p>M1 đạt và <b>người dùng đã phê duyệt tường minh</b> (kit không tự duyệt). Orchestrator gửi việc cho Analyst, Architect chạy song song.</p>`],
+ ['e12','M1Gate','PrelimDesign','M600 540 L600 600','all REQ→UC valid',610,573,'start','[all REQ→UC links valid]\n+ M1 approved (batch: requirements PR merged,\nthen feature/UC-XXX-<slug> per current-release UC)',`<p>M1 đạt và <b>người dùng đã phê duyệt tường minh</b> (kit không tự duyệt; việc duyệt ghi vào bảng Dispositions của báo cáo). Orchestrator gửi việc cho Analyst, Architect chạy song song.</p><p>Với lô nhiều UC: PR M1 của nhánh <code>requirements/&lt;release&gt;-&lt;slug&gt;</code> merge trước; mỗi UC thuộc release hiện tại nhận nhánh <code>feature/UC-XXX-&lt;slug&gt;</code> khi vào Analyst, UC được UC khác Invokes đi trước.</p>`],
  ['e13','MigrationFlow','M1Gate','M230 410 C 370 410, 400 528, 520 528','DRAFTs promoted',335,478,'middle','DRAFTs promoted — handoff\nreviewed; REQs seeded\n(re-enters pipeline at M1)',`<p>Người đã review <code>migration/handoff-&lt;date&gt;.md</code> và các DRAFT; giải quyết hết <code>[VERIFY]</code>; chạy <code>/iconix-promote</code> để cấp ID chính thức (<code>promote.py</code>: cổng VERIFY, ID cao nhất + 1, đổi tên, viết lại tham chiếu). Pipeline vào lại ở cổng M1, thay cho đường PO của dự án mới.</p>`],
  ['e14','pd_start','Analyst','M364 690 L390 690','',0,0,'','',`<p>Preliminary Design bắt đầu với Analyst.</p>`],
  ['e15','Analyst','Architect','M520 690 L620 690','RBs + domain model ready',570,738,'middle','RBs + domain model ready\n(Architect may start once\nfirst RBs exist)',`<p>Robustness diagram và domain model đã sẵn sàng. Thực tế Architect có thể bắt đầu ngay khi có RB đầu tiên: Architect phân loại controller vào container dựa trên các kết nối trên RB.</p>`],
@@ -378,6 +430,7 @@ const ED = [
  ['e41','BugTriage','P93','M1110 1605 C 1100 1545, 660 1565, 640 1500','Type 1 → 9.3',880,1590,'middle','Type 1 — code diverges from SD\n(re-enters Implementation Loop\nat 9.3 on bugfix/T1-* branch;\nReviewer uses Bug-fix verification mode at 9.2)',`<p><b>Lỗi hiện thực:</b> thiết kế đúng, code sai. Không vẽ vòng sửa riêng: dùng lại đúng vòng Pha 9.3 → 9.2 (sách Ch10 #9 coi sửa-và-kiểm là một quy trình), trên nhánh <code>bugfix/T1-&lt;slug&gt;</code>.</p><ul><li>Developer: Bug fix mode, sửa code cho khớp SD hiện có.</li><li>Tester: Bug verification mode, chạy lại TC fail + quét hồi quy.</li><li>Reviewer ở 9.2: Bug-fix verification mode; có thể trả <b>RE-TRIAGE</b> nếu hoá ra là Type 2.</li></ul><p>Không artifact ICONIX nào thay đổi.</p>`],
  ['e42','BugTriage','REQChange','M1240 1605 L1240 336','Type 2',1248,1000,'start','Type 2 — design is wrong\n→ full REQ change flow\n(eventually re-enters\nImplementation Loop)',`<p><b>Lỗi thiết kế:</b> code làm đúng SD nhưng hành vi vẫn sai. Chạy <code>/iconix-impact UC-XXX</code> rồi theo REQ change flow. Sau khi thay đổi merge, Reviewer chạy <b>Type 2 closure mode</b>: đối chiếu bug report gốc với SD mới và code, ghi mục <code>## Closure</code>, hoặc <code>REOPEN</code>.</p>`],
  ['e43','REQChange','Requirements','M1060 308 L950 308','scoped pipeline',1005,300,'middle','scoped pipeline\n(only affected artifacts updated)',`<p>PO vào change mode với CI report: chỉ sửa REQ và UC trong blast radius (REQ hoàn toàn mới thì PO tự dò UC ứng viên và chờ người dùng xác nhận). Sau đó M1 → M2 → M3 chạy lại theo phạm vi.</p>`],
+ ['e44','Requirements','REQChange','M950 326 L1060 326','CHANGE intake',1005,343,'middle','intake triaged CHANGE / BOTH\n(user confirmed)',`<p>IntakeTriage xếp intake vào loại CHANGE (hoặc phần sửa của BOTH) và người dùng đã xác nhận. Phần đó không đi vào DraftREQs mà theo REQ change flow: <code>/iconix-impact</code>, PO change mode chỉ sửa UC trong blast radius, rồi chạy lại gate theo phạm vi.</p>`],
 ];
 /* ================= TEMPLATE ================= */
 // n: tên file · f: đường dẫn trong kit · g: nhóm · d: mô tả (Mục đích / Ai dùng / Lưu ở / Cấu trúc / Lưu ý)
@@ -386,8 +439,8 @@ const TPL = {
 <h4>Mục đích</h4><p>File cấu hình theo dự án, tham số hoá toàn bộ kit. Installer chép vào gốc dự án; mọi agent đọc nó để biết prefix ID, stack, container, NFR catalog và các ngưỡng.</p>
 <h4>Ai dùng</h4><p>Mọi agent; Orchestrator đọc ở Idle để định tuyến. <code>/iconix-upgrade</code> chỉ <b>thêm</b> section thiếu với mặc định bảo thủ.</p>
 <h4>Lưu ở</h4><p><code>iconix.config.yaml</code> (gốc dự án)</p>
-<h4>Cấu trúc</h4><ul><li><code>kit_version</code>, <code>project</code> (name, <b>prefix</b>)</li><li><code>stack</code> (language, test_framework, bdd, bdd_framework)</li><li><code>diagrams</code>, <code>architecture</code> (canonical_doc, containers với stack/path/src_dir/test_dir), <code>dependency_sources</code></li><li><code>nfr_catalog</code>, <code>domain_test_families</code>, <code>milestones</code></li><li><code>concurrent_check</code>, <code>metrics</code>, <code>phase9</code>, <code>git</code>, <code>business_rules</code>, <code>knowledge_graph</code></li></ul>
-<h4>Lưu ý</h4><p>Quy tắc ICONIX nằm trong agent; chi tiết công nghệ nằm ở đây. Bản template đang ghi <code>kit_version: "0.9.9"</code> dù kit đã ở 1.0.85.</p>`},
+<h4>Cấu trúc</h4><ul><li><code>kit_version</code>, <code>project</code> (name, <b>prefix</b>, <code>current_release</code>)</li><li><code>stack</code> (language, test_framework, bdd, bdd_framework)</li><li><code>diagrams</code>, <code>architecture</code> (canonical_doc, containers với stack/path/src_dir/test_dir), <code>dependency_sources</code></li><li><code>nfr_catalog</code>, <code>domain_test_families</code>, <code>milestones</code></li><li><code>concurrent_check</code>, <code>metrics</code>, <code>phase9</code>, <code>git</code>, <code>business_rules</code>, <code>knowledge_graph</code></li></ul>
+<h4>Lưu ý</h4><p>Quy tắc ICONIX nằm trong agent; chi tiết công nghệ nằm ở đây. Khi tạo config mới, installer ghi <code>kit_version</code> bằng phiên bản đầu <code>CHANGELOG.md</code>. Config có sẵn không bị ghi đè, kể cả với <code>--force</code>; chạy <code>/iconix-upgrade</code> để thêm mục mới.</p>`},
  brc:{n:'branch-conventions.md',f:'templates/git-integration/branch-conventions.md',g:'Git',d:`
 <h4>Mục đích</h4><p>Quy ước đặt tên nhánh không phụ thuộc nhà cung cấp git.</p>
 <h4>Ai dùng</h4><p>Git agent khi gợi ý và kiểm tên nhánh (Pha 0, bugfix, PR).</p>
@@ -397,7 +450,8 @@ const TPL = {
 arch/payment-provider-abstraction
 bugfix/T1-bet-controller-status-code
 bugfix/T2-UC-017-balance-validation
-hotfix/T1-&lt;slug&gt;</pre><p>Nhánh không có UC-ID (ví dụ <code>feature/place-bet</code>) bị từ chối khi mở PR.</p>`},
+hotfix/T1-&lt;slug&gt;
+requirements/R1-wishlist</pre><p>Nhánh <code>feature/</code> không có UC-ID (ví dụ <code>feature/place-bet</code>) bị từ chối khi mở PR. Nhánh lô <code>requirements/&lt;release&gt;-&lt;slug&gt;</code> mang release thay cho UC-ID và chỉ mở được PR M1.</p>`},
  cmc:{n:'commit-conventions.md',f:'templates/git-integration/commit-conventions.md',g:'Git',d:`
 <h4>Mục đích</h4><p>Định dạng commit message gắn với pha ICONIX; là nguồn dữ liệu cho <code>iconix-metrics</code> tính cycle time.</p>
 <h4>Ai dùng</h4><p>Git agent kiểm commit trước khi push; mọi agent viết commit trong Pha 9.</p>
@@ -445,13 +499,13 @@ hotfix/T1-&lt;slug&gt;</pre><p>Nhánh không có UC-ID (ví dụ <code>feature/p
  uc:{n:'use-case-template.md',f:'templates/use-case-template.md',g:'Yêu cầu & use case',d:`
 <h4>Mục đích</h4><p>Use case hai cột theo ICONIX. Cả file phải vừa <b>một trang</b> khi hiển thị.</p>
 <h4>Lưu ở</h4><p><code>use-cases/&lt;PREFIX&gt;-UC-XXX-&lt;slug&gt;.md</code></p>
-<h4>Cấu trúc</h4><ul><li><b>Metadata</b>: ID, Actor(s), Preconditions (chỉ tĩnh), Postconditions Success / Rejection</li><li><b>Basic Course</b>: bảng User Action | System Response (happy path)</li><li><b>Alternate Course A, B…</b>: mỗi alternate một H2; dòng đầu bắt đầu bằng "At step N, if &lt;condition&gt;:"</li><li><b>Traceability</b>: Intakes · Requirements · <b>Invokes (UC calls)</b> · <b>UI dependencies</b> · <b>Downstream consumers</b> · entity mới / entity dùng · RB, SD, TC (do agent sau điền)</li></ul>
-<h4>Lưu ý</h4><p>Rẽ nhánh runtime không nằm trong basic course. Mỗi phụ thuộc chéo UC ghi đủ <code>&lt;PREFIX&gt;-UC-XXX | Title | Package</code>; viết <code>(none)</code> nếu không có.</p>`},
+<h4>Cấu trúc</h4><ul><li><b>Metadata</b>: ID, <b>Release</b> (bỏ trống = release hiện tại; <code>backlog</code> = file khung), Actor(s), Preconditions (chỉ tĩnh), Postconditions Success / Rejection</li><li><b>Basic Course</b>: bảng User Action | System Response (happy path)</li><li><b>Alternate Course A, B…</b>: mỗi alternate một H2; dòng đầu bắt đầu bằng "At step N, if &lt;condition&gt;:"</li><li><b>Traceability</b>: Intakes · Requirements · <b>Invokes (UC calls)</b> · <b>UI dependencies</b> · <b>Downstream consumers</b> · entity mới / entity dùng · RB, SD, TC (do agent sau điền)</li></ul>
+<h4>Lưu ý</h4><p>Rẽ nhánh runtime không nằm trong basic course. Mỗi phụ thuộc chéo UC ghi đủ <code>&lt;PREFIX&gt;-UC-XXX | Title | Package</code>; viết <code>(none)</code> nếu không có. UC chưa có ID viết là <code>&lt;PREFIX&gt;-UC-TBD-&lt;slug&gt;</code>.</p>`},
  ucd:{n:'use-case-diagram-template.puml',f:'templates/use-case-diagram-template.puml',g:'Yêu cầu & use case',d:`
 <h4>Mục đích</h4><p>Sơ đồ tổng quan một package use case (một package mỗi sơ đồ).</p>
 <h4>Lưu ở</h4><p><code>use-case-packages/&lt;package-slug&gt;.puml</code></p>
 <h4>Quy tắc trong template</h4><ol><li>Một package mỗi sơ đồ, ranh giới rõ.</li><li>Mọi UC của package xuất hiện đúng một lần.</li><li>Mọi UC trên sơ đồ có file tương ứng.</li><li>UC gọi từ package khác nằm ngoài khung, nét đứt, mũi tên <code>&lt;&lt;include&gt;&gt;</code>/<code>&lt;&lt;extend&gt;&gt;</code>.</li><li>Tiêu đề theo danh từ–động từ–danh từ, khớp chính xác tiêu đề file UC.</li><li>Orphan UC và ghost UC là blocker của M1.</li></ol>
-<p>Kèm bảng tóm tắt quan hệ: association, include, extend (mũi tên từ phần mở rộng tới UC gốc), generalisation.</p>`},
+<p>Kèm bảng tóm tắt quan hệ: association, include, extend (mũi tên từ phần mở rộng tới UC gốc), generalisation.</p><p>UC backlog mang stereotype <code>&lt;&lt;backlog&gt;&gt;</code> (tô màu riêng) để phân biệt với UC thuộc release hiện tại.</p>`},
  brl:{n:'business-rules-template.md',f:'templates/business-rules-template.md',g:'Yêu cầu & use case',d:`
 <h4>Mục đích</h4><p>Danh mục business rule toàn dự án. Greenfield: PO viết; migration: Phase 5d sinh ra, mọi mục INFERRED phải [VERIFY].</p>
 <h4>Lưu ở</h4><p><code>docs/business-rules.md</code> — cập nhật dần, không sinh lại từ đầu.</p>
@@ -460,8 +514,8 @@ hotfix/T1-&lt;slug&gt;</pre><p>Nhánh không có UC-ID (ví dụ <code>feature/p
  ms:{n:'milestone-report-template.md',f:'templates/milestone-report-template.md',g:'Cổng & truy vết',d:`
 <h4>Mục đích</h4><p>Báo cáo sẵn sàng của cổng M1, M2, M3.</p>
 <h4>Ai dùng</h4><p>Traceability viết; Orchestrator chỉ chuyển pha khi Recommendation là <code>READY</code>; <code>iconix-metrics</code> phân tích để tính tỉ lệ fail cổng.</p>
-<h4>Lưu ở</h4><p><code>milestone-reports/M&lt;N&gt;-&lt;YYYY-MM-DD&gt;.md</code></p>
-<h4>Cấu trúc</h4><ul><li>Milestone · Upstream artifact health</li><li>Gate-specific checks: M1 only / M2 only / M3 only</li><li>Concurrent-touch summary (chỉ M2)</li><li>Blockers (mỗi blocker một dòng + gợi ý sửa)</li><li><b>Recommendation</b>: đúng token <code>READY</code> hoặc <code>NOT READY</code></li><li>Traceability</li></ul>`},
+<h4>Lưu ở</h4><p><code>milestone-reports/M&lt;N&gt;-&lt;YYYY-MM-DD&gt;[-rN].md</code>; tên do Traceability tính, <code>-rN</code> là lần chạy thứ N của gate trong ngày.</p>
+<h4>Cấu trúc</h4><ul><li>Milestone (có <code>Scope</code> liệt kê ID các UC) · Upstream artifact health</li><li><code>## Verdict per UC</code> khi lần chạy có nhiều UC</li><li>Gate-specific checks: M1 only / M2 only / M3 only</li><li>Concurrent-touch summary (chỉ M2)</li><li>Blockers (mỗi blocker một dòng + gợi ý sửa)</li><li><b>Recommendation</b>: đúng token <code>READY</code> hoặc <code>NOT READY</code>, một dòng duy nhất, không bao giờ sửa</li><li><code>## Dispositions</code>: Date, Blocker, Decision, Decided by (thêm dòng sau khi báo cáo đã viết)</li><li>Traceability</li></ul>`},
  ids:{n:'ids-registry-template.md',f:'templates/ids-registry-template.md',g:'Cổng & truy vết',d:`
 <h4>Mục đích</h4><p>Sổ cái ID đã cấp. ID <b>không bao giờ tái sử dụng</b>; cấp theo cao nhất + 1 mỗi loại.</p>
 <h4>Ai dùng</h4><p>Traceability, <code>ids.py</code>, <code>promote.py</code>.</p>
@@ -612,14 +666,24 @@ TPL.rbt={n:'robustness-template.puml',f:'templates/robustness-template.puml',g:'
 <h4>Cấu trúc</h4><ul><li>Khối comment đầu file: <b>chép nguyên văn UC</b> (basic + alternate, đánh số khớp UC)</li><li>Bảng luật kết nối: cho phép Actor↔Boundary, Boundary↔Controller, Controller↔Controller, Controller↔Entity; cấm Actor→Controller/Entity, Boundary→Boundary, Boundary→Entity, Entity→Entity</li><li>Khai báo actor, boundary, entity, control; alternate tô màu khác</li></ul>
 <h4>Ghi chú trong template</h4><ul><li>Thành phần UI con (nút, trường, dropdown) không phải boundary.</li><li>UC được gọi dùng node <code>usecase</code>, không dùng <code>control</code>.</li><li>Tách controller Display và Load khi cả hai xảy ra.</li></ul>`};
 ['Analyst','PrelimDesign'].forEach(k=>TMAP[k].unshift('rbt'));
+// Intake log (v1.0.115) và các bước mới của PO
+TPL.ilog={n:'intake-log-template.md',f:'templates/intake-log-template.md',g:'Yêu cầu & use case',d:`
+<h4>Mục đích</h4><p>Sổ theo dõi mọi intake: intake nào đã được xử lý, thuộc loại nào và sinh ra ID nào.</p>
+<h4>Ai dùng</h4><p>Product Owner ghi ở IntakeTriage; Orchestrator đọc để biết intake nào chưa xử lý (file trong <code>intake/</code> chưa có dòng trong log).</p>
+<h4>Lưu ở</h4><p><code>intake/intake-log.md</code> (installer tạo thư mục <code>intake/</code>)</p>
+<h4>Cấu trúc</h4><ul><li>Bảng: Intake | Received | Class | IDs | Status | Notes</li><li>Classes: NEW, CHANGE, BOTH, DUPLICATE, NO-OP</li><li>Status: Processed, In change flow, Blocked, …</li></ul>
+<h4>Lưu ý</h4><p>Mỗi intake đúng một dòng. Intake Blocked được ghi lại và xử lý lại khi chuyển sang Ready.</p>`};
+TMAP.IntakeTriage=['ilog','itr','ibrd','iem','ifr']; TMAP.ReleaseScope=['ucd','uc']; TMAP.Requirements.unshift('ilog'); TMAP.e44=['ilog','cir'];
 
 const SCEN = [
- {n:'Luồng chính (dự án mới)',ids:['S0','e01','Idle','e02','BranchCreate','e04','Requirements','e05','DraftREQs','e06','DraftDomainModel','e07','DraftUCs','e08','M1Checklist','e09','e10','M1Gate','e12','PrelimDesign','e14','Analyst','e15','Architect','e16','e17','M2Gate','e21','CDRPhase','e22','Developer','e23','Tester','e24','e25','M3Gate','e27','Implementation','e28','P91','e29','P92','e30','P94','e36','e38','Done','e39','SEND']},
+ {n:'Luồng chính (dự án mới)',ids:['S0','e01','Idle','e02','BranchCreate','e04','Requirements','e05','IntakeTriage','e45','DraftREQs','e06','DraftDomainModel','e07','ReleaseScope','e46','DraftUCs','e08','M1Checklist','e09','e10','M1Gate','e12','PrelimDesign','e14','Analyst','e15','Architect','e16','e17','M2Gate','e21','CDRPhase','e22','Developer','e23','Tester','e24','e25','M3Gate','e27','Implementation','e28','P91','e29','P92','e30','P94','e36','e38','Done','e39','SEND']},
  {n:'Cổng thất bại',ids:['Requirements','e10','M1Gate','e11','Requirements','e10','M1Gate','e12','PrelimDesign','e17','M2Gate','e18','PrelimDesign','e17','M2Gate','e21','CDRPhase','e25','M3Gate','e26','CDRPhase','e25','M3Gate','e27','Implementation']},
  {n:'Concurrent touch',ids:['PrelimDesign','e17','M2Gate','e19','ConcurrentResolve','e20','M2Gate','e21','CDRPhase']},
  {n:'Vòng drift & escalate',ids:['P91','e29','P92','e31','P93','e32','P92','e31','P93','e33','Escalate','e34','PrelimDesign','e35','Requirements']},
  {n:'Bug Type 1',ids:['Done','e40','BugTriage','e41','P93','e32','P92','e30','P94','e36','e38','Done']},
  {n:'Bug Type 2',ids:['Done','e40','BugTriage','e42','REQChange','e43','Requirements','e10','M1Gate','e12','PrelimDesign','e17','M2Gate','e21','CDRPhase','e25','M3Gate','e27','Implementation']},
+ {n:'Lô nhiều UC theo release',ids:['Idle','e02','BranchCreate','e04','Requirements','e05','IntakeTriage','e45','DraftREQs','e06','DraftDomainModel','e07','ReleaseScope','e46','DraftUCs','e08','M1Checklist','e09','e10','M1Gate','e12','PrelimDesign','e14','Analyst']},
+ {n:'Intake sửa UC đã có',ids:['Idle','e02','BranchCreate','e04','Requirements','e05','IntakeTriage','e44','REQChange','e43','Requirements','e10','M1Gate','e12','PrelimDesign','e17','M2Gate','e21','CDRPhase']},
  {n:'Migration',ids:['S0','e01','Idle','e03','MigrationFlow','e13','M1Gate','e12','PrelimDesign','e17','M2Gate','e21','CDRPhase']},
 ];
 const KIND = {plain:['Trạng thái','--plain','--plain-b'],agent:['«agent»','--agent','--agent-b'],gate:['«gate»','--gate','--gate-b'],change:['«change»','--change','--change-b'],bug:['«bug»','--bug','--bug-b'],mig:['«migration»','--mig','--mig-b']};
@@ -769,8 +833,17 @@ function intro(){
   $('pb').innerHTML=`<p>Sơ đồ này dựng lại <code>iconix-state-machine.puml</code>: toàn bộ vòng đời một tính năng trong kit, từ đầu vào thô tới merge, cùng ba luồng phụ: <b>Migration</b> (code legacy), <b>Bug</b> và <b>REQ Change</b>.</p>
 <ul><li>Nhấn một <b>trạng thái</b> để xem agent phụ trách, việc làm, artifact và các chuyển tiếp vào/ra.</li><li>Nhấn một <b>mũi tên hoặc nhãn</b> để xem điều kiện kích hoạt và chuyện gì xảy ra. Nhãn gốc trong puml hiện ở đầu khung.</li><li>Nhấn tiêu đề của khung lớn (Product Owner, Preliminary Design, CDR Phase, Implementation Loop) để xem trạng thái hợp.</li><li>Chọn một <b>kịch bản</b> phía trên để làm nổi đường đi và bước qua từng chặng.</li><li>Rê chuột lên trạng thái để làm sáng các chuyển tiếp liên quan.</li><li>Huy hiệu <b>template</b> ở góc mỗi bước cho biết số template bước đó dùng. Trong khung chi tiết, nhấn tên template để xem mục đích và cấu trúc; nút <b>← Quay lại</b> đưa về màn hình trước.</li></ul>
 <h4>Ba cổng duyệt</h4><p>M1 (Requirements Review), M2 (PDR), M3 (CDR) đều do Traceability kiểm; mỗi cổng <b>dừng chờ người dùng phê duyệt</b>, kit không tự duyệt và không tự merge.</p>
-<h4>Chuỗi truy vết</h4><pre>REQ → UC → RB → SD → CLS → TC</pre>
-<div class="links">${linkBtn('Idle','Bắt đầu từ Idle')}${linkBtn('M1Gate')}${linkBtn('Implementation')}${linkBtn('BugTriage')}<button class="lk" type="button" data-idx="1">Danh mục template</button></div>`;
+<h4>Chuỗi truy vết</h4><pre>intake → REQ → UC → RB → SD → CLS → TC</pre><p>CLS mang tên class (<code>&lt;PREFIX&gt;-CLS-&lt;ClassName&gt;</code>), không đánh số. Các ID khác do agent tạo artifact tự cấp qua <code>ids.py</code>.</p>
+<h4>Thay đổi từ v1.0.85 đến v1.0.119</h4>
+<ul><li><b>v1.0.115</b>: thư mục <code>intake/</code>, sổ <code>intake-log.md</code> và bước <b>IntakeTriage</b>; intake CHANGE/BOTH đi sang REQ Change.</li>
+<li><b>v1.0.117–118</b>: bước <b>ReleaseScope</b>; UC ngoài release là file khung backlog; chỉ người dùng chọn release.</li>
+<li><b>v1.0.119</b>: thứ tự chọn UC (gate mở trước, UC được Invokes trước); nhánh lô <code>requirements/&lt;release&gt;-&lt;slug&gt;</code> tới hết M1.</li>
+<li><b>v1.0.96–98</b>: wizard nhận trả lời theo lô; Orchestrator chạy trong phiên chính; Traceability một lần mỗi bước giữa các gate.</li>
+<li><b>v1.0.99, 105, 109–111</b>: báo cáo gate có bảng Dispositions, đúng một verdict, tên do Traceability tính, Scope theo UC và Verdict per UC.</li>
+<li><b>v1.0.94, 112</b>: mỗi agent tự cấp ID qua <code>ids.py</code> và kiểm dòng registry trước khi bàn giao.</li>
+<li><b>v1.0.100–104</b>: <code>check_puml.py</code> (check #19); RB đọc từ trái sang phải, nhãn theo bước UC; mũi tên downstream trên SD là <code>--&gt;&gt;</code>.</li>
+<li><b>v1.0.107</b>: ID class theo tên.</li></ul>
+<div class="links">${linkBtn('Idle','Bắt đầu từ Idle')}${linkBtn('IntakeTriage')}${linkBtn('ReleaseScope')}${linkBtn('e44')}${linkBtn('M1Gate')}${linkBtn('Implementation')}${linkBtn('BugTriage')}<button class="lk" type="button" data-idx="1">Danh mục template</button></div>`;
 }
 svg.addEventListener('click',()=>{});
 
