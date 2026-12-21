@@ -382,7 +382,7 @@ In Claude Code:
 ```text
 /agents                 # confirm agents loaded
 /iconix-next            # next pipeline step
-/iconix-status          # milestone readiness
+/iconix-status          # current-release UCs + milestone readiness
 /iconix-impact REQ-042  # downstream impact of a change
 ```
 
@@ -407,7 +407,7 @@ issue is resolved.
 | Command | Dispatches to | Purpose |
 |---|---|---|
 | `/iconix-next` | Main session acting as Orchestrator → current phase agent | Advance the pipeline one step |
-| `/iconix-status` | Traceability (read-only) | Artifact inventory, NFR coverage, test matrix, open CI reports, milestone readiness, next action |
+| `/iconix-status` | Traceability (read-only) | Current-release UC table (release, RB/SD/TC, latest gate, next step), artifact inventory, NFR coverage, test matrix, open CI reports, milestone readiness, next action |
 | `/iconix-impact <ID>` | Traceability | Downstream blast-radius of a change |
 | `/iconix-review` | Reviewer | Code ↔ design drift on current git diff |
 | `/iconix-bug <ref>` | Reviewer (bug-triage mode) | Classify a bug as Type 1 (code defect) or Type 2 (design defect); recommend next step |

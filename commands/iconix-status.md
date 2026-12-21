@@ -4,6 +4,19 @@ description: Show ICONIX project status and milestone readiness
 
 Invoke the iconix-traceability agent. Ask it to produce a read-only status report with the following sections — do not create or modify any artifacts:
 
+## 0. Current release
+
+Read `project.current_release` from `iconix.config.yaml` and the `**Release:**` field of every `use-cases/*.md` (blank counts as the current release). One row per UC, grouped: **current release** first, then **backlog**, then any other release.
+
+| UC | Title | Release | RB | SD | TC | Latest gate | Next step |
+|---|---|---|---|---|---|---|---|
+
+- **RB / SD / TC:** the ID when the artifact exists, else `—`.
+- **Latest gate:** the newest `milestone-reports/M*.md` whose `Scope` lists the UC: its file name, the UC's verdict (`## Verdict per UC` row, else the Recommendation line) and `approved` when a `## Dispositions` row records the user's approval; `—` when no report lists it.
+- **Next step:** the step `# UC selection order` in `.claude/agents/iconix-orchestrator.md` gives the UC (finish open gate / RB + M2 / SD + M3 / ready for Phase 9); `stub — outside the current release` for backlog UCs. Mark with ★ the UC that `/iconix-next` would pick, and say why in one line (e.g. "invoked by SH-UC-001").
+
+Close with one line: `<N> UCs in <release>: <n> need work, <n> ready for Phase 9; <n> in backlog.`
+
 ## 1. Artifact inventory
 
 Count all artifacts by type. Flag any that are missing an expected downstream artifact.
@@ -57,4 +70,4 @@ For M2, include BR-NNN check #17 in the blocker list when `docs/business-rules.m
 
 ## 6. Next recommended action
 
-One concrete next step based on the current project state.
+One concrete next step based on the current project state. When it concerns a UC, it is the ★ UC from section 0.

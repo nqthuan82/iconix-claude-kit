@@ -236,7 +236,7 @@ const ST = {
 <li>Mỗi UC có trường <code>**Release:**</code> trong Metadata. UC ghi đúng release hiện tại, hoặc để trống, được viết đầy đủ và được xử lý tiếp. UC ghi <code>backlog</code> chỉ có file khung.</li>
 <li>Orchestrator chỉ chọn UC thuộc release hiện tại (bước 2 của <code>UC selection order</code>), và không bao giờ đưa UC backlog qua M1.</li>
 <li>Đưa một UC backlog vào release: đổi Release của nó, PO viết các course, rồi UC đó đi qua M1.</li>
-<li>Xem nhanh: <code>grep -H "Release:" use-cases/*.md</code>.</li></ul>
+<li>Xem nhanh: <code>/iconix-status</code> (mục 0: bảng UC theo release hiện tại, gate gần nhất, bước tiếp theo, và UC mà <code>/iconix-next</code> sẽ chọn), hoặc <code>grep -H "Release:" use-cases/*.md</code>.</li></ul>
 <p>Theo sách: <i>"identify all the use cases within a functional area on the use case diagram, but write the narrative descriptions only for the use cases that will participate in the current release"</i> (Ch3 #9).</p>`},
  DraftREQs:{x:465,y:312,w:100,h:36,lines:['DraftREQs'],t:'plain',parent:'Requirements',title:'DraftREQs',src:'agents/iconix-product-owner.md — Intake checklist, rules 5, 6, 8, 10',html:`
 <p>PO đọc các intake NEW (và phần mới của intake BOTH) qua template intake phù hợp (transcript, BRD, email, feature request) và chạy <b>intake checklist</b>:</p>

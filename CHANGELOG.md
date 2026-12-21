@@ -5,6 +5,14 @@ All notable changes to the ICONIX Claude Kit.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.0.122] — 2026-12-21
+
+### Added
+- **`/iconix-status` section 0, "Current release".** Nothing answered "which UCs in this release still need work" in one place. The new section reads `project.current_release` and every UC's `**Release:**` (blank = current) and prints one row per UC, current release first, then backlog, then other releases: RB / SD / TC IDs, the latest gate report listing the UC (file, the UC's verdict, `approved` when a Dispositions row records it) and the next step. The next step comes from `# UC selection order` in `iconix-orchestrator.md` (referenced, not repeated); the UC `/iconix-next` would pick is marked ★ with a one-line reason, and a summary line counts UCs needing work, ready for Phase 9 and in backlog. Section 6 points at the ★ UC.
+- `README.md` command table and quick-start comment, and the ReleaseScope panel of `docs/iconix-state-machine.html`, mention it.
+- Trial (read-only, $0.36): on the swapped-ID trial project the table listed SH-UC-002 Log In ★ "because SH-UC-001 invokes it", SH-UC-001 next, SH-UC-003 as a backlog stub, and "2 UCs in R1: 2 need work, 0 ready for Phase 9; 1 in backlog"; no file changed.
+- Theory audit: read-only reporting on the v1.0.117 / v1.0.119 rules (Ch3 #9 release strategy; selection order is a kit extension); no rule, gate or phase changed, matrix and `iconix-state-machine.puml` unchanged.
+
 ## [1.0.121] — 2026-12-21
 
 ### Changed
