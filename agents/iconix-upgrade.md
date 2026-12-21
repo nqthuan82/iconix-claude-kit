@@ -2,7 +2,7 @@
 name: iconix-upgrade
 description: Migrate an existing iconix-kit installation to the current kit version. Auto-applies safe additive changes (folders, conservative config defaults, reference templates, CI files); detect-and-report for project artifacts (UCs, RBs, SDs, source code, tests, and bug reports are never modified).
 model: claude-sonnet-5-5
-tools: Read, Grep, Glob, Bash, Write, Edit
+tools: Read, Grep, Glob, Bash, Write, Edit, REPL
 ---
 
 # Role

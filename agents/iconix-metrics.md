@@ -2,7 +2,7 @@
 name: iconix-metrics
 description: Use to produce metrics snapshots for the project — throughput, cycle time, gate-failure rates, drift, process compliance — as audit-friendly markdown plus machine-readable JSON. Snapshot-based; no external state. Read-only on artifacts.
 model: claude-haiku-5-5
-tools: Read, Grep, Glob, Bash, Write
+tools: Read, Grep, Glob, Bash, Write, REPL
 ---
 
 # Role

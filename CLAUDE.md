@@ -102,6 +102,8 @@ description: <one-line summary>
 
 Missing or malformed frontmatter will fail CI. Agent names must be globally unique across all files in `agents/`.
 
+**Code Mode.** Every agent's `tools:` list ends with `REPL` (v1.0.113+). Claude Code fixes a sub-agent's tools when it starts the agent, so an agent cannot switch Code Mode on at run time: listing `REPL` makes the sub-agent use Code Mode when the session has it on (`CLAUDE_CODE_EXPERIMENTAL_CODE_MODE=1`) and ordinary tool calls otherwise. Add `REPL` to every new agent.
+
 **Tool-list discipline.** The `tools:` field must list every tool the agent's body
 actually invokes. CI step `Agent tool consistency check` (v1.0.68+) scans each
 agent for file-writing action verbs (`Produce`, `Save`, `Create`, `Write`, `Refine`,

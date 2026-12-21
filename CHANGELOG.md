@@ -5,6 +5,16 @@ All notable changes to the ICONIX Claude Kit.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.0.113] — 2026-12-21
+
+### Added
+- **Code Mode for all sub-agents.** All 16 agents in `agents/` now list `REPL` in `tools:`. Claude Code fixes a sub-agent's tools at start, and a sub-agent with a `tools:` list uses Code Mode only when `REPL` is in that list, so the kit's agents always used direct tool calls, even in a Code Mode session. With `REPL` listed, a sub-agent uses Code Mode when the session has `CLAUDE_CODE_EXPERIMENTAL_CODE_MODE=1` and ordinary tool calls otherwise. No agent body changed; token budgets unchanged.
+- Verified with `claude -p` on a scratch install: with Code Mode off, `iconix-git` got `Read, Grep, Glob, Bash` (the `REPL` entry is ignored); with Code Mode on, it got `REPL` and ran a script.
+- README `## Required tooling` documents the optional Code Mode setting, including `--settings` for `claude -p` / Agent SDK runs; CLAUDE.md requires `REPL` in every new agent's `tools:`.
+
+### ICONIX audit
+- Tooling only (tool lists, docs). No methodology surface touched; matrix and state machine unchanged.
+
 ## [1.0.112] — 2026-12-21
 
 ### Fixed

@@ -132,6 +132,13 @@ When both scopes define the same agent, project scope wins (Claude Code behavior
   is absent the agents fall back to their in-prompt logic, so the kit still works — it
   just does the mechanical steps by reasoning instead of by script.
 - Optional: a PlantUML renderer for diagrams
+- Optional: Claude Code **Code Mode** (experimental). Every agent lists `REPL` in its
+  `tools:` frontmatter, so sub-agents use Code Mode whenever the session has it on.
+  Enable it for your user with `"env": { "CLAUDE_CODE_EXPERIMENTAL_CODE_MODE": "1" }` in
+  `~/.claude/settings.json` (project settings cannot enable it). For `claude -p` and
+  Agent SDK runs the environment variable alone is not enough: pass it in the `env`
+  block of `--settings`, e.g. `--settings '{"env":{"CLAUDE_CODE_EXPERIMENTAL_CODE_MODE":"1"}}'`.
+  Without it the agents use ordinary tool calls.
 
 ## Per-project configuration
 
