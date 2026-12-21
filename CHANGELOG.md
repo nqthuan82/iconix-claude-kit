@@ -5,6 +5,14 @@ All notable changes to the ICONIX Claude Kit.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.0.114] — 2026-12-21
+
+### Added
+- **CI step "Agents list REPL (Code Mode)"** in `.github/workflows/validate.yml` (`validate-agents` job): fails when an agent's `tools:` does not list `REPL`, so the v1.0.113 rule is enforced instead of relying on CLAUDE.md. Tested locally: passes on all 16 agents; fails on a copy with `REPL` removed from `iconix-git`.
+
+### Verified
+- In Code Mode, a sub-agent's REPL script can call the tools its `tools:` list declares, and only those: `iconix-git` read `iconix.config.yaml` with `tools.Read`, ran `echo` through the shell, and `tools.list()` returned `Read, Grep, Glob, Bash`. The per-agent allowlist still holds inside Code Mode.
+
 ## [1.0.113] — 2026-12-21
 
 ### Added

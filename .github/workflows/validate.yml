@@ -58,6 +58,22 @@ jobs:
             exit 1
           fi
 
+      - name: Agents list REPL (Code Mode)
+        # Per CLAUDE.md `## Adding or Modifying Agents/Commands` (v1.0.113+): a
+        # sub-agent with a tools: list uses Code Mode only when REPL is in that list.
+        # Claude Code drops REPL when the session runs without Code Mode, so listing
+        # it is always safe; a missing REPL silently keeps that agent out of Code Mode.
+        run: |
+          fail=0
+          for f in agents/*.md; do
+            tools=$(grep -m1 '^tools:' "$f" | sed 's/tools://;s/,/ /g')
+            if [ -n "$tools" ] && ! echo " $tools " | grep -qE ' REPL '; then
+              echo "ERROR: $(basename "$f") — tools: does not list REPL"
+              fail=1
+            fi
+          done
+          exit $fail
+
       - name: Agent token budget
         # Per CLAUDE.md `## Agent token budget`: every agent should stay under the
         # 10K soft ceiling. Use chars/4 as a portable rough estimate (no Python /

@@ -19,6 +19,7 @@ The workflow has five jobs:
 1. **`validate-agents`**
    - **Frontmatter lint**: every `agents/*.md` must have `name` and `description`; every `commands/*.md` must have `description`.
    - **Uniqueness check**: no duplicate agent `name` values.
+   - **Agents list REPL** (v1.0.114+): fails if an agent's `tools:` lacks `REPL` (see `**Code Mode.**` under `## Adding or Modifying Agents/Commands`).
    - **Agent token budget**: chars/4 per agent; warns above 10,000, fails above 12,000 (see `## Agent token budget`).
    - **Agent tool consistency check**: fails if an agent's body writes files but `tools:` lacks `Write`/`Edit` (see `## Adding or Modifying Agents/Commands`).
    - **README Model assignments sync** (v1.0.87+): fails if the `## Model assignments` table in `README.md` disagrees with any agent's `model:` frontmatter. When you change an agent's `model:`, update that table in the same change.
