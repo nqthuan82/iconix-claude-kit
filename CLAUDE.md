@@ -64,7 +64,7 @@ Every artifact carries a `## Traceability` section. The enforced chain is:
 ```
 REQ-XXX → UC-XXX → RB-XXX → SD-XXX → CLS-<Name> → TC-XXX
 ```
-IDs use the format `<PREFIX>-<TYPE>-<NNN>` where PREFIX comes from `iconix.config.yaml`. IDs are **never reused** — the Traceability Agent validates this at each milestone gate and reports orphans.
+IDs use the format `<PREFIX>-<TYPE>-<NNN>` where PREFIX comes from `iconix.config.yaml`; classes are the exception, `<PREFIX>-CLS-<ClassName>` (the class-model name, never numbered or allocated). IDs are **never reused** — the Traceability Agent validates this at each milestone gate and reports orphans.
 
 ### Graphify Integration (v0.3.0+)
 
@@ -127,7 +127,7 @@ Current budget status (chars/4 estimate, refresh when files change materially):
 | `iconix-migration-structural.md` | ~8,831 | ✅ |
 | `iconix-migration-infra.md` | ~8,522 | ✅ (Steps 0–4 detection moved to `migration_preflight.py` + fallback reference in v1.0.82) |
 | `iconix-migration.md` (router) | ~1,438 | ✅ |
-| `iconix-traceability.md` | ~6,128 | ✅ |
+| `iconix-traceability.md` | ~6,156 | ✅ |
 | All other agents | ≤ ~6,350 each (largest: `iconix-analyst.md` ~6,346) | ✅ |
 
 Reference files extracted (loaded on-demand by the cited agent):

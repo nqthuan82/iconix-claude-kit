@@ -7,7 +7,8 @@
 # What it checks:
 #   1. Every source/test file has a `Traceability:` comment in its first 30 lines.
 #   2. Every cited UC-XXX / RB-XXX / SD-XXX / REQ-XXX / TC-XXX ID exists in the
-#      corresponding artifact folder.
+#      corresponding artifact folder; every cited <PREFIX>-CLS-<ClassName> is
+#      declared in class-model/*.puml.
 #   3. No file references an ID that's been deleted or renamed.
 #   4. Every changed container-mapping/*.md file has a non-empty "Effective stack"
 #      column on every data row (M2 blocker per Traceability check #16).
@@ -64,9 +65,10 @@ PREFIX=""
 if [[ -f "${ARTIFACT_ROOT}/iconix.config.yaml" ]]; then
   PREFIX="$(grep -E '^\s*prefix:' "${ARTIFACT_ROOT}/iconix.config.yaml" | head -1 | sed -E 's/.*prefix:\s*"?([^"]*)"?.*/\1/' || echo "")"
 fi
-ID_RE='[A-Z][A-Z0-9]*-(REQ|UC|RB|SD|CLS|TC|ADR)-[0-9]+'
+# Numbered IDs, plus CLS which is named after the class: <PREFIX>-CLS-<ClassName>
+ID_RE='[A-Z][A-Z0-9]*-((REQ|UC|RB|SD|TC|ADR)-[0-9]+|CLS-[A-Z][A-Za-z0-9]*)'
 if [[ -n "${PREFIX}" ]]; then
-  ID_RE="${PREFIX}-(REQ|UC|RB|SD|CLS|TC|ADR)-[0-9]+"
+  ID_RE="${PREFIX}-((REQ|UC|RB|SD|TC|ADR)-[0-9]+|CLS-[A-Z][A-Za-z0-9]*)"
 fi
 
 violations=0
@@ -122,7 +124,15 @@ while IFS= read -r f; do
       UC)  folder="use-cases"    ; pattern="${id}-*.md" ;;
       RB)  folder="robustness"   ; pattern="${id}-*.puml" ;;
       SD)  folder="sequence"     ; pattern="${id}-*.puml" ;;
-      CLS) continue ;;  # CLS is a class-model node, not a file
+      CLS)
+        # CLS is a class-model node, not a file: the class must be declared there.
+        cls_name="${type_id#CLS-}"
+        if [[ -d "${ARTIFACT_ROOT}/class-model" ]] && \
+           ! grep -qE "(class|interface|enum|entity)[[:space:]]+\"?${cls_name}([^A-Za-z0-9]|$)" "${ARTIFACT_ROOT}"/class-model/*.puml 2>/dev/null; then
+          echo "BROKEN_TRACE: ${f} cites ${id} but no class ${cls_name} in ${ARTIFACT_ROOT}/class-model/" >&2
+          violations=$((violations + 1))
+        fi
+        continue ;;
       TC)  folder="test-cases"   ; pattern="${id}-*.md" ;;
       ADR) folder="adrs"         ; pattern="${id}-*.md" ;;
       *)   continue ;;

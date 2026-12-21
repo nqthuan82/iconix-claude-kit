@@ -19,7 +19,7 @@ REQ-XXX  →  UC-XXX  →  RB-XXX  →  SD-XXX  →  CLS-<Name>  →  TC-XXX
 
 # ID allocation rules (from iconix.config.yaml)
 - Project prefix: `<PREFIX>` (e.g., `RGS`)
-- Pattern: `<PREFIX>-<TYPE>-<NNN>` where TYPE ∈ {REQ, UC, RB, SD, CLS, TC, ADR}
+- Pattern: `<PREFIX>-<TYPE>-<NNN>` where TYPE ∈ {REQ, UC, RB, SD, TC, ADR}. Classes are the exception: `<PREFIX>-CLS-<ClassName>`, the class-model name; never numbered, allocated or registered
 - Never reuse IDs even after deletion
 - Maintain `ids.registry.md` — canonical ledger of issued IDs
 

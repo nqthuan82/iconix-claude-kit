@@ -32,10 +32,14 @@ EXIT_IO = 2
 
 # ── Traceability ID format: <PREFIX>-<TYPE>-<NNN> ──────────────────────────
 # The chain is REQ → UC → RB → SD → CLS → TC (+ ADR). IDs are never reused.
+# CLS is the exception: a class is identified by its class-model name
+# (<PREFIX>-CLS-<ClassName>), so it is never numbered or allocated.
 # The regex tolerates BOTH the prefixed form (PRJ-UC-007) and the bare form
 # (UC-007) — README examples and some legacy artifacts use the bare form.
 ID_TYPES = ("REQ", "UC", "RB", "SD", "CLS", "TC", "ADR")
-ID_RE = re.compile(r"(?:([A-Za-z][A-Za-z0-9]*)-)?(REQ|UC|RB|SD|CLS|TC|ADR)-(\d+)")
+NUMBERED_TYPES = ("REQ", "UC", "RB", "SD", "TC", "ADR")
+ID_RE = re.compile(r"(?:([A-Za-z][A-Za-z0-9]*)-)?(REQ|UC|RB|SD|TC|ADR)-(\d+)")
+CLS_RE = re.compile(r"(?:([A-Za-z][A-Za-z0-9]*)-)?CLS-([A-Z][A-Za-z0-9]*)")
 
 # `^\s*prefix:` deliberately does NOT match `work_item_prefix:` (the char before
 # `prefix` is `_`, not whitespace), so this picks up only project.prefix — the same

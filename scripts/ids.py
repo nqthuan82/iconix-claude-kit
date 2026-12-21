@@ -5,8 +5,8 @@ Replaces the model-driven "read the registry, find the highest ID, add one" step
 `iconix-traceability.md` and is imported by `promote.py` to batch-allocate IDs for a
 run of DRAFT promotions.
 
-ID format: `<PREFIX>-<TYPE>-<NNN>` (TYPE ∈ REQ/UC/RB/SD/CLS/TC/ADR), zero-padded to 3
-digits, PREFIX from `project.prefix` in iconix.config.yaml. Allocation is **highest + 1
+ID format: `<PREFIX>-<TYPE>-<NNN>` (TYPE ∈ REQ/UC/RB/SD/TC/ADR), zero-padded to 3
+digits; CLS is not allocated (a class is `<PREFIX>-CLS-<ClassName>`), PREFIX from `project.prefix` in iconix.config.yaml. Allocation is **highest + 1
 per type** — gaps left by deleted IDs are never refilled, so a retired ID is never
 reissued.
 
@@ -118,8 +118,10 @@ def cmd_next(args):
     types = []
     for typ in args.type:
         key = typ.upper()
-        if key not in _common.ID_TYPES:
-            _common.die(f"ids: unknown type '{typ}' (expected one of {', '.join(_common.ID_TYPES)})")
+        if key == "CLS":
+            _common.die("ids: CLS is not allocated; a class ID is its class-model name, <PREFIX>-CLS-<ClassName>")
+        if key not in _common.NUMBERED_TYPES:
+            _common.die(f"ids: unknown type '{typ}' (expected one of {', '.join(_common.NUMBERED_TYPES)})")
         if key not in types:
             types.append(key)
     _common.emit(next_ids(types, registry, prefix))

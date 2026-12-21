@@ -180,3 +180,15 @@ def test_append_without_ledger_header_appends_at_end(tmp_path):
     reg.write_text("# free text, no table", encoding="utf-8")
     run(["append", "--registry", str(reg), "--row", "PRJ-UC-003|c|p|n"])
     assert reg.read_text(encoding="utf-8").endswith("| PRJ-UC-003 | c | p | n |\n")
+
+
+def test_cls_is_not_allocated(tmp_path):
+    # v1.0.107: a class ID is its class-model name, never a number.
+    reg = tmp_path / "ids.registry.md"
+    assert run(["next", "--type", "CLS", "--registry", str(reg)]) == _common.EXIT_IO
+
+
+def test_cls_names_match_cls_re_not_id_re():
+    assert _common.CLS_RE.fullmatch("PRJ-CLS-CustomerReview")
+    assert not _common.ID_RE.fullmatch("PRJ-CLS-CustomerReview")
+    assert not _common.ID_RE.fullmatch("PRJ-CLS-001")

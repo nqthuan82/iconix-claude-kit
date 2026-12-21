@@ -973,7 +973,7 @@ Treat this kit like any other dependency:
 | `UC` | Use Case | Actor–system interaction in two-column format |
 | `RB` | Robustness Diagram | Boundary / Controller / Entity analysis linking UC to design |
 | `SD` | Sequence Diagram | Detailed interaction diagram showing message flow between objects |
-| `CLS` | Class | Class model element (used in traceability chain SD → CLS) |
+| `CLS` | Class | Class model element (used in traceability chain SD → CLS). Named after the class, `<PREFIX>-CLS-<ClassName>`; not numbered or allocated |
 | `TC` | Test Case | Verifiable test derived from a UC or SD |
 | `CI` | Change Impact report | Blast-radius report produced by Traceability via `/iconix-impact`; filed as `change-impact/CI-<date>.md` |
 

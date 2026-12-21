@@ -5,6 +5,19 @@ All notable changes to the ICONIX Claude Kit.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.0.107] — 2026-12-21
+
+### Changed
+- **Class IDs are named, not numbered: `<PREFIX>-CLS-<ClassName>`.** The docs (`CLAUDE.md`, README, `iconix-traceability.md` chain line, traceability-matrix template "CLS names", sequence template `PREFIX-CLS-ControllerName`) already used the class-model name, but `scripts/_common.py` `ID_RE` and `validate-traceability.sh` accepted only `CLS-\d+`, and the Traceability ID pattern line listed CLS among the numbered types. The M3 trial hit this when the user chose `BS-CLS-<Name>`. Now:
+  - `_common.py`: `ID_RE` covers the numbered types only; new `NUMBERED_TYPES` and `CLS_RE`.
+  - `ids.py next --type CLS` refuses with a clear message (a class is never allocated or registered).
+  - `validate-traceability.sh`: matches `<PREFIX>-CLS-<ClassName>` and now checks the class is declared (`class` / `interface` / `enum` / `entity`) in `class-model/*.puml` instead of skipping CLS.
+  - `iconix-traceability.md` ID pattern, `iconix-developer.md` SD annotation, README abbreviation table and `CLAUDE.md` ID section state the exception.
+  - Two new tests.
+
+### ICONIX audit
+- Traceability chain REQ → UC → RB → SD → CLS → TC (✅): unchanged; the CLS link now has a real check in CI. The book identifies classes by their name in the class model and defines no numbering scheme; ID format is a kit convention, so the matrix was enough and the PDF was not opened. No coverage status change.
+
 ## [1.0.106] — 2026-12-21
 
 ### Fixed

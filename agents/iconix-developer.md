@@ -80,7 +80,7 @@ Project references (`<ProjectReference>`, workspaces, `go.work`) are resolved by
    - Every RB controller has ≥1 corresponding message on the SD
    - Every SD message has a target class explicitly allocated (no orphan messages with `: ?`)
    - Every basic + alternate course from the UC has its own `group` block on the SD
-   - The SD's class-model annotation block (`note over`, listing `<PREFIX>-CLS-*` items) is filled in
+   - The SD's class-model annotation block (`note over`, listing `<PREFIX>-CLS-<ClassName>` items, named as in the class model; CLS IDs are never numbered) is filled in
    - `class-model/class-model.puml` exists (use `templates/class-model-template.puml`) and lists every class the SD references with attributes + operations
    - PR / branch state for this UC has no `[<UC>] Impl:` commits yet (Phase 9.1 hasn't started)
 
