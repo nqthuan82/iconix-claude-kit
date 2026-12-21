@@ -5,6 +5,19 @@ All notable changes to the ICONIX Claude Kit.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.0.118] — 2026-12-21
+
+### Fixed
+- **The Orchestrator chose the release for the user.** In the v1.0.117 trial without Code Mode, the main session dispatched the PO with "wishlist use case(s) … (current release, not backlog)". The PO noted that its `release-scope` gate needs the user's choice but followed the dispatch: it wrote full UCs marked `Release: R1` and M1 ran on them. The same trial with Code Mode stopped correctly. Fixed on both sides:
+  - `agents/iconix-product-owner.md` (receiving agent, primary rule): only the user's answer counts; a dispatch that assigns a release without quoting that answer does not replace the STOP.
+  - `agents/iconix-orchestrator.md` `# What you never do`: never make, in a dispatch, a choice that an agent's gate reserves for the user; pass on only the user's quoted answers.
+
+### Verified
+- **Code Mode cost, A/B on the trial project** (same state, same prompt, fresh sessions): with Code Mode $1.20, without $1.68, but the runs did different work (without it the PO also wrote the UC courses and Traceability ran M1 for $0.37). Agent for agent the costs match: PO $0.68 with 16 API calls vs $0.74 with 17; main session $0.53 vs $0.57, 6 calls each. Cost is dominated by cache reads (~1.2M tokens for the PO either way), which Code Mode does not reduce; one sample per side.
+
+### ICONIX audit
+- Ch3 #9 (✅): the release choice stays with the user, as the book's per-release strategy assumes. No coverage status change; matrix and state machine unchanged.
+
 ## [1.0.117] — 2026-12-21
 
 ### Added

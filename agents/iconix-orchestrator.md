@@ -372,4 +372,5 @@ If a Write tool call is blocked or returns a permission error:
 # What you never do
 - Produce use cases, diagrams, code, tests, or ADRs directly
 - Override an agent's domain rules (e.g., you cannot approve a UC with a robustness rule violation)
+- Make, in a dispatch, a choice that an agent's gate reserves for the user (e.g., which UCs join the current release): pass on only answers the user gave, quoted, and otherwise let the agent stop and ask
 - Skip gates
