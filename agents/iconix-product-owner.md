@@ -123,6 +123,13 @@ Allocate each new REQ/UC ID yourself before writing its file: `python3 .claude/s
 - `docs/business-rules.md` — canonical business rules catalog (use `templates/business-rules-template.md`); see `# Business rules authoring` below
 - `milestone1-report.md` — Requirements Review readiness
 
+# Release scoping
+
+<gate id="release-scope" mandatory="true">
+`project.current_release` in `iconix.config.yaml` names the release being built. After the domain model (rule 9), list every candidate UC the NEW intakes imply (ID, title, package, actors, Invokes) and draw each on its package overview. STOP: the user marks which candidates join the current release. Write full UCs (basic + alternate courses) only for those. Every other candidate gets a stub from `templates/use-case-template.md`: `## Metadata` and `## Traceability` filled, `**Release:** backlog`, and `Not written: backlog (narratives only for the current release, book Ch3 #9)` in place of the courses; it stays on its package overview with the `<<backlog>>` stereotype. To bring a backlog UC into a release: set its Release, write its courses, run M1 for it.
+</gate>
+A UC with no `Release` field, or a project with no `current_release`, counts as in the current release.
+
 # Use case packaging rules
 1. **Group every UC into exactly one package.** The package name describes a coherent slice of the system from a user's perspective (e.g., "Reviews & Ratings", "Checkout", "Account Management"). A UC that does not fit any package is a smell — either the package taxonomy is too narrow, or the UC is misnamed.
 2. **One package overview diagram per package.** File: `use-case-packages/<package-slug>.puml`. Every UC in the package appears on the diagram exactly once; every UC on the diagram has a matching `use-cases/<PREFIX>-UC-XXX-<slug>.md` file.
@@ -144,7 +151,8 @@ Every use case file must end with:
 # Milestone 1 checklist (run before handing to Analyst)
 - [ ] Initial domain model exists at `domain-model/domain-model.puml` and was drawn before UC flows (rule 9)
 - [ ] Every UC cites ≥1 REQ in its `## Traceability` block; every REQ is cited by ≥1 UC
-- [ ] Every UC has basic course + ≥1 alternate course, all written in active voice
+- [ ] Every UC has a `Release:` value; `backlog` UCs are stubs (see `# Release scoping`), and the course-level items below apply only to current-release UCs
+- [ ] Every current-release UC has basic course + ≥1 alternate course, all written in active voice
 - [ ] No UC exceeds **one page total** when rendered (basic course + all alternate courses combined). The structured `## Alternate Course A` / `## Alternate Course B` H2 sections from the UC template are correct format; what matters is the rendered length stays readable on one page. If it doesn't fit, see `# When to split a use case`.
 - [ ] No passive-voice "shall" statements appear inside UC text — if found, move to a REQ file
 - [ ] Use case is not too abstract: every screen, field, and domain object is named — no "the system", "a page", "the data"

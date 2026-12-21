@@ -14,6 +14,8 @@
 '   5. Use case titles use noun-verb-noun and match the UC file title exactly.
 '   6. Validated at M1: orphan UCs (file with no diagram entry) and ghost UCs
 '      (diagram entry with no file) are M1-gate blockers.
+'   7. UCs outside the current release carry the <<backlog>> stereotype (greyed);
+'      their UC files are stubs (PO # Release scoping).
 '
 ' Relationship cheatsheet:
 '   Actor   -->  UseCase                 association  (the actor participates)
@@ -28,6 +30,9 @@ skinparam packageStyle rectangle
 skinparam usecase {
   BackgroundColor #FEFEFE
   BorderColor #444444
+  BackgroundColor<<backlog>> #EEEEEE
+  BorderColor<<backlog>> #999999
+  FontColor<<backlog>> #777777
 }
 skinparam shadowing false
 
@@ -40,6 +45,7 @@ rectangle "<Package name> package" as Pkg {
   usecase "<UC title>\n(<PREFIX>-UC-XXX)" as UC1
   usecase "<UC title>\n(<PREFIX>-UC-YYY)" as UC2
   usecase "<UC title>\n(<PREFIX>-UC-ZZZ)" as UC3
+  usecase "<UC title>\n(<PREFIX>-UC-WWW)" as UC4 <<backlog>>
 }
 
 ' ── Cross-package use cases (outside the rectangle) ──────

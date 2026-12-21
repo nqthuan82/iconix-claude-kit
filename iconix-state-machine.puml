@@ -27,7 +27,8 @@ state "Product Owner" as Requirements <<agent>> {
   [*] --> IntakeTriage
   IntakeTriage     --> DraftREQs        : NEW intakes classified\n+ confirmed by user\n(intake/intake-log.md)
   DraftREQs        --> DraftDomainModel : REQ-XXX files written
-  DraftDomainModel --> DraftUCs         : initial domain model drawn\n(real-world entities + is-a/has-a)
+  DraftDomainModel --> ReleaseScope     : initial domain model drawn\n(real-world entities + is-a/has-a)
+  ReleaseScope     --> DraftUCs         : user marks current release\n(others: backlog stub UCs)
   DraftUCs         --> M1Checklist      : UC two-column flows written
   M1Checklist      --> [*]              : checklist passed
 }

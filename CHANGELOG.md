@@ -5,6 +5,24 @@ All notable changes to the ICONIX Claude Kit.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.0.117] — 2026-12-21
+
+### Added
+- **Release scoping** (`<gate id="release-scope">` in `agents/iconix-product-owner.md`). After the domain model the PO lists every candidate UC the NEW intakes imply (ID, title, package, actors, Invokes) and draws each on its package overview, then stops for the user to mark which ones join the current release. Only those get full UCs. The rest get stub files (`## Metadata` + `## Traceability`, `**Release:** backlog`, "Not written: backlog") and stay on the package diagram with the `<<backlog>>` stereotype. Bringing a backlog UC in: set its Release, write its courses, run M1 for it.
+- `project.current_release` in `templates/iconix.config.yaml` (default `"R1"`); `**Release:**` in the `## Metadata` of `templates/use-case-template.md`; `<<backlog>>` style and example in `templates/use-case-diagram-template.puml`. Backward compatible: a UC without `Release`, or a project without `current_release`, counts as in the current release (`/iconix-upgrade` only adds missing sections, so existing projects add the key by hand).
+
+### Changed
+- PO M1 checklist: every UC has a `Release:` value; course-level items apply to current-release UCs only.
+- Traceability: a backlog UC gets checks 1, 6, 7, 8, 10–14 and 18 only, is never in a gate's Scope, and is skipped by course-level, M2 and M3 checks.
+- Orchestrator never routes a backlog UC past M1; `/iconix-next` picks only current-release UCs.
+- State machine: PO substate `ReleaseScope` between the domain model and UC drafting. README: `project.current_release` and the pipeline sketch.
+
+### ICONIX audit
+- **Ch3 #9** (organize use cases with use case diagrams / packages, ✅): implements the book's strategy for this rule, "identify all the use cases within a functional area on the use case diagram, but write the narrative descriptions only for the use cases that will participate in the current release", plus its tip to colour-code the current release on the diagram. Matrix row's kit-location text updated; status unchanged.
+- **Ch4 #6** (packages with a UC diagram each, ✅): unchanged; backlog stubs keep the no-ghost-UC check (Traceability check 11) intact.
+- **Ch2 #3** (domain model before use cases, ✅): unchanged; the domain model is drawn before the candidate list and covers every candidate.
+- No coverage status change; Summary Coverage Matrix unchanged.
+
 ## [1.0.116] — 2026-12-21
 
 ### Fixed

@@ -9,6 +9,7 @@ kit_version: "0.9.9"
 project:
   name: "YourProject"
   prefix: "PRJ"           # ID prefix, e.g., RGS-UC-017
+  current_release: "R1"   # release being built; UCs marked "Release: backlog" stay stubs until moved in
 
 stack:
   language: "csharp"       # csharp | java | python | typescript | go

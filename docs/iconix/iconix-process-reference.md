@@ -57,7 +57,7 @@ agent, template, or command in the iconix-kit. Use it to audit coverage gaps.
 | # | Guideline | Status | Kit location |
 |---|---|---|---|
 | 10 | Two-paragraph rule — UC must fit in two paragraphs (basic + alternate courses) | ✅ | `iconix-product-owner.md` rule 3 + M1 checklist item 3 |
-| 9 | Organize use cases with actors and use case diagrams (packages) | ✅ | `iconix-product-owner.md` `# Use case packaging rules` + M1 checklist; one `use-case-packages/<package-slug>.puml` per package; template at `templates/use-case-diagram-template.puml` (added v0.9.0) |
+| 9 | Organize use cases with actors and use case diagrams (packages) | ✅ | `iconix-product-owner.md` `# Use case packaging rules` + M1 checklist; one `use-case-packages/<package-slug>.puml` per package; template at `templates/use-case-diagram-template.puml` (added v0.9.0). Release scoping (`# Release scoping`, v1.0.117) follows the book's strategy for this rule: every candidate UC on the package diagram, narratives only for the current release (`project.current_release`), the rest as `<<backlog>>` stubs |
 | 8 | Write use cases in active voice | ✅ | `iconix-product-owner.md` — "active voice" stated |
 | 7 | Write use case using event/response flow (user action → system response) | ✅ | Two-column UC format (User Action / System Response) |
 | 6 | Use UI storyboards and attach them to use cases | 🚫 | Out-of-scope — UI design tools (Figma, Balsamiq) are external; see README footnote |

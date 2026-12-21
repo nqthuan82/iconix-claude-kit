@@ -148,6 +148,7 @@ When both scopes define the same agent, project scope wins (Claude Code behavior
 Edit `iconix.config.yaml` at your project root:
 
 - `project.prefix` — ID prefix (e.g., `RGS` → `RGS-UC-017`)
+- `project.current_release` — the release being built (e.g., `R1`). The Product Owner writes full use cases only for UCs you put in it; the rest stay `backlog` stubs on the package diagrams. Optional: without it, every UC counts as in the current release (`/iconix-upgrade` does not add keys to an existing section, so add it by hand)
 - `stack.language` + `stack.test_framework` — drives Developer & Tester output
 - `architecture.containers` — list of containers the Architect maps UCs to
 - `milestones.max_revisions_per_artifact` — anti-analysis-paralysis guardrail
@@ -437,7 +438,9 @@ can start other agents in Claude Code.
           │                      confirmation; git checkout -b (once per UC, at M1 entry)
           │
           ├─► Product Owner    — intake triage (NEW / CHANGE / …, user confirms) → intake checklist
-          │                      → draft REQs, initial domain model, UCs, glossary
+          │                      → draft REQs, initial domain model, candidate UCs
+          │                      → release scoping (user picks current release; rest = backlog stubs)
+          │                      → full UCs for the current release, glossary
           │        │
           │    [M1 gate] ── Traceability ── validates REQ→UC links; freezes on failure
           │

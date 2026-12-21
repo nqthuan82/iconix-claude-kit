@@ -85,6 +85,8 @@ A validation run between gates (after a routing step) writes no report file: ret
 18. **No unresolved UC placeholders** — after `# Placeholder UC IDs` has run, no `<PREFIX>-UC-TBD` token remains in `use-cases/` or `use-case-packages/`. Each remaining one is flagged as an **unresolved UC placeholder** (M1 blocker).
 19. **PlantUML well-formed** (M2 and M3) — run `python3 .claude/scripts/check_puml.py` and trust its JSON. A file with `syntax: "error"` or `content: false` is a blocker: robustness, domain model and package diagrams at M2; sequence and class model at M3. `status: "unavailable"` (no renderer: set `PLANTUML_JAR` to a `plantuml.jar` with Java on PATH, or put `plantuml` on PATH) is a report note "diagrams not syntax-checked", not a blocker; the same note applies without `python3`.
 
+**Backlog UCs.** A UC whose `## Metadata` says `**Release:** backlog` is a stub (PO `# Release scoping`): checks 1, 6, 7, 8, 10–14 and 18 apply to it; it is never in a gate's Scope, and course-level, M2 and M3 checks skip it. A UC with no `Release` field counts as in the current release.
+
 # Traceability matrix population
 
 Use `templates/traceability-matrix-template.md`. Save as `traceability-matrix.md`.

@@ -15,6 +15,7 @@
 
 ## Metadata
 - **ID:** `<PREFIX>-UC-XXX`
+- **Release:** <value of project.current_release, e.g. R1 | backlog>  <!-- backlog: stub only; keep Metadata + Traceability, replace the courses with "Not written: backlog" (PO # Release scoping) -->
 - **Actor(s):** <primary actor>; <secondary actors with role notes>
 - **Preconditions:** <what must be true before — static preconditions only; runtime branches go in alternate courses>
 - **Postconditions:**
