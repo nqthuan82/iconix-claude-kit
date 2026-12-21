@@ -99,7 +99,8 @@
 
 > Decisions taken on this report's blockers after it was written: waiver,
 > deferral, accepted exception or closed. Traceability appends one row per
-> decision; the Recommendation line above is never edited. The next gate
+> decision; the Recommendation line above is never edited. A re-check is a
+> new report (`-rN`), never a second verdict in this file. The next gate
 > report cites these rows instead of repeating them.
 
 | Date | Blocker | Decision | Decided by |

@@ -49,7 +49,11 @@ A bare `<PREFIX>-UC-TBD` with no slug cannot be resolved: report it under check 
 - `traceability-matrix.md` — full REQ↔UC↔RB↔SD↔CLS↔TC table, plus ADR-IDs, NFR-IDs, and BR-NNN (when `docs/business-rules.md` exists). Use `templates/traceability-matrix-template.md`.
 - `orphan-report.md` — artifacts with no parent or no children, including orphan UCs (no package entry), ghost UCs (no file), title-drifted UCs, and dangling cross-package links
 - `change-impact/CI-<date>.md` — when a REQ/UC changes, list everything downstream (use `templates/change-impact-template.md`)
-- `milestone-reports/M<n>-<date>.md` — Milestone 1 / PDR / CDR readiness; a same-day re-run adds `-rN`. These gate reports are the only files in `milestone-reports/`. Decisions on a report's blockers (waiver, deferral, accepted exception, closed) go into that report's `## Dispositions` table as appended rows, never into a separate file; the next gate report cites them.
+- `milestone-reports/M<n>-<date>.md` — Milestone 1 / PDR / CDR readiness; a same-day re-run adds `-rN`. These gate reports are the only files in `milestone-reports/`. Decisions on a report's blockers (waiver, deferral, accepted exception, closed) go into that report's `## Dispositions` table as appended rows (replace the `(none)` placeholder; one row per blocker/exception ID), never into a separate file or a new heading; the next gate report cites them. Recording decisions edits nothing else in the report.
+
+<gate id="one-verdict-per-report" mandatory="true">
+A report holds exactly one verdict: its Recommendation line. A re-check after a fix or after user decisions is a new gate run: write the next `-rN` report with its own Recommendation, citing the earlier report's Dispositions rows. Never append a second verdict, a "Re-check" / "Updated verdict" section or a dated decisions section to an existing report: `iconix-metrics` reads one Recommendation per file.
+</gate>
 
 A validation run between gates (after a routing step) writes no report file: return the findings in your response and update `orphan-report.md`. Do not create any other report folder. Scope it to the files named in the dispatch and the IDs they cite or are cited by; run the full numbered checks only at M1, M2 and M3.
 

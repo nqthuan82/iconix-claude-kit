@@ -5,6 +5,14 @@ All notable changes to the ICONIX Claude Kit.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.0.105] — 2026-12-21
+
+### Fixed
+- **Traceability kept one verdict per gate report.** In the M2→M3 trial, after a fix (B-1) and the user's wizard decisions, Traceability appended "Re-check", "Decisions recorded", "Updated verdict: READY" and a second dispositions table to the end of `M2-2026-12-20-r2.md`. The report's own `## Dispositions` table stayed `(none)` and its original "NOT READY" line remained, so `iconix-metrics` (one Recommendation per file) would misread the gate. `agents/iconix-traceability.md`: decisions replace the `(none)` row, one row per blocker/exception ID, editing nothing else; new `<gate id="one-verdict-per-report">` — a re-check after a fix or decisions is the next `-rN` report with its own Recommendation, never an appended verdict or section. Milestone-report template note matches. Follow-up to v1.0.99.
+
+### ICONIX audit
+- Milestone 1/2/3 (✅) and Ch11 #5 "Follow up review with action points" (✅): reinforced — each review outcome is one record, decisions are traceable rows. No coverage status change; matrix and state machine unchanged.
+
 ## [1.0.104] — 2026-12-21
 
 ### Fixed
