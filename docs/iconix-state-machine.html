@@ -231,6 +231,12 @@ const ST = {
 <ul><li>Chỉ câu trả lời của người dùng mới có giá trị: lời gọi agent tự gán release mà không trích câu trả lời đó không thay được bước STOP.</li>
 <li>UC không ghi Release được coi là thuộc release hiện tại.</li>
 <li>UC backlog không bao giờ nằm trong Scope của gate và không được định tuyến qua M1. Traceability chỉ chạy các check 1, 6, 7, 8, 10–14, 18 trên chúng; file khung giữ cho check "no ghost UC" vẫn có hiệu lực.</li></ul>
+<h4>Release hiện tại: <code>project.current_release</code></h4>
+<ul><li>Nằm trong <code>iconix.config.yaml</code>; installer đặt mặc định <code>"R1"</code>. Người dùng tự sửa giá trị này khi chuyển sang release mới; không agent nào sửa nó.</li>
+<li>Mỗi UC có trường <code>**Release:**</code> trong Metadata. UC ghi đúng release hiện tại, hoặc để trống, được viết đầy đủ và được xử lý tiếp. UC ghi <code>backlog</code> chỉ có file khung.</li>
+<li>Orchestrator chỉ chọn UC thuộc release hiện tại (bước 2 của <code>UC selection order</code>), và không bao giờ đưa UC backlog qua M1.</li>
+<li>Đưa một UC backlog vào release: đổi Release của nó, PO viết các course, rồi UC đó đi qua M1.</li>
+<li>Xem nhanh: <code>grep -H "Release:" use-cases/*.md</code>.</li></ul>
 <p>Theo sách: <i>"identify all the use cases within a functional area on the use case diagram, but write the narrative descriptions only for the use cases that will participate in the current release"</i> (Ch3 #9).</p>`},
  DraftREQs:{x:465,y:312,w:100,h:36,lines:['DraftREQs'],t:'plain',parent:'Requirements',title:'DraftREQs',src:'agents/iconix-product-owner.md — Intake checklist, rules 5, 6, 8, 10',html:`
 <p>PO đọc các intake NEW (và phần mới của intake BOTH) qua template intake phù hợp (transcript, BRD, email, feature request) và chạy <b>intake checklist</b>:</p>
@@ -440,7 +446,7 @@ const TPL = {
 <h4>Ai dùng</h4><p>Mọi agent; Orchestrator đọc ở Idle để định tuyến. <code>/iconix-upgrade</code> chỉ <b>thêm</b> section thiếu với mặc định bảo thủ.</p>
 <h4>Lưu ở</h4><p><code>iconix.config.yaml</code> (gốc dự án)</p>
 <h4>Cấu trúc</h4><ul><li><code>kit_version</code>, <code>project</code> (name, <b>prefix</b>, <code>current_release</code>)</li><li><code>stack</code> (language, test_framework, bdd, bdd_framework)</li><li><code>diagrams</code>, <code>architecture</code> (canonical_doc, containers với stack/path/src_dir/test_dir), <code>dependency_sources</code></li><li><code>nfr_catalog</code>, <code>domain_test_families</code>, <code>milestones</code></li><li><code>concurrent_check</code>, <code>metrics</code>, <code>phase9</code>, <code>git</code>, <code>business_rules</code>, <code>knowledge_graph</code></li></ul>
-<h4>Lưu ý</h4><p>Quy tắc ICONIX nằm trong agent; chi tiết công nghệ nằm ở đây. Khi tạo config mới, installer ghi <code>kit_version</code> bằng phiên bản đầu <code>CHANGELOG.md</code>. Config có sẵn không bị ghi đè, kể cả với <code>--force</code>; chạy <code>/iconix-upgrade</code> để thêm mục mới.</p>`},
+<h4>Lưu ý</h4><p>Quy tắc ICONIX nằm trong agent; chi tiết công nghệ nằm ở đây. Khi tạo config mới, installer ghi <code>kit_version</code> bằng phiên bản đầu <code>CHANGELOG.md</code>. Config có sẵn không bị ghi đè, kể cả với <code>--force</code>; chạy <code>/iconix-upgrade</code> để thêm mục mới.</p><p><code>project.current_release</code> (mặc định <code>"R1"</code>) là release đang làm. UC có <code>**Release:**</code> trùng giá trị này, hoặc để trống, được viết đầy đủ và được Orchestrator xử lý; UC <code>backlog</code> chỉ có file khung. Người dùng tự đổi giá trị khi sang release mới.</p>`},
  brc:{n:'branch-conventions.md',f:'templates/git-integration/branch-conventions.md',g:'Git',d:`
 <h4>Mục đích</h4><p>Quy ước đặt tên nhánh không phụ thuộc nhà cung cấp git.</p>
 <h4>Ai dùng</h4><p>Git agent khi gợi ý và kiểm tên nhánh (Pha 0, bugfix, PR).</p>

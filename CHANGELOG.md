@@ -5,6 +5,12 @@ All notable changes to the ICONIX Claude Kit.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.0.121] — 2026-12-21
+
+### Changed
+- **`docs/iconix-state-machine.html`: explain `project.current_release`.** The page only named the field. The ReleaseScope panel now says where it lives (default `"R1"`, changed by the user only), how it pairs with each UC's `**Release:**` (equal or blank = written in full and routed; `backlog` = stub), that the Orchestrator picks only current-release UCs and never routes a backlog UC past M1, how a backlog UC joins a release (set Release, write courses, run M1), and a one-line `grep` to list them. The `iconix.config.yaml` template entry gets a matching note.
+- Theory audit: documentation of the v1.0.117 rule (Ch3 #9); no rule, gate or phase changed.
+
 ## [1.0.120] — 2026-12-21
 
 ### Changed
