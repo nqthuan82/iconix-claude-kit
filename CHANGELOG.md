@@ -5,6 +5,13 @@ All notable changes to the ICONIX Claude Kit.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.0.126] — 2026-12-22
+
+### Added
+- **Section links on the agent pages of `docs/iconix-state-machine.html`.** An inline reference to an agent section, such as `# When to split a use case` or `# REQ change flow`, is now a link: in the same agent it scrolls to the heading (briefly highlighted), in another agent it opens that agent's page at the heading (marked ↗). Headings are matched by position between the English source and the translation, so a reference written in English finds the translated heading. A top-level reference also matches a heading that starts with it (`# Phase order` → "# Phase order you enforce"); references to template or report sections (`## Traceability`, `## Preconditions`, …) stay plain code. Each page also gets a collapsible "Mục lục" of its top two heading levels, and code blocks no longer show a per-line inline-code background.
+
+Docs only; agents, translations and matrix unchanged.
+
 ## [1.0.125] — 2026-12-22
 
 ### Added
