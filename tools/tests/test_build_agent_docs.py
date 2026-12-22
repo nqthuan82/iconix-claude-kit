@@ -1,3 +1,4 @@
+import json
 import importlib.util
 from pathlib import Path
 
@@ -7,7 +8,10 @@ bad = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(bad)
 
 HTML = ('<html><script type="application/json" id="agent-docs">[]</script>'
-        '<script type="application/json" id="command-docs">[]</script></html>')
+        '<script type="application/json" id="command-docs">[]</script>'
+        '<script type="application/json" id="i18n-en">{}</script>'
+        '<script type="application/json" id="i18n-vi">{}</script>'
+        "<script>T('ui.hello')</script><b data-t=\"ui.bye\"></b></html>")
 
 
 def make(tmp: Path, body="---\nname: iconix-x\nmodel: sonnet\n---\nHello </script> world\n"):
@@ -95,3 +99,42 @@ def test_header_version_must_match_changelog(tmp_path, capsys):
     assert "header says v1.0.1 but CHANGELOG's newest entry is 1.0.2" in capsys.readouterr().out
     html_path.write_text(html_path.read_text(encoding="utf-8").replace("v1.0.1", "v1.0.2"), encoding="utf-8")
     assert bad.main(["--check", "--strict"], root=tmp_path) == 0
+
+
+def write_i18n(tmp, en, vi):
+    d = tmp / "docs" / "i18n"
+    d.mkdir(parents=True, exist_ok=True)
+    (d / "state-machine.en.json").write_text(json.dumps(en), encoding="utf-8")
+    (d / "state-machine.vi.json").write_text(json.dumps(vi), encoding="utf-8")
+
+
+def test_page_strings_stamp_embed_and_staleness(tmp_path, capsys):
+    make(tmp_path)
+    (tmp_path / "docs/vi/agents/iconix-x.md").write_text("Xin chào\n", encoding="utf-8")
+    bad.main(["--stamp", "iconix-x"], root=tmp_path)
+    write_i18n(tmp_path, {"ui.hello": "Hello", "ui.bye": "Bye"},
+               {"ui.hello": {"src": "", "text": "Xin chào"}, "ui.bye": {"src": "", "text": "Tạm biệt"}})
+    capsys.readouterr()
+    bad.main(["--check"], root=tmp_path)
+    out = capsys.readouterr().out
+    assert "i18n ui.hello: Vietnamese stale" in out
+    bad.main(["--stamp-i18n", "ui.*"], root=tmp_path)
+    bad.main([], root=tmp_path)
+    capsys.readouterr()
+    assert bad.main(["--check", "--strict"], root=tmp_path) == 0
+    html = (tmp_path / "docs/iconix-state-machine.html").read_text(encoding="utf-8")
+    assert '"ui.bye":"Bye"' in bad.embedded_id(html, "i18n-en")
+    assert "Tạm biệt" in bad.embedded_id(html, "i18n-vi")
+    en_p = tmp_path / "docs/i18n/state-machine.en.json"
+    en_p.write_text(json.dumps({"ui.hello": "Hello!", "ui.bye": "Bye"}), encoding="utf-8")
+    capsys.readouterr()
+    assert bad.main(["--check", "--strict"], root=tmp_path) == 1
+    assert "i18n ui.hello: Vietnamese stale (English changed)" in capsys.readouterr().out
+
+
+def test_page_string_used_but_missing_from_english(tmp_path, capsys):
+    make(tmp_path)
+    write_i18n(tmp_path, {"ui.hello": "Hello"}, {"ui.hello": {"src": "", "text": "Xin chào"}})
+    capsys.readouterr()
+    bad.main(["--check"], root=tmp_path)
+    assert "i18n ui.bye: used in the HTML but missing from state-machine.en.json" in capsys.readouterr().out

@@ -14,6 +14,7 @@ iconix-kit/
 ├── tools/                   # kit-maintenance tools, never installed (build_agent_docs.py embeds agent and command docs into the state machine HTML)
 ├── docs/vi/agents/          # Vietnamese review copies of agents/*.md, stamped with the source sha256
 ├── docs/vi/commands/        # Vietnamese review copies of commands/*.md, stamped the same way
+├── docs/i18n/               # state machine page text: state-machine.en.json (source) + .vi.json (translation)
 ├── agents/                  # Claude Code sub-agent definitions
 │   ├── iconix-orchestrator.md
 │   ├── iconix-product-owner.md

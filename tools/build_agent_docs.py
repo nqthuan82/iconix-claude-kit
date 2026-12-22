@@ -11,6 +11,12 @@ with a stamp line
 holding the hash of the English source it was translated from (line endings
 normalised to LF). A changed source with an old stamp is "stale".
 
+The page's own text (diagram panels, catalogues, UI) lives in
+docs/i18n/state-machine.en.json (source, key -> string) and
+docs/i18n/state-machine.vi.json (key -> {"src": <first 12 hex of sha256 of the
+English string>, "text": <Vietnamese>}). A changed English string with an old
+"src" is "stale".
+
 Usage:
     python tools/build_agent_docs.py            # embed into the HTML
     python tools/build_agent_docs.py --stamp NAME [NAME ...]   # (re)stamp translations;
@@ -18,6 +24,8 @@ Usage:
     python tools/build_agent_docs.py --check    # report stale / missing / HTML out of date,
                                                 # and an HTML header version != newest CHANGELOG entry
     python tools/build_agent_docs.py --check --strict   # same, exit 1 on any finding
+    python tools/build_agent_docs.py --stamp-i18n KEY [KEY ...]   # mark Vietnamese page strings current
+                                                                  # (KEY may be a prefix ending in '*', or 'all')
 """
 from __future__ import annotations
 
@@ -134,6 +142,83 @@ def version_finding(root: Path, html: str, html_name: str) -> str | None:
     return None
 
 
+I18N_DIR = Path("docs") / "i18n"
+I18N_IDS = {"en": "i18n-en", "vi": "i18n-vi"}
+
+
+def short_sha(text: str) -> str:
+    return sha(text)[:12]
+
+
+def load_i18n(root: Path) -> tuple[dict, dict] | None:
+    en_p = root / I18N_DIR / "state-machine.en.json"
+    vi_p = root / I18N_DIR / "state-machine.vi.json"
+    if not en_p.exists():
+        return None
+    en = json.loads(read_lf(en_p))
+    vi = json.loads(read_lf(vi_p)) if vi_p.exists() else {}
+    return en, vi
+
+
+def i18n_findings(en: dict, vi: dict, html: str) -> list[str]:
+    out = []
+    for k, v in en.items():
+        e = vi.get(k)
+        if not isinstance(e, dict) or not isinstance(e.get("text"), str):
+            out.append(f"i18n {k}: Vietnamese missing")
+        elif e.get("src") != short_sha(v):
+            out.append(f"i18n {k}: Vietnamese stale (English changed)")
+    out += [f"i18n {k}: Vietnamese key has no English source" for k in vi if k not in en]
+    for k in sorted(set(re.findall(r"""\bT\('([\w.-]+)'""", html)) | set(re.findall(r'data-ta?="([\w.-]+)"', html))):
+        if k not in en:
+            out.append(f"i18n {k}: used in the HTML but missing from state-machine.en.json")
+    return out
+
+
+def i18n_payload(d: dict) -> str:
+    return json.dumps(d, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+
+
+def splice_id(html: str, el_id: str, data: str) -> str:
+    b = f'<script type="application/json" id="{el_id}">'
+    i = html.find(b)
+    if i < 0:
+        raise SystemExit(f"marker {b!r} not found in the HTML")
+    j = html.find(END, i + len(b))
+    return html[: i + len(b)] + data + html[j:]
+
+
+def embedded_id(html: str, el_id: str) -> str | None:
+    b = f'<script type="application/json" id="{el_id}">'
+    i = html.find(b)
+    return None if i < 0 else html[i + len(b): html.find(END, i + len(b))]
+
+
+def stamp_i18n(root: Path, keys: list[str]) -> None:
+    loaded = load_i18n(root)
+    if not loaded:
+        raise SystemExit("docs/i18n/state-machine.en.json not found")
+    en, vi = loaded
+    sel = set()
+    for k in keys:
+        if k == "all":
+            sel |= set(en)
+        elif k.endswith("*"):
+            sel |= {x for x in en if x.startswith(k[:-1])}
+        elif k in en:
+            sel.add(k)
+        else:
+            raise SystemExit(f"i18n {k}: no such English key")
+    for k in sorted(sel):
+        e = vi.get(k)
+        if not isinstance(e, dict) or not isinstance(e.get("text"), str):
+            raise SystemExit(f"i18n {k}: no Vietnamese text to stamp")
+        e["src"] = short_sha(en[k])
+    p = root / I18N_DIR / "state-machine.vi.json"
+    p.write_bytes((json.dumps(vi, ensure_ascii=False, indent=1) + "\n").encode("utf-8"))
+    print(f"stamped {len(sel)} i18n keys")
+
+
 def stamp(root: Path, names: list[str]) -> None:
     for name in names:
         kind, _, name = name.removesuffix(".md").rpartition("/")
@@ -155,12 +240,16 @@ def stamp(root: Path, names: list[str]) -> None:
 def main(argv: list[str] | None = None, root: Path = ROOT) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--stamp", nargs="+", metavar="NAME")
+    ap.add_argument("--stamp-i18n", nargs="+", metavar="KEY")
     ap.add_argument("--check", action="store_true")
     ap.add_argument("--strict", action="store_true")
     ap.add_argument("--html", default="docs/iconix-state-machine.html")
     a = ap.parse_args(argv)
     if a.stamp:
         stamp(root, a.stamp)
+        return 0
+    if a.stamp_i18n:
+        stamp_i18n(root, a.stamp_i18n)
         return 0
     html_path = root / a.html
     html = read_lf(html_path)
@@ -177,6 +266,18 @@ def main(argv: list[str] | None = None, root: Path = ROOT) -> int:
                 findings.append(f"{a.html}: embedded {kind} docs out of date (run tools/build_agent_docs.py)")
         else:
             html = splice(html, data, kind)
+    loaded = load_i18n(root)
+    if loaded:
+        en, vi = loaded
+        findings += i18n_findings(en, vi, html)
+        for lang, d in (("en", en), ("vi", vi)):
+            data = i18n_payload(d)
+            if a.check:
+                if embedded_id(html, I18N_IDS[lang]) != data:
+                    findings.append(f"{a.html}: embedded {lang} page strings out of date (run tools/build_agent_docs.py)")
+            else:
+                html = splice_id(html, I18N_IDS[lang], data)
+        counts["page strings"] = len(en)
     if a.check:
         vf = version_finding(root, html, a.html)
         if vf:
@@ -184,7 +285,7 @@ def main(argv: list[str] | None = None, root: Path = ROOT) -> int:
         for f in findings:
             print(f"::warning::{f}")
         if not findings:
-            print("agent/command docs: all translations current, HTML up to date")
+            print("agent/command docs and page strings: all translations current, HTML up to date")
         return 1 if (findings and a.strict) else 0
     html_path.write_bytes(html.encode("utf-8"))
     print("embedded " + ", ".join(f"{n} {k}" for k, n in counts.items()) + f" into {a.html}")

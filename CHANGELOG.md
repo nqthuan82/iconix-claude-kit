@@ -5,6 +5,16 @@ All notable changes to the ICONIX Claude Kit.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.0.129] — 2026-12-22
+
+### Added
+- **`docs/iconix-state-machine.html` is bilingual: English (default) and Vietnamese.** An **EN | VI** switch in the header changes the language of every panel, catalogue, scenario, legend and button; the choice is remembered (`localStorage`, or `?lang=vi` in the URL). Agent and command pages open in the page language and keep their own VI / EN switch.
+- **`docs/i18n/state-machine.en.json`** (source, 483 strings) and **`state-machine.vi.json`** (translation, each entry stamped with the first 12 hex of the English string's sha256). The page's hand-written text moved out of the HTML into these files; the HTML keeps only structure (coordinates, links) and fills the text at load. English was translated from the existing Vietnamese with Opus and checked key by key (same keys, same `<` count and `<code>` spans); in Vietnamese the page shows exactly the previous text (verified field by field).
+- `tools/build_agent_docs.py` embeds both files into the HTML, `--stamp-i18n KEY|prefix*|all` marks Vietnamese strings current, and `--check` warns on a missing or stale Vietnamese string, an orphan Vietnamese key, and a `T('…')` / `data-t` key used in the HTML but absent from the English file. Two new tests.
+- CLAUDE.md (sync item 4: English first, then Vietnamese, then `--stamp-i18n`), the hook reminder, the CI step comment and README "What's inside" cover `docs/i18n/`.
+
+Docs and tooling only; no coverage status change.
+
 ## [1.0.128] — 2026-12-22
 
 ### Added
