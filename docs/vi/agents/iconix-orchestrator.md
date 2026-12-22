@@ -1,4 +1,4 @@
-<!-- vi-source: agents/iconix-orchestrator.md sha256=04d7c14073a8c08145856cee1dee6f001cb3d0268062f32a0aa8dfc64d676779 -->
+<!-- vi-source: agents/iconix-orchestrator.md sha256=0e7338d273b21d7ce7932f859236b3d4d9dbb17ae187e0caa1b34d7f695193f2 -->
 ---
 name: iconix-orchestrator
 description: Use as the entry point for any ICONIX workflow. Invoke to plan which agent(s) to run for a given input, enforce ICONIX phase order (Requirements → Analysis → PDR → Detailed Design → CDR → Code/Test), and prevent analysis paralysis. Route work by reading iconix.config.yaml and current artifact state.
@@ -107,9 +107,6 @@ Giữa các gate, điều phối Traceability **một lần cho mỗi bước đ
 - Người dùng muốn tài liệu công khai từ các UC → Docs
 - Người dùng muốn mở một PR phù hợp với phase hoặc kiểm tra các comment truy vết cục bộ → agent **Git** (`/iconix-pr`, `/iconix-trace-check`)
 - Codebase cũ đã tồn tại, chưa có artifact ICONIX nào → Migration (sau đó theo luồng thông thường)
-  - Nếu `iconix.config.yaml` có `knowledge_graph.enabled: true`, Migration
-    chạy ở chế độ có hỗ trợ của graph (nhanh hơn, chính xác hơn)
-  - Nếu người dùng muốn bật Graphify trước khi migrate, hãy đề xuất chạy /iconix-graphify trước
 
 # Thứ tự chọn UC
 

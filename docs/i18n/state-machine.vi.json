@@ -364,8 +364,8 @@
   "text": "Migration router"
  },
  "MST.mRouter.html": {
-  "src": "a76a38961e7a",
-  "text": "<p><b>Agent:</b> <code>iconix-migration</code>. Router không tự làm migration: nó chạy <code>router.py --migration-route</code>, tin kết quả (gate <code>route-trust</code>), in hướng dẫn cho bước tiếp theo rồi <b>STOP</b>. Mỗi lần gọi <code>/iconix-migrate</code> chỉ chạy một sub-agent.</p><table><tr><th>Case</th><th>Checkpoint</th><th>Bước tiếp</th></tr><tr><td>A</td><td>Chưa có file</td><td>Infra</td></tr><tr><td>B</td><td><code>phases_completed</code> = [infra]</td><td>Structural</td></tr><tr><td>C</td><td>Có thêm structural</td><td>Semantic</td></tr><tr><td>D</td><td>Có thêm semantic</td><td>Review handoff, rồi <code>/iconix-promote</code></td></tr><tr><td>E</td><td>JSON hỏng hoặc thiếu <code>phases_completed</code></td><td>Xoá checkpoint, chạy lại infra</td></tr></table><h4>Hạn chế phải nói trước với người dùng</h4><ul><li>UC dựng ngược phản ánh code làm gì, chưa chắc người dùng cần gì.</li><li>Alternate nằm trong try/catch chưa chắc là hành trình người dùng thật.</li><li>NFR không khôi phục được từ code; không truy vết ngược được về yêu cầu gốc.</li><li>Cạnh INFERRED / AMBIGUOUS của Graphify chỉ là giả thuyết.</li></ul><p>Không có python3: router đọc checkpoint mới nhất bằng tay và áp dụng cùng quy tắc.</p>"
+  "src": "61cf3d691fb4",
+  "text": "<p><b>Agent:</b> <code>iconix-migration</code>. Router không tự làm migration: nó chạy <code>router.py --migration-route</code>, tin kết quả (gate <code>route-trust</code>), in hướng dẫn cho bước tiếp theo rồi <b>STOP</b>. Mỗi lần gọi <code>/iconix-migrate</code> chỉ chạy một sub-agent.</p><table><tr><th>Case</th><th>Checkpoint</th><th>Bước tiếp</th></tr><tr><td>A</td><td>Chưa có file</td><td>Infra</td></tr><tr><td>B</td><td><code>phases_completed</code> = [infra]</td><td>Structural</td></tr><tr><td>C</td><td>Có thêm structural</td><td>Semantic</td></tr><tr><td>D</td><td>Có thêm semantic</td><td>Review handoff, rồi <code>/iconix-promote</code></td></tr><tr><td>E</td><td>JSON hỏng hoặc thiếu <code>phases_completed</code></td><td>Xoá checkpoint, chạy lại infra</td></tr></table><h4>Hạn chế phải nói trước với người dùng</h4><ul><li>UC dựng ngược phản ánh code làm gì, chưa chắc người dùng cần gì.</li><li>Alternate nằm trong try/catch chưa chắc là hành trình người dùng thật.</li><li>NFR không khôi phục được từ code; không truy vết ngược được về yêu cầu gốc.</li><li>Phát hiện INFERRED / AMBIGUOUS chỉ là giả thuyết.</li></ul><p>Không có python3: router đọc checkpoint mới nhất bằng tay và áp dụng cùng quy tắc.</p>"
  },
  "MST.mCorrupt.title": {
   "src": "4447769944e7",
@@ -380,8 +380,8 @@
   "text": "Infra (sub-agent 1)"
  },
  "MST.mInfra.html": {
-  "src": "bb9c6270522b",
-  "text": "<p>Chuẩn bị trước khi đọc code: tham số chạy, kiểm tra idempotency, checkpoint, registry phụ thuộc và tương quan boundary giữa các container.</p><ul><li><b>Chế độ:</b> graph-assisted khi <code>knowledge_graph.enabled: true</code> (Graphify là nguồn cấu trúc chính), ngược lại là code-walking. Agent nêu chế độ ở đầu mỗi lần chạy.</li><li><b>Multi-repo:</b> mỗi container có thể có graph riêng; container thiếu graph chạy code-walking.</li></ul><h4>Gate infra-complete</h4><p><code>checkpoint.py validate --phase infra</code>: <code>phases_completed: [infra]</code>, <code>next_phase: structural</code>, <code>containers_surveyed</code> không rỗng, <code>entry_point_count</code> &gt; 0. Sau đó <b>STOP</b>, không tự chạy structural.</p>"
+  "src": "a0ad5cae2bca",
+  "text": "<p>Chuẩn bị trước khi đọc code: tham số chạy, kiểm tra idempotency, checkpoint, registry phụ thuộc và tương quan boundary giữa các container.</p><ul><li><b>Chế độ:</b> luôn là code-walking (Glob / Grep / Read); checkpoint ghi <code>mode: code-walking</code>. Checkpoint của bản kit cũ ghi chế độ khác vẫn chạy tiếp theo code-walking, kèm ghi chú trong survey.</li><li><b>Nhãn độ tin cậy:</b> EXTRACTED (đọc trực tiếp từ code, schema, config hoặc API spec), INFERRED (suy từ cách đặt tên, comment hoặc quy ước), AMBIGUOUS (luôn gắn <code>[VERIFY]</code>).</li></ul><h4>Gate infra-complete</h4><p><code>checkpoint.py validate --phase infra</code>: <code>phases_completed: [infra]</code>, <code>next_phase: structural</code>, <code>containers_surveyed</code> không rỗng, <code>entry_point_count</code> &gt; 0. Sau đó <b>STOP</b>, không tự chạy structural.</p>"
  },
  "MST.mi_start.title": {
   "src": "14b239ae6f61",
@@ -448,12 +448,12 @@
   "text": "<p>Gate infra-complete đạt; infra STOP.</p>"
  },
  "MST.mStruct.title": {
-  "src": "20277a5d19ca",
-  "text": "Structural (sub-agent 2, Phase 0–4b)"
+  "src": "d511d6c3d287",
+  "text": "Structural (sub-agent 2, Phase 1–4b)"
  },
  "MST.mStruct.html": {
-  "src": "e28abaa8c861",
-  "text": "<p>Dựng artifact cấu trúc từ code: survey, class model, SD-DRAFT, RB-DRAFT, domain model. Không viết UC, BDD, business rule hay handoff.</p><h4>Sản phẩm</h4><p><code>migration/survey-phase1-&lt;date&gt;.md</code>, <code>migration/survey-phase3-&lt;date&gt;.md</code>, <code>class-model/class-model.puml</code> (DRAFT), <code>sequence/SD-DRAFT-*.puml</code>, <code>robustness/RB-DRAFT-*.puml</code>, <code>domain-model/domain-model-DRAFT.puml</code>, <code>docs/architecture/system-architecture.md</code> và <code>package-map.md</code> (bỏ qua nếu đã có).</p><h4>Quy tắc</h4><ul><li>Chỉ đọc mã nguồn, không sửa code hay test.</li><li>Cạnh INFERRED dưới <code>min_confidence</code> không dùng cho khẳng định chắc chắn; cạnh AMBIGUOUS luôn gắn <code>[VERIFY]</code>.</li><li>Code quá rối để vẽ RB hợp lệ: nói rõ và khuyên refactor trước.</li></ul><h4>Gate structural-complete</h4><p>7 kiểm tra (checkpoint, hai survey, class model, ≥1 SD-DRAFT, ≥1 RB-DRAFT, domain model); checkpoint thành <code>[infra, structural]</code>, <code>next_phase: semantic</code>. Sau đó STOP.</p>"
+  "src": "1a73f05e317b",
+  "text": "<p>Dựng artifact cấu trúc từ code: survey, class model, SD-DRAFT, RB-DRAFT, domain model. Không viết UC, BDD, business rule hay handoff.</p><h4>Sản phẩm</h4><p><code>migration/survey-phase1-&lt;date&gt;.md</code>, <code>migration/survey-phase3-&lt;date&gt;.md</code>, <code>class-model/class-model.puml</code> (DRAFT), <code>sequence/SD-DRAFT-*.puml</code>, <code>robustness/RB-DRAFT-*.puml</code>, <code>domain-model/domain-model-DRAFT.puml</code>, <code>docs/architecture/system-architecture.md</code> và <code>package-map.md</code> (bỏ qua nếu đã có).</p><h4>Quy tắc</h4><ul><li>Chỉ đọc mã nguồn, không sửa code hay test.</li><li>Mục INFERRED không bao giờ được nêu như khẳng định chắc chắn; mục AMBIGUOUS luôn gắn <code>[VERIFY]</code>.</li><li>Code quá rối để vẽ RB hợp lệ: nói rõ và khuyên refactor trước.</li></ul><h4>Gate structural-complete</h4><p>7 kiểm tra (checkpoint, hai survey, class model, ≥1 SD-DRAFT, ≥1 RB-DRAFT, domain model); checkpoint thành <code>[infra, structural]</code>, <code>next_phase: semantic</code>. Sau đó STOP.</p>"
  },
  "MST.ms_start.title": {
   "src": "0c01bcbac7dd",
@@ -470,14 +470,6 @@
  "MST.mStEntry.html": {
   "src": "616b8e1d3300",
   "text": "<ul><li>Checkpoint có <code>infra</code> → chạy tiếp.</li><li>Không có checkpoint → STOP, yêu cầu chạy infra.</li><li>Checkpoint hỏng → STOP, xoá và chạy lại infra.</li></ul><p>Agent ghi nhận chế độ và đọc registry phụ thuộc. Nếu checkpoint có <code>scope</code>, Phase 1 chỉ khảo sát container đó.</p>"
- },
- "MST.mP0.title": {
-  "src": "a87315f41752",
-  "text": "Phase 0 / 0b: graph readiness"
- },
- "MST.mP0.html": {
-  "src": "09e37759a60a",
-  "text": "<p>Chỉ chạy ở chế độ graph-assisted.</p><ul><li>Graph phải tồn tại; cũ hơn 7 ngày thì cảnh báo và hỏi có refresh không; cũ hơn 30 ngày thì từ chối chạy.</li><li>Đọc <code>GRAPH_REPORT.md</code>: số node, cạnh, tỉ lệ EXTRACTED / INFERRED / AMBIGUOUS.</li><li><b>Phase 0b</b> (multi-repo, ≥2 container có graph): quét trước graph của các container, ghi <code>migration/cross-container-semantic-map-&lt;date&gt;.md</code>.</li></ul>"
  },
  "MST.mP1.title": {
   "src": "f2b96e07324c",
@@ -500,8 +492,8 @@
   "text": "Phase 3: sequence diagram"
  },
  "MST.mP3.html": {
-  "src": "8bbf4245bca6",
-  "text": "<p>Graph chỉ cho biết cấu trúc, không cho biết hành vi: graph khoanh vùng lời gọi, còn mã nguồn xác nhận thứ tự, rẽ nhánh, vòng lặp và alternate. Cần cả hai; agent nói rõ điều này với người dùng.</p><ul><li>Hơn 50 entry point: tối đa 20 đường gọi mỗi entry point, phần bị bỏ gắn <code>[VERIFY]</code>.</li><li>Kết quả: <code>sequence/SD-DRAFT-*.puml</code>.</li></ul>"
+  "src": "13cb4a6a1eb9",
+  "text": "<p>Import và chỗ gọi hàm khoanh vùng lời gọi; đọc từng method đi qua để xác nhận thứ tự, rẽ nhánh, vòng lặp và alternate. Message đọc từ chỗ gọi hàm được gắn nhãn <code>EXTRACTED (&lt;file&gt;:&lt;line&gt;)</code>.</p><ul><li>Hơn 50 entry point: tối đa 20 đường gọi mỗi entry point, phần bị bỏ gắn <code>[VERIFY]</code>.</li><li>Kết quả: <code>sequence/SD-DRAFT-*.puml</code>.</li></ul>"
  },
  "MST.mP4.title": {
   "src": "f167c2f5daeb",
@@ -572,8 +564,8 @@
   "text": "Phase 5b: package diagram"
  },
  "MST.mP5b.html": {
-  "src": "fc90ec575dfc",
-  "text": "<p>Gom UC-DRAFT theo thư mục mã nguồn, rồi namespace, rồi community của graph. Mỗi cụm một <code>use-case-packages/&lt;slug&gt;-DRAFT.puml</code>; ranh giới cụm gắn <code>[VERIFY]</code>. UC không vào cụm nào được ghi là orphan trong handoff. Điền bảng UC → package trong <code>package-map.md</code>.</p>"
+  "src": "87cfea895a0e",
+  "text": "<p>Gom UC-DRAFT theo thư mục mã nguồn, rồi namespace, rồi entity dùng chung trong các RB-DRAFT. Mỗi cụm một <code>use-case-packages/&lt;slug&gt;-DRAFT.puml</code>; ranh giới cụm gắn <code>[VERIFY]</code>. UC không vào cụm nào được ghi là orphan trong handoff. Điền bảng UC → package trong <code>package-map.md</code>.</p>"
  },
  "MST.mP5c.title": {
   "src": "9dcdee4a2e93",
@@ -672,8 +664,8 @@
   "text": "Cấu hình"
  },
  "TPL.cfg.d": {
-  "src": "3ebd35487cc2",
-  "text": "\n<h4>Mục đích</h4><p>File cấu hình theo dự án, tham số hoá toàn bộ kit. Installer chép vào gốc dự án; mọi agent đọc nó để biết prefix ID, stack, container, NFR catalog và các ngưỡng.</p>\n<h4>Ai dùng</h4><p>Mọi agent; Orchestrator đọc ở Idle để định tuyến. <code>/iconix-upgrade</code> chỉ <b>thêm</b> section thiếu với mặc định bảo thủ.</p>\n<h4>Lưu ở</h4><p><code>iconix.config.yaml</code> (gốc dự án)</p>\n<h4>Cấu trúc</h4><ul><li><code>kit_version</code>, <code>project</code> (name, <b>prefix</b>, <code>current_release</code>)</li><li><code>stack</code> (language, test_framework, bdd, bdd_framework)</li><li><code>diagrams</code>, <code>architecture</code> (canonical_doc, containers với stack/path/src_dir/test_dir), <code>dependency_sources</code></li><li><code>nfr_catalog</code>, <code>domain_test_families</code>, <code>milestones</code></li><li><code>concurrent_check</code>, <code>metrics</code>, <code>phase9</code>, <code>git</code>, <code>business_rules</code>, <code>knowledge_graph</code></li></ul>\n<h4>Lưu ý</h4><p>Quy tắc ICONIX nằm trong agent; chi tiết công nghệ nằm ở đây. Khi tạo config mới, installer ghi <code>kit_version</code> bằng phiên bản đầu <code>CHANGELOG.md</code>. Config có sẵn không bị ghi đè, kể cả với <code>--force</code>; chạy <code>/iconix-upgrade</code> để thêm mục mới.</p><p><code>project.current_release</code> (mặc định <code>\"R1\"</code>) là release đang làm. UC có <code>**Release:**</code> trùng giá trị này, hoặc để trống, được viết đầy đủ và được Orchestrator xử lý; UC <code>backlog</code> chỉ có file khung. Người dùng tự đổi giá trị khi sang release mới.</p>"
+  "src": "768c3fd1cf69",
+  "text": "\n<h4>Mục đích</h4><p>File cấu hình theo dự án, tham số hoá toàn bộ kit. Installer chép vào gốc dự án; mọi agent đọc nó để biết prefix ID, stack, container, NFR catalog và các ngưỡng.</p>\n<h4>Ai dùng</h4><p>Mọi agent; Orchestrator đọc ở Idle để định tuyến. <code>/iconix-upgrade</code> chỉ <b>thêm</b> section thiếu với mặc định bảo thủ.</p>\n<h4>Lưu ở</h4><p><code>iconix.config.yaml</code> (gốc dự án)</p>\n<h4>Cấu trúc</h4><ul><li><code>kit_version</code>, <code>project</code> (name, <b>prefix</b>, <code>current_release</code>)</li><li><code>stack</code> (language, test_framework, bdd, bdd_framework)</li><li><code>diagrams</code>, <code>architecture</code> (canonical_doc, containers với stack/path/src_dir/test_dir), <code>dependency_sources</code></li><li><code>nfr_catalog</code>, <code>domain_test_families</code>, <code>milestones</code></li><li><code>concurrent_check</code>, <code>metrics</code>, <code>phase9</code>, <code>git</code>, <code>business_rules</code></li></ul>\n<h4>Lưu ý</h4><p>Quy tắc ICONIX nằm trong agent; chi tiết công nghệ nằm ở đây. Khi tạo config mới, installer ghi <code>kit_version</code> bằng phiên bản đầu <code>CHANGELOG.md</code>. Config có sẵn không bị ghi đè, kể cả với <code>--force</code>; chạy <code>/iconix-upgrade</code> để thêm mục mới.</p><p><code>project.current_release</code> (mặc định <code>\"R1\"</code>) là release đang làm. UC có <code>**Release:**</code> trùng giá trị này, hoặc để trống, được viết đầy đủ và được Orchestrator xử lý; UC <code>backlog</code> chỉ có file khung. Người dùng tự đổi giá trị khi sang release mới.</p>"
  },
  "TPL.brc.g": {
   "src": "b949c922b6ef",
@@ -808,16 +800,8 @@
   "text": "Migration"
  },
  "TPL.ho.d": {
-  "src": "dad801410973",
-  "text": "\n<h4>Mục đích</h4><p>Tài liệu duy nhất cho người review sau mỗi lần migration: đã dựng ngược được gì, tin được đến đâu, chỗ nào cần ý kiến nghiệp vụ, làm gì tiếp. Đọc trước khi chạm vào DRAFT.</p>\n<h4>Lưu ở</h4><p><code>migration/handoff-&lt;YYYY-MM-DD&gt;.md</code></p>\n<h4>Cấu trúc</h4><ul><li>Migration run · Artifact inventory</li><li>Confidence summary + bảng <b>[VERIFY] priority summary</b> và breakdown theo nhóm artifact</li><li>Successfully reverse-engineered</li><li>Phase 5c BDD · Phase 5d business rules trigger scan</li><li>Requires human input: business intent, NFR, alternate course, architecture decisions</li><li>AMBIGUOUS findings (chỉ graph) · Test coverage gaps</li><li>Recommended next steps (xếp theo rủi ro) · Traceability</li></ul>"
- },
- "TPL.gs.g": {
-  "src": "cc149190687e",
-  "text": "Migration"
- },
- "TPL.gs.d": {
-  "src": "601eb2b96b60",
-  "text": "\n<h4>Mục đích</h4><p>Hướng dẫn bật chế độ graph-assisted cho agent migration (tuỳ chọn; nhanh và chính xác hơn khi có graph).</p>\n<h4>Nội dung</h4><ul><li>Graphify mang lại gì cho migration</li><li>Cài đặt (khuyên dùng pipx)</li><li>Dựng graph: <code>graph.json</code>, <code>GRAPH_REPORT.md</code>, <code>graph.html</code></li><li>Bật trong <code>iconix.config.yaml</code></li><li>Tuỳ chọn MCP server cho truy vấn trực tiếp</li><li>Giữ graph mới (refresh, watch mode, hook)</li><li>.gitignore khuyến nghị · Kiểm tra tích hợp</li></ul>\n<p>Dùng kèm <code>/iconix-graphify</code>.</p>"
+  "src": "13e3f43c4ce2",
+  "text": "\n<h4>Mục đích</h4><p>Tài liệu duy nhất cho người review sau mỗi lần migration: đã dựng ngược được gì, tin được đến đâu, chỗ nào cần ý kiến nghiệp vụ, làm gì tiếp. Đọc trước khi chạm vào DRAFT.</p>\n<h4>Lưu ở</h4><p><code>migration/handoff-&lt;YYYY-MM-DD&gt;.md</code></p>\n<h4>Cấu trúc</h4><ul><li>Migration run · Artifact inventory</li><li>Confidence summary + bảng <b>[VERIFY] priority summary</b> và breakdown theo nhóm artifact</li><li>Successfully reverse-engineered</li><li>Phase 5c BDD · Phase 5d business rules trigger scan</li><li>Requires human input: business intent, NFR, alternate course, architecture decisions</li><li>Test coverage gaps</li><li>Recommended next steps (xếp theo rủi ro) · Traceability</li></ul>"
  },
  "TPL.sa.g": {
   "src": "cd74053c5481",
@@ -1119,18 +1103,6 @@
   "src": "5d844171208d",
   "text": "<p>Dựng ngược artifact ICONIX từ codebase có sẵn. Kết quả là các DRAFT (UC, RB, SD, domain model, class model, business rules) và báo cáo handoff để người review.</p>"
  },
- "CMD.graphify.g": {
-  "src": "cc149190687e",
-  "text": "Migration"
- },
- "CMD.graphify.ag": {
-  "src": "cc149190687e",
-  "text": "Migration"
- },
- "CMD.graphify.d": {
-  "src": "0c16d7cd24e0",
-  "text": "<p>Bật tích hợp Graphify: kiểm tra cài đặt, dựng knowledge graph, bật <code>knowledge_graph.enabled</code> trong config. Migration khi đó truy vấn graph thay vì đọc thẳng code.</p>"
- },
  "CMD.promote.g": {
   "src": "cc149190687e",
   "text": "Migration"
@@ -1224,8 +1196,8 @@
   "text": "<p>Có file mới trong <code>intake/</code> chưa có dòng trong <code>intake/intake-log.md</code> (BRD, transcript, email, feature request). Orchestrator định tuyến: Git agent tạo nhánh trước, sau đó Product Owner bắt đầu bằng IntakeTriage.</p><p>Heuristic: \"a file in intake/ with no row in intake/intake-log.md → Product Owner (intake triage)\".</p>"
  },
  "ED.e03.html": {
-  "src": "46b079eb3e0d",
-  "text": "<p>Dự án đã có code nhưng chưa có artifact ICONIX. Orchestrator gửi sang Migration; nếu <code>knowledge_graph.enabled: true</code> thì chạy chế độ graph-assisted, nếu không thì có thể gợi ý <code>/iconix-graphify</code> trước.</p>"
+  "src": "974813eed556",
+  "text": "<p>Dự án đã có code nhưng chưa có artifact ICONIX. Orchestrator gửi sang Migration, agent này đọc trực tiếp code (code-walking).</p>"
  },
  "ED.e04.html": {
   "src": "05fba27624ca",
@@ -1444,16 +1416,8 @@
   "text": "<p>Bước đầu của structural.</p>"
  },
  "MED.ms2.html": {
-  "src": "6951bc559186",
-  "text": "<p>Chế độ graph-assisted: kiểm tra graph trước.</p>"
- },
- "MED.ms3.html": {
-  "src": "ebe13283a086",
-  "text": "<p>Chế độ code-walking: bỏ Phase 0, khảo sát bằng AST / grep / duyệt file.</p>"
- },
- "MED.ms4.html": {
-  "src": "71d60ea24068",
-  "text": "<p>Graph đủ mới.</p>"
+  "src": "6163ed1de1ce",
+  "text": "<p>Checkpoint hợp lệ: bắt đầu khảo sát code.</p>"
  },
  "MED.ms5.html": {
   "src": "c75093b85bf0",
@@ -1912,8 +1876,8 @@
   "text": "Tham số, pre-flight, checkpoint, dependency, Phase 1b"
  },
  "role.iconix-migration-structural": {
-  "src": "f0ee89bf9729",
-  "text": "Phase 0–4c: survey, class model, SD/RB/domain DRAFT"
+  "src": "1883f1ea0027",
+  "text": "Phase 1–4c: survey, class model, SD/RB/domain DRAFT"
  },
  "role.iconix-migration-semantic": {
   "src": "6fa65ff3016b",

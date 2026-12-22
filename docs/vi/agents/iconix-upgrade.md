@@ -1,4 +1,4 @@
-<!-- vi-source: agents/iconix-upgrade.md sha256=d6ed18089ce259c5008e0ad45997bbb32f272dae2d876f4395e7e8bbcd1f5fbe -->
+<!-- vi-source: agents/iconix-upgrade.md sha256=5385855b52d166b47e51e4f14e05dd987de770dc199f9bf79cfa942d30f57e18 -->
 ---
 name: iconix-upgrade
 description: Migrate an existing iconix-kit installation to the current kit version. Auto-applies safe additive changes (folders, conservative config defaults, reference templates, CI files); detect-and-report for project artifacts (UCs, RBs, SDs, source code, tests, and bug reports are never modified).
@@ -173,7 +173,7 @@ Quét các artifact hiện có để tìm khác biệt so với định dạng t
    - Có định nghĩa `path:` nhưng không có `git_url:`? Đánh dấu là có khả năng bị sót — `/iconix-pr` cần `git_url:` để mở PR trong repo bên ngoài.
    - Có định nghĩa `path:`? Xác minh đường dẫn tồn tại cục bộ (`Test-Path` / `-d`). Nếu không, đánh dấu là đường dẫn hỏng — migration và Phase 9 sẽ thất bại một cách âm thầm.
    - Có định nghĩa `path:` và không có `src_dir:`? Ghi chú rằng giá trị mặc định `"src"` được áp dụng; đánh dấu để xác nhận nếu bố cục mã nguồn thực tế của container khác đi.
-   - Có định nghĩa `graph_path:` (v1.0.1+)? Xác minh tệp tồn tại tại đường dẫn đó. Nếu không, đánh dấu là đường dẫn graph hỏng — Migration agent sẽ âm thầm chuyển sang duyệt mã mà không cảnh báo.
+   - Có định nghĩa `graph_path:`? Đã lỗi thời từ v1.0.131 (Graphify đã bị gỡ): ghi mức LOW, đề nghị xoá dòng này.
 
 7. **Các nhánh sửa lỗi** (nếu có lịch sử git) — `git branch -r --list 'origin/bugfix/*'`:
    - Chúng có tuân theo quy ước đặt tên v0.9.5 (`bugfix/T1-<slug>` / `bugfix/T2-UC-XXX-<slug>`) không?
@@ -186,6 +186,7 @@ Quét các artifact hiện có để tìm khác biệt so với định dạng t
    - Trong cả hai trường hợp: quét `adrs/*.md` để tìm chuỗi nguyên văn `migration/business-rules.md` (các trích dẫn đường dẫn dạng văn bản tự do, khác với trích dẫn BR-NNN) — đánh dấu mọi kết quả khớp là "trích dẫn đường dẫn lỗi thời; hãy cập nhật thành `docs/business-rules.md`."
    - Có định nghĩa `path:`? Xác minh đường dẫn tồn tại cục bộ (`Test-Path` / `-d`). Nếu không, đánh dấu là đường dẫn dependency source hỏng — Step 0b của migration agent sẽ âm thầm bỏ qua nó nếu không có kiểm tra này.
    - Không có `role:`? Ghi chú rằng không có role nào được chỉ định; agent sẽ thử tự động phát hiện nhưng có thể phân loại sai (đánh dấu là thông tin, không phải yếu tố chặn).
+10. **Phần Graphify còn sót** (khi phiên bản đích ≥ 1.0.131): mục `knowledge_graph:` trong config, `.claude/commands/iconix-graphify.md` hoặc `docs/iconix/templates/graphify-setup.md` đã lỗi thời (Graphify đã bị gỡ; migration chỉ duyệt code). Ghi từng mục ở mức LOW và đề nghị xoá; không bao giờ tự xoá. Không đụng tới thư mục `graphify-out/` nào — nó có thể thuộc về công cụ khác.
 
 **Pass 2 — dự phòng dựa trên nội dung** (chạy khi Pass 1 tìm thấy 0 artifact ở bất kỳ danh mục nào — ví dụ: dự án dùng bố cục phẳng hoặc đã đổi tên):
 

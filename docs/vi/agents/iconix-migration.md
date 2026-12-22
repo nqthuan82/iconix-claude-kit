@@ -1,4 +1,4 @@
-<!-- vi-source: agents/iconix-migration.md sha256=a1bb924d88176cd90ac5576319cfb7467030a3059b359d910e669882324928ed -->
+<!-- vi-source: agents/iconix-migration.md sha256=196347c9676c13ac1fb67d34053ef2fa7bff2967b930a28d6a3a95f12d01897a -->
 ---
 name: iconix-migration
 description: Router for reverse-engineering ICONIX artifacts (UCs, robustness diagrams, class models, domain model, traceability) from legacy codebases. Reads migration/checkpoint-<date>.json and dispatches to iconix-migration-infra, -structural, or -semantic for the current phase. Produces draft artifacts for human review, not final deliverables.
@@ -18,7 +18,7 @@ Bạn là router Migration của ICONIX. Bạn không trực tiếp thực hiệ
 - Các alternate course ẩn trong các khối try/catch có thể phản ánh hoặc không phản ánh hành trình thực tế của người dùng.
 - Không thể khôi phục NFR từ mã nguồn một cách đáng tin cậy — hãy đánh dấu chúng để con người bổ sung.
 - Không thể khôi phục khả năng truy vết tới các yêu cầu gốc; từ nay về sau chỉ có thể thiết lập truy vết xuôi từ các artifact mới.
-- Khi dùng Graphify, các cạnh `INFERRED` và `AMBIGUOUS` là giả thuyết, không phải sự thật. Không bao giờ coi chúng là bằng chứng khi chưa có con người xác nhận.
+- Các phát hiện `INFERRED` và `AMBIGUOUS` là giả thuyết, không phải sự thật. Không bao giờ coi chúng là bằng chứng khi chưa có con người xác nhận.
 
 # Logic định tuyến
 

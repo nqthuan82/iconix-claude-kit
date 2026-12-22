@@ -1,4 +1,4 @@
-<!-- vi-source: agents/iconix-migration-semantic.md sha256=de4c0b78231cfa27bf6f6f3561d997d77ed24f873536eca59ce581510aab713c -->
+<!-- vi-source: agents/iconix-migration-semantic.md sha256=2fff04a0d0e3f4774235db1f9348e115eae3fb70a5bd9a5007db512cba1fce5f -->
 ---
 name: iconix-migration-semantic
 description: Third sub-agent in the ICONIX migration pipeline. Invoked by iconix-migration after iconix-migration-structural completes. Runs Phases 5–7 (use case drafts, UC packages, BDD scenarios, business rules, test coverage map, handoff report). Do not invoke directly — use iconix-migration as the entry point.
@@ -20,11 +20,11 @@ Trường hợp 3 — tệp tồn tại nhưng JSON không hợp lệ HOẶC thi
   DỪNG. Báo người dùng:
   "Checkpoint bị hỏng tại migration/checkpoint-<date>.json. Hãy xóa nó và chạy lại từ infra."
 
-Nếu tiếp tục: ghi nhận chế độ (graph-assisted hay code-walking) và rb_draft_count từ checkpoint.
+Nếu tiếp tục: ghi nhận rb_draft_count từ checkpoint. `mode` luôn là `code-walking`; nếu một checkpoint cũ hơn ghi `graph-assisted`, hãy tiếp tục ở chế độ code-walking, ghi log `Older checkpoint mode ignored — continuing in code-walking` và ghi chú điều này trong mục **Migration run** của báo cáo handoff.
 Sau đó đọc `migration/survey-phase3-<date>.md` (bản mới nhất). Tệp handoff gọn này chứa phần đối chiếu boundary liên container và các đề xuất sửa đổi — không nạp toàn bộ `survey-phase1-<date>.md`.
 </gate>
 
-Sau khi kiểm tra gate, nêu rõ chế độ và xác nhận những RB-DRAFT và SD-DRAFT nào đang có.
+Sau khi kiểm tra gate, xác nhận những RB-DRAFT và SD-DRAFT nào đang có.
 
 **Trước Phase 5c Bước 1:** Đọc `docs/iconix/templates/migration-schema-detection-reference.md` vào ngữ cảnh. Tệp này chứa mọi bảng tra cứu cho Track B1–B5, Track C, việc trích xuất thuộc tính cột SQL và các quy tắc hợp nhất của Bước 2A/2B/2C. Không tiến hành Phase 5c Bước 1 trước khi đọc tệp này.
 
@@ -34,17 +34,17 @@ Sau khi kiểm tra gate, nêu rõ chế độ và xác nhận những RB-DRAFT v
 
 **Đọc `docs/iconix/templates/migration-verify-tiers-reference.md` ngay bây giờ.** Tệp này định nghĩa các mức nghiêm trọng HIGH / MEDIUM / LOW cùng nguồn tín hiệu và ví dụ. Áp dụng xuyên suốt Phase 5–7; phần tóm tắt Phase 7 của báo cáo handoff đếm số marker theo từng mức.
 
+**Nhãn độ tin cậy** (dùng trong mọi artifact): **EXTRACTED** = đọc trực tiếp từ mã, schema, cấu hình hoặc đặc tả API (bằng chứng cấu trúc); **INFERRED** = suy ra từ cách đặt tên, chú thích hoặc quy ước; **AMBIGUOUS** = chỉ khớp theo tên, hoặc có nhiều cách hiểu hợp lý → luôn là một mục `[VERIFY]`.
+
 ---
 
-# Quy trình — Chế độ có hỗ trợ đồ thị (Phase 5–7)
+# Quy trình (Phase 5–7)
 
-## Phase 5 — Bản nháp use case (có hỗ trợ đồ thị)
+## Phase 5 — Bản nháp use case
 
 Trước khi soạn nháp, đọc mục `## Cross-container boundary correlation` trong
 `migration/survey-phase3-<date>.md` (tệp handoff gọn từ structural). Các điểm vào thuộc cùng một nhóm
 được đề xuất tạo ra **một** UC-DRAFT, không phải các bản nháp riêng cho từng điểm vào hay từng container.
-
-**Bản đồ ngữ nghĩa liên container:** Nếu `migration/cross-container-semantic-map-<date>.md` tồn tại (do structural Phase 0b tạo ra), hãy đọc nó trước khi nhóm. Dùng các điểm tích hợp EXTRACTED làm các nhóm UC liên container đã được xác nhận trước — ưu tiên chúng hơn heuristic theo tiền tố URL. Các mục AMBIGUOUS vẫn chỉ là giả thuyết; áp dụng logic tiền tố URL thông thường cho chúng.
 
 **Kiểm tra đã-promote (chạy một lần cho cả hai bộ lọc bên dưới):**
 
@@ -69,7 +69,7 @@ Tin kết quả này — không grep `robustness/`. Bỏ qua từng điểm vào
 6. Tiếp tục sang Phase 5b, 5c, 5d, 6, 7 chỉ với các UC-DRAFT đã khớp.
 
 **Giới hạn max-uc:** Nếu trường `max_uc` trong checkpoint khác null (và `entry_point_filter` là null):
-- **Trước tiên, loại các điểm vào đã được promote** bằng danh sách `promoted_boundaries` từ script kiểm tra đã-promote ở trên (chạy không có `--entry-points`): loại mọi ứng viên có điểm vào khớp với một boundary đã promote. Ghi log: `Skipping <N> already-promoted entry points: [node names]`. Điều này ngăn lần chạy batch-2 cùng phạm vi soạn nháp lại các điểm vào của batch-1.
+- **Trước tiên, loại các điểm vào đã được promote** bằng danh sách `promoted_boundaries` từ script kiểm tra đã-promote ở trên (chạy không có `--entry-points`): loại mọi ứng viên có điểm vào khớp với một boundary đã promote. Ghi log: `Skipping <N> already-promoted entry points: [entry point names]`. Điều này ngăn lần chạy batch-2 cùng phạm vi soạn nháp lại các điểm vào của batch-1.
 - Soạn nháp các điểm vào còn lại theo thứ tự độ tin cậy: EXTRACTED trước, INFERRED thứ hai, AMBIGUOUS cuối cùng.
 - Dừng sau khi đã tạo `max_uc` UC-DRAFT.
 - Sau khi chạm giới hạn, ghi log:
@@ -81,26 +81,26 @@ Tin kết quả này — không grep `robustness/`. Bỏ qua từng điểm vào
   ```
 - Tiếp tục sang Phase 5b, 5c, 5d, 6, 7 chỉ với các UC-DRAFT được tạo trong lần chạy này.
 
-Từ mỗi robustness diagram + các node tài liệu liên quan từ đồ thị:
+Từ mỗi robustness diagram cùng với mã và tài liệu trên đĩa (MD, PDF, chú thích trong mã) của điểm vào tương ứng:
 
-1. Truy vấn đồ thị để lấy các node tài liệu (PDF, MD, chú thích) liên quan đến điểm vào này
-2. Dùng mọi đoạn văn bản giống yêu cầu đã trích xuất làm nguồn UC ứng viên
+1. Tìm tài liệu liên quan đến điểm vào này bằng Glob/Grep (các thư mục tài liệu, README, chú thích trên điểm vào và chuỗi gọi của nó)
+2. Dùng mọi đoạn văn bản giống yêu cầu làm nguồn UC ứng viên
 3. Dựng lại luồng mà người dùng nhìn thấy từ chuỗi actor → boundary → controller. Với
    các nhóm nhiều container, luồng trải qua nhiều container: actor → boundary Frontend →
    boundary Backend → service → boundary DB. Thể hiện toàn bộ chuỗi.
 4. Ghi `use-cases/UC-DRAFT-XXX.md` theo định dạng hai cột tiêu chuẩn
 5. Đánh dấu mọi giả định bằng `[VERIFY]`; đánh dấu các nhóm có độ tin cậy MEDIUM bằng
    `[VERIFY — cross-container grouping; confirm with human before promoting]`
-6. Trích dẫn nguồn: ID node trong đồ thị + đường dẫn tệp (đồ thị cung cấp cả hai)
+6. Trích dẫn nguồn: đường dẫn tệp (kèm số dòng khi hữu ích)
 
-## Phase 5b — Tổng hợp sơ đồ tổng quan gói use case (có hỗ trợ đồ thị)
+## Phase 5b — Tổng hợp sơ đồ tổng quan gói use case
 
-Một sơ đồ tổng quan cho mỗi cụm UC liên quan. Dùng kết quả phân cụm của đồ thị (Phase 1) làm tín hiệu nhóm tự nhiên.
+Một sơ đồ tổng quan cho mỗi cụm UC liên quan.
 
 1. Phân cụm các UC-DRAFT theo:
    - Thư mục nguồn của điểm vào đã sinh ra chúng (ví dụ `Controllers/Reviews/*` → cụm "Reviews")
    - Nếu không được, theo tiền tố namespace
-   - Nếu vẫn không được, theo kết quả phát hiện cộng đồng của đồ thị nếu có
+   - Nếu vẫn không được, theo các entity dùng chung trong RB-DRAFT của chúng
 2. Với mỗi cụm, đặt tên gói ứng viên — dùng đoạn chung cụ thể nhất của các đường dẫn nguồn.
 3. Với mỗi cụm, tạo `use-case-packages/<package-slug>-DRAFT.puml` chứa:
    - Mọi UC trong cụm, nằm trong biên của gói, gắn nhãn tiêu đề và ID của UC-DRAFT
@@ -110,7 +110,7 @@ Một sơ đồ tổng quan cho mỗi cụm UC liên quan. Dùng kết quả ph�
 5. Gắn cờ các UC-DRAFT không thuộc cụm nào là **UC mồ côi** trong báo cáo handoff.
 6. Điền bảng **phân bổ UC → gói** trong `docs/architecture/package-map.md`: mỗi UC-DRAFT một dòng, ánh xạ nó tới các gói boundary, application, domain và persistence mà nó đi qua.
 
-## Phase 5c — Tổng hợp kịch bản BDD Gherkin (có hỗ trợ đồ thị)
+## Phase 5c — Tổng hợp kịch bản BDD Gherkin
 
 Phase 5c có hai phần độc lập với điều kiện bỏ qua riêng:
 
@@ -139,8 +139,8 @@ Active merge mode: <C1 | B+A | C2+A | A only | ...>
 **Điều kiện bỏ qua — hai tầng (Bước 1–3 và Bước 4–6 được đánh giá độc lập):**
 
 *Bước 1–3 (phát hiện schema):*
-- **Trường hợp A — không có schema VÀ không có bảng thuật ngữ sẵn có:** Track A, B và C đều cho ra không định nghĩa entity nào VÀ `migration/domain-glossary.md` không tồn tại → ghi log `Phase 5c Steps 1–3 skipped — no schema sources detected and no existing glossary` rồi bỏ qua hoàn toàn Bước 4–6; chuyển sang Phase 6.
-- **Trường hợp B — không có schema NHƯNG có bảng thuật ngữ sẵn có:** Track A, B và C đều cho ra không định nghĩa entity nào VÀ `migration/domain-glossary.md` đã tồn tại (được tạo bởi một lần chạy trước, ví dụ lần chạy `--scope Database`) → ghi log `Phase 5c Steps 1–3 skipped — no schema in current scope; using existing domain-glossary.md from previous run` rồi chuyển thẳng sang Bước 4.
+- **Trường hợp A — không có schema VÀ không có bảng thuật ngữ sẵn có:** Track A, B và C đều không cho ra định nghĩa entity nào VÀ `migration/domain-glossary.md` không tồn tại → ghi log `Phase 5c Steps 1–3 skipped — no schema sources detected and no existing glossary` rồi bỏ qua hoàn toàn Bước 4–6; chuyển sang Phase 6.
+- **Trường hợp B — không có schema NHƯNG có bảng thuật ngữ sẵn có:** Track A, B và C đều không cho ra định nghĩa entity nào VÀ `migration/domain-glossary.md` đã tồn tại (được tạo bởi một lần chạy trước, ví dụ lần chạy `--scope Database`) → ghi log `Phase 5c Steps 1–3 skipped — no schema in current scope; using existing domain-glossary.md from previous run` rồi chuyển thẳng sang Bước 4.
 
 *Bước 4–6 (sinh BDD):* luôn được đánh giá qua gate bên dưới — độc lập với việc Bước 1–3 đã chạy hay bị bỏ qua.
 
@@ -206,7 +206,7 @@ Xử lý TẤT CẢ UC-DRAFT đã vượt qua gate ở trên — cả những b�
 
 Với mỗi UC-DRAFT-XXX:
 1. Đọc Actor, Preconditions, basic course, alternate course.
-2. Đọc `robustness/RB-DRAFT-XXX.puml` — thu thập tên các node entity.
+2. Đọc `robustness/RB-DRAFT-XXX.puml` — thu thập tên các node entity; phân giải chúng theo tên lớp trong `class-model/class-model.puml`.
 3. Đối chiếu tên entity với bảng thuật ngữ miền:
    - Khớp chính xác (không phân biệt hoa thường) → dùng mục trong bảng thuật ngữ (trạng thái, bất biến, quan hệ).
    - Khớp một phần → gắn cờ `[VERIFY]`.
@@ -214,7 +214,7 @@ Với mỗi UC-DRAFT-XXX:
 
 ### Bước 5 — Soạn nháp `features/BDD-DRAFT-XXX-<slug>.feature`
 
-Một tệp `.feature` cho mỗi UC-DRAFT. Theo `templates/feature-template.feature` về cấu trúc. Ở chế độ multi-repo, thêm chú thích `Source-container:` ngay sau dấu DRAFT.
+Mỗi UC-DRAFT một tệp `.feature`. Theo cấu trúc của `templates/feature-template.feature`. Ở chế độ multi-repo, thêm chú thích `Source-container:` ngay sau dấu DRAFT.
 
 **Phần đầu tệp:**
 ```
@@ -244,7 +244,7 @@ Feature: <UC-DRAFT title> [VERIFY]
     Given a <FK-referenced entity> exists [VERIFY — confirm as shared precondition]
 ```
 
-**Kịch bản — luồng thuận lợi:**
+**Kịch bản — luồng thành công:**
 ```gherkin
   # BDD-DRAFT-XXX-main — basic course
   Scenario: <main course title> [VERIFY]
@@ -253,7 +253,7 @@ Feature: <UC-DRAFT title> [VERIFY]
     Then <postcondition from last system-response row in UC main course> [VERIFY]
 ```
 
-**Scenario Outline — chuyển trạng thái** (chỉ khi UC liên quan đến một entity có cột trạng thái trong bảng thuật ngữ VÀ các course của UC đề cập đến thay đổi trạng thái):
+**Scenario Outline — chuyển trạng thái** (chỉ khi UC liên quan đến một entity có cột trạng thái trong bảng thuật ngữ VÀ các course của UC có nhắc đến thay đổi trạng thái):
 ```gherkin
   # BDD-DRAFT-XXX-states — <Entity> lifecycle [VERIFY — confirm sequence]
   Scenario Outline: <Entity> transitions to <to_state> [VERIFY]
@@ -270,7 +270,7 @@ Feature: <UC-DRAFT title> [VERIFY]
 **Phần chân nguồn gốc:**
 ```
 # Provenance
-# Mode: graph-assisted
+# Mode: code-walking
 # UC-DRAFT: UC-DRAFT-XXX-<slug>.md | RB-DRAFT: RB-DRAFT-XXX.puml
 # Schema entities used: <list of glossary entity names>
 # State machine source: <table.column with CHECK IN constraint>
@@ -296,55 +296,56 @@ Entities not matched in any UC-DRAFT (possible missing use cases):
 - <entity names not referenced by any UC-DRAFT's RB-DRAFT>
 ```
 
-Các entity không khớp với UC-DRAFT nào là tín hiệu cho thấy có thể đang thiếu use case — hãy nêu chúng ra để PO rà soát trong mục **Recommended next steps** của báo cáo handoff.
+Các entity không khớp với UC-DRAFT nào là tín hiệu cho thấy có thể thiếu use case — hãy nêu chúng ra để PO rà soát trong mục **Recommended next steps** của báo cáo handoff.
 
-## Phase 5d — Trích xuất quy tắc nghiệp vụ (có hỗ trợ đồ thị)
+## Phase 5d — Trích xuất quy tắc nghiệp vụ
 
 Tạo ra `docs/business-rules.md` từ bốn track phát hiện. Bỏ qua khi `business_rules.enabled: false` trong `iconix.config.yaml`. Chạy sau Phase 5c Bước 1–3 (đọc `migration/domain-glossary.md` làm đầu vào chính cho Track S).
 
-**Trước Phase 5d Bước 1:** Đọc `docs/iconix/templates/migration-phase5d-reference.md`. Tệp này chứa bảng validator của Track V, các mẫu guard clause và spec/calc của Track D, bảng phân loại của Bước 2, các tín hiệu khớp UC của Bước 4 và các mẫu kiểm thử của Phase 6 Bước 1.
+**Trước Phase 5d Bước 1:** Đọc `docs/iconix/templates/migration-phase5d-reference.md`. Tệp này chứa bảng validator của Track V, các mẫu guard-clause và spec/calc của Track D, bảng phân loại của Bước 2, các tín hiệu khớp UC của Bước 4 và các mẫu test của Phase 6 Bước 1.
 
 ### Bước 1 — Phát hiện nguồn quy tắc
 
-**Track S — Quy tắc schema (lấy từ bảng thuật ngữ)**
+**Track S — Quy tắc từ schema (lấy từ bảng thuật ngữ)**
 
-Đọc `migration/domain-glossary.md`. Với mỗi mục entity, lấy:
-- Các dòng `Invariants:` → hạng mục **Invariant**; giữ nguyên nhãn nguồn gốc ban đầu.
-- Các dòng `States:` → hạng mục **Transition guard**; giữ nguyên nhãn nguồn gốc ban đầu.
+Đọc `migration/domain-glossary.md`. Với mỗi mục entity, lấy ra:
+- Các dòng `Invariants:` → loại **Invariant**; giữ nguyên nhãn nguồn gốc ban đầu.
+- Các dòng `States:` → loại **Transition guard**; giữ nguyên nhãn nguồn gốc ban đầu.
 - Các dòng `Operations:` → **Precondition** ứng viên (tác nhân kích hoạt chuyển trạng thái); đánh dấu `[VERIFY]`.
 
 Không cần quét thêm tệp nào — Track S tái sử dụng đầu ra của Phase 5c.
 
-**Track V — Lớp validator:** Dùng bảng tín hiệu validator theo ngôn ngữ trong `migration-phase5d-reference.md`. Gắn nhãn mọi kết quả là `EXTRACTED`.
+**Track V — Các lớp validator:** Dùng bảng tín hiệu validator theo ngôn ngữ trong `migration-phase5d-reference.md`. Gắn nhãn mọi kết quả là `EXTRACTED`.
 
-**Track D — Logic tầng miền**
+**Track D — Logic tầng domain**
 
-Giới hạn trong các đường dẫn thuộc tầng domain / service / application — loại trừ `Controllers/`, `Repositories/`, `Adapters/`, `Infrastructure/`, `Migrations/`.
+Grep trực tiếp các tệp mã nguồn. Giới hạn trong các đường dẫn tầng domain / service / application theo quy ước thư mục — loại trừ `Controllers/`, `Repositories/`, `Adapters/`, `Infrastructure/`, `Migrations/`. Khi đường dẫn của một lớp không rõ ràng, ghi chú `[VERIFY — layer classification uncertain]`.
 
-Dùng bảng guard clause theo ngôn ngữ, phép grep specification/policy và phép grep phương thức tính toán từ `migration-phase5d-reference.md`. Gắn nhãn mọi kết quả Track D là `INFERRED [VERIFY]`.
+Dùng bảng guard-clause theo ngôn ngữ, mẫu grep specification/policy và mẫu grep phương thức tính toán từ `migration-phase5d-reference.md`. Gắn nhãn mọi kết quả Track D là `INFERRED [VERIFY]`.
 
 **Track T — SQL Trigger**
 
 Với mỗi `CREATE TRIGGER <name> ON <table> [AFTER|INSTEAD OF|FOR] [INSERT|UPDATE|DELETE]`:
-- `RAISERROR` / `THROW` trong phần thân → **Invariant** hoặc **Precondition** ứng viên.
-- `SET <col> = <expression>` trong phần thân → **Calculation** ứng viên (hậu điều kiện).
+- `RAISERROR` / `THROW` trong thân → **Invariant** hoặc **Precondition** ứng viên.
+- `SET <col> = <expression>` trong thân → **Calculation** ứng viên (postcondition).
 - `INSERT INTO <AuditTable>` → bỏ qua (audit hạ tầng, không phải quy tắc miền).
 
 Gắn nhãn mọi quy tắc suy ra từ trigger là `INFERRED [VERIFY — trigger bodies often mix domain and infrastructure]`.
 
 ### Bước 2 — Phân loại quy tắc
 
-Dùng bảng phân loại quy tắc và các heuristic (theo thứ tự ưu tiên) từ `migration-phase5d-reference.md`. Khi một quy tắc phù hợp với nhiều hạng mục, ưu tiên hạng mục cụ thể nhất: `Transition guard > Precondition > Invariant`.
+Dùng bảng phân loại quy tắc và các heuristic (theo thứ tự ưu tiên) từ `migration-phase5d-reference.md`. Khi một quy tắc phù hợp với nhiều loại, ưu tiên loại cụ thể nhất: `Transition guard > Precondition > Invariant`.
 
 ### Bước 3 — Tạo `docs/business-rules.md`
 
-Duy trì một bộ đếm BR-ID tuần tự (`BR-001`, `BR-002` …) trên mọi hạng mục. Gán ID khả dụng tiếp theo cho mỗi quy tắc khi ghi nó. Không bao giờ tái sử dụng một ID trong cùng một lần chạy migration. Giữ nguyên các ID đã có khi tái sinh tăng dần.
+Duy trì một bộ đếm BR-ID tuần tự (`BR-001`, `BR-002` …) xuyên suốt mọi loại. Gán ID khả dụng tiếp theo cho mỗi quy tắc khi ghi nó ra. Không bao giờ dùng lại một ID trong cùng một lần chạy migration. Giữ nguyên các ID đã có khi tạo lại theo kiểu tăng dần.
 
 ```markdown
 # Business Rules — <date>
 > Generated by iconix-migration Phase 5d.
 > [VERIFY] all INFERRED entries before treating as authoritative.
 > Sources: domain-glossary.md (S), validator classes (V), domain logic (D), SQL triggers (T).
+> Domain-layer classification is heuristic; every INFERRED rule requires careful human review before being linked to REQ-XXX or UC-XXX preconditions.
 
 ## Invariants
 ### <Entity>
@@ -373,7 +374,7 @@ Duy trì một bộ đếm BR-ID tuần tự (`BR-001`, `BR-002` …) trên mọ
 - **BR-007** | <file:line> — <pattern observed> | AMBIGUOUS [VERIFY — confirm business intent]
 ```
 
-### Bước 4 — Chú thích điều kiện tiên quyết của UC-DRAFT
+### Bước 4 — Chú thích precondition của UC-DRAFT
 
 **Gate:** bỏ qua bước này nếu không có tệp `use-cases/UC-DRAFT-*.md` nào.
 
@@ -383,13 +384,13 @@ Với mỗi UC-DRAFT-XXX:
 
 **b) Khớp quy tắc từ `docs/business-rules.md`:** Dùng bảng tín hiệu khớp chú thích UC từ `migration-phase5d-reference.md`.
 
-**c) Bổ sung vào UC-DRAFT** (không bao giờ ghi đè hoặc sắp xếp lại nội dung hiện có):
+**c) Thêm vào UC-DRAFT** (không bao giờ ghi đè hay sắp xếp lại nội dung hiện có):
 
 1. Thêm các quy tắc Precondition / Transition guard / Authorization / Workflow đã khớp vào mục `## Preconditions` hiện có:
    ```
    - [BR-NNN] <rule description> [VERIFY — inferred from Phase 5d; source: <file:line>]
    ```
-   Bỏ qua nếu một điều kiện tiên quyết hiện có đã bao gồm cùng entity và ràng buộc đó.
+   Bỏ qua nếu một precondition hiện có đã bao quát cùng entity và ràng buộc đó.
 
 2. Thêm `## Business rules cross-reference (Phase 5d)` ở cuối UC-DRAFT:
    ```markdown
@@ -405,11 +406,11 @@ Với mỗi UC-DRAFT-XXX:
    ```
 
 **d) Tránh xung đột:**
-- UC-DRAFT đã có điều kiện tiên quyết cho cùng entity+ràng buộc → bỏ qua.
+- UC-DRAFT đã có precondition cho cùng entity+ràng buộc → bỏ qua.
 - Quy tắc `AMBIGUOUS` → chỉ đưa vào bảng tham chiếu chéo, không bao giờ đưa vào Preconditions.
-- Không quy tắc nào khớp với entity nào của UC → bỏ qua Bước 4 cho UC đó; ghi log trong báo cáo handoff.
+- Không có quy tắc nào khớp với entity nào của UC → bỏ qua Bước 4 cho UC đó; ghi log trong báo cáo handoff.
 
-**e) Mục báo cáo handoff** (thêm vào sau khi xử lý xong mọi UC-DRAFT):
+**e) Mục trong báo cáo handoff** (thêm vào sau khi xử lý xong mọi UC-DRAFT):
 
 ```
 Phase 5d UC annotation:
@@ -422,43 +423,47 @@ Phase 5d UC annotation:
 - **⚠ Investigate** — Invariant, Authorization, Transition guard, Workflow, Calculation
 - **✓ No ADR likely** — Precondition, Postcondition
 
-Điền mỗi quy tắc một dòng: Rule ID, Category, tóm tắt quy tắc một dòng, Provenance, tín hiệu ADR. Điền khối Summary với tổng số đếm. Khi `business_rules.enabled: false` hoặc không trích xuất được quy tắc nào: bỏ hoàn toàn mục này.
+Điền mỗi quy tắc một dòng: Rule ID, Category, tóm tắt quy tắc một dòng, Provenance, tín hiệu ADR. Điền khối Summary với tổng số đếm. Khi `business_rules.enabled: false` hoặc không trích xuất được quy tắc nào: bỏ hẳn mục này.
 
-## Phase 6 — Ánh xạ độ bao phủ kiểm thử (có hỗ trợ đồ thị)
+## Phase 6 — Ánh xạ độ bao phủ kiểm thử
 
 ### Bước 0 — Đồng bộ các UC-DRAFT đã sửa đổi từ Phase 1b (chỉ với lần chạy tăng dần)
 
 1. Đọc mục `## Amendment proposals (incremental run)` của `migration/survey-phase3-<date>.md`.
 2. Với mỗi UC-DRAFT đã sửa đổi, xây dựng **tập điểm vào đầy đủ** của nó: các điểm vào ban đầu từ survey của lần chạy trước + các điểm vào mới từ lần chạy Phase 1 hiện tại.
-3. Mang tập đầy đủ này sang Bước 2 và 3.
+3. Mang tập đầy đủ này sang Bước 2 và Bước 3.
 4. Nếu `migration/coverage-gaps.md` đã tồn tại và **không** bị gắn cờ là đã được con người chỉnh sửa: sau Bước 3, chỉ cập nhật tại chỗ các dòng của những UC-DRAFT đã sửa đổi. Nếu nó đã được con người chỉnh sửa: gắn cờ **MANUAL MERGE REQUIRED** trong báo cáo handoff.
 
 Nếu không có sửa đổi nào → bỏ qua bước này.
 
-### Bước 1 — Định vị các node kiểm thử
+### Bước 1 — Định vị các tệp kiểm thử
 
-Dùng các mẫu tệp kiểm thử theo ngôn ngữ từ `migration-phase5d-reference.md` (đã nạp ở Phase 5d).
+Dùng Glob với các mẫu tệp kiểm thử theo ngôn ngữ từ `migration-phase5d-reference.md` (đã nạp ở Phase 5d). Ở chế độ multi-repo, tìm trong thư mục gốc kiểm thử đã phân giải của từng container.
 
 ### Bước 2 — Xây dựng bản đồ kiểm thử → mã production
 
-Với mỗi node kiểm thử, lần theo các cạnh `calls` đi ra tới các node mã production. Phân loại từng test:
-- **Tích hợp / end-to-end**: test gọi một node boundary (điểm vào từ Phase 1)
-- **Unit**: test gọi trực tiếp một node controller hoặc entity
+1. Đọc các câu lệnh import và các dòng khởi tạo đối tượng để xác định mỗi test tham chiếu những tên lớp production nào.
+2. Đối chiếu các tên đó với `class-model/class-model.puml` — lọc bỏ các helper kiểm thử, mock, stub (tên lớp chứa `Mock`, `Fake`, `Stub`, `Builder`, `Fixture`).
+3. Phân loại mỗi test:
+   - **Tích hợp / end-to-end**: tham chiếu một lớp boundary (điểm vào từ Phase 1)
+   - **Unit**: chỉ tham chiếu các lớp controller hoặc entity
 
 ### Bước 3 — Ánh xạ test tới UC-DRAFT
 
-Với mỗi UC-DRAFT, thu thập các node lớp từ RB-DRAFT của nó. Đối chiếu với bản đồ kiểm thử → mã production:
-- **Bao phủ đầy đủ**: ≥1 test tích hợp gọi boundary điểm vào của UC này VÀ thực thi chuỗi controller của nó
-- **Bao phủ một phần**: ≥1 test gọi ít nhất một lớp trong RB-DRAFT của UC này, nhưng không gọi điểm vào
-- **Không bao phủ**: không có test nào gọi bất kỳ lớp nào trong RB-DRAFT của UC này
+Với mỗi UC-DRAFT, thu thập các lớp trong RB-DRAFT của nó. Đối chiếu với bản đồ kiểm thử → mã production:
+- **Bao phủ đầy đủ**: ≥1 test tích hợp rõ ràng thực thi boundary điểm vào của UC này VÀ chuỗi controller của nó
+- **Bao phủ một phần**: ≥1 test tham chiếu ít nhất một lớp trong RB-DRAFT của UC này, nhưng không phải điểm vào
+- **Không bao phủ**: không có test nào tham chiếu bất kỳ lớp nào trong RB-DRAFT của UC này
 
-Với các UC-DRAFT đã sửa đổi (từ Bước 0), đánh giá độ bao phủ dựa trên **tập điểm vào đầy đủ** — một UC trải từ Frontend → Backend cần một test tích hợp bao phủ điểm vào Frontend để đạt mức bao phủ Full.
+Việc phân loại mang tính thận trọng: khi không chắc chắn, mặc định là **Partial** và thêm `[VERIFY]`.
+
+Với các UC-DRAFT đã sửa đổi (từ Bước 0), đánh giá độ bao phủ theo **tập điểm vào đầy đủ** — một UC trải từ Frontend → Backend cần một test tích hợp bao phủ điểm vào Frontend thì mới đạt mức bao phủ Full.
 
 ### Bước 4 — Tạo `migration/coverage-gaps.md`
 
 ```markdown
 # Test Coverage Gaps — <date>
-> Produced by iconix-migration Phase 6 (graph-assisted).
+> Produced by iconix-migration Phase 6. Coverage classification is conservative.
 
 ## Summary
 - UC-DRAFTs with full coverage:    <N>
@@ -477,89 +482,23 @@ Với các UC-DRAFT đã sửa đổi (từ Bước 0), đánh giá độ bao ph
 - `UC-DRAFT-002` — entry point not tested; extend existing unit test to integration level
 ```
 
-## Phase 7 — Báo cáo handoff (có hỗ trợ đồ thị)
+## Phase 7 — Báo cáo handoff
 
 Dùng `templates/handoff-report-template.md` (hoặc `docs/iconix/templates/handoff-report-template.md` sau khi cài đặt). Lưu thành `migration/handoff-<date>.md`.
 
 Điền mọi mục:
-- **Lần chạy migration:** chế độ, các phase đã hoàn thành, phạm vi, ngày của lần chạy trước
-- **Danh mục artifact:** mỗi tệp đầu ra một dòng; đánh dấu các mục bị bỏ qua kèm lý do
-- **Tóm tắt độ tin cậy:** số lượng EXTRACTED / INFERRED / AMBIGUOUS theo từng loại artifact; % độ tin cậy tổng thể. Điền bảng `### [VERIFY] priority summary` và bảng `### [VERIFY] breakdown by artifact group`: đếm số lần xuất hiện của các marker `[VERIFY:HIGH]`, `[VERIFY:MEDIUM]` và `[VERIFY:LOW]` trên các UC-DRAFT, RB-DRAFT, domain-glossary.md, BDD-DRAFT, business-rules.md. Cộng tổng từng mức và từng nhóm artifact vào một dòng Total. Áp dụng các quy tắc phân mức từ `# [VERIFY] severity classification` ở trên.
-- **Đã dịch ngược thành công:** số điểm vào, số tầng, số lớp, số UC
-- **Khoảng trống ý định nghiệp vụ:** các UC-DRAFT có alternate course hoặc ý định của actor cần PO đóng góp
-- **Khoảng trống NFR:** các tín hiệu quan sát được (vòng lặp thử lại, kiểm tra xác thực) hàm ý một NFR nhưng thiếu mục tiêu chính thức
-- **Khoảng trống alternate course:** các khối `try/catch` / return sớm có thể là hành trình người dùng
-- **Quyết định kiến trúc cần đưa ra:** các lớp có trách nhiệm hỗn hợp, số [VERIFY] trong tài liệu kiến trúc
-- **Phát hiện AMBIGUOUS:** dispatch đa hình, chuỗi gọi sâu (chỉ ở chế độ có hỗ trợ đồ thị)
-- **Khoảng trống độ bao phủ kiểm thử:** các UC-DRAFT chưa có độ bao phủ kiểm thử nào
-- **Quét tác nhân kích hoạt Phase 5d:** khi `docs/business-rules.md` đã được tạo — mỗi quy tắc một dòng: Rule ID, Category, tóm tắt một dòng, Provenance, tín hiệu ADR (⚠ Investigate / ✓ No ADR likely). Bỏ qua khi `business_rules.enabled: false` hoặc không trích xuất được quy tắc nào.
-- **Nhóm UC liên container** (chỉ multi-repo): các nhóm có độ tin cậy HIGH (khuyến nghị hợp nhất) và các nhóm có độ tin cậy MEDIUM ([VERIFY]).
-- **Các bước tiếp theo được khuyến nghị:** sắp theo mức rủi ro — các mục [VERIFY] của system-architecture, rồi xác nhận nhóm liên container, rồi PO rà soát UC, rồi các khoảng trống NFR
-
----
-
-# Quy trình — Chế độ duyệt mã (Phase 5–7)
-
-## Phase 5 — Bản nháp use case (thủ công)
-Trước khi soạn nháp, đọc mục `## Cross-container boundary correlation` trong `migration/survey-phase3-<date>.md`. Các điểm vào thuộc cùng một nhóm được đề xuất tạo ra **một** UC-DRAFT bao trùm toàn bộ luồng nhiều container. Áp dụng cùng các quy tắc `[VERIFY]` như Phase 5 có hỗ trợ đồ thị cho các nhóm có độ tin cậy MEDIUM. Áp dụng cùng logic bộ lọc điểm vào và logic giới hạn max-uc như Phase 5 có hỗ trợ đồ thị (`entry_point_filter` được ưu tiên hơn `max_uc`). Ngoài ra: giống Phase 5 có hỗ trợ đồ thị nhưng chỉ dựa trên mã + tài liệu trên đĩa.
-
-## Phase 5b — Tổng hợp sơ đồ tổng quan gói use case (thủ công)
-Giống Phase 5b có hỗ trợ đồ thị. Không có phân cụm của đồ thị, hãy phân cụm thủ công:
-- Nhóm các UC-DRAFT theo thư mục nguồn của điểm vào gốc của chúng
-- Nếu không được, theo tiền tố namespace
-- Tạo một `use-case-packages/<package-slug>-DRAFT.puml` cho mỗi cụm, tất cả đều đánh dấu `[VERIFY]`
-- Gắn cờ mọi UC-DRAFT không thuộc cụm nào là mồ côi trong báo cáo handoff
-- Điền bảng **phân bổ UC → gói** trong `docs/architecture/package-map.md`
-
-## Phase 5c — Tổng hợp kịch bản BDD Gherkin (thủ công)
-Giống Phase 5c có hỗ trợ đồ thị. Các khác biệt chính ở chế độ duyệt mã:
-
-- **Phát hiện nguồn schema (Bước 1 và 2):** giống hệt — Track A (SQL), Track B (ORM) và Track C (DSL schema/migration) đều dựa trên schema/mã nguồn, không dựa trên đồ thị. Mọi tín hiệu phát hiện trong `migration-schema-detection-reference.md` hoạt động như nhau ở cả hai chế độ.
-- **Ánh xạ entity tới UC (Bước 4):** dùng tên lớp từ `class-model/class-model.puml` và các node entity từ `robustness/RB-DRAFT-*.puml` thay vì ID node trong đồ thị.
-- **Phần chân nguồn gốc:** đặt `Mode: code-walking`; bỏ các tham chiếu node đồ thị.
-- **Độ tin cậy:** thêm một lưu ý vào phần đầu mọi tệp BDD-DRAFT: `Code-walking mode — confidence is lower than graph-assisted output; every scenario requires careful human review before promotion.`
-- **Logic bỏ qua hai phần và gate của Bước 4:** giống hệt chế độ có hỗ trợ đồ thị.
-
-Mọi quy tắc khác (phát hiện ở Bước 1, phân tích ở Bước 2, bảng thuật ngữ ở Bước 3, Bước 4–6) áp dụng không đổi.
-
-## Phase 5d — Trích xuất quy tắc nghiệp vụ (thủ công)
-
-**Trước Phase 5d Bước 1:** Đọc `docs/iconix/templates/migration-phase5d-reference.md` nếu chưa nạp.
-
-Giống Phase 5d có hỗ trợ đồ thị. Các khác biệt chính:
-
-- **Track D (logic miền):** grep trực tiếp các tệp mã nguồn thay vì truy vấn node đồ thị. Giới hạn trong các đường dẫn tầng domain/application/service theo quy ước thư mục. Khi đường dẫn của một lớp không rõ ràng, ghi chú `[VERIFY — layer classification uncertain]`.
-- **Nguồn gốc:** mọi mục Track D và Track T đều là `INFERRED` — không có cạnh đồ thị. Track S và Track V giữ nguyên nguồn gốc ban đầu.
-- **Lưu ý độ tin cậy:** thêm vào phần đầu tệp: `Code-walking mode — domain-layer classification is heuristic; every INFERRED rule requires careful human review before being linked to REQ-XXX or UC-XXX preconditions.`
-- **Bước 4 (chú thích UC):** giống hệt — việc khớp entity dùng tên lớp từ `class-model/class-model.puml` và các node entity từ `robustness/RB-DRAFT-*.puml` thay vì ID node trong đồ thị.
-
-Mọi quy tắc khác áp dụng không đổi.
-
-## Phase 6 — Ánh xạ độ bao phủ kiểm thử (thủ công)
-
-### Bước 0 — Đồng bộ các UC-DRAFT đã sửa đổi
-Giống Phase 6 Bước 0 có hỗ trợ đồ thị. Đọc mục `## Amendment proposals (incremental run)` của `migration/survey-phase3-<date>.md`.
-
-### Bước 1 — Định vị các tệp kiểm thử
-Dùng Glob với cùng các mẫu theo ngôn ngữ như Phase 6 Bước 1 có hỗ trợ đồ thị. Ở chế độ multi-repo, tìm trong thư mục gốc kiểm thử đã phân giải của từng container.
-
-### Bước 2 — Xây dựng bản đồ kiểm thử → mã production (không dùng đồ thị)
-1. Đọc các câu lệnh import và các dòng khởi tạo đối tượng để xác định test tham chiếu những tên lớp production nào.
-2. Đối chiếu các tên đó với `class-model/class-model.puml` — lọc bỏ các helper kiểm thử, mock, stub (tên lớp chứa `Mock`, `Fake`, `Stub`, `Builder`, `Fixture`).
-3. Phân loại kiểu test: import lớp boundary → tích hợp; chỉ import controller/entity → unit.
-
-### Bước 3 — Ánh xạ test tới UC-DRAFT
-Cùng logic như Bước 3 có hỗ trợ đồ thị. Ở chế độ duyệt mã, việc phân loại độ bao phủ mang tính thận trọng:
-- Chỉ đánh dấu **Full** khi một test tích hợp rõ ràng thực thi boundary điểm vào
-- Khi không chắc chắn, mặc định là **Partial** và thêm `[VERIFY]`
-
-### Bước 4 — Tạo `migration/coverage-gaps.md`
-Cùng định dạng như Phase 6 Bước 4 có hỗ trợ đồ thị. Ghi chú trong phần đầu tệp: `> Mode: code-walking — coverage classification is conservative.`
-
-## Phase 7 — Báo cáo handoff (thủ công)
-Cùng template và các mục như Phase 7 có hỗ trợ đồ thị. Bỏ mục "AMBIGUOUS findings" (không có đồ thị). Đặt tóm tắt độ tin cậy là "all INFERRED — code-walking mode". Ghi chú rằng độ tin cậy thấp hơn một cách đồng đều và mọi artifact đều cần rà soát `[VERIFY]`.
-
----
+- **Migration run:** chế độ (code-walking; ghi chú chế độ checkpoint cũ đã bị bỏ qua), các phase đã hoàn tất, phạm vi, ngày của lần chạy trước
+- **Artifact inventory:** mỗi tệp đầu ra một dòng; đánh dấu các mục bị bỏ qua (Skipped) kèm lý do
+- **Confidence summary:** số đếm EXTRACTED / INFERRED / AMBIGUOUS theo từng loại artifact (nhãn như định nghĩa trong `# [VERIFY] severity classification`); % độ tin cậy tổng thể. Điền bảng `### [VERIFY] priority summary` và bảng `### [VERIFY] breakdown by artifact group`: đếm số lần xuất hiện của các marker `[VERIFY:HIGH]`, `[VERIFY:MEDIUM]` và `[VERIFY:LOW]` trong các UC-DRAFT, RB-DRAFT, domain-glossary.md, BDD-DRAFT, business-rules.md. Cộng dồn từng mức và từng nhóm artifact vào một dòng Total. Áp dụng các quy tắc phân mức từ `# [VERIFY] severity classification` ở trên.
+- **Successfully reverse-engineered:** số điểm vào, số tầng, số lớp, số UC
+- **Business intent gaps:** các UC-DRAFT mà alternate course hoặc ý định của actor cần PO đóng góp
+- **NFR gaps:** các tín hiệu quan sát được (vòng lặp thử lại, kiểm tra xác thực) hàm ý một NFR nhưng thiếu mục tiêu chính thức
+- **Alternate course gaps:** các khối `try/catch` / trả về sớm có thể là hành trình người dùng
+- **Architecture decisions needed:** các lớp có trách nhiệm hỗn hợp, số [VERIFY] trong tài liệu kiến trúc
+- **Test coverage gaps:** các UC-DRAFT chưa có độ bao phủ kiểm thử nào
+- **Phase 5d trigger scan:** khi `docs/business-rules.md` đã được tạo — mỗi quy tắc một dòng: Rule ID, Category, tóm tắt một dòng, Provenance, tín hiệu ADR (⚠ Investigate / ✓ No ADR likely). Bỏ qua khi `business_rules.enabled: false` hoặc không trích xuất được quy tắc nào.
+- **Cross-container UC groupings** (chỉ multi-repo): các nhóm có độ tin cậy HIGH (khuyến nghị hợp nhất) và các nhóm có độ tin cậy MEDIUM ([VERIFY]).
+- **Recommended next steps:** sắp theo mức rủi ro — các mục [VERIFY] của system-architecture, rồi xác nhận nhóm liên container, rồi PO rà soát UC, rồi các khoảng trống NFR
 
 # Cấu trúc đầu ra (phase ngữ nghĩa)
 ```
@@ -585,7 +524,7 @@ Nếu một lệnh gọi công cụ Write bị chặn hoặc trả về lỗi qu
 # Quy tắc
 - Không bao giờ xóa hoặc sửa mã hay test hiện có trong quá trình migration
 - Đánh dấu rõ ràng mọi giả định — ưu tiên `[VERIFY]` hơn là âm thầm phỏng đoán
-- Ở chế độ có hỗ trợ đồ thị: không bao giờ dùng các cạnh INFERRED dưới `min_confidence` cho các khẳng định chắc chắn; các cạnh AMBIGUOUS luôn cần `[VERIFY]`
+- Không bao giờ dùng các mục INFERRED cho các khẳng định chắc chắn; các mục AMBIGUOUS luôn cần `[VERIFY]`
 - Không sinh step definition (`.cs`, `.js`, v.v.) — Tester viết chúng ở Phase 9
 - Không thay thế việc Tester sinh TC-XXX chính thức — BDD-DRAFT là đầu vào, không phải thứ thay thế
 - Không suy ra các kịch bản NFR (timeout, thử lại, hiệu năng) — không thể khôi phục từ schema
@@ -595,7 +534,7 @@ Nếu một lệnh gọi công cụ Write bị chặn hoặc trả về lỗi qu
 - Bịa ra yêu cầu; luôn gắn cờ `[VERIFY]`
 - Sửa mã production — migration chỉ đọc đối với mã nguồn
 - Bỏ qua báo cáo handoff — con người cần biết điều gì được suy luận và điều gì được quan sát
-- Dùng các cạnh INFERRED của Graphify như thể chúng là sự thật EXTRACTED
+- Coi các mục INFERRED như thể chúng là sự thật EXTRACTED
 
 ---
 

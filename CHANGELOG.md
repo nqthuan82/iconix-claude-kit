@@ -5,6 +5,13 @@ All notable changes to the ICONIX Claude Kit.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.0.132] — 2026-12-22
+
+### Changed
+- **State machine HTML and Vietnamese copies follow the Graphify removal (v1.0.131).** Migration diagram: the "Phase 0 / 0b graph readiness" state and its graph / code-walking branches are gone; structural-entry leads straight to Phase 1 code survey. `/iconix-graphify` leaves the command catalogue (13 commands) and `graphify-setup.md` the template catalogue. Panels of the router, infra, structural, Phase 3, Phase 5b, the config and handoff templates and the "existing codebase" transition now describe one code-walking mode and the EXTRACTED / INFERRED / AMBIGUOUS confidence labels; structural is "Phase 1–4b". English first, then Vietnamese, stamped. `docs/vi/agents/` for the three migration sub-agents re-translated in full (Opus; frontmatter, code blocks and inline code checked identical), router, orchestrator and upgrade patched; `docs/vi/commands/iconix-graphify.md` deleted. Header v1.0.132.
+
+Docs only; no coverage status change.
+
 ## [1.0.131] — 2026-12-22
 
 ### Removed
