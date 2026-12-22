@@ -5,6 +5,17 @@ All notable changes to the ICONIX Claude Kit.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.0.125] — 2026-12-22
+
+### Added
+- **"Danh mục agent" in `docs/iconix-state-machine.html`.** A header button (next to the template and command catalogues) lists the 16 agents by group (Pipeline, Migration, Tiện ích) with a one-line role and model. Clicking one opens a full-page view of the agent's `agents/*.md`, rendered from Markdown, with "← Quay lại sơ đồ", previous / next agent, a **VI / EN** switch to compare with the original, and links to the states the agent owns on the diagram. Each state panel gains an "Agent phụ trách" link.
+- **`docs/vi/agents/*.md`**: 1:1 Vietnamese review copies of all 16 agents (prose translated; frontmatter, code blocks, inline code, paths, IDs and `<gate>` tag lines unchanged — checked file by file). Documentation only, never installed or loaded as agents. Each starts with `<!-- vi-source: agents/<name>.md sha256=<hex> -->`.
+- **`tools/build_agent_docs.py`** (stdlib only, in `tools/` so `iconix-init` never installs it): `--stamp` records the source hash, the default run embeds sources and translations into the HTML, `--check` reports missing or stale translations and an out-of-date HTML (`--strict` exits 1). Tests in `tools/tests/`.
+- **CI:** `validate-agents` step **Agent translation freshness** (warn only); `test-scripts` also runs `tools/tests/`.
+- CLAUDE.md `## Vietnamese agent translations` describes the re-translate / stamp / embed routine; README "What's inside" lists `tools/` and `docs/vi/agents/`.
+
+Docs and tooling only; agents, matrix and `iconix-state-machine.puml` unchanged.
+
 ## [1.0.124] — 2026-12-21
 
 ### Added

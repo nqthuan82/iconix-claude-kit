@@ -23,10 +23,11 @@ The workflow has five jobs:
    - **Agent token budget**: chars/4 per agent; warns above 10,000, fails above 12,000 (see `## Agent token budget`).
    - **Agent tool consistency check**: fails if an agent's body writes files but `tools:` lacks `Write`/`Edit` (see `## Adding or Modifying Agents/Commands`).
    - **README Model assignments sync** (v1.0.87+): fails if the `## Model assignments` table in `README.md` disagrees with any agent's `model:` frontmatter. When you change an agent's `model:`, update that table in the same change.
+   - **Agent translation freshness** (v1.0.125+, warn only): flags `docs/vi/agents/` copies that are missing or stale (see `## Vietnamese agent translations`).
 2. **`validate-plantuml`**: every `.puml` must pass `plantuml -checkonly` and contain at least one declaration or arrow.
 3. **`smoke-test-installer`** (Linux, bash): runs `iconix-init` in a scratch directory and asserts the expected files, folders and config sections exist.
 4. **`smoke-test-installer-windows`** (Windows PowerShell 5.1): the same for `iconix-init.ps1`. When you add a file the installer must copy, add an assertion to **both** smoke tests.
-5. **`test-scripts`**: `python -m pytest scripts/tests/ -q` on Python 3.10 (the documented minimum), Linux and Windows.
+5. **`test-scripts`**: `python -m pytest scripts/tests/ tools/tests/ -q` on Python 3.10 (the documented minimum), Linux and Windows.
 
 To manually smoke-test the installer:
 ```bash
@@ -165,6 +166,12 @@ Before adding content to any agent that is near or over budget:
 3. **Prefer XML gate tags over markdown headers** for mandatory STOP points — they are shorter and more reliably parsed at long context: `<gate id="x" mandatory="true">...</gate>`.
 
 4. **Watch the migration sub-agents.** If `iconix-migration-structural.md` or `iconix-migration-semantic.md` crosses ~9,500 tokens again, the next extract target is the Phase 4b domain-model filter rules (structural) or the BDD-DRAFT feature-block output templates (semantic — currently the largest remaining inline block).
+
+## Vietnamese agent translations
+
+`docs/vi/agents/<name>.md` is a 1:1 Vietnamese review copy of `agents/<name>.md`, shown on the "Danh mục agent" pages of `docs/iconix-state-machine.html`. It is documentation only and is never installed or loaded as an agent. Each copy starts with `<!-- vi-source: agents/<name>.md sha256=<hex> -->`.
+
+When you change an agent: re-translate the changed parts in its copy (prose in Vietnamese; frontmatter, code blocks, inline code, paths, IDs and `<gate>` tag lines unchanged), then run `python tools/build_agent_docs.py --stamp <name>` and `python tools/build_agent_docs.py` to re-embed. CI step **Agent translation freshness** warns (never fails) on missing or stale copies and on an out-of-date HTML.
 
 ## Agent prompt discipline
 
