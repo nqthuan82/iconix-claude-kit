@@ -23,7 +23,7 @@ The workflow has five jobs:
    - **Agent token budget**: chars/4 per agent; warns above 10,000, fails above 12,000 (see `## Agent token budget`).
    - **Agent tool consistency check**: fails if an agent's body writes files but `tools:` lacks `Write`/`Edit` (see `## Adding or Modifying Agents/Commands`).
    - **README Model assignments sync** (v1.0.87+): fails if the `## Model assignments` table in `README.md` disagrees with any agent's `model:` frontmatter. When you change an agent's `model:`, update that table in the same change.
-   - **Agent translation freshness** (v1.0.125+, warn only): flags `docs/vi/agents/` and `docs/vi/commands/` copies that are missing or stale (see `## Vietnamese agent and command translations`).
+   - **Agent translation freshness** (v1.0.125+, warn only): flags `docs/vi/agents/` and `docs/vi/commands/` copies that are missing or stale (see `## Vietnamese agent and command translations`), and a `docs/iconix-state-machine.html` header version that differs from the newest CHANGELOG entry (v1.0.128+; see item 4 of `## Keeping README and state machine in sync`).
 2. **`validate-plantuml`**: every `.puml` must pass `plantuml -checkonly` and contain at least one declaration or arrow.
 3. **`smoke-test-installer`** (Linux, bash): runs `iconix-init` in a scratch directory and asserts the expected files, folders and config sections exist.
 4. **`smoke-test-installer-windows`** (Windows PowerShell 5.1): the same for `iconix-init.ps1`. When you add a file the installer must copy, add an assertion to **both** smoke tests.
@@ -242,7 +242,7 @@ Same applicability as the sync rule below: this fires while Claude is actively m
 
 ## Keeping README and state machine in sync
 
-Whenever a change in this conversation touches the kit's user-facing surface — files under `agents/`, `commands/`, `templates/`, the installers (`iconix-init`, `iconix-init.ps1`), `templates/iconix.config.yaml`, the directory layout, or the agent pipeline / milestone gates — review all three of these before treating the change as complete:
+Whenever a change in this conversation touches the kit's user-facing surface — files under `agents/`, `commands/`, `templates/`, the installers (`iconix-init`, `iconix-init.ps1`), `templates/iconix.config.yaml`, the directory layout, or the agent pipeline / milestone gates — review all of these before treating the change as complete:
 
 1. **`README.md`** — confirm it still accurately states the agent count, the command list, installer flags, and any examples that reference renamed or removed items.
 2. **`iconix-state-machine.puml`** (root) — confirm states, transitions, M1/M2/M3 gates, and agent labels still match the pipeline. If a new agent, gate, or transition was introduced or one was renamed/removed, update the diagram in the same change.
@@ -251,6 +251,7 @@ Whenever a change in this conversation touches the kit's user-facing surface —
    - An agent starts writing to a directory not already listed in the layout
    - A new git-integration provider path is added
    - A new template file is added to `docs/iconix/templates/`
+4. **`docs/iconix-state-machine.html`** — the hand-written parts: the pipeline and migration diagrams (states, transitions, notes), the Vietnamese panel of every state and transition, the template and command catalogues, the scenarios, and the agent → state map (`AGMAP`, `AGROLE`). Update whatever the change made wrong, then set the header version (`iconix-kit vX.Y.Z`) to the new CHANGELOG version, which records that the page was reviewed for that release. The full agent and command texts embedded in the page follow `## Vietnamese agent and command translations` instead.
 
 If a mismatch is found, fix it in the same change rather than deferring. Mention in the response which files were updated and why.
 

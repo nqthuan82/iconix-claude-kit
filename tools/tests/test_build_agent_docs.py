@@ -79,3 +79,19 @@ def test_commands_stamped_and_embedded_separately(tmp_path, capsys):
     cmd = bad.embedded(html, "commands")
     assert '"file":"commands/iconix-x.md"' in cmd and '"args":"<ID>"' in cmd and "Command VI" in cmd
     assert "Command VI" not in bad.embedded(html, "agents")
+
+
+def test_header_version_must_match_changelog(tmp_path, capsys):
+    make(tmp_path)
+    (tmp_path / "docs/vi/agents/iconix-x.md").write_text("Xin chào\n", encoding="utf-8")
+    bad.main(["--stamp", "iconix-x"], root=tmp_path)
+    html_path = tmp_path / "docs/iconix-state-machine.html"
+    html_path.write_text(html_path.read_text(encoding="utf-8").replace(
+        "<html>", "<html><code>iconix-kit v1.0.1</code>"), encoding="utf-8")
+    bad.main([], root=tmp_path)
+    (tmp_path / "CHANGELOG.md").write_text("# Changelog\n\n## [1.0.2] — x\n\n## [1.0.1] — y\n", encoding="utf-8")
+    capsys.readouterr()
+    assert bad.main(["--check", "--strict"], root=tmp_path) == 1
+    assert "header says v1.0.1 but CHANGELOG's newest entry is 1.0.2" in capsys.readouterr().out
+    html_path.write_text(html_path.read_text(encoding="utf-8").replace("v1.0.1", "v1.0.2"), encoding="utf-8")
+    assert bad.main(["--check", "--strict"], root=tmp_path) == 0

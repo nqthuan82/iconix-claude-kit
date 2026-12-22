@@ -5,6 +5,15 @@ All notable changes to the ICONIX Claude Kit.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.0.128] — 2026-12-22
+
+### Added
+- **CLAUDE.md `## Keeping README and state machine in sync`, item 4: `docs/iconix-state-machine.html`.** The page's hand-written parts (pipeline and migration diagrams, the panel of every state and transition, template and command catalogues, scenarios, `AGMAP` / `AGROLE`) are now part of the sync review, and the header version is set to the new CHANGELOG version once the page is reviewed. Nothing required this before: the page stayed at v1.0.85 through 34 releases until v1.0.120.
+- **Hook reminder** (`.claude/hooks/check-iconix-surface.sh`): after an edit to the user-facing surface it now also lists (4) the HTML's hand-written parts and header version and (5) re-translating, stamping and re-embedding a changed agent or command.
+- **CI (warn only):** `tools/build_agent_docs.py --check` also warns when the HTML header version differs from the newest CHANGELOG entry. It is a coarse signal (the page was not reviewed for this release), not a content check. New test.
+
+Docs and tooling only; no coverage status change.
+
 ## [1.0.127] — 2026-12-22
 
 ### Added

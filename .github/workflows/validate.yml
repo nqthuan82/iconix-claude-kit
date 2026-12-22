@@ -238,7 +238,8 @@ jobs:
         # into docs/iconix-state-machine.html by tools/build_agent_docs.py. Each copy
         # is stamped with the sha256 of the source it was translated from. This step
         # never fails: it emits ::warning:: for missing or stale translations and for
-        # an HTML whose embedded copy is out of date.
+        # an HTML whose embedded copy is out of date, and when the HTML header version
+        # differs from the newest CHANGELOG entry (page not reviewed for the release).
         run: python3 tools/build_agent_docs.py --check
 
   validate-plantuml:

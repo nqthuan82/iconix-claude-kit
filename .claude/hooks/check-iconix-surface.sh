@@ -5,7 +5,8 @@
 # touches the kit's user-facing surface (agents/*.md, commands/*.md,
 # templates/, iconix-init / iconix-init.ps1, iconix-state-machine.puml),
 # prints a stderr reminder to re-check README counts, the README
-# "## Project layout" section, and the state machine diagram.
+# "## Project layout" section, the state machine diagram, the state machine
+# HTML and the Vietnamese agent / command copies.
 #
 # The hook NEVER blocks — it always exits 0. It's a maintainer reminder,
 # not a gate (CI in .github/workflows/validate.yml is the gate).
@@ -50,6 +51,10 @@ if [ "$matched" -eq 1 ]; then
     printf '    1. README.md agent / command counts and examples.\n'
     printf '    2. README.md "## Project layout" section reflects every directory the kit creates.\n'
     printf '    3. iconix-state-machine.puml states / transitions / M1-M3 gates / agent labels.\n'
+    printf '    4. docs/iconix-state-machine.html hand-written parts (diagrams, panels, catalogues,\n'
+    printf '       scenarios, AGMAP); set its header version to the new CHANGELOG version.\n'
+    printf '    5. Changed agent / command: re-translate docs/vi/<agents|commands>/<name>.md,\n'
+    printf '       then python tools/build_agent_docs.py --stamp <name|commands/name> and re-embed.\n'
     printf '  Apply fixes in the same change rather than deferring.\n\n'
   } >&2
 fi

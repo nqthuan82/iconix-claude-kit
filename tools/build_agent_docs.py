@@ -15,7 +15,8 @@ Usage:
     python tools/build_agent_docs.py            # embed into the HTML
     python tools/build_agent_docs.py --stamp NAME [NAME ...]   # (re)stamp translations;
                                     # NAME = agent name, or commands/<name> for a command
-    python tools/build_agent_docs.py --check    # report stale / missing / HTML out of date
+    python tools/build_agent_docs.py --check    # report stale / missing / HTML out of date,
+                                                # and an HTML header version != newest CHANGELOG entry
     python tools/build_agent_docs.py --check --strict   # same, exit 1 on any finding
 """
 from __future__ import annotations
@@ -112,6 +113,27 @@ def embedded(html: str, kind: str = "agents") -> str | None:
     return html[i + len(b): j]
 
 
+def version_finding(root: Path, html: str, html_name: str) -> str | None:
+    """Header 'iconix-kit vX.Y.Z' must equal the newest '## [X.Y.Z]' in CHANGELOG.md.
+
+    A coarse signal that the page's hand-written parts were reviewed for the
+    current release (CLAUDE.md, "Keeping README and state machine in sync" item 4).
+    """
+    log = root / "CHANGELOG.md"
+    if not log.exists():
+        return None
+    latest = re.search(r"^## \[(\d+\.\d+\.\d+)\]", read_lf(log), re.M)
+    shown = re.search(r"iconix-kit v(\d+\.\d+\.\d+)", html)
+    if not latest:
+        return None
+    if not shown:
+        return f"{html_name}: no 'iconix-kit vX.Y.Z' header version found"
+    if shown.group(1) != latest.group(1):
+        return (f"{html_name}: header says v{shown.group(1)} but CHANGELOG's newest entry is "
+                f"{latest.group(1)}; review the page's hand-written parts and update the header")
+    return None
+
+
 def stamp(root: Path, names: list[str]) -> None:
     for name in names:
         kind, _, name = name.removesuffix(".md").rpartition("/")
@@ -156,6 +178,9 @@ def main(argv: list[str] | None = None, root: Path = ROOT) -> int:
         else:
             html = splice(html, data, kind)
     if a.check:
+        vf = version_finding(root, html, a.html)
+        if vf:
+            findings.append(vf)
         for f in findings:
             print(f"::warning::{f}")
         if not findings:
