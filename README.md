@@ -28,8 +28,8 @@ iconix-kit/
 │   ├── iconix-metrics.md      # project metrics + audit-friendly snapshots (v0.9.7+)
 │   ├── iconix-upgrade.md      # kit-version migration; never modifies project artifacts (v0.9.9+)
 │   ├── iconix-docs.md         # user / dev / API doc generation
-│   ├── iconix-migration.md    # retrofit ICONIX onto legacy code — router (Graphify-aware in v0.3.0+)
-│   ├── iconix-migration-infra.md      # migration Phase 0: pre-flight, graph resolution, dep recon (v1.0.47+)
+│   ├── iconix-migration.md    # retrofit ICONIX onto legacy code — router
+│   ├── iconix-migration-infra.md      # migration Phase 0: pre-flight, dep recon (v1.0.47+)
 │   ├── iconix-migration-structural.md # migration Phases 0–4b: survey, class model, SDs, RBs (v1.0.47+)
 │   └── iconix-migration-semantic.md   # migration Phases 5–7: UCs, BDD, rules, handoff (v1.0.47+)
 ├── commands/                # Claude Code slash commands
@@ -46,7 +46,6 @@ iconix-kit/
 │   ├── iconix-docs.md
 │   ├── iconix-migrate.md
 │   ├── iconix-promote.md      # promote reviewed migration DRAFTs to permanent IDs
-│   └── iconix-graphify.md     # bootstrap Graphify integration (optional)
 └── templates/               # per-project templates
     ├── iconix.config.yaml
     ├── req-template.md          # atomic requirement
@@ -72,7 +71,6 @@ iconix-kit/
     ├── test-matrix-template.md             # living REQ↔UC↔TC matrix (v0.9.20+)
     ├── feature-template.feature            # Gherkin BDD feature file scaffold (v0.9.48+)
     ├── change-impact-template.md
-    ├── graphify-setup.md        # Graphify integration setup guide
     ├── intake-transcript-template.md   # stakeholder interview / meeting notes
     ├── intake-brd-template.md          # Business Requirements Document
     ├── intake-email-template.md        # email or written request
@@ -208,7 +206,7 @@ After `iconix-init` the project gains two layers: **kit machinery** (agents, com
 │   ├── iconix-migration-infra.md    ← pre-flight + dep recon (v1.0.47+)
 │   ├── iconix-migration-structural.md ← survey + class model + SDs + RBs (v1.0.47+)
 │   └── iconix-migration-semantic.md   ← UCs + BDD + rules + handoff (v1.0.47+)
-├── commands/                        ← 14 slash commands
+├── commands/                        ← 13 slash commands
 │   ├── iconix-next.md               /iconix-next
 │   ├── iconix-status.md             /iconix-status
 │   ├── iconix-impact.md             /iconix-impact
@@ -222,7 +220,6 @@ After `iconix-init` the project gains two layers: **kit machinery** (agents, com
 │   ├── iconix-docs.md               /iconix-docs
 │   ├── iconix-migrate.md            /iconix-migrate
 │   ├── iconix-promote.md            /iconix-promote
-│   └── iconix-graphify.md           /iconix-graphify
 └── scripts/                         ← deterministic Python helpers, invoked via Bash (v1.0.82+)
     ├── _common.py                   shared: config/prefix resolve, ID regex, checkpoint selector
     ├── checkpoint.py                migration checkpoint read/write/update/validate
@@ -275,7 +272,6 @@ docs/iconix/
     ├── migration-verify-tiers-reference.md
     ├── migration-phase5d-reference.md
     ├── ids-registry-template.md
-    ├── graphify-setup.md
     ├── intake-transcript-template.md
     ├── intake-brd-template.md
     ├── intake-email-template.md
@@ -423,7 +419,6 @@ issue is resolved.
 | `/iconix-docs <type> [scope]` | Docs | Generate user / dev / API / release / ops docs |
 | `/iconix-migrate [path]` | Migration | Reverse-engineer ICONIX artifacts from legacy code |
 | `/iconix-promote [slug\|all]` | Migration | Promote reviewed DRAFTs to permanent IDs; runs after human review of migration output |
-| `/iconix-graphify` | Migration setup | Bootstrap Graphify graph and patch config |
 
 ### `/iconix-next` pipeline
 
@@ -847,23 +842,18 @@ After running, PRs that fail the ICONIX traceability check will be blocked from 
 
 **Reviewer-as-PR-bot** — when `/iconix-review` runs against a branch with an open PR, the Git agent posts the review report as a structured PR comment. If the recommendation is `BLOCK MERGE` or `REQUEST CHANGES`, the PR is set to draft (when supported) so it can't be merged accidentally.
 
-### `/iconix-migrate` — code-walking vs. graph-assisted mode
+### `/iconix-migrate` — how the code is read
 
 ```
 /iconix-migrate [path]
-  └─► Migration agent
-          │
-          ├─ knowledge_graph.enabled = false (default)
-          │       └─► walk source code directly → 7-phase extraction
-          │
-          └─ knowledge_graph.enabled = true
-                  └─► query Graphify graph (graphify-out/graph.json)
-                          └─► faster extraction with provenance labels:
-                              EXTRACTED / INFERRED / AMBIGUOUS
+  └─► Migration router → infra → structural → semantic
+          └─► walks the source code (Glob / Grep / Read) → DRAFT artifacts
+              with confidence labels EXTRACTED / INFERRED / AMBIGUOUS
 ```
 
-Enable graph-assisted mode with `/iconix-graphify` (builds the graph and patches
-`knowledge_graph.enabled = true` in `iconix.config.yaml`).
+EXTRACTED is read directly from code, schema, config or an API spec; INFERRED is
+derived from naming, comments or conventions; AMBIGUOUS always becomes a `[VERIFY]`
+item. (A Graphify knowledge-graph mode existed until v1.0.130 and was removed.)
 
 ### Migration → pipeline handoff
 
@@ -951,7 +941,7 @@ Each agent is pinned to the optimal Claude model via the `model:` field in its f
 
 | Model | Agents | Rationale |
 |---|---|---|
-| **Opus** (`claude-opus-5-5`) | `iconix-migration-structural`, `iconix-migration-semantic` | Heavy reasoning: graph path analysis, class/sequence recovery, UC and BDD drafting from code |
+| **Opus** (`claude-opus-5-5`) | `iconix-migration-structural`, `iconix-migration-semantic` | Heavy reasoning: call-chain analysis, class/sequence recovery, UC and BDD drafting from code |
 | **Sonnet** (`claude-sonnet-5-5`) | `iconix-orchestrator`, `iconix-product-owner`, `iconix-analyst`, `iconix-architect`, `iconix-developer`, `iconix-tester`, `iconix-reviewer`, `iconix-docs`, `iconix-upgrade`, `iconix-migration`, `iconix-migration-infra` | Structured rules + judgment (incl. domain model, robustness, ADRs); Sonnet is sufficient and substantially cheaper than Opus |
 | **Haiku** (`claude-haiku-5-5`) | `iconix-traceability`, `iconix-git`, `iconix-metrics` | Pattern matching, ID validation, counting — no open-ended reasoning required |
 
@@ -1075,9 +1065,7 @@ chain before downstream work is allowed to proceed. If validation fails it freez
 pipeline. The Reviewer plays a secondary evaluator role (code ↔ design drift detection).
 
 **What the kit does not use:** tool-use loops, self-reflection cycles, or
-retrieval-augmented generation — those are deferred to the optional Graphify integration,
-where the Migration agent queries a pre-built knowledge graph instead of walking source
-code directly.
+retrieval-augmented generation.
 
 ## Philosophy
 

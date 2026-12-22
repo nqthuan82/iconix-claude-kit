@@ -184,7 +184,6 @@ if [[ "${SCOPE}" == "project" ]]; then
   cp "${WORKDIR}/templates/test-case-template.md"     "docs/iconix/templates/" 2>/dev/null || true
   cp "${WORKDIR}/templates/test-plan-template.md"     "docs/iconix/templates/" 2>/dev/null || true
   cp "${WORKDIR}/templates/change-impact-template.md" "docs/iconix/templates/" 2>/dev/null || true
-  cp "${WORKDIR}/templates/graphify-setup.md"                        "docs/iconix/templates/" 2>/dev/null || true
   cp "${WORKDIR}/templates/intake-transcript-template.md"            "docs/iconix/templates/" 2>/dev/null || true
   cp "${WORKDIR}/templates/intake-brd-template.md"                   "docs/iconix/templates/" 2>/dev/null || true
   cp "${WORKDIR}/templates/intake-email-template.md"                 "docs/iconix/templates/" 2>/dev/null || true
@@ -303,6 +302,5 @@ Commands installed:
   /iconix-docs        generate user/dev/api docs
   /iconix-migrate     reverse-engineer from existing code
   /iconix-promote     promote reviewed DRAFTs to permanent IDs
-  /iconix-graphify    bootstrap Graphify integration (optional, for migration)
 
 EOF

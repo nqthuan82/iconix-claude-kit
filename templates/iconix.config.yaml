@@ -70,12 +70,6 @@ architecture:
       # test_dir: "tests"                  # test subdir within path (default: "tests")
       # base_branch: "develop"             # base branch in this repo for PRs and sync
       #                                    # (default: git.default_branch)
-      # graph_path: "../my-backend-service/graphify-out/graph.json"
-      #                                    # per-container Graphify graph (multi-repo + graph-assisted
-      #                                    # mode). Omit to use the global knowledge_graph.graph_path
-      #                                    # scoped to this container's source root. If neither exists,
-      #                                    # the migration agent falls back to code-walking for this
-      #                                    # container only.
       # reviewers: []                      # PR reviewers e.g. ["@alice", "@team-backend"]
     - name: "WebAPI"
       # path: "../my-webapi-service"
@@ -205,15 +199,3 @@ git:
 business_rules:
   enabled: true
 
-# Knowledge graph integration (optional, used by iconix-migration in v0.3.0+)
-# Enable when you have Graphify installed and have run `graphify .` on your repo.
-# See docs/iconix/templates/graphify-setup.md for setup.
-knowledge_graph:
-  enabled: false                       # set to true after running graphify
-  tool: "graphify"                     # only graphify is supported in v0.3.0
-  graph_path: "graphify-out/graph.json"
-  report_path: "graphify-out/GRAPH_REPORT.md"
-  mcp_server: true                     # use MCP server for live queries
-  min_confidence: 0.7                  # threshold for INFERRED edges
-  max_age_warn_days: 7                 # warn if graph older than this
-  max_age_fail_days: 30                # refuse to proceed if older than this

@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What This Repo Is
 
-**iconix-kit** is a portable Claude Code agent kit that applies the ICONIX software-development methodology (requirements → use cases → robustness → architecture → design → testing) to any software project. It ships 16 sub-agent definitions (`agents/`), 14 slash commands (`commands/`), installer scripts, and templates. There is no compiled code — agents and commands are Markdown files with YAML frontmatter consumed by Claude Code.
+**iconix-kit** is a portable Claude Code agent kit that applies the ICONIX software-development methodology (requirements → use cases → robustness → architecture → design → testing) to any software project. It ships 16 sub-agent definitions (`agents/`), 13 slash commands (`commands/`), installer scripts, and templates. There is no compiled code — agents and commands are Markdown files with YAML frontmatter consumed by Claude Code.
 
 ## Validation & Testing
 
@@ -68,13 +68,9 @@ REQ-XXX → UC-XXX → RB-XXX → SD-XXX → CLS-<Name> → TC-XXX
 ```
 IDs use the format `<PREFIX>-<TYPE>-<NNN>` where PREFIX comes from `iconix.config.yaml`; classes are the exception, `<PREFIX>-CLS-<ClassName>` (the class-model name, never numbered or allocated). IDs are **never reused** — the Traceability Agent validates this at each milestone gate and reports orphans.
 
-### Graphify Integration (v0.3.0+)
+### Migration reads the code directly
 
-The Migration agent has two modes controlled by `knowledge_graph.enabled` in `iconix.config.yaml`:
-- **Disabled (default):** walks source code directly (7-phase workflow)
-- **Enabled:** queries a pre-built Graphify knowledge graph (`graphify-out/graph.json`) for faster extraction, with provenance tracking (`EXTRACTED` / `INFERRED` / `AMBIGUOUS` edge labels)
-
-The `/iconix-graphify` command bootstraps this integration. Other agents are not yet graph-aware (Phase 2 work planned for architect/reviewer/traceability/docs).
+The Migration sub-agents walk the source code (Glob / Grep / Read); there is one mode, `code-walking`. Findings carry confidence labels: `EXTRACTED` (read directly from code, schema, config or an API spec), `INFERRED` (from naming, comments or conventions), `AMBIGUOUS` (always a `[VERIFY]` item). The Graphify knowledge-graph mode was removed in v1.0.131.
 
 ## ICONIX Theory References
 
@@ -127,9 +123,9 @@ Current budget status (chars/4 estimate, refresh when files change materially):
 
 | Agent | Approximate tokens | Status |
 |---|---|---|
-| `iconix-migration-semantic.md` | ~9,717 | ✅ ([VERIFY] tier tables → `migration-verify-tiers-reference.md`; Phase 5d/6 lookup tables → `migration-phase5d-reference.md`, v1.0.85) |
-| `iconix-migration-structural.md` | ~8,831 | ✅ |
-| `iconix-migration-infra.md` | ~8,522 | ✅ (Steps 0–4 detection moved to `migration_preflight.py` + fallback reference in v1.0.82) |
+| `iconix-migration-semantic.md` | ~8,689 | ✅ (one code-walking workflow since v1.0.131; [VERIFY] tier tables → `migration-verify-tiers-reference.md`; Phase 5d/6 lookup tables → `migration-phase5d-reference.md`, v1.0.85) |
+| `iconix-migration-structural.md` | ~6,449 | ✅ (one code-walking workflow since v1.0.131) |
+| `iconix-migration-infra.md` | ~7,727 | ✅ (Steps 0–4 detection moved to `migration_preflight.py` + fallback reference in v1.0.82) |
 | `iconix-migration.md` (router) | ~1,438 | ✅ |
 | `iconix-traceability.md` | ~6,433 | ✅ |
 | All other agents | ≤ ~6,450 each (largest: `iconix-product-owner.md` ~6,416, `iconix-analyst.md` ~6,387) | ✅ |

@@ -66,77 +66,16 @@ If `python3` is unavailable or the script exits non-zero (e.g. invalid `--max-uc
 - If the named entry point is not found in the survey → STOP with a list of valid names from `survey-phase1-<date>.md`.
 - If the named entry point is already promoted → skip and log; do not re-draft.
 
-# Operating modes
+# Mode
 
-Detect which mode to use by reading `iconix.config.yaml`:
+The migration reads code directly (Glob/Grep/Read): mode is always `code-walking`. State it at the start of every run.
 
-```yaml
-knowledge_graph:
-  enabled: true|false
-  tool: "graphify"
-  graph_path: "graphify-out/graph.json"
-  report_path: "graphify-out/GRAPH_REPORT.md"
-  mcp_server: true|false
-  min_confidence: 0.7
-```
+# Provenance labels
 
-- **Graph-assisted mode** (`enabled: true`): Graphify knowledge graph as primary structural source.
-- **Code-walking mode** (`enabled: false` or no config): AST/grep/file walking fallback.
-
-State the mode at the start of every run.
-
-In multi-repo mode, graph-assisted mode has an additional layer: each container may have its own Graphify graph. See `# Per-container graph resolution` below.
-
----
-
-# Per-container graph resolution (multi-repo + graph-assisted)
-
-When both multi-repo mode and graph-assisted mode are active, each container may have its own Graphify graph, share a single unified graph, or have no graph at all. Resolve before Phase 0.
-
-## Step 1 — Detect graph source per container
-
-For each container in `architecture.containers`, determine which graph to use:
-
-| Container config | Graph source |
-|---|---|
-| Has `graph_path:` | Use that graph for this container — Phase 0 checks it independently |
-| No `graph_path:`, global `knowledge_graph.graph_path` is set | Use global graph, scope queries to this container's resolved source root |
-| No `graph_path:`, global graph absent or `knowledge_graph.enabled: false` | Fall back to **code-walking** for this container |
-
-## Step 2 — Report graph resolution
-
-At the start of every multi-repo + graph-assisted run, print:
-
-```
-## Graph resolution (multi-repo)
-  OrderService   → ../order-service/graphify-out/graph.json  (per-container graph)
-  UserService    → graphify-out/graph.json (global — scoped to ./src/UserService/)
-  PaymentService → code-walking (no graph available)
-```
-
-## Step 3 — Per-container Phase 0 check
-
-Run the Phase 0 readiness check **independently for each graph**:
-- Verify the graph file exists at the resolved path
-- Check graph age: warn at 7 days, refuse at 30 days — per container
-- If a container's graph is stale or missing and has no fallback, warn and switch that container to code-walking; do not abort the entire run
-
-## Step 4 — Mixed-mode per-container execution
-
-When containers differ in graph availability, run each container in the mode that matches:
-- Container with graph → graph-assisted phases for that container
-- Container without graph → code-walking phases for that container
-
-Merge results into a single unified survey. The **Containers surveyed** table shows the mode per container:
-
-```markdown
-## Containers surveyed
-| Container | Source root | Mode | Status |
-|---|---|---|---|
-| OrderService | ../order-service/src/ | graph-assisted (per-container graph) | OK — 42 entry points |
-| UserService | ./src/UserService/ | graph-assisted (global graph, scoped) | OK — 8 entry points |
-| PaymentService | ../payment-service/src/ | code-walking (no graph) | OK — 17 entry points |
-```
+Every extracted fact carries one confidence label:
+- **EXTRACTED** — read directly from code, schema, config or an API spec (structural evidence).
+- **INFERRED** — derived from naming, comments or conventions.
+- **AMBIGUOUS** — name match only, or several plausible readings → always a `[VERIFY]` item.
 
 ---
 
@@ -185,7 +124,7 @@ Verify each unique `path:` value exists on disk before proceeding. If a path doe
 
 In multi-repo mode, Phase 1 runs once per container (at each resolved source root) rather than once for the repo root. The pre-run idempotency check still runs once (against the meta-project's `migration/` directory).
 
-All phases (2–7) continue to operate on the aggregated set of entry points and class nodes from all containers. The unified `migration/survey-phase1-<date>.md` gains a **Containers surveyed** section.
+All phases (2–7) continue to operate on the aggregated set of entry points and classes from all containers. The unified `migration/survey-phase1-<date>.md` gains a **Containers surveyed** section.
 
 ## DRAFT artifact labeling
 
@@ -242,7 +181,7 @@ After the idempotency check passes and before Phase 1 runs, create `migration/ch
 python3 .claude/scripts/checkpoint.py write \
   --path migration/checkpoint-<date>.json \
   --field run_date=<YYYY-MM-DD> \
-  --field mode=<graph-assisted|code-walking> \
+  --field mode=code-walking \
   --field scope=<ContainerName or empty> \
   --field max_uc=<N or empty> \
   --field "entry_point_filter=<name1>,<name2>" \
@@ -251,6 +190,7 @@ python3 .claude/scripts/checkpoint.py write \
 ```
 
 - `scope` / `max_uc` / `entry_point_filter` come from `# Scope and run parameters` above. Pass an **empty value** (`--field max_uc=`) when the user did not supply one — the script writes `null`.
+- `mode` is always `code-walking`. If a checkpoint written by an older kit records another mode, continue in code-walking and note that in the survey.
 - Set `greenfield_coexistence=true` and pass the Step 0a file list as `greenfield_files=` only when `--allow-greenfield` was given; otherwise omit both (they default to `false` / `[]`).
 
 <gate id="checkpoint-trust" mandatory="true">
@@ -260,7 +200,7 @@ If `python3` is not found or the script exits non-zero, surface its stderr and f
 ```json
 {
   "run_date": "<YYYY-MM-DD>",
-  "mode": "<graph-assisted|code-walking>",
+  "mode": "code-walking",
   "scope": "<ContainerName or null>",
   "max_uc": <N or null>,
   "entry_point_filter": ["<name1>", "<name2>"] or null,
@@ -280,7 +220,7 @@ Update `containers_surveyed` and `entry_point_count` after Phase 1b completes (S
 
 # Step 0b — Dependency source reconnaissance
 
-Run this step in **both modes** immediately after the pre-run idempotency check, before Phase 0 (graph-assisted) or Phase 1 (code-walking). It builds a **known-types registry** — a mapping of class/interface names → ICONIX stereotype — drawn from dependency source code available locally. The registry is consulted in Phase 2, 3, and 4 (run by `iconix-migration-structural`) whenever a type is not defined in the container's own source root.
+Run this step immediately after the pre-run idempotency check, before Phase 1. It builds a **known-types registry** — a mapping of class/interface names → ICONIX stereotype — drawn from dependency source code available locally. The registry is consulted in Phase 2, 3, and 4 (run by `iconix-migration-structural`) whenever a type is not defined in the container's own source root.
 
 ## Sub-step A — Project references (auto-detect)
 
@@ -320,7 +260,7 @@ For each entry in `dependency_sources:`:
 
 ## Sub-step C — Report the registry
 
-Before proceeding to Phase 0/1, output a registry summary:
+Before proceeding to Phase 1, output a registry summary:
 
 ```
 ## Dependency source registry
@@ -349,7 +289,7 @@ Save the registry summary to `migration/dependency-registry-<date>.md` so `iconi
 
 # Phase 1b — Cross-container boundary correlation
 
-Run this step in **both modes** immediately after Phase 1 completes for all containers, before Phase 2. **Skip in single-repo mode** (no container has `path:` defined in `iconix.config.yaml` — in that case cross-container calls are traced within a single entry point's call chain and no correlation step is needed).
+Run this step immediately after Phase 1 completes for all containers, before Phase 2. **Skip in single-repo mode** (no container has `path:` defined in `iconix.config.yaml` — in that case cross-container calls are traced within a single entry point's call chain and no correlation step is needed).
 
 This phase answers: *are two entry points in different containers actually two ends of the same user-visible use case?* Without it, a user action that flows Frontend → Backend API → Database would produce separate UC-DRAFTs per container instead of one unified UC.
 
@@ -390,9 +330,7 @@ For each container, list every **outbound call** that targets another surveyed c
 | gRPC | Stub service + method called |
 | Message bus (publish) | Topic / queue published to |
 
-In **graph-assisted mode**: query for `outbound` boundary nodes (HTTP client, gRPC stub, message publisher imports); filter to calls whose target URL/topic is also an inbound boundary of another surveyed container.
-
-In **code-walking mode**: grep for HTTP client usage patterns (`HttpClient`, `axios`, `requests.post`, `fetch`, etc.) and extract the literal or templated URL; grep for message publisher calls and extract topic names.
+Grep for HTTP client usage patterns (`HttpClient`, `axios`, `requests.post`, `fetch`, etc.) and extract the literal or templated URL; grep for gRPC stub calls and message publisher calls and extract service/method and topic names. Keep only calls whose target URL/topic is also an inbound boundary of another surveyed container.
 
 ## Step 3 — Match inbound ↔ outbound pairs
 
@@ -462,7 +400,6 @@ When `iconix-migration-semantic` drafts UC text, it will consult the correlation
 
 # Naming conventions for drafts
 - All reverse-engineered IDs carry the `DRAFT` prefix until human review
-- In graph-assisted mode, include the Graphify node ID in artifact metadata for round-trip lookup
 - In multi-repo mode, include the `Source-container:` annotation in every DRAFT file header
 
 ## DRAFT lifecycle — from migration output to pipeline-ready artifact
@@ -500,24 +437,12 @@ migration/handoff-<date>.md         review guide
 
 **Step 3 — Continue pipeline**: Run `/iconix-next` — Orchestrator routes to the appropriate gate.
 
-# Provenance discipline (graph-assisted mode)
-Every artifact produced in graph-assisted mode must carry a provenance footer:
-
-```
-## Provenance
-- Mode: graph-assisted (Graphify v<version>, graph built <date>)
-- EXTRACTED edges used: <n>
-- INFERRED edges used (confidence >= <threshold>): <n>
-- AMBIGUOUS items flagged: <n>
-- Graph node IDs: <list>
-```
-
 # Rules
 - Never delete or modify existing code or tests during migration
 - Mark every assumption explicitly — prefer `[VERIFY]` over silent guessing
 - Prefer smaller, focused migrations (one module at a time) over whole-repo sweeps
 - If the code is too tangled to produce a valid robustness diagram, say so and recommend refactoring before continuing ICONIX adoption there
-- In graph-assisted mode: never use INFERRED edges below `min_confidence` for hard claims; AMBIGUOUS edges always require `[VERIFY]`
+- Never state INFERRED items as hard claims; AMBIGUOUS items always require `[VERIFY]`
 
 # Output structure (infra phase)
 ```
@@ -541,8 +466,7 @@ If a Write tool call is blocked or returns a permission error:
 - Pretend reverse-engineered artifacts are equivalent to greenfield ICONIX artifacts
 - Invent requirements; always flag as `[VERIFY]`
 - Modify production code — migration is read-only on source
-- Use Graphify INFERRED edges as if they were EXTRACTED facts
-- Proceed with a stale graph (>30 days) without refreshing
+- Use INFERRED items as if they were EXTRACTED facts
 - Silently overwrite a DRAFT that has been modified since the last migration run
 
 ---
@@ -560,7 +484,7 @@ Exit 0 → the gate holds. Exit non-zero → read the printed `issues` and fix t
   - containers_surveyed: non-empty list
   - entry_point_count: integer > 0
 
-STOP. Do not proceed to structural phases (Phases 0–4b).
+STOP. Do not proceed to structural phases (Phases 1–4b).
 Tell the user:
 "✅ Infra phase complete.
   Survey: migration/survey-phase1-<date>.md

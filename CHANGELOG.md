@@ -5,6 +5,20 @@ All notable changes to the ICONIX Claude Kit.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.0.131] — 2026-12-22
+
+### Removed
+- **Graphify integration.** The migration sub-agents read the code themselves; the optional "graph-assisted" mode, which queried a Graphify knowledge graph (`graphify-out/graph.json`), is gone. Why: it was never exercised in a trial and had no tests, it needed an extra install and a graph rebuild before each run, its main advantage (cheap structure lookups) is now largely covered by agents filtering code in Code Mode, and its instructions took about half of the structural and semantic agents. Removed: `/iconix-graphify`, `templates/graphify-setup.md` (no longer installed), the `knowledge_graph` config section and the per-container `graph_path` key, and in the agents: structural Phase 0 (graph readiness) and Phase 0b (graph pre-scan; cross-container correlation stays in infra/structural Phase 1b by grepping HTTP clients, gRPC stubs and topics), per-container graph resolution, graph node IDs and statistics, community-detection grouping of UCs.
+
+### Changed
+- **`iconix-migration-infra`, `-structural`, `-semantic`: one code-walking workflow.** The graph-assisted sections were the full description and code-walking was written as "same as graph-assisted except …"; each phase is now a single section that keeps every output, gate, `[VERIFY]` rule and checkpoint write. Tokens: structural ~8,831 → ~6,449, semantic ~9,717 → ~8,689, infra ~8,522 → ~7,727. `templates/handoff-report-template.md` and `migration-stack-patterns-reference.md` lose their graph fields.
+- **`EXTRACTED` / `INFERRED` / `AMBIGUOUS` stay as the kit's confidence scale**, now defined without the graph: read directly from code, schema, config or an API spec / derived from naming, comments or conventions / name match only or several readings (always `[VERIFY]`). Sequence-diagram messages read from a call site are `EXTRACTED (<file>:<line>)`.
+- **Checkpoint `mode`** defaults to `code-walking` (`scripts/checkpoint.py`); a checkpoint from an older kit with another mode continues in code-walking with a note in the survey / handoff report.
+- **`iconix-upgrade`** reports Graphify leftovers in a project (the `knowledge_graph` section, `graph_path` keys, `.claude/commands/iconix-graphify.md`, `docs/iconix/templates/graphify-setup.md`) as LOW findings to delete; it never deletes them and leaves `graphify-out/` alone.
+- Orchestrator, migration router, installers (copy line and help line), both installer smoke tests (now assert nothing of Graphify is installed), README, CLAUDE.md (13 commands; Graphify section replaced), BACKLOG and the worked-example config updated.
+
+Not yet updated (next release): `docs/iconix-state-machine.html` (migration diagram, command and template catalogues) and the Vietnamese copies of the six changed agents; the CI freshness step warns about them meanwhile. Tooling change, no ICONIX rule affected: the process-reference matrix has no Graphify row; no coverage status change.
+
 ## [1.0.130] — 2026-12-22
 
 ### Changed

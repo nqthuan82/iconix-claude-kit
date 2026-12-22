@@ -19,11 +19,11 @@ Case 3 — file exists but invalid JSON OR phases_completed field is missing:
   STOP. Tell the user:
   "Checkpoint corrupt at migration/checkpoint-<date>.json. Delete it and re-run from infra."
 
-If proceeding: note the mode (graph-assisted or code-walking) and rb_draft_count from the checkpoint.
+If proceeding: note rb_draft_count from the checkpoint. `mode` is always `code-walking`; if an older checkpoint says `graph-assisted`, continue in code-walking, log `Older checkpoint mode ignored — continuing in code-walking`, and note it in the handoff report's **Migration run** section.
 Then read `migration/survey-phase3-<date>.md` (most recent). This compact hand-off file contains cross-container boundary correlation and amendment proposals — do not load the full `survey-phase1-<date>.md`.
 </gate>
 
-After the gate check, state the mode and confirm which RB-DRAFTs and SD-DRAFTs are available.
+After the gate check, confirm which RB-DRAFTs and SD-DRAFTs are available.
 
 **Before Phase 5c Step 1:** Read `docs/iconix/templates/migration-schema-detection-reference.md` into context. It contains all lookup tables for Track B1–B5, Track C, SQL column attribute extraction, and the Step 2A/2B/2C merge rules. Do not proceed with Phase 5c Step 1 before reading it.
 
@@ -33,17 +33,17 @@ After the gate check, state the mode and confirm which RB-DRAFTs and SD-DRAFTs a
 
 **Read `docs/iconix/templates/migration-verify-tiers-reference.md` now.** It defines the HIGH / MEDIUM / LOW severity tiers with signal sources and examples. Apply throughout Phases 5–7; the handoff report Phase 7 summary counts markers by tier.
 
+**Confidence labels** (used in every artifact): **EXTRACTED** = read directly from code, schema, config or an API spec (structural evidence); **INFERRED** = derived from naming, comments or conventions; **AMBIGUOUS** = name match only, or several plausible readings → always a `[VERIFY]` item.
+
 ---
 
-# Workflow — Graph-assisted mode (Phases 5–7)
+# Workflow (Phases 5–7)
 
-## Phase 5 — Use case draft (graph-assisted)
+## Phase 5 — Use case draft
 
 Before drafting, read the `## Cross-container boundary correlation` section in
 `migration/survey-phase3-<date>.md` (compact hand-off from structural). Entry points in the same proposed
 group produce **one** UC-DRAFT, not separate drafts per entry point or per container.
-
-**Cross-container semantic map:** If `migration/cross-container-semantic-map-<date>.md` exists (produced by structural Phase 0b), read it before grouping. Use EXTRACTED integration points as pre-confirmed cross-container UC groupings — prefer them over URL-prefix heuristics. AMBIGUOUS items remain hypotheses; apply normal URL-prefix logic for those.
 
 **Already-promoted check (run once for both filters below):**
 
@@ -68,7 +68,7 @@ Trust this — don't grep `robustness/`. Skip each entry point in `already_promo
 6. Continue to Phase 5b, 5c, 5d, 6, 7 using only the matched UC-DRAFTs.
 
 **Max-uc cap:** If `max_uc` field in the checkpoint is non-null (and `entry_point_filter` is null):
-- **First, remove already-promoted entry points** using the `promoted_boundaries` list from the already-promoted script above (run it without `--entry-points`): drop any candidate whose entry point matches a promoted boundary. Log: `Skipping <N> already-promoted entry points: [node names]`. This prevents a same-scope batch-2 run from re-drafting batch-1 entry points.
+- **First, remove already-promoted entry points** using the `promoted_boundaries` list from the already-promoted script above (run it without `--entry-points`): drop any candidate whose entry point matches a promoted boundary. Log: `Skipping <N> already-promoted entry points: [entry point names]`. This prevents a same-scope batch-2 run from re-drafting batch-1 entry points.
 - Draft remaining entry points ordered by confidence: EXTRACTED first, INFERRED second, AMBIGUOUS last.
 - Stop after producing `max_uc` UC-DRAFTs.
 - After reaching the cap, log:
@@ -80,26 +80,26 @@ Trust this — don't grep `robustness/`. Skip each entry point in `already_promo
   ```
 - Continue to Phase 5b, 5c, 5d, 6, 7 using only the UC-DRAFTs produced in this run.
 
-From each robustness diagram + relevant doc nodes from the graph:
+From each robustness diagram plus the code and on-disk docs (MD, PDF, code comments) for its entry point:
 
-1. Query the graph for documentation nodes (PDF, MD, comments) related to this entry point
-2. Use any extracted requirement-like text as candidate UC source
+1. Find documentation related to this entry point with Glob/Grep (docs folders, READMEs, comments on the entry point and its call chain)
+2. Use any requirement-like text as candidate UC source
 3. Reconstruct the user-visible flow from the actor → boundary → controller chain. For
    multi-container groups, the flow spans containers: actor → Frontend boundary →
    Backend boundary → service → DB boundary. Show the full chain.
 4. Write `use-cases/UC-DRAFT-XXX.md` in the standard two-column format
 5. Mark every assumption with `[VERIFY]`; mark MEDIUM-confidence groupings with
    `[VERIFY — cross-container grouping; confirm with human before promoting]`
-6. Cite source: graph node IDs + file paths (graph gives you both)
+6. Cite source: file paths (with line numbers where useful)
 
-## Phase 5b — Use case package overview synthesis (graph-assisted)
+## Phase 5b — Use case package overview synthesis
 
-One overview diagram per cluster of related UCs. Uses the graph's clustering output (Phase 1) as the natural grouping signal.
+One overview diagram per cluster of related UCs.
 
 1. Cluster UC-DRAFTs by:
    - Source directory of the entry point that produced them (e.g., `Controllers/Reviews/*` → "Reviews" cluster)
    - Failing that, namespace prefix
-   - Failing that, the graph's community-detection output if available
+   - Failing that, shared entities in their RB-DRAFTs
 2. For each cluster, name a candidate package — use the most specific common segment of the source paths.
 3. For each cluster, produce `use-case-packages/<package-slug>-DRAFT.puml` containing:
    - All UCs in the cluster, inside the package boundary, labelled with UC-DRAFT title and ID
@@ -109,7 +109,7 @@ One overview diagram per cluster of related UCs. Uses the graph's clustering out
 5. Flag UC-DRAFTs that did not fit any cluster as **orphan UCs** in the handoff report.
 6. Fill in the **UC → package allocation** table in `docs/architecture/package-map.md`: one row per UC-DRAFT, mapping it to the boundary, application, domain, and persistence packages it traverses.
 
-## Phase 5c — BDD Gherkin scenario synthesis (graph-assisted)
+## Phase 5c — BDD Gherkin scenario synthesis
 
 Phase 5c has two independent parts with separate skip conditions:
 
@@ -205,7 +205,7 @@ Process ALL UC-DRAFTs that passed the gate above — both those produced in this
 
 For each UC-DRAFT-XXX:
 1. Read Actor, Preconditions, main course, alternate courses.
-2. Read `robustness/RB-DRAFT-XXX.puml` — collect entity node names.
+2. Read `robustness/RB-DRAFT-XXX.puml` — collect entity node names; resolve them against class names in `class-model/class-model.puml`.
 3. Cross-reference entity names against the domain glossary:
    - Exact match (case-insensitive) → use glossary entry (states, invariants, relationships).
    - Partial match → flag `[VERIFY]`.
@@ -269,7 +269,7 @@ Feature: <UC-DRAFT title> [VERIFY]
 **Provenance footer:**
 ```
 # Provenance
-# Mode: graph-assisted
+# Mode: code-walking
 # UC-DRAFT: UC-DRAFT-XXX-<slug>.md | RB-DRAFT: RB-DRAFT-XXX.puml
 # Schema entities used: <list of glossary entity names>
 # State machine source: <table.column with CHECK IN constraint>
@@ -297,7 +297,7 @@ Entities not matched in any UC-DRAFT (possible missing use cases):
 
 Entities unmatched in any UC-DRAFT are a signal of potentially missing use cases — surface them for PO review in the handoff report's **Recommended next steps** section.
 
-## Phase 5d — Business rule extraction (graph-assisted)
+## Phase 5d — Business rule extraction
 
 Produces `docs/business-rules.md` from four detection tracks. Skip when `business_rules.enabled: false` in `iconix.config.yaml`. Run after Phase 5c Steps 1–3 (reads `migration/domain-glossary.md` as primary input for Track S).
 
@@ -318,7 +318,7 @@ No additional file scanning required — Track S reuses Phase 5c output.
 
 **Track D — Domain-layer logic**
 
-Restrict to domain / service / application layer paths — exclude `Controllers/`, `Repositories/`, `Adapters/`, `Infrastructure/`, `Migrations/`.
+Grep source files directly. Restrict to domain / service / application layer paths by directory convention — exclude `Controllers/`, `Repositories/`, `Adapters/`, `Infrastructure/`, `Migrations/`. When a class path is ambiguous, note `[VERIFY — layer classification uncertain]`.
 
 Use the guard-clause language table, specification/policy grep, and calculation method grep from `migration-phase5d-reference.md`. Label all Track D results `INFERRED [VERIFY]`.
 
@@ -344,6 +344,7 @@ Maintain a sequential BR-ID counter (`BR-001`, `BR-002` …) across all categori
 > Generated by iconix-migration Phase 5d.
 > [VERIFY] all INFERRED entries before treating as authoritative.
 > Sources: domain-glossary.md (S), validator classes (V), domain logic (D), SQL triggers (T).
+> Domain-layer classification is heuristic; every INFERRED rule requires careful human review before being linked to REQ-XXX or UC-XXX preconditions.
 
 ## Invariants
 ### <Entity>
@@ -423,7 +424,7 @@ Also populate the `## Phase 5d — Business rules trigger scan` section of the h
 
 Fill one row per rule: Rule ID, Category, one-line rule summary, Provenance, ADR signal. Fill the Summary block with total counts. When `business_rules.enabled: false` or no rules extracted: omit the section entirely.
 
-## Phase 6 — Test coverage mapping (graph-assisted)
+## Phase 6 — Test coverage mapping
 
 ### Step 0 — Sync amended UC-DRAFTs from Phase 1b (incremental run only)
 
@@ -434,22 +435,26 @@ Fill one row per rule: Rule ID, Category, one-line rule summary, Provenance, ADR
 
 If no amendments exist → skip this step.
 
-### Step 1 — Locate test nodes
+### Step 1 — Locate test files
 
-Use the language-aware test file patterns from `migration-phase5d-reference.md` (already loaded at Phase 5d).
+Glob with the language-aware test file patterns from `migration-phase5d-reference.md` (already loaded at Phase 5d). In multi-repo mode, search each container's resolved test root.
 
 ### Step 2 — Build test → production map
 
-For each test node, trace outbound `calls` edges to production code nodes. Classify each test:
-- **Integration / end-to-end**: test calls a boundary node (entry point from Phase 1)
-- **Unit**: test calls a controller or entity node directly
+1. Read import statements and instantiation lines to identify which production class names each test references.
+2. Cross-reference those names against `class-model/class-model.puml` — filter out test helpers, mocks, stubs (class names containing `Mock`, `Fake`, `Stub`, `Builder`, `Fixture`).
+3. Classify each test:
+   - **Integration / end-to-end**: references a boundary class (entry point from Phase 1)
+   - **Unit**: references controller or entity classes only
 
 ### Step 3 — Map tests to UC-DRAFTs
 
-For each UC-DRAFT, collect class nodes from its RB-DRAFT. Cross-reference with the test → production map:
-- **Full coverage**: ≥1 integration test calls this UC's entry-point boundary AND exercises its controller chain
-- **Partial coverage**: ≥1 test calls at least one class in this UC's RB-DRAFT, but not the entry point
-- **No coverage**: zero tests call any class in this UC's RB-DRAFT
+For each UC-DRAFT, collect the classes in its RB-DRAFT. Cross-reference with the test → production map:
+- **Full coverage**: ≥1 integration test clearly exercises this UC's entry-point boundary AND its controller chain
+- **Partial coverage**: ≥1 test references at least one class in this UC's RB-DRAFT, but not the entry point
+- **No coverage**: zero tests reference any class in this UC's RB-DRAFT
+
+Classification is conservative: when uncertain, default to **Partial** and add `[VERIFY]`.
 
 For amended UC-DRAFTs (from Step 0), evaluate coverage against the **full entry-point set** — a UC spanning Frontend → Backend requires an integration test covering the Frontend entry point to qualify as Full coverage.
 
@@ -457,7 +462,7 @@ For amended UC-DRAFTs (from Step 0), evaluate coverage against the **full entry-
 
 ```markdown
 # Test Coverage Gaps — <date>
-> Produced by iconix-migration Phase 6 (graph-assisted).
+> Produced by iconix-migration Phase 6. Coverage classification is conservative.
 
 ## Summary
 - UC-DRAFTs with full coverage:    <N>
@@ -476,89 +481,23 @@ For amended UC-DRAFTs (from Step 0), evaluate coverage against the **full entry-
 - `UC-DRAFT-002` — entry point not tested; extend existing unit test to integration level
 ```
 
-## Phase 7 — Handoff report (graph-assisted)
+## Phase 7 — Handoff report
 
 Use `templates/handoff-report-template.md` (or `docs/iconix/templates/handoff-report-template.md` after install). Save as `migration/handoff-<date>.md`.
 
 Fill in every section:
-- **Migration run:** mode, phases completed, scope, previous run date
+- **Migration run:** mode (code-walking; note an ignored older checkpoint mode), phases completed, scope, previous run date
 - **Artifact inventory:** one row per output file; mark Skipped items with reason
-- **Confidence summary:** EXTRACTED / INFERRED / AMBIGUOUS counts per artifact type; overall % confidence. Populate the `### [VERIFY] priority summary` table and `### [VERIFY] breakdown by artifact group` table: count occurrences of `[VERIFY:HIGH]`, `[VERIFY:MEDIUM]`, and `[VERIFY:LOW]` markers across UC-DRAFTs, RB-DRAFTs, domain-glossary.md, BDD-DRAFTs, business-rules.md. Sum each tier and each artifact group to a Total row. Apply tier rules from `# [VERIFY] severity classification` above.
+- **Confidence summary:** EXTRACTED / INFERRED / AMBIGUOUS counts per artifact type (labels as defined under `# [VERIFY] severity classification`); overall % confidence. Populate the `### [VERIFY] priority summary` table and `### [VERIFY] breakdown by artifact group` table: count occurrences of `[VERIFY:HIGH]`, `[VERIFY:MEDIUM]`, and `[VERIFY:LOW]` markers across UC-DRAFTs, RB-DRAFTs, domain-glossary.md, BDD-DRAFTs, business-rules.md. Sum each tier and each artifact group to a Total row. Apply tier rules from `# [VERIFY] severity classification` above.
 - **Successfully reverse-engineered:** entry point count, layer count, class count, UC count
 - **Business intent gaps:** UC-DRAFTs where alternate courses or actor intent needs PO input
 - **NFR gaps:** observed signals (retry loops, auth checks) that imply an NFR but lack a formal target
 - **Alternate course gaps:** `try/catch` / early-return blocks that may be user journeys
 - **Architecture decisions needed:** mixed-responsibility classes, [VERIFY] counts in arch docs
-- **AMBIGUOUS findings:** polymorphic dispatch, deep call chains (graph-assisted only)
 - **Test coverage gaps:** UC-DRAFTs with no existing test coverage
 - **Phase 5d trigger scan:** when `docs/business-rules.md` was produced — one row per rule: Rule ID, Category, one-line summary, Provenance, ADR signal (⚠ Investigate / ✓ No ADR likely). Omit when `business_rules.enabled: false` or no rules extracted.
 - **Cross-container UC groupings** (multi-repo only): HIGH-confidence groups (recommended merge) and MEDIUM-confidence groups ([VERIFY]).
 - **Recommended next steps:** ordered by risk — system-architecture [VERIFY] items, then cross-container grouping confirmations, then PO UC review, then NFR gaps
-
----
-
-# Workflow — Code-walking mode (Phases 5–7)
-
-## Phase 5 — Use case draft (manual)
-Before drafting, read the `## Cross-container boundary correlation` section in `migration/survey-phase3-<date>.md`. Entry points in the same proposed group produce **one** UC-DRAFT covering the full multi-container flow. Same `[VERIFY]` rules as graph-assisted Phase 5 for MEDIUM-confidence groupings. Apply the same entry-point filter logic and max-uc cap logic as graph-assisted Phase 5 (`entry_point_filter` takes precedence over `max_uc`). Otherwise: same as graph-assisted Phase 5 but only from code + on-disk docs.
-
-## Phase 5b — Use case package overview synthesis (manual)
-Same as graph-assisted Phase 5b. Without graph clustering, cluster manually:
-- Group UC-DRAFTs by source directory of their originating entry point
-- Failing that, by namespace prefix
-- Produce one `use-case-packages/<package-slug>-DRAFT.puml` per cluster, all marked `[VERIFY]`
-- Flag any UC-DRAFT that does not fit a cluster as an orphan in the handoff report
-- Fill in the **UC → package allocation** table in `docs/architecture/package-map.md`
-
-## Phase 5c — BDD Gherkin scenario synthesis (manual)
-Same as graph-assisted Phase 5c. Key differences in code-walking mode:
-
-- **Schema source detection (Steps 1 and 2):** identical — Track A (SQL), Track B (ORM), and Track C (schema/migration DSL) are all schema/source-driven, not graph-driven. All detection signals in `migration-schema-detection-reference.md` work the same way in both modes.
-- **Entity-to-UC mapping (Step 4):** use class names from `class-model/class-model.puml` and entity nodes from `robustness/RB-DRAFT-*.puml` rather than graph node IDs.
-- **Provenance footer:** set `Mode: code-walking`; omit graph-node references.
-- **Confidence:** add a caveat in every BDD-DRAFT file header: `Code-walking mode — confidence is lower than graph-assisted output; every scenario requires careful human review before promotion.`
-- **Two-part skip logic and Step 4 gate:** identical to graph-assisted.
-
-All other rules (Step 1 detection, Step 2 parsing, Step 3 glossary, Steps 4–6) apply unchanged.
-
-## Phase 5d — Business rule extraction (manual)
-
-**Before Phase 5d Step 1:** Read `docs/iconix/templates/migration-phase5d-reference.md` if not already loaded.
-
-Same as graph-assisted Phase 5d. Key differences:
-
-- **Track D (domain logic):** grep source files directly rather than querying graph nodes. Restrict to domain/application/service layer paths by directory convention. When a class path is ambiguous, note `[VERIFY — layer classification uncertain]`.
-- **Provenance:** all Track D and Track T entries are `INFERRED` — no graph edges. Track S and Track V retain their original provenance.
-- **Confidence caveat:** add to file header: `Code-walking mode — domain-layer classification is heuristic; every INFERRED rule requires careful human review before being linked to REQ-XXX or UC-XXX preconditions.`
-- **Step 4 (UC annotation):** identical — entity matching uses class names from `class-model/class-model.puml` and entity nodes from `robustness/RB-DRAFT-*.puml` rather than graph node IDs.
-
-All other rules apply unchanged.
-
-## Phase 6 — Test coverage mapping (manual)
-
-### Step 0 — Sync amended UC-DRAFTs
-Same as graph-assisted Phase 6 Step 0. Read `## Amendment proposals (incremental run)` section of `migration/survey-phase3-<date>.md`.
-
-### Step 1 — Locate test files
-Use Glob with the same language-specific patterns as graph-assisted Phase 6 Step 1. In multi-repo mode, search each container's resolved test root.
-
-### Step 2 — Build test → production map (without graph)
-1. Read import statements and instantiation lines to identify which production class names the test references.
-2. Cross-reference those names against `class-model/class-model.puml` — filter out test helpers, mocks, stubs (class names containing `Mock`, `Fake`, `Stub`, `Builder`, `Fixture`).
-3. Classify test type: boundary class imports → integration; controller/entity imports only → unit.
-
-### Step 3 — Map tests to UC-DRAFTs
-Same logic as graph-assisted Step 3. In code-walking mode, coverage classification is conservative:
-- Mark as **Full** only when an integration test clearly exercises the entry-point boundary
-- When uncertain, default to **Partial** and add `[VERIFY]`
-
-### Step 4 — Produce `migration/coverage-gaps.md`
-Same format as graph-assisted Phase 6 Step 4. Note in file header: `> Mode: code-walking — coverage classification is conservative.`
-
-## Phase 7 — Handoff report (manual)
-Same template and sections as graph-assisted Phase 7. Omit the "AMBIGUOUS findings" section (no graph). Set confidence summary to "all INFERRED — code-walking mode". Note that confidence is uniformly lower and every artifact requires `[VERIFY]` review.
-
----
 
 # Output structure (semantic phase)
 ```
@@ -584,7 +523,7 @@ If a Write tool call is blocked or returns a permission error:
 # Rules
 - Never delete or modify existing code or tests during migration
 - Mark every assumption explicitly — prefer `[VERIFY]` over silent guessing
-- In graph-assisted mode: never use INFERRED edges below `min_confidence` for hard claims; AMBIGUOUS edges always require `[VERIFY]`
+- Never use INFERRED items for hard claims; AMBIGUOUS items always require `[VERIFY]`
 - Do not generate step definitions (`.cs`, `.js`, etc.) — Tester writes these at Phase 9
 - Do not replace the Tester's formal TC-XXX generation — BDD-DRAFTs are input, not replacements
 - Do not infer NFR scenarios (timeouts, retry, performance) — not recoverable from schema
@@ -594,7 +533,7 @@ If a Write tool call is blocked or returns a permission error:
 - Invent requirements; always flag as `[VERIFY]`
 - Modify production code — migration is read-only on source
 - Skip the handoff report — humans need to know what was inferred vs observed
-- Use Graphify INFERRED edges as if they were EXTRACTED facts
+- Treat INFERRED items as if they were EXTRACTED facts
 
 ---
 

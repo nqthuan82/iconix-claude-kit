@@ -38,7 +38,7 @@ import _common  # noqa: E402
 # Full schema with defaults. `write` starts from this and applies --field overrides.
 DEFAULTS = {
     "run_date": "",
-    "mode": "",
+    "mode": "code-walking",  # the only mode since v1.0.131 (Graphify removed)
     "scope": None,
     "max_uc": None,
     "entry_point_filter": None,

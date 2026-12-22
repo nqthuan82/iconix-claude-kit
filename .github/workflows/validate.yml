@@ -347,16 +347,10 @@ jobs:
             echo "Expected at least 10 agents, found $agent_count"
             exit 1
           fi
-          # v0.3.0: knowledge_graph section must be present in config
-          grep -q 'knowledge_graph:' iconix.config.yaml || { echo "knowledge_graph section missing"; exit 1; }
-          # v0.3.0: knowledge graph must be disabled by default (portability)
-          grep -q 'enabled: false' iconix.config.yaml || { echo "knowledge_graph should default to enabled: false"; exit 1; }
-          # v0.3.0: graphify command must be installed
-          test -f .claude/commands/iconix-graphify.md || { echo "iconix-graphify command missing"; exit 1; }
-          # v0.3.0: graphify setup guide must be copied to templates
-          test -f docs/iconix/templates/graphify-setup.md || { echo "graphify-setup.md missing"; exit 1; }
-          # v0.3.0: migration agent must mention graphify
-          grep -q -i 'graphify' .claude/agents/iconix-migration.md || { echo "migration agent missing graphify integration"; exit 1; }
+          # v1.0.131: Graphify integration removed — nothing of it may be installed
+          ! test -e .claude/commands/iconix-graphify.md || { echo "iconix-graphify command should not be installed"; exit 1; }
+          ! test -e docs/iconix/templates/graphify-setup.md || { echo "graphify-setup.md should not be installed"; exit 1; }
+          ! grep -q 'knowledge_graph:' iconix.config.yaml || { echo "knowledge_graph section should be gone"; exit 1; }
           # v0.8.9: intake templates must be copied to templates
           test -f docs/iconix/templates/intake-transcript-template.md || { echo "intake-transcript-template.md missing"; exit 1; }
           test -f docs/iconix/templates/intake-brd-template.md || { echo "intake-brd-template.md missing"; exit 1; }
@@ -473,11 +467,10 @@ jobs:
           $agentCount = (Get-ChildItem ".claude\agents" -Filter "*.md").Count
           if ($agentCount -lt 10) { Write-Error "Expected at least 10 agents, found $agentCount"; exit 1 }
 
-          Assert-Content "iconix.config.yaml" "knowledge_graph:"  "knowledge_graph section missing"
-          Assert-Content "iconix.config.yaml" "enabled: false"    "knowledge_graph should default to enabled: false"
-          Assert-File ".claude\commands\iconix-graphify.md"
-          Assert-File "docs\iconix\templates\graphify-setup.md"
-          Assert-Content ".claude\agents\iconix-migration.md" "graphify" "migration agent missing graphify integration"
+          # v1.0.131: Graphify integration removed — nothing of it may be installed
+          if (Test-Path ".claude\commands\iconix-graphify.md") { Write-Error "iconix-graphify command should not be installed"; exit 1 }
+          if (Test-Path "docs\iconix\templates\graphify-setup.md") { Write-Error "graphify-setup.md should not be installed"; exit 1 }
+          if (Select-String -Path "iconix.config.yaml" -Pattern "knowledge_graph:" -Quiet) { Write-Error "knowledge_graph section should be gone"; exit 1 }
 
           Assert-File "docs\iconix\templates\intake-transcript-template.md"
           Assert-File "docs\iconix\templates\intake-brd-template.md"

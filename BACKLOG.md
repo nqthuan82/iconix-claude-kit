@@ -607,7 +607,7 @@ Takes precedence over `--max-uc`. If the named entry point is not found in the s
 
 ### Changes
 - `agents/iconix-migration-infra.md` — parameter table, acknowledgement block, behavior description, checkpoint field `entry_point_filter`
-- `agents/iconix-migration-semantic.md` — entry-point filter block in Phase 5 (graph-assisted + code-walking)
+- `agents/iconix-migration-semantic.md` — entry-point filter block in Phase 5 (code-walking)
 
 ---
 

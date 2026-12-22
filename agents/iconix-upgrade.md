@@ -172,7 +172,7 @@ Scan existing artifacts for differences from the current template format. Do NOT
    - Has `path:` defined but no `git_url:`? Flag as likely oversight — `/iconix-pr` needs `git_url:` to open PRs in the external repo.
    - Has `path:` defined? Verify the path exists locally (`Test-Path` / `-d`). If not, flag as broken path — migration and Phase 9 will fail silently.
    - Has `path:` defined and `src_dir:` absent? Note that default `"src"` applies; flag for confirmation if the container's actual source layout differs.
-   - Has `graph_path:` defined (v1.0.1+)? Verify the file exists at that path. If not, flag as broken graph path — the Migration agent will fall back to code-walking silently without warning.
+   - Has `graph_path:` defined? Obsolete since v1.0.131 (Graphify removed): record LOW, recommend deleting the line.
 
 7. **Bug-fix branches** (if git history available) — `git branch -r --list 'origin/bugfix/*'`:
    - Do they follow the v0.9.5 naming convention (`bugfix/T1-<slug>` / `bugfix/T2-UC-XXX-<slug>`)?
@@ -185,6 +185,7 @@ Scan existing artifacts for differences from the current template format. Do NOT
    - In both cases: scan `adrs/*.md` for literal string `migration/business-rules.md` (free-text path citations, distinct from BR-NNN citations) — flag any hits as "stale path citation; update to `docs/business-rules.md`."
    - Has `path:` defined? Verify the path exists locally (`Test-Path` / `-d`). If not, flag as broken dependency source path — migration agent Step 0b will silently skip it without this check.
    - Has `role:` absent? Note that no role is specified; the agent will attempt auto-detection but may misclassify (flag as informational, not a blocker).
+10. **Graphify leftovers** (when target ≥ 1.0.131): a `knowledge_graph:` section in the config, `.claude/commands/iconix-graphify.md`, or `docs/iconix/templates/graphify-setup.md` is obsolete (Graphify was removed; migration only walks the code). Record each as LOW and recommend deleting it; never delete it yourself. Leave any `graphify-out/` folder alone — it may belong to another tool.
 
 **Pass 2 — content-based fallback** (run when Pass 1 finds 0 artifacts in any category — e.g., the project uses a flat or renamed layout):
 

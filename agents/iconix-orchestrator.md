@@ -106,9 +106,6 @@ Between gates, dispatch Traceability **once per routing step**, after every agen
 - User wants public documentation from UCs → Docs
 - User wants to open a phase-appropriate PR or check trace comments locally → **Git** agent (`/iconix-pr`, `/iconix-trace-check`)
 - Existing legacy codebase, no ICONIX artifacts yet → Migration (then normal flow)
-  - If `iconix.config.yaml` has `knowledge_graph.enabled: true`, Migration
-    runs in graph-assisted mode (faster, more accurate)
-  - If user wants to enable Graphify before migrating, suggest /iconix-graphify first
 
 # UC selection order
 

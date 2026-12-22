@@ -1,6 +1,6 @@
 # Migration Stack-Patterns Reference
 
-> This file is loaded on-demand by `iconix-migration-structural` (graph-assisted and code-walking modes both).
+> This file is loaded on-demand by `iconix-migration-structural`.
 > It is reference material — stack-specific detection patterns and mapping conventions
 > for Phases 1, 1b, 3, and 4. Do not embed these tables inline in the structural agent;
 > read this file when entering the phase that cites the relevant block.
@@ -11,7 +11,7 @@
 
 ---
 
-## Block A — Entry-point taxonomy (Phase 1, both modes)
+## Block A — Entry-point taxonomy (Phase 1)
 
 An entry point is a class where actor input (human, time, queue, system) crosses into
 the system. Detect by **responsibility shape**, not class-name patterns. A candidate is
@@ -19,7 +19,7 @@ an entry point if **either** signal holds:
 
 - **Inbound dispatch.** The class implements a framework's request-handler / consumer /
   hub / scheduled-job / CLI-command interface, or is decorated with a routing annotation.
-- **No inbound graph edges / code calls.** Other code in the system does not import or
+- **No inbound code calls.** Other code in the system does not import or
   call it; the framework reaches it through routing, configuration, or DI.
 
 Read `iconix.config.yaml` `stack.language` and weight the most likely column first.
@@ -32,15 +32,8 @@ Read `iconix.config.yaml` `stack.language` and weight the most likely column fir
 | Inbound async / scheduled | `BackgroundService`, `IHostedService`, `IConsumer<T>`, Azure Function, Lambda | `@Scheduled`, `@KafkaListener`, `@JmsListener`, Spring Cloud Function | Celery task, FastStream consumer, APScheduler job | BullMQ worker, Lambda handler, KafkaJS consumer | goroutine workers, Sarama consumer | Sidekiq worker, ActiveJob |
 | CLI / one-shot | `IHostApplicationLifetime` console app, `System.CommandLine` command | Spring `CommandLineRunner`, picocli command | Click / Typer command, `argparse` `main` | `commander` action, `yargs` handler | `cobra.Command`, `urfave/cli` | Thor command, Rake task |
 
-### Graph node-type strings (graph-assisted mode)
-
-Node-type strings produced by Graphify for entry-point candidates:
-`controller`, `handler`, `route`, `endpoint`, `view`, `page`, `hub`, `cli`, `screen`,
-`background_service`, `hosted_service`, `consumer`, `function_handler`, `worker`,
-`listener`, `subscriber`, `job`.
-
-Any `*_service` / `*Service` node with no inbound code calls is a candidate entry point;
-mark for `[VERIFY]` review.
+Any `*Service` class with no inbound code calls is a candidate entry point; mark for
+`[VERIFY]` review.
 
 ### Actor identification by entry-point type
 
@@ -71,11 +64,10 @@ Three tables used at Steps 1, 2, and 3 of Phase 1b.
 | gRPC | Stub service + method called |
 | Message bus (publish) | Topic / queue published to |
 
-**Graph-assisted mode:** query for outbound boundary nodes; filter to calls whose target
-URL/topic is also an inbound boundary of another surveyed container.
-**Code-walking mode:** grep for HTTP client usage patterns (`HttpClient`, `axios`,
+Grep for HTTP client usage patterns (`HttpClient`, `axios`,
 `requests.post`, `fetch`, etc.) and extract literal or templated URLs; grep for message
-publisher calls and extract topic names.
+publisher calls and extract topic names. Keep only calls whose target URL/topic is also an inbound boundary
+of another surveyed container.
 
 ### B.3 — Match conditions (Step 3: pair inbound ↔ outbound)
 
@@ -157,6 +149,6 @@ These are listed here so the agent has a single Block-D read for stereotype clas
 - Stack examples: `*Service` / `*Handler` / `*Validator` / command handlers / use-case
   classes / interactors / service objects.
 
-**Disambiguation rule:** when a node's name suggests one stereotype but its imports
+**Disambiguation rule:** when a class's name suggests one stereotype but its imports
 suggest another, trust the imports. A class named `OrderService` that imports `Stripe`
 and `DbContext` is two outbound boundaries' worth of work, not a controller.
