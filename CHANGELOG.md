@@ -5,6 +5,11 @@ All notable changes to the ICONIX Claude Kit.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.0.130] — 2026-12-22
+
+### Changed
+- **English page strings reviewed against the Vietnamese and the kit's files.** All 483 strings of `docs/i18n/state-machine.en.json` were checked for meaning (against the Vietnamese they were translated from) and for terminology (agent, mode, verdict, check, file and config names against `agents/`, `commands/`, `templates/`). One fix: the command panel heading "On the diagram" becomes "Related on the diagram", as in the Vietnamese. Spelling stays mixed British/American, as in the agent files.
+
 ## [1.0.129] — 2026-12-22
 
 ### Added

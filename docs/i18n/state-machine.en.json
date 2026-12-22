@@ -387,7 +387,7 @@
  "CMD.migrate.a": "<path | module | all>",
  "ui.cmd.related": "Related commands",
  "ui.cmd.fulltext": "Open the full command file (EN / VI)",
- "ui.h.onDiagram": "On the diagram",
+ "ui.h.onDiagram": "Related on the diagram",
  "ui.fileInKit": "File in the kit:",
  "ui.catalogue": "Catalogue",
  "ui.cidx.name": "Command catalogue",
