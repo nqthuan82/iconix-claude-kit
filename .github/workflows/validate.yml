@@ -233,7 +233,8 @@ jobs:
           echo "OK — README Model assignments table matches agent frontmatter."
 
       - name: Agent translation freshness (warn only)
-        # docs/vi/agents/*.md are Vietnamese review copies of agents/*.md, embedded
+        # docs/vi/agents/*.md and docs/vi/commands/*.md are Vietnamese review copies
+        # of agents/*.md and commands/*.md, embedded
         # into docs/iconix-state-machine.html by tools/build_agent_docs.py. Each copy
         # is stamped with the sha256 of the source it was translated from. This step
         # never fails: it emits ::warning:: for missing or stale translations and for

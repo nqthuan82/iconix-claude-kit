@@ -11,8 +11,9 @@ iconix-kit/
 ├── iconix-init.ps1          # installer CLI (PowerShell)
 ├── iconix-state-machine.puml  # PlantUML state machine of the full kit workflow
 ├── BACKLOG.md               # proposed enhancements not yet scheduled (status, design, trade-offs per entry)
-├── tools/                   # kit-maintenance tools, never installed (build_agent_docs.py embeds agent docs into the state machine HTML)
+├── tools/                   # kit-maintenance tools, never installed (build_agent_docs.py embeds agent and command docs into the state machine HTML)
 ├── docs/vi/agents/          # Vietnamese review copies of agents/*.md, stamped with the source sha256
+├── docs/vi/commands/        # Vietnamese review copies of commands/*.md, stamped the same way
 ├── agents/                  # Claude Code sub-agent definitions
 │   ├── iconix-orchestrator.md
 │   ├── iconix-product-owner.md

@@ -6,7 +6,8 @@ SPEC = importlib.util.spec_from_file_location(
 bad = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(bad)
 
-HTML = '<html><script type="application/json" id="agent-docs">[]</script></html>'
+HTML = ('<html><script type="application/json" id="agent-docs">[]</script>'
+        '<script type="application/json" id="command-docs">[]</script></html>')
 
 
 def make(tmp: Path, body="---\nname: iconix-x\nmodel: sonnet\n---\nHello </script> world\n"):
@@ -20,7 +21,7 @@ def test_missing_translation_is_reported(tmp_path, capsys):
     make(tmp_path)
     assert bad.main(["--check"], root=tmp_path) == 0
     out = capsys.readouterr().out
-    assert "iconix-x: translation missing" in out
+    assert "agents/iconix-x: translation missing" in out
     assert "out of date" in out
 
 
@@ -59,3 +60,22 @@ def test_crlf_source_hashes_like_lf(tmp_path, capsys):
     bad.main([], root=tmp_path)
     capsys.readouterr()
     assert bad.main(["--check", "--strict"], root=tmp_path) == 0
+
+
+def test_commands_stamped_and_embedded_separately(tmp_path, capsys):
+    make(tmp_path)
+    (tmp_path / "commands").mkdir()
+    (tmp_path / "docs" / "vi" / "commands").mkdir(parents=True)
+    (tmp_path / "commands" / "iconix-x.md").write_bytes(b"---\ndescription: run x\nargument-hint: <ID>\n---\nRun\n")
+    (tmp_path / "docs/vi/agents/iconix-x.md").write_text("Agent VI\n", encoding="utf-8")
+    (tmp_path / "docs/vi/commands/iconix-x.md").write_text("Command VI\n", encoding="utf-8")
+    bad.main(["--stamp", "iconix-x", "commands/iconix-x"], root=tmp_path)
+    assert (tmp_path / "docs/vi/commands/iconix-x.md").read_text(encoding="utf-8").startswith(
+        "<!-- vi-source: commands/iconix-x.md sha256=")
+    bad.main([], root=tmp_path)
+    capsys.readouterr()
+    assert bad.main(["--check", "--strict"], root=tmp_path) == 0
+    html = (tmp_path / "docs/iconix-state-machine.html").read_text(encoding="utf-8")
+    cmd = bad.embedded(html, "commands")
+    assert '"file":"commands/iconix-x.md"' in cmd and '"args":"<ID>"' in cmd and "Command VI" in cmd
+    assert "Command VI" not in bad.embedded(html, "agents")

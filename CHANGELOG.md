@@ -5,6 +5,16 @@ All notable changes to the ICONIX Claude Kit.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.0.127] — 2026-12-22
+
+### Added
+- **Vietnamese pages for the 14 commands** in `docs/iconix-state-machine.html`. Each command panel in "Danh mục command" gets a "Mở toàn văn file command (VI / EN)" button that opens the full-page viewer (the one the agent pages use) on `commands/<name>.md`: Vietnamese 1:1 copy, VI / EN switch, previous / next command, back to the diagram, "Danh mục command" link, the command's states on the diagram, and section links (for example `# UC selection order` in `/iconix-status` opens the Orchestrator at that heading).
+- **`docs/vi/commands/*.md`**: 1:1 Vietnamese copies of all 14 commands (Opus), stamped like the agent copies; frontmatter, code blocks, inline code and `$ARGUMENTS` unchanged (checked file by file).
+- `tools/build_agent_docs.py` handles both kinds: commands embed into a separate `command-docs` element, `--stamp commands/<name>` stamps a command copy (a bare name is still an agent), `--check` covers both. New test for commands.
+- CLAUDE.md, README "What's inside" and the CI step comment cover `docs/vi/commands/`.
+
+Docs and tooling only; agents, commands and matrix unchanged.
+
 ## [1.0.126] — 2026-12-22
 
 ### Added

@@ -1,18 +1,20 @@
 #!/usr/bin/env python3
-"""Embed the agent definitions and their Vietnamese translations into
-docs/iconix-state-machine.html ("Danh mục agent" pages).
+"""Embed the agent and command definitions and their Vietnamese translations
+into docs/iconix-state-machine.html ("Danh mục agent" / "Danh mục command" pages).
 
 Kit-maintenance tool: lives in tools/, not scripts/, so iconix-init never
 installs it into user projects. Stdlib only.
 
-Each translation docs/vi/agents/<name>.md starts with a stamp line
-    <!-- vi-source: agents/<name>.md sha256=<hex> -->
+Each translation docs/vi/<kind>/<name>.md (kind = agents or commands) starts
+with a stamp line
+    <!-- vi-source: <kind>/<name>.md sha256=<hex> -->
 holding the hash of the English source it was translated from (line endings
 normalised to LF). A changed source with an old stamp is "stale".
 
 Usage:
     python tools/build_agent_docs.py            # embed into the HTML
-    python tools/build_agent_docs.py --stamp NAME [NAME ...]   # (re)stamp translations
+    python tools/build_agent_docs.py --stamp NAME [NAME ...]   # (re)stamp translations;
+                                    # NAME = agent name, or commands/<name> for a command
     python tools/build_agent_docs.py --check    # report stale / missing / HTML out of date
     python tools/build_agent_docs.py --check --strict   # same, exit 1 on any finding
 """
@@ -26,8 +28,12 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-BEGIN = '<script type="application/json" id="agent-docs">'
+KINDS = {"agents": "agent-docs", "commands": "command-docs"}
 END = "</script>"
+def begin(kind: str) -> str:
+    return f'<script type="application/json" id="{KINDS[kind]}">'
+
+
 STAMP_RE = re.compile(r"^<!-- vi-source: (\S+) sha256=([0-9a-f]{64}) -->\n")
 
 
@@ -50,13 +56,13 @@ def frontmatter(text: str) -> dict:
     return out
 
 
-def collect(root: Path) -> tuple[list[dict], list[str]]:
+def collect(root: Path, kind: str = "agents") -> tuple[list[dict], list[str]]:
     docs, findings = [], []
-    for src in sorted((root / "agents").glob("*.md")):
+    for src in sorted((root / kind).glob("*.md")):
         en = read_lf(src)
         fm = frontmatter(en)
         name = src.stem
-        vi_path = root / "docs" / "vi" / "agents" / src.name
+        vi_path = root / "docs" / "vi" / kind / src.name
         vi, state = None, "missing"
         if vi_path.exists():
             raw = read_lf(vi_path)
@@ -68,11 +74,12 @@ def collect(root: Path) -> tuple[list[dict], list[str]]:
                 vi = raw[m.end():]
                 state = "current" if m.group(2) == sha(en) else "stale"
         if state != "current":
-            findings.append(f"{name}: translation {state}")
+            findings.append(f"{kind}/{name}: translation {state}")
         docs.append({
             "name": name,
-            "file": f"agents/{src.name}",
+            "file": f"{kind}/{src.name}",
             "model": fm.get("model", ""),
+            "args": fm.get("argument-hint", ""),
             "tools": fm.get("tools", ""),
             "description": fm.get("description", ""),
             "en": en,
@@ -87,35 +94,40 @@ def payload(docs: list[dict]) -> str:
     return json.dumps(docs, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
 
 
-def splice(html: str, data: str) -> str:
-    i = html.find(BEGIN)
+def splice(html: str, data: str, kind: str = "agents") -> str:
+    b = begin(kind)
+    i = html.find(b)
     if i < 0:
-        raise SystemExit(f"marker {BEGIN!r} not found in the HTML")
-    j = html.find(END, i + len(BEGIN))
-    return html[: i + len(BEGIN)] + data + html[j:]
+        raise SystemExit(f"marker {b!r} not found in the HTML")
+    j = html.find(END, i + len(b))
+    return html[: i + len(b)] + data + html[j:]
 
 
-def embedded(html: str) -> str | None:
-    i = html.find(BEGIN)
+def embedded(html: str, kind: str = "agents") -> str | None:
+    b = begin(kind)
+    i = html.find(b)
     if i < 0:
         return None
-    j = html.find(END, i + len(BEGIN))
-    return html[i + len(BEGIN): j]
+    j = html.find(END, i + len(b))
+    return html[i + len(b): j]
 
 
 def stamp(root: Path, names: list[str]) -> None:
     for name in names:
-        name = name.removesuffix(".md")
-        src = root / "agents" / f"{name}.md"
-        vi_path = root / "docs" / "vi" / "agents" / f"{name}.md"
+        kind, _, name = name.removesuffix(".md").rpartition("/")
+        kind = kind or "agents"
+        if kind not in KINDS:
+            raise SystemExit(f"{kind}/{name}: kind must be agents or commands")
+        src = root / kind / f"{name}.md"
+        vi_path = root / "docs" / "vi" / kind / f"{name}.md"
         if not src.exists() or not vi_path.exists():
-            raise SystemExit(f"{name}: source or translation missing")
+            raise SystemExit(f"{kind}/{name}: source or translation missing")
         raw = read_lf(vi_path)
         m = STAMP_RE.match(raw)
         body = raw[m.end():] if m else raw
-        line = f"<!-- vi-source: agents/{name}.md sha256={sha(read_lf(src))} -->\n"
+        line = f"<!-- vi-source: {kind}/{name}.md sha256={sha(read_lf(src))} -->\n"
         vi_path.write_bytes((line + body).encode("utf-8"))
-        print(f"stamped {name}")
+        print(f"stamped {kind}/{name}")
 
 
 def main(argv: list[str] | None = None, root: Path = ROOT) -> int:
@@ -130,18 +142,27 @@ def main(argv: list[str] | None = None, root: Path = ROOT) -> int:
         return 0
     html_path = root / a.html
     html = read_lf(html_path)
-    docs, findings = collect(root)
-    data = payload(docs)
+    findings, counts = [], {}
+    for kind in KINDS:
+        if not (root / kind).is_dir():
+            continue
+        docs, kf = collect(root, kind)
+        findings += kf
+        data = payload(docs)
+        counts[kind] = len(docs)
+        if a.check:
+            if embedded(html, kind) != data:
+                findings.append(f"{a.html}: embedded {kind} docs out of date (run tools/build_agent_docs.py)")
+        else:
+            html = splice(html, data, kind)
     if a.check:
-        if embedded(html) != data:
-            findings.append(f"{a.html}: embedded agent docs out of date (run tools/build_agent_docs.py)")
         for f in findings:
             print(f"::warning::{f}")
         if not findings:
-            print("agent docs: all translations current, HTML up to date")
+            print("agent/command docs: all translations current, HTML up to date")
         return 1 if (findings and a.strict) else 0
-    html_path.write_bytes(splice(html, data).encode("utf-8"))
-    print(f"embedded {len(docs)} agents into {a.html}")
+    html_path.write_bytes(html.encode("utf-8"))
+    print("embedded " + ", ".join(f"{n} {k}" for k, n in counts.items()) + f" into {a.html}")
     for f in findings:
         print(f"warning: {f}")
     return 0
