@@ -5,6 +5,13 @@ All notable changes to the ICONIX Claude Kit.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.0.124] — 2026-12-21
+
+### Added
+- **Migration detail diagram in `docs/iconix-state-machine.html`.** A "Sơ đồ pipeline | Chi tiết migration" switch in the header opens a second diagram: the router (`router.py`, Cases A–E), the three sub-agents as composites with their steps (infra: scope & params, pre-flight, checkpoint, dependency recon, Phase 1b; structural: entry gate, Phase 0/0b, 1, 2, 3, 4, 4b, 4c, code-walking path; semantic: entry gate, Phase 5, 5b, 5c, 5d, 6, 7), the hand-back to the router after each completion gate, human review, `/iconix-promote` (with the [VERIFY] loop) and the way back to M1, plus a next-batch (`--scope`) loop. Every state and transition has a Vietnamese panel drawn from `agents/iconix-migration*.md` and `commands/iconix-promote.md`; the existing "Migration" scenario now steps from Idle through the detail diagram and back to M1 (no separate scenario chip, so the header has no near-duplicate of the "Chi tiết migration" switch). The MigrationFlow panel on the main diagram links to it, and links in the migration panels lead back to M1 Gate.
+
+Docs only; matrix, agents and `iconix-state-machine.puml` unchanged.
+
 ## [1.0.123] — 2026-12-21
 
 ### Added
