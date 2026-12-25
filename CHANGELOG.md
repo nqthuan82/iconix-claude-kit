@@ -5,6 +5,12 @@ All notable changes to the ICONIX Claude Kit.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.0.135] — 2026-12-25
+
+### Changed
+- README links the interactive state machine page on GitHub Pages
+  (https://nqthuan82.github.io/iconix-claude-kit/docs/iconix-state-machine.html), so readers can open it without cloning the repo.
+
 ## [1.0.134] — 2026-12-25
 
 ### Added

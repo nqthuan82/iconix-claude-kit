@@ -3,6 +3,10 @@
 A reusable set of Claude Code sub-agents and commands that apply the ICONIX
 software-development process (Rosenberg & Stephens) to any project.
 
+**Interactive process map:** [ICONIX state machine](https://nqthuan82.github.io/iconix-claude-kit/docs/iconix-state-machine.html) — the full
+pipeline and migration diagrams, gates, templates, commands and every agent's
+text, in English or Vietnamese (source: `docs/iconix-state-machine.html`).
+
 ## What's inside
 
 ```
