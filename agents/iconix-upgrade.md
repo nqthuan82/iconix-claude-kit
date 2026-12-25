@@ -56,6 +56,7 @@ If the field is missing (project predates v0.9.9), use **two-pass heuristic dete
 
 | Evidence | Implies version ≥ |
 |---|---|
+| `git.integration_branch:` in config | v1.0.138 |
 | `testing.contract:` in config | v1.0.134 |
 | `testing:` section in config | v1.0.133 |
 | `phase9-cycles/` folder OR `phase9:` section in config | v0.9.8 |
@@ -124,6 +125,7 @@ For each config section in `templates/iconix.config.yaml` from the target versio
 - `phase9:` (v0.9.8+) — add with `enabled: false`
 - `testing:` (v1.0.133+) — add with `code_coverage.enabled: false` and the template's other keys
 - `testing.contract:` (v1.0.134+) — when `testing:` exists without it, add it with `enabled: false`
+- `git.integration_branch:` (v1.0.138+) — when `git:` exists without it, add `integration_branch: ""` (no behaviour change). If `git.default_branch` names a branch the repo does not have while the current branch exists, record MEDIUM and recommend setting it to the real production branch.
 - `kit_version:` (v0.9.9+) — set to target version
 - `meta:` (v1.0.0+) — add as fully commented-out block (no active keys); only activates when user uncomments `system_tests_dir` / `acceptance_tests_dir`
 

@@ -1,4 +1,4 @@
-<!-- vi-source: agents/iconix-upgrade.md sha256=4964f41dbbafec01373e5a641659967f0d5d75fdd24ae7a88ad1a3059c09f850 -->
+<!-- vi-source: agents/iconix-upgrade.md sha256=c4b78676450ac4e834823ee392f93d656b4e1a24427bbe06d8c655e48ed312f1 -->
 ---
 name: iconix-upgrade
 description: Migrate an existing iconix-kit installation to the current kit version. Auto-applies safe additive changes (folders, conservative config defaults, reference templates, CI files); detect-and-report for project artifacts (UCs, RBs, SDs, source code, tests, and bug reports are never modified).
@@ -57,6 +57,7 @@ Nếu thiếu trường này (dự án có trước v0.9.9), dùng **phát hiệ
 
 | Bằng chứng | Ngụ ý phiên bản ≥ |
 |---|---|
+| `git.integration_branch:` trong cấu hình | v1.0.138 |
 | `testing.contract:` trong cấu hình | v1.0.134 |
 | Mục `testing:` trong cấu hình | v1.0.133 |
 | Thư mục `phase9-cycles/` HOẶC mục `phase9:` trong cấu hình | v0.9.8 |
@@ -125,6 +126,7 @@ Với mỗi mục cấu hình trong `templates/iconix.config.yaml` của phiên 
 - `phase9:` (v0.9.8+) — thêm với `enabled: false`
 - `testing:` (v1.0.133+) — thêm với `code_coverage.enabled: false` và các khoá khác của template
 - `testing.contract:` (v1.0.134+) — khi đã có `testing:` mà chưa có mục này, thêm với `enabled: false`
+- `git.integration_branch:` (v1.0.138+) — khi đã có `git:` mà chưa có mục này, thêm `integration_branch: ""` (không thay đổi hành vi). Nếu `git.default_branch` trỏ tới một nhánh mà repo không có, trong khi nhánh hiện tại có tồn tại, ghi mức MEDIUM và khuyến nghị đặt nó thành nhánh production thực sự.
 - `kit_version:` (v0.9.9+) — đặt bằng phiên bản đích
 - `meta:` (v1.0.0+) — thêm dưới dạng một khối được chú thích hoàn toàn (không có khóa nào hoạt động); chỉ có hiệu lực khi người dùng bỏ chú thích `system_tests_dir` / `acceptance_tests_dir`
 

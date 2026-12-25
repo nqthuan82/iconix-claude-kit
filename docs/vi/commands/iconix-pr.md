@@ -1,4 +1,4 @@
-<!-- vi-source: commands/iconix-pr.md sha256=fce0e68d7c4a24f07ffae20cf19299139b0593eec87e9f94c464d3ffc58d8fd7 -->
+<!-- vi-source: commands/iconix-pr.md sha256=cdf50ff8004605bff5625345bdf94079a5ff125daeb7dd92ae1b24e47ae87ee3 -->
 ---
 description: "Open a phase-appropriate pull request for the current branch (GitHub or Azure DevOps; generic providers print the suggested URL)."
 argument-hint: "[draft|ready] [--reviewers <user1,user2>]"
@@ -10,7 +10,7 @@ Agent cần:
 
 1. Đọc mục `git:` trong `iconix.config.yaml`. Nếu mục này thiếu hoặc `git.provider` chưa được đặt, hãy từ chối và yêu cầu người dùng bổ sung (đồng thời đề nghị làm việc này bằng cách chạy lại `iconix-init` hoặc sửa thủ công).
 2. Xác định branch hiện tại và kiểm tra tên của nó theo quy ước trong `docs/iconix/templates/git-integration/branch-conventions.md` (do `iconix-init` cài đặt). Từ chối các branch không mang ID artifact (ví dụ: `place-bet` không có `UC-XXX`); một batch branch `requirements/<release>-<slug>` thì mang release thay cho ID và chỉ được mở PR M1.
-3. Xác định phase hiện tại bằng cách kiểm tra diff so với `git.default_branch`:
+3. Xác định phase hiện tại bằng cách kiểm tra diff so với base branch (`git.integration_branch` với `{release}` đã được điền vào, nếu không có thì dùng `git.default_branch`); khi không có remote `origin`, Git agent đề nghị merge cục bộ `--no-ff` (cần người dùng xác nhận) thay cho PR:
    - `requirements/` + `use-cases/` + `domain-model/` ban đầu → **M1**
    - `robustness/` + `domain-model/` đã tinh chỉnh + `container-mapping/` + `adrs/` → **M2**
    - `sequence/` + `class-model/` + `test-cases/` + `test-plan/` → **M3**

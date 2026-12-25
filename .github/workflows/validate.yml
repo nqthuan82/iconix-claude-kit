@@ -390,6 +390,7 @@ jobs:
           grep -q 'code_coverage:' iconix.config.yaml || { echo "testing.code_coverage section missing in iconix.config.yaml"; exit 1; }
           # v1.0.134: contract test section, off by default
           grep -q '  contract:' iconix.config.yaml || { echo "testing.contract section missing in iconix.config.yaml"; exit 1; }
+          grep -q '  integration_branch:' iconix.config.yaml || { echo "git.integration_branch missing in iconix.config.yaml"; exit 1; }
           # v0.9.9: kit_version field + upgrade-report template + upgrades/ folder
           grep -q 'kit_version:' iconix.config.yaml || { echo "kit_version field missing in iconix.config.yaml"; exit 1; }
           test -f docs/iconix/templates/upgrade-report-template.md || { echo "upgrade-report-template.md missing"; exit 1; }
@@ -510,6 +511,7 @@ jobs:
           Assert-Content "iconix.config.yaml" "phase9:" "phase9 section missing"
           Assert-Content "iconix.config.yaml" "code_coverage:" "testing.code_coverage section missing"
           Assert-Content "iconix.config.yaml" "  contract:" "testing.contract section missing"
+          Assert-Content "iconix.config.yaml" "  integration_branch:" "git.integration_branch missing"
 
           Assert-Content "iconix.config.yaml" "kit_version:" "kit_version field missing"
           Assert-File "docs\iconix\templates\upgrade-report-template.md"

@@ -821,11 +821,14 @@ The kit ships provider-agnostic branch + commit conventions plus first-class ada
 ```yaml
 git:
   provider: "github"           # github | azure-devops | generic
-  default_branch: "main"
+  default_branch: "main"       # production branch; iconix-init writes the repo's current branch
+  integration_branch: ""       # e.g. "RC/{release}" — UC branches start from and merge to it
   branch_strategy: "trunk"     # trunk | gitflow
   work_item_prefix: "AB#"      # "AB#" for Azure Boards, "#" for GitHub Issues, "" to disable
   pr_cli: "gh"                 # gh | az | none
 ```
+
+**Integration branch and local mode (v1.0.138+).** With `integration_branch` set (e.g. `RC/{release}` → `RC/R1`), every UC, batch, `arch/` and `bugfix/` branch starts from it and merges back to it; the release merges into `default_branch` when you close it. A repo with no `origin` remote runs in local mode: no PRs and no pushes, each merge is a local `git merge --no-ff` you confirm first. Only the Git agent stages or commits, and only when you ask.
 
 **Branch & commit convention** (provider-neutral):
 
@@ -970,8 +973,8 @@ Each agent is pinned to the optimal Claude model via the `model:` field in its f
 | Model | Agents | Rationale |
 |---|---|---|
 | **Opus** (`claude-opus-5-5`) | `iconix-migration-structural`, `iconix-migration-semantic` | Heavy reasoning: call-chain analysis, class/sequence recovery, UC and BDD drafting from code |
-| **Sonnet** (`claude-sonnet-5-5`) | `iconix-orchestrator`, `iconix-product-owner`, `iconix-analyst`, `iconix-architect`, `iconix-developer`, `iconix-tester`, `iconix-reviewer`, `iconix-docs`, `iconix-upgrade`, `iconix-migration`, `iconix-migration-infra` | Structured rules + judgment (incl. domain model, robustness, ADRs); Sonnet is sufficient and substantially cheaper than Opus |
-| **Haiku** (`claude-haiku-5-5`) | `iconix-traceability`, `iconix-git`, `iconix-metrics` | Pattern matching, ID validation, counting — no open-ended reasoning required |
+| **Sonnet** (`claude-sonnet-5-5`) | `iconix-orchestrator`, `iconix-product-owner`, `iconix-analyst`, `iconix-architect`, `iconix-developer`, `iconix-tester`, `iconix-reviewer`, `iconix-docs`, `iconix-upgrade`, `iconix-migration`, `iconix-migration-infra`, `iconix-git` | Structured rules + judgment (incl. domain model, robustness, ADRs); Sonnet is sufficient and substantially cheaper than Opus |
+| **Haiku** (`claude-haiku-5-5`) | `iconix-traceability`, `iconix-metrics` | Pattern matching, ID validation, counting — no open-ended reasoning required |
 
 The two Opus agents are the kit's most expensive invocations. They cover reverse-engineering work on legacy code, where model capability has a direct impact on the correctness of the recovered artifacts.
 

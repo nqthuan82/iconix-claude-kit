@@ -5,6 +5,22 @@ All notable changes to the ICONIX Claude Kit.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.0.138] — 2026-12-25
+
+### Added
+- `git.integration_branch` (e.g. `RC/{release}`): the base branch UC, batch, `arch/` and `bugfix/` branches start from and merge back to; diffs, trace checks and drift checks compare against it; the release merges into `git.default_branch` when the user closes it. Empty = `default_branch` (unchanged behaviour).
+- Local mode: a repo with no `origin` remote gets no PRs or pushes; each merge is a local `git merge --no-ff` the user confirms first (Git agent, Orchestrator M1 batch merge and 9.4).
+- Git agent **Committing** rules: the only agent that stages or commits, and only when asked; stops when the index already holds files outside the commit plan; stages by explicit paths per group; keeps approved gate reports (and earlier `-rN` runs) in the commit; trailer lines exactly as dispatched; dates from `date +%F`.
+- `iconix-init` / `iconix-init.ps1` write the repo's current branch (or `init.defaultBranch`) into `git.default_branch` instead of always `main`.
+- `/iconix-upgrade` adds `integration_branch: ""` and flags a `default_branch` the repo does not have.
+
+### Changed
+- `iconix-git` runs on Sonnet (was Haiku): the BS trial's Haiku run left approved gate reports out of the commit, changed the co-author line and wrote the wrong year.
+- Branch conventions, `/iconix-pr`, `/iconix-trace-check` and Reviewer drift mode use the base branch instead of `main` / `default_branch`.
+
+### Why
+Found by the BS greenfield trial: the repo's `master` vs the config's `main`, a release branch `RC/R1` the kit had no place for, a local-only repo with no PR path, and a weak Haiku Git agent. Tooling only, no ICONIX rule changed, so no theory audit.
+
 ## [1.0.137] — 2026-12-25
 
 ### Added

@@ -126,8 +126,9 @@ When routing work through Phase 1 (Product Owner):
 3. After confirmation:
    - **Single-repo mode** (no container has `path:` defined): Git agent runs `git checkout -b <confirmed-branch-name>` (or `git checkout <name>` if the branch already exists from a previous session).
    - **Multi-repo mode** (any container has `path:`): Git agent runs the `# Multi-repo sync` algorithm — it displays a per-repo sync plan and **waits for user confirmation** before creating the branch in the meta-project and all external repos simultaneously. If any repo is dirty or the sync fails, the whole operation halts.
-4. **Batch branch, after M1 is approved:** its M1 PR merges it to `git.default_branch`. Each current-release UC then gets its own `feature/UC-XXX-<slug>` from the default branch when it enters the Analyst step (same STOP for confirmation); backlog UCs get none.
-5. From the UC's own branch on, every phase (M2 → M3 → Implementation) runs on it. Never switch branches mid-UC. Before any checkout with uncommitted changes in the working tree, STOP and ask the user (commit, stash, or stay); never commit for them.
+4. **Batch branch, after M1 is approved:** its M1 PR merges it to the base branch (`git.integration_branch` with `{release}` filled in, else `git.default_branch`; in local mode, with no `origin`, the Git agent's confirmed local `--no-ff` merge replaces every PR). Each current-release UC then gets its own `feature/UC-XXX-<slug>` from the base branch when it enters the Analyst step (same STOP for confirmation); backlog UCs get none.
+5. Commits are the Git agent's only, when the user asks; pass it the trailer lines to use (or none) and never let another agent stage files.
+6. From the UC's own branch on, every phase (M2 → M3 → Implementation) runs on it. Never switch branches mid-UC. Before any checkout with uncommitted changes in the working tree, STOP and ask the user (commit, stash, or stay); never commit for them.
 
 If the UC ID is not yet known (raw input, no UC file exists) and the batch rule does not apply, the Git agent defers branch creation until the Product Owner assigns the UC ID, then creates the branch before M1 gate.
 
@@ -254,7 +255,7 @@ Reviewer (triage → Type 1)
                                     + Tester (Bug verification mode)
         9.2 Pre-merge drift check — Reviewer (Bug-fix verification mode)
         Loop until APPROVE; iteration cap from phase9.max_iterations_per_uc
-        9.4 Implementation merge — bugfix branch merges to main
+        9.4 Implementation merge — bugfix branch merges to the base branch
 ```
 No ICONIX artifacts change. Traceability chain stays intact.
 
@@ -312,7 +313,7 @@ Reviewers: <list or "none configured">
 Wait for the user to confirm or edit before proceeding. Do NOT open the PR automatically.
 
 **Step 2 — Open draft PR**
-After user confirmation, dispatch **Git** agent to run `/iconix-pr draft` (creates a draft PR using the configured `git.pr_cli`). Print the PR URL.
+After user confirmation, dispatch **Git** agent to run `/iconix-pr draft` (creates a draft PR using the configured `git.pr_cli`). Print the PR URL. In local mode (no `origin`) there is no PR: steps 2–4 become one confirmed local `--no-ff` merge into the base branch, after the user confirms the tests pass.
 
 **Step 3 — CI gate (STOP)**
 Wait for the user to confirm CI is green (`validate-traceability.sh` + tests pass). Do NOT proceed to merge automatically. Print:
@@ -349,7 +350,7 @@ finds; absent pages are not auto-created here.
 If no pages reference this UC, skip the message silently. Do not block Phase 9 exit on docs refresh — it's a follow-up the user decides.
 
 ## Phase 9 exit
-The whole batch exits Phase 9 when every UC in the M3 cohort has reached 9.4. UCs hitting the iteration cap escalate but don't block the rest of the batch.
+The whole batch exits Phase 9 when every UC in the M3 cohort has reached 9.4. UCs hitting the iteration cap escalate but don't block the rest of the batch. With `git.integration_branch` set, the release closes when the user says so: STOP, then the Git agent merges the integration branch into `git.default_branch` (PR, or a confirmed local merge).
 
 # REQ change flow
 

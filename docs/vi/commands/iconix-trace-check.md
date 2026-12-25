@@ -1,4 +1,4 @@
-<!-- vi-source: commands/iconix-trace-check.md sha256=d474ad39a9ebfa07c300b6373d4dd23da89b6993cf4503a92e1644cedabc143e -->
+<!-- vi-source: commands/iconix-trace-check.md sha256=bee7ac875f452e8ce8284ca9feac1fcd3ad190a7db849dad12cc6b776a955e13 -->
 ---
 description: "Run the ICONIX traceability validator locally — same checks as the CI merge-gate."
 argument-hint: "[<base-ref>]"
@@ -8,10 +8,10 @@ Gọi agent iconix-git với: $ARGUMENTS
 
 Agent cần:
 
-1. Đọc `iconix.config.yaml` `git.default_branch` (mặc định là `main` nếu thiếu).
+1. Đọc `iconix.config.yaml` `git.integration_branch` (thay `{release}` bằng `project.current_release`) và `git.default_branch` (mặc định là `main` nếu thiếu). Base branch là integration branch nếu đã đặt, nếu không thì là default branch.
 2. Xác định base ref:
    - Nếu `$ARGUMENTS` không rỗng, dùng nó làm base ref.
-   - Nếu không, dùng `origin/<default_branch>`.
+   - Nếu không, dùng `origin/<base branch>`, hoặc `<base branch>` cục bộ khi không có remote `origin`.
 3. Kiểm tra `.ci/validate-traceability.sh` có tồn tại. Nếu không, yêu cầu người dùng chạy lại `iconix-init` (lệnh này sao chép script từ `templates/git-integration/generic/`).
 4. Trước khi chạy, xác định ngữ cảnh thực thi:
    - **Ngữ cảnh meta-project** (có `iconix.config.yaml` trong thư mục hiện tại): chạy bình thường — `ARTIFACT_ROOT` bên trong script mặc định là `.` (đúng). Không cần biến môi trường.

@@ -69,7 +69,7 @@ architecture:
       #                                    # mixed topology (multiple containers, one repo)
       # test_dir: "tests"                  # test subdir within path (default: "tests")
       # base_branch: "develop"             # base branch in this repo for PRs and sync
-      #                                    # (default: git.default_branch)
+      #                                    # (default: the base branch, see git.integration_branch)
       # reviewers: []                      # PR reviewers e.g. ["@alice", "@team-backend"]
     - name: "WebAPI"
       # path: "../my-webapi-service"
@@ -202,7 +202,12 @@ metrics:
 # See docs/iconix/templates/git-integration/ for the full reference.
 git:
   provider: "generic"           # github | azure-devops | generic
-  default_branch: "main"
+  default_branch: "main"        # production branch; iconix-init sets it to the repo's current branch
+  integration_branch: ""        # e.g. "RC/{release}" ({release} = project.current_release): UC and batch
+                                # branches start from it and merge back to it; "" = default_branch.
+                                # The release merges into default_branch when the user closes it.
+                                # No `origin` remote = local mode: an approved merge is a local
+                                # `git merge --no-ff`, never a push or a PR.
   branch_strategy: "trunk"      # trunk | gitflow
   work_item_prefix: ""          # e.g. "AB#" (Azure Boards), "#" (GitHub Issues), or "" to disable
   pr_cli: "none"                # gh | az | none — must be on PATH if set

@@ -7,10 +7,10 @@ Invoke the iconix-git agent with: $ARGUMENTS
 
 The agent should:
 
-1. Read `iconix.config.yaml` `git.default_branch` (defaults to `main` if missing).
+1. Read `iconix.config.yaml` `git.integration_branch` (with `{release}` replaced by `project.current_release`) and `git.default_branch` (defaults to `main` if missing). The base branch is the integration branch when set, else the default branch.
 2. Resolve the base ref:
    - If `$ARGUMENTS` is non-empty, use it as the base ref.
-   - Otherwise, use `origin/<default_branch>`.
+   - Otherwise, use `origin/<base branch>`, or the local `<base branch>` when there is no `origin` remote.
 3. Verify `.ci/validate-traceability.sh` exists. If not, tell the user to re-run `iconix-init` (it copies the script from `templates/git-integration/generic/`).
 4. Before running, detect execution context:
    - **Meta-project context** (`iconix.config.yaml` is present in the current directory): run normally — `ARTIFACT_ROOT` inside the script defaults to `.` (correct). No env var needed.

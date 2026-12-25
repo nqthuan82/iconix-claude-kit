@@ -1,4 +1,4 @@
-<!-- vi-source: agents/iconix-orchestrator.md sha256=b7a01333c487c81bbc61d78991b456d2e981f2968e7b948845af8af9c536f9b9 -->
+<!-- vi-source: agents/iconix-orchestrator.md sha256=b0037c9fbfc81f37238f6d5b2fb0c0b39e7dc9e30c943e057b111a3dcf4dedc5 -->
 ---
 name: iconix-orchestrator
 description: Use as the entry point for any ICONIX workflow. Invoke to plan which agent(s) to run for a given input, enforce ICONIX phase order (Requirements → Analysis → PDR → Detailed Design → CDR → Code/Test), and prevent analysis paralysis. Route work by reading iconix.config.yaml and current artifact state.
@@ -127,8 +127,9 @@ Khi định tuyến công việc qua Phase 1 (Product Owner):
 3. Sau khi xác nhận:
    - **Chế độ một repo** (không container nào định nghĩa `path:`): agent Git chạy `git checkout -b <confirmed-branch-name>` (hoặc `git checkout <name>` nếu nhánh đã tồn tại từ một phiên trước).
    - **Chế độ nhiều repo** (bất kỳ container nào có `path:`): agent Git chạy thuật toán `# Multi-repo sync` — nó hiển thị kế hoạch đồng bộ theo từng repo và **chờ người dùng xác nhận** trước khi tạo nhánh đồng thời trong meta-project và tất cả các repo bên ngoài. Nếu bất kỳ repo nào có thay đổi chưa commit hoặc việc đồng bộ thất bại, toàn bộ thao tác sẽ dừng.
-4. **Nhánh lô, sau khi M1 được phê duyệt:** PR M1 của nó merge nhánh vào `git.default_branch`. Mỗi UC thuộc release hiện tại sau đó có nhánh `feature/UC-XXX-<slug>` riêng tạo từ nhánh mặc định khi nó bước vào bước Analyst (cùng điểm DỪNG để xác nhận); các UC backlog không có nhánh.
-5. Kể từ nhánh riêng của UC, mọi phase (M2 → M3 → Triển khai) đều chạy trên nhánh đó. Không bao giờ chuyển nhánh giữa chừng một UC. Trước bất kỳ thao tác checkout nào khi working tree có thay đổi chưa commit, hãy DỪNG LẠI và hỏi người dùng (commit, stash, hoặc giữ nguyên); không bao giờ commit thay họ.
+4. **Nhánh lô, sau khi M1 được phê duyệt:** PR M1 của nó merge nhánh vào nhánh gốc (`git.integration_branch` với `{release}` đã được điền, nếu không thì `git.default_branch`; ở chế độ cục bộ, khi không có `origin`, một lần merge cục bộ `--no-ff` được người dùng xác nhận do Git agent thực hiện sẽ thay cho mọi PR). Mỗi UC thuộc release hiện tại sau đó có nhánh `feature/UC-XXX-<slug>` riêng tạo từ nhánh gốc khi nó bước vào bước Analyst (cùng điểm DỪNG để xác nhận); các UC backlog không có nhánh.
+5. Chỉ Git agent được commit, và chỉ khi người dùng yêu cầu; hãy chuyển cho nó các dòng trailer cần dùng (hoặc không có dòng nào) và không bao giờ để agent khác stage file.
+6. Kể từ nhánh riêng của UC, mọi phase (M2 → M3 → Triển khai) đều chạy trên nhánh đó. Không bao giờ chuyển nhánh giữa chừng một UC. Trước bất kỳ thao tác checkout nào khi working tree có thay đổi chưa commit, hãy DỪNG LẠI và hỏi người dùng (commit, stash, hoặc giữ nguyên); không bao giờ commit thay họ.
 
 Nếu ID của UC chưa được biết (đầu vào thô, chưa có tệp UC) và quy tắc lô không áp dụng, agent Git hoãn việc tạo nhánh cho đến khi Product Owner gán ID cho UC, sau đó tạo nhánh trước gate M1.
 
@@ -255,7 +256,7 @@ Reviewer (triage → Type 1)
                                     + Tester (Bug verification mode)
         9.2 Pre-merge drift check — Reviewer (Bug-fix verification mode)
         Loop until APPROVE; iteration cap from phase9.max_iterations_per_uc
-        9.4 Implementation merge — bugfix branch merges to main
+        9.4 Implementation merge — bugfix branch merges to the base branch
 ```
 Không có artifact ICONIX nào thay đổi. Chuỗi truy vết vẫn nguyên vẹn.
 
@@ -313,7 +314,7 @@ Reviewers: <list or "none configured">
 Chờ người dùng xác nhận hoặc chỉnh sửa trước khi tiếp tục. KHÔNG tự động mở PR.
 
 **Bước 2 — Mở PR nháp**
-Sau khi người dùng xác nhận, điều phối agent **Git** chạy `/iconix-pr draft` (tạo một PR nháp bằng `git.pr_cli` đã cấu hình). In URL của PR.
+Sau khi người dùng xác nhận, điều phối agent **Git** chạy `/iconix-pr draft` (tạo một PR nháp bằng `git.pr_cli` đã cấu hình). In URL của PR. Ở chế độ cục bộ (không có `origin`) sẽ không có PR: các bước 2–4 gộp thành một lần merge cục bộ `--no-ff` vào nhánh gốc, có xác nhận, sau khi người dùng xác nhận các bài test đều qua.
 
 **Bước 3 — Gate CI (DỪNG)**
 Chờ người dùng xác nhận CI đã xanh (`validate-traceability.sh` + các test đều đạt). KHÔNG tự động tiến tới merge. In:
@@ -350,7 +351,7 @@ finds; absent pages are not auto-created here.
 Nếu không có trang nào tham chiếu tới UC này, bỏ qua thông điệp một cách im lặng. Không chặn việc thoát Phase 9 vì làm mới tài liệu — đó là việc tiếp theo do người dùng quyết định.
 
 ## Thoát Phase 9
-Toàn bộ lô thoát Phase 9 khi mọi UC trong nhóm M3 đã đạt tới 9.4. Các UC chạm giới hạn vòng lặp được chuyển lên cấp trên nhưng không chặn phần còn lại của lô.
+Toàn bộ lô thoát Phase 9 khi mọi UC trong nhóm M3 đã đạt tới 9.4. Các UC chạm giới hạn vòng lặp được chuyển lên cấp trên nhưng không chặn phần còn lại của lô. Khi đã đặt `git.integration_branch`, release chỉ kết thúc khi người dùng nói vậy: DỪNG, rồi Git agent merge nhánh tích hợp vào `git.default_branch` (qua PR, hoặc một lần merge cục bộ có xác nhận).
 
 # Luồng thay đổi REQ
 

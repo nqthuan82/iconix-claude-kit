@@ -96,6 +96,14 @@ try {
                 if ($m) { $KitVersion = $m.Matches[0].Groups[1].Value }
             }
             if ($KitVersion) { (Get-Content $ConfigFile) -replace '^kit_version: "[^"]*"', "kit_version: `"$KitVersion`"" | Set-Content $ConfigFile }
+            # Use the repo's own production branch name instead of assuming "main".
+            $RepoBranch = $null
+            try { $RepoBranch = (git symbolic-ref --short HEAD 2>$null) } catch { }
+            if (-not $RepoBranch) { try { $RepoBranch = (git config --get init.defaultBranch 2>$null) } catch { } }
+            if ($RepoBranch -and $RepoBranch -ne 'main') {
+                (Get-Content $ConfigFile) -replace '^  default_branch: "main"', "  default_branch: `"$RepoBranch`"" | Set-Content $ConfigFile
+                Write-Host "  git.default_branch set to $RepoBranch (the repo's current branch)"
+            }
             Write-Host "  created iconix.config.yaml (kit_version $KitVersion)"
         } else {
             Write-Host "  iconix.config.yaml kept (never overwritten, even with -Force)."
