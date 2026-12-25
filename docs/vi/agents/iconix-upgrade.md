@@ -1,4 +1,4 @@
-<!-- vi-source: agents/iconix-upgrade.md sha256=96618509c3ab799f159c5b83d655cc3562aef1f6a777b59eaf6533d1260f32fc -->
+<!-- vi-source: agents/iconix-upgrade.md sha256=4964f41dbbafec01373e5a641659967f0d5d75fdd24ae7a88ad1a3059c09f850 -->
 ---
 name: iconix-upgrade
 description: Migrate an existing iconix-kit installation to the current kit version. Auto-applies safe additive changes (folders, conservative config defaults, reference templates, CI files); detect-and-report for project artifacts (UCs, RBs, SDs, source code, tests, and bug reports are never modified).
@@ -131,7 +131,7 @@ Với mỗi mục cấu hình trong `templates/iconix.config.yaml` của phiên 
 **Quy tắc giá trị mặc định thận trọng:** trong quá trình nâng cấp, mọi công tắc boolean mới được thêm đều mặc định là `false` ngay cả khi template mẫu của kit đặt là `true`. Nguyên tắc là: bản thân việc nâng cấp không được làm thay đổi hành vi khi chạy. Người dùng tự chọn bật bằng cách sửa cấu hình sau khi đọc báo cáo.
 
 ### Layer C: các template tham chiếu trong `docs/iconix/templates/`
-Với mỗi tệp template trong `<kit-source>/templates/` chưa có trong `docs/iconix/templates/` (hoặc đã cũ), hãy làm mới nó. Đây là các tài liệu tham chiếu để người dùng đọc; chúng không phải là artifact của dự án.
+Với mỗi tệp template trong `<kit-source>/templates/` và mỗi tệp `*-reference.md` trong `<kit-source>/docs/iconix/templates/` chưa có trong `docs/iconix/templates/` (hoặc đã cũ), hãy làm mới nó. Đây là các tài liệu tham chiếu để người dùng đọc; chúng không phải là artifact của dự án.
 
 **Nếu `docs/iconix/templates/` không tồn tại** trong dự án: hãy tạo nó (`mkdir -p`). Việc này vô hại — thư mục chỉ thêm các tài liệu tham chiếu mà người dùng có thể bỏ qua. Nếu một dự án cố ý không dùng mô hình docs/, người dùng có thể từ chối qua `--layers` (ví dụ: `--layers A,B,D,E`).
 

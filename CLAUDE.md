@@ -128,7 +128,7 @@ Current budget status (chars/4 estimate, refresh when files change materially):
 | `iconix-migration-infra.md` | ~7,727 | ✅ (Steps 0–4 detection moved to `migration_preflight.py` + fallback reference in v1.0.82) |
 | `iconix-migration.md` (router) | ~1,438 | ✅ |
 | `iconix-traceability.md` | ~6,433 | ✅ |
-| All other agents | ≤ ~6,450 each (largest: `iconix-product-owner.md` ~6,416, `iconix-analyst.md` ~6,387) | ✅ |
+| All other agents | ≤ ~7050 each (largest: `iconix-tester.md` ~7,016, `iconix-architect.md` ~6,715) | ✅ |
 
 Reference files extracted (loaded on-demand by the cited agent):
 - `docs/iconix/templates/migration-schema-detection-reference.md` — semantic Phase 5c
@@ -137,6 +137,7 @@ Reference files extracted (loaded on-demand by the cited agent):
 - `docs/iconix/templates/promote-fallback-reference.md` — traceability/`/iconix-promote` manual fallback (when `python3` absent)
 - `docs/iconix/templates/migration-verify-tiers-reference.md` — semantic [VERIFY] HIGH/MEDIUM/LOW tier tables (Phases 5–7)
 - `docs/iconix/templates/migration-phase5d-reference.md` — semantic Phase 5d Track V/D tables, classification, UC match, Phase 6 test patterns
+- `docs/iconix/templates/architecture-style-reference.md` — Architect decision rule 9: style choice method, partitioning, styles, costs of going distributed
 
 **Deterministic-logic venue (SDK Hybrid — Option B, v1.0.82+):** mechanical steps —
 migration routing, checkpoint I/O, ID allocation, pre-flight idempotency detection, the

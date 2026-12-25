@@ -52,6 +52,7 @@ Read `nfr-annotations/UC-XXX-nfr.md` for the UC and flag obvious violations:
 - Flag classes where framework concerns (routing, ORM mapping, DI wiring, middleware, serialization) are mixed directly into business-logic code — these should respect the container boundaries from the Architect's mapping
 - Flag methods whose entire body is framework boilerplate with no visible domain behaviour — check whether the UC's intended behaviour is actually implemented or just wired up
 - When framework constraints forced a design trade-off, check that an ADR exists capturing the decision; if not, flag it
+- For each ADR whose `## Compliance` covers the code in the diff: an automated check must exist at the named place (missing → `[DRIFT]`); a `manual — Reviewer` check is done here, and a breach is `[DRIFT]` citing the ADR
 
 ## 7. Container placement and stack alignment
 

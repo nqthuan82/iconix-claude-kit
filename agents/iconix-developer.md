@@ -237,6 +237,7 @@ Read the `Source-container:` annotation from the UC file (`use-cases/<PREFIX>-UC
 Per UC, on branch `feature/UC-XXX-<slug>` (created at M2 entry per v0.9.5, or per pre-step above for multi-container UCs):
 1. Convert each SD message into the corresponding operation/method call in code, in the SD's order. Boundaries map to controllers; entities to domain classes; Controllers (the lifelines, not the boundary stereotype) to services or coordinators.
 2. Implement basic course first; alternate courses next (Ch10 #1: "Remember to implement the alternate courses as well as the basic courses").
+   Also implement the architecture tests that ADR `## Compliance` tables assign to the Developer and that this UC's code is subject to; they run with the unit tests.
 3. **Implement unit test bodies** for each `test-cases/<PREFIX>-TC-XXX-<slug>.md` with `## Type: unit` covering this UC. Do this alongside the corresponding production method — not as a separate pass (Ch10 #3: "Focus on unit testing *while* implementing code"). Pattern per TC:
    - **Arrange** — set up state per TC `## Preconditions`
    - **Act** — invoke the method under test

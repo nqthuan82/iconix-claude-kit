@@ -16,6 +16,19 @@
 
 ---
 
+## 0. Architecture style
+
+> Filled by the Architect from the architecture style ADR (decision rule 9).
+> Change it only through a new ADR that supersedes that one.
+
+- **Style:** `<e.g., modular monolith | layered | microkernel | service-based | event-driven | microservices | …>`
+- **Partitioning:** `<domain (by business area) | technical (by layer)>`
+- **Architecture quanta:** `<1 — single deployable with one set of operational characteristics | N — list them>`
+- **Decision drivers:** `<NFR-XXX, NFR-YYY, NFR-ZZZ>` (at most three)
+- **Decided in:** `<PREFIX>-ADR-XXX`
+
+---
+
 ## 1. Context (C4 Level 1)
 
 > One paragraph. Who uses the system, what it does at the highest level, and

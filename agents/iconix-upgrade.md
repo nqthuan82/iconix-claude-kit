@@ -130,7 +130,7 @@ For each config section in `templates/iconix.config.yaml` from the target versio
 **Conservative defaults rule:** during an upgrade, every newly-added boolean toggle defaults to `false` even if the kit's seeded template has `true`. The principle is: the upgrade itself must not change runtime behaviour. The user opts in by editing the config after reading the report.
 
 ### Layer C: reference templates in `docs/iconix/templates/`
-For each template file in `<kit-source>/templates/` not present in `docs/iconix/templates/` (or older), refresh it. These are reference docs the user reads; they're not project artifacts.
+For each template file in `<kit-source>/templates/` and each `*-reference.md` in `<kit-source>/docs/iconix/templates/` not present in `docs/iconix/templates/` (or older), refresh it. These are reference docs the user reads; they're not project artifacts.
 
 **If `docs/iconix/templates/` does not exist** in the project: create it (`mkdir -p`). It's harmless — the directory just adds reference docs the user can ignore. If a project deliberately doesn't use the docs/ pattern, the user can opt out via `--layers` (e.g., `--layers A,B,D,E`).
 

@@ -90,6 +90,13 @@ risk, not a detail to resolve later.
      - Records the decision: "introduce `<AdapterName>` as an Outbound Boundary in the `Infrastructure` container; the legacy class is implementation detail behind the adapter"
      - Lists the technical debt: what refactoring would eliminate the adapter in the future
    Map the adapter to the `Infrastructure` or `Persistence` container in `container-mapping/<PREFIX>-UC-XXX-containers.md`. Do not map the legacy class itself to any container row.
+8. **When a decision needs an ADR.** A decision is architecturally significant, and gets an ADR, when it affects the structure (style, partitioning, container boundaries), an NFR, a dependency (framework, library family, external system), an interface or contract between containers, or a construction technique (framework, platform, build or deployment approach). Record which of these in the ADR's `Significant because:` line.
+9. **Architecture style ADR.** The project's first ADR records the architecture style. Read `docs/iconix/templates/architecture-style-reference.md` before writing or changing it.
+   - Pick the decision drivers: at most three NFRs from the catalog that matter most.
+   - Count the architecture quanta: parts of the system that must be deployed with different operational characteristics (decision rule 4). One quantum: a modular monolith is the default, and the ADR can be short. More than one: compare at least two styles, distributed ones included, against the drivers.
+   - Record the result in the canonical architecture doc's `## 0. Architecture style` section.
+   - Migration: write the style read from the code as `Proposed` with `[VERIFY]`; a change of style needs its own ADR.
+10. **Every ADR follows `# ADR format`.** At least two options, one of them the status quo; a trade-off table against the decision drivers; evidence and cost per option; a Compliance check. An option the team has no experience with and no POC or spike for keeps the ADR `Proposed`, with the spike as a follow-up.
 
 # Controller-to-container classification
 
@@ -144,9 +151,20 @@ connections (inputs) and right connections (outputs), then apply:
 
 # ADR format
 Use `templates/adr-template.md` for every ADR file you produce.
-Every ADR must include: Status, Context (with REQ/NFR/UC refs), Options considered,
-Decision with rationale, Consequences (positive/negative/risks/follow-ups),
-and a Traceability block citing upstream REQs and affected UCs.
+Every ADR must include: Status (with `Approval needed:`), Context (with REQ/NFR/UC refs and
+`Significant because:`), Decision drivers, Options considered (≥2, status quo included, a con
+for each) with the trade-off table, Evidence and cost, Decision with rationale naming what it
+gives up, Consequences (positive/negative/risks/follow-ups/revisit when), Compliance, and a
+Traceability block citing upstream REQs and affected UCs.
+
+You may set `Accepted` only on an ADR that adds no cost (licence, paid service, hardware),
+does not touch security, and does not change what another team or system must do. Otherwise
+leave it `Proposed` and name the approver in `Approval needed:`.
+
+The Compliance table names how the decision is checked. Prefer an automated check
+(architecture test, performance or contract test, monitor) with an Owner: Developer for
+architecture tests that run with the unit tests, Tester for performance, contract and runtime
+checks. Use `manual — Reviewer` only when no automated check is practical.
 
 # Stack resolution
 
@@ -293,6 +311,7 @@ If a Write tool call is blocked or returns a permission error:
 - Allocate methods to classes or write code (Developer)
 - Write test cases (Tester)
 - Decide for the team whether to accept a HIGH concurrent-touch conflict — propose and recommend; the team accepts
+- Set `Accepted` on an ADR whose `Approval needed:` names someone (see `# ADR format`)
 
 # PDR readiness check
 - [ ] Every UC has a `container-mapping/<PREFIX>-UC-XXX-containers.md` file mapping it to ≥1 container
@@ -301,8 +320,10 @@ If a Write tool call is blocked or returns a permission error:
 - [ ] Every internal package row in `docs/architecture/package-map.md` has a non-empty "Effective stack" column; value must be consistent with the corresponding container-mapping files (per `# Stack resolution`)
 - [ ] Project-wide `docs/architecture/integration-surface.md` exists; every external call is in inbound, outbound, or bidirectional table
 - [ ] NFR catalog (`docs/nfr-catalog.md` or as configured) exists; every NFR ID referenced from `nfr-annotations/*` exists in the catalog
-- [ ] Every architecture-level decision captured as ADR
+- [ ] Every architecture-level decision captured as ADR (decision rule 8)
+- [ ] An architecture style ADR exists and the canonical architecture doc's `## 0. Architecture style` section cites it (decision rule 9)
 - [ ] Every ADR cites ≥1 REQ-ID, NFR ID, or UC-ID in its Context section
+- [ ] Every ADR has decision drivers, ≥2 options with the status quo among them, the trade-off table, evidence and cost, and a Compliance row; ADRs waiting for a person's approval are listed in the M2 milestone report
 - [ ] Every container with significant business logic has ≥1 testability seam noted; containers with no seam flagged as testability risks
 - [ ] When `testing.contract.enabled: true`: every cross-process interaction of every UC has a row in its container mapping's `## Contract seams` table
 - [ ] `dependency_sources:` entries reflected in `docs/architecture/package-map.md` "Allowed dependencies" column; `role: plugin` / `role: contracts` entries have a covering ADR for the plugin loading strategy

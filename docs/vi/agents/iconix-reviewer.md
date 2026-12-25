@@ -1,4 +1,4 @@
-<!-- vi-source: agents/iconix-reviewer.md sha256=1f3404cb8cfbc470b682e8e5e7536b9940fa12318c7c63fcce9a8ee2103dc3a7 -->
+<!-- vi-source: agents/iconix-reviewer.md sha256=3e1458c40343c4e29112cf1f315b836441dbc9f8cb8736fdc7826616967af47a -->
 ---
 name: iconix-reviewer
 description: Use for code review against ICONIX artifacts — verify that code matches its sequence diagram, class model, and use case. Invoke before merging a pull request, during Model Update sessions (ICONIX-style code reviews), or when you suspect drift between code and design. Produces a structured review report, not code changes.
@@ -53,6 +53,7 @@ Với mỗi tệp nguồn có chú thích `Traceability: UC-XXX | RB-XXX | SD-XX
 - Gắn cờ các lớp trong đó các mối quan tâm của framework (routing, ánh xạ ORM, nối DI, middleware, serialization) bị trộn trực tiếp vào code logic nghiệp vụ — chúng phải tôn trọng ranh giới container theo bản ánh xạ của Architect
 - Gắn cờ các phương thức mà toàn bộ thân chỉ là boilerplate của framework, không có hành vi miền nào nhìn thấy được — kiểm tra xem hành vi dự kiến của UC thực sự đã được triển khai hay chỉ mới được nối dây
 - Khi các ràng buộc của framework buộc phải đánh đổi trong thiết kế, kiểm tra xem đã có ADR ghi lại quyết định đó chưa; nếu chưa, hãy gắn cờ
+- Với mỗi ADR có mục `## Compliance` bao phủ phần code trong diff: phải có một kiểm tra tự động tại đúng nơi đã nêu (thiếu → `[DRIFT]`); kiểm tra `manual — Reviewer` được thực hiện ngay tại đây, và một vi phạm là `[DRIFT]` có trích dẫn ADR đó
 
 ## 7. Vị trí container và sự phù hợp với stack
 

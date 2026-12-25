@@ -98,11 +98,12 @@ iconix-kit/
         └── azure-devops/               # pipeline + PR templates (per phase)
 docs/
 └── iconix/
-    └── templates/                      # reference files loaded on-demand by migration agents (not user-facing)
+    └── templates/                      # reference files loaded on-demand by agents (not user-facing)
         ├── migration-schema-detection-reference.md  # Track B1-B5 / Track C lookup tables → migration-semantic Phase 5c (v1.0.47+)
         ├── migration-stack-patterns-reference.md    # Block A-D cross-stack patterns → migration-structural Phases 1/1b/3/4 (v1.0.59+)
         ├── migration-verify-tiers-reference.md      # [VERIFY] HIGH/MEDIUM/LOW severity tables → migration-semantic Phases 5-7 (v1.0.85+)
-        └── migration-phase5d-reference.md           # Track V/D tables, classification, UC match, Phase 6 test patterns → migration-semantic (v1.0.85+)
+        ├── migration-phase5d-reference.md           # Track V/D tables, classification, UC match, Phase 6 test patterns → migration-semantic (v1.0.85+)
+        └── architecture-style-reference.md          # style choice method, partitioning, styles, costs of distribution → Architect decision rule 9 (v1.0.136+)
 ```
 
 ## Install into a project
@@ -275,6 +276,7 @@ docs/iconix/
     ├── promote-fallback-reference.md
     ├── migration-verify-tiers-reference.md
     ├── migration-phase5d-reference.md
+    ├── architecture-style-reference.md
     ├── ids-registry-template.md
     ├── intake-transcript-template.md
     ├── intake-brd-template.md
@@ -471,6 +473,8 @@ can start other agents in Claude Code.
 
 Traceability runs **at every gate**, not just at the end. If a link is missing or an ID is
 reused, it freezes downstream work until resolved.
+
+**Architecture decisions (v1.0.136+):** the Architect's first ADR records the architecture style. It names at most three NFRs as decision drivers and counts the architecture quanta: one quantum defaults to a modular monolith, more than one needs at least two styles compared (method in `docs/iconix/templates/architecture-style-reference.md`). The result goes into section `0. Architecture style` of the system architecture doc. Every ADR compares at least two options, the status quo among them, in a trade-off table, records evidence and cost, and names a **Compliance** check (a fitness function) that the Developer, Tester or Reviewer applies in Phase 9. An ADR that adds cost, touches security or affects another team stays `Proposed` until the person named in `Approval needed:` accepts it.
 
 ### Handling a new REQ that affects existing use cases (Change mode)
 

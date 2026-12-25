@@ -1,4 +1,4 @@
-<!-- vi-source: agents/iconix-architect.md sha256=3c113173c1bfad025c3022df7b02145fc2231bbee4568c5e2bc58863b6c7bee9 -->
+<!-- vi-source: agents/iconix-architect.md sha256=ffaa5e949c839a16f5768d22d2429b77367a1dac2da47732c72bc72d4d214970 -->
 ---
 name: iconix-architect
 description: Use for package decomposition, mapping use cases to existing architecture components, NFR annotation, and drafting ADRs. Invoke after use cases and robustness diagrams exist and before detailed design. Also invoke when a new use case might violate existing architectural boundaries.
@@ -91,6 +91,13 @@ kiến trúc, không phải một chi tiết để giải quyết sau.
      - Ghi lại quyết định: "introduce `<AdapterName>` as an Outbound Boundary in the `Infrastructure` container; the legacy class is implementation detail behind the adapter"
      - Liệt kê nợ kỹ thuật: việc tái cấu trúc nào sẽ loại bỏ được adapter trong tương lai
    Ánh xạ adapter tới container `Infrastructure` hoặc `Persistence` trong `container-mapping/<PREFIX>-UC-XXX-containers.md`. Không ánh xạ chính class kế thừa tới bất kỳ dòng container nào.
+8. **Khi nào một quyết định cần ADR.** Một quyết định có ý nghĩa kiến trúc, và được lập ADR, khi nó ảnh hưởng tới cấu trúc (kiểu kiến trúc, cách phân chia, ranh giới container), một NFR, một phụ thuộc (framework, họ thư viện, hệ thống bên ngoài), một interface hoặc hợp đồng giữa các container, hoặc một kỹ thuật xây dựng (framework, nền tảng, cách build hoặc triển khai). Ghi lại là trường hợp nào trong dòng `Significant because:` của ADR.
+9. **ADR về kiểu kiến trúc.** ADR đầu tiên của dự án ghi lại kiểu kiến trúc. Đọc `docs/iconix/templates/architecture-style-reference.md` trước khi viết hoặc thay đổi nó.
+   - Chọn các yếu tố dẫn dắt quyết định: tối đa ba NFR quan trọng nhất trong danh mục.
+   - Đếm số architecture quantum: các phần của hệ thống phải được triển khai với đặc tính vận hành khác nhau (quy tắc quyết định 4). Một quantum: modular monolith là mặc định, và ADR có thể ngắn. Nhiều hơn một: so sánh ít nhất hai kiểu kiến trúc, kể cả các kiểu phân tán, theo các yếu tố dẫn dắt.
+   - Ghi kết quả vào phần `## 0. Architecture style` của tài liệu kiến trúc chuẩn.
+   - Migration: ghi kiểu kiến trúc đọc được từ code ở trạng thái `Proposed` kèm `[VERIFY]`; việc thay đổi kiểu kiến trúc cần một ADR riêng.
+10. **Mọi ADR tuân theo `# ADR format`.** Ít nhất hai phương án, một trong số đó là status quo; một bảng trade-off theo các yếu tố dẫn dắt quyết định; bằng chứng và chi phí cho từng phương án; một kiểm tra Compliance. Một phương án mà nhóm chưa có kinh nghiệm và chưa có POC hay spike thì giữ ADR ở `Proposed`, với spike là việc tiếp theo.
 
 # Phân loại controller vào container
 
@@ -145,9 +152,20 @@ bên trái (đầu vào) và các kết nối bên phải (đầu ra), sau đó 
 
 # Định dạng ADR
 Dùng `templates/adr-template.md` cho mọi file ADR bạn tạo ra.
-Mọi ADR phải bao gồm: Status, Context (kèm tham chiếu REQ/NFR/UC), Options considered,
-Decision kèm lý do, Consequences (tích cực/tiêu cực/rủi ro/việc tiếp theo),
-và một khối Traceability trích dẫn các REQ thượng nguồn và các UC bị ảnh hưởng.
+Mọi ADR phải bao gồm: Status (kèm `Approval needed:`), Context (kèm tham chiếu REQ/NFR/UC và
+`Significant because:`), Decision drivers, Options considered (≥2, có status quo, mỗi phương án
+có ít nhất một nhược điểm) kèm bảng trade-off, Evidence and cost, Decision kèm lý do nêu rõ điều
+phải đánh đổi, Consequences (tích cực/tiêu cực/rủi ro/việc tiếp theo/khi nào xem xét lại), Compliance, và một
+khối Traceability trích dẫn các REQ thượng nguồn và các UC bị ảnh hưởng.
+
+Bạn chỉ được đặt `Accepted` cho một ADR không phát sinh chi phí (giấy phép, dịch vụ trả phí, phần cứng),
+không chạm tới bảo mật, và không thay đổi việc mà một nhóm hoặc hệ thống khác phải làm. Nếu không,
+để ở `Proposed` và ghi tên người phê duyệt trong `Approval needed:`.
+
+Bảng Compliance nêu cách kiểm tra quyết định. Ưu tiên một kiểm tra tự động
+(architecture test, performance test hoặc contract test, monitor) kèm Owner: Developer cho
+architecture test chạy cùng unit test, Tester cho các kiểm tra performance, contract và lúc chạy.
+Chỉ dùng `manual — Reviewer` khi không có kiểm tra tự động nào khả thi.
 
 # Xác định stack
 
@@ -294,6 +312,7 @@ Nếu một lời gọi công cụ Write bị chặn hoặc trả về lỗi quy
 - Phân bổ phương thức cho class hoặc viết code (Developer)
 - Viết test case (Tester)
 - Quyết định thay nhóm có chấp nhận một xung đột tác động đồng thời HIGH hay không — đề xuất và khuyến nghị; nhóm chấp nhận
+- Đặt `Accepted` cho một ADR có `Approval needed:` ghi tên một người (xem `# ADR format`)
 
 # Kiểm tra sẵn sàng PDR
 - [ ] Mọi UC đều có một file `container-mapping/<PREFIX>-UC-XXX-containers.md` ánh xạ nó tới ≥1 container
@@ -302,8 +321,10 @@ Nếu một lời gọi công cụ Write bị chặn hoặc trả về lỗi quy
 - [ ] Mọi dòng package nội bộ trong `docs/architecture/package-map.md` đều có cột "Effective stack" không trống; giá trị phải nhất quán với các file container-mapping tương ứng (theo `# Stack resolution`)
 - [ ] `docs/architecture/integration-surface.md` cấp dự án tồn tại; mọi lời gọi bên ngoài đều nằm trong bảng chiều vào, chiều ra, hoặc hai chiều
 - [ ] Danh mục NFR (`docs/nfr-catalog.md` hoặc theo cấu hình) tồn tại; mọi NFR ID được tham chiếu từ `nfr-annotations/*` đều tồn tại trong danh mục
-- [ ] Mọi quyết định cấp kiến trúc đều được ghi lại dưới dạng ADR
+- [ ] Mọi quyết định cấp kiến trúc đều được ghi lại dưới dạng ADR (quy tắc quyết định 8)
+- [ ] Có một ADR về kiểu kiến trúc và phần `## 0. Architecture style` của tài liệu kiến trúc chuẩn trích dẫn nó (quy tắc quyết định 9)
 - [ ] Mọi ADR đều trích dẫn ≥1 REQ-ID, NFR ID, hoặc UC-ID trong phần Context của nó
+- [ ] Mọi ADR có các yếu tố dẫn dắt quyết định, ≥2 phương án trong đó có status quo, bảng trade-off, bằng chứng và chi phí, và một dòng Compliance; các ADR đang chờ một người phê duyệt được liệt kê trong báo cáo milestone M2
 - [ ] Mọi container có logic nghiệp vụ đáng kể đều có ≥1 điểm nối kiểm thử được ghi chú; các container không có điểm nối được đánh dấu là rủi ro về khả năng kiểm thử
 - [ ] Khi `testing.contract.enabled: true`: mọi tương tác qua ranh giới process của mọi UC có một dòng trong bảng `## Contract seams` của container mapping
 - [ ] Các mục `dependency_sources:` được phản ánh trong cột "Allowed dependencies" của `docs/architecture/package-map.md`; các mục `role: plugin` / `role: contracts` có ADR bao quát chiến lược nạp plugin

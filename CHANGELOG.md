@@ -5,6 +5,48 @@ All notable changes to the ICONIX Claude Kit.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.0.136] — 2026-12-25
+
+### Added
+- Architect decision rule 8: a decision is architecturally significant, and
+  gets an ADR, when it affects structure, an NFR, a dependency, an interface
+  between containers, or a construction technique (`Significant because:`).
+- Architect decision rule 9: the project's first ADR records the architecture
+  style. At most three NFRs as decision drivers; count the architecture quanta;
+  one quantum defaults to a modular monolith, more than one needs at least two
+  styles compared. Migration records the style read from the code as
+  `Proposed` with `[VERIFY]`. New on-demand reference
+  `docs/iconix/templates/architecture-style-reference.md` (method,
+  partitioning, styles, costs of going distributed), written for the kit after
+  Richards & Ford, *Fundamentals of Software Architecture*; it does not copy the
+  book's ratings. Installers copy it; both smoke tests assert it.
+- `system-architecture-template.md` section `0. Architecture style`.
+- Architect decision rule 10 and `adr-template.md`: `Approval needed` and
+  `Decided by / date`, `Significant because`, `Decision drivers`, at least
+  two options with the status quo among them and a con for each, a trade-off
+  table, `Evidence and cost` per option, `Revisit when`, and a `Compliance`
+  table (the fitness function that keeps the code faithful to the decision).
+  An option with no team experience and no POC/spike keeps the ADR `Proposed`.
+- The Architect never sets `Accepted` on an ADR that adds cost, touches
+  security or changes what another team must do; the milestone report lists
+  ADRs waiting for approval and checks the style ADR at M2.
+- Compliance checks are applied in Phase 9: Developer implements architecture
+  tests assigned to it, Tester performance/contract/runtime checks, Reviewer
+  check #6 flags a missing automated check or a manual-check breach as
+  `[DRIFT]`.
+
+### Fixed
+- Upgrade Layer C now also refreshes `*-reference.md` files from the kit's
+  `docs/iconix/templates/`, not only `templates/`.
+
+### Theory audit
+- Ch7 Top 10 Technical Architecture Errors: **#10** (hardware cost), **#9**
+  (legacy architecture by default) and **#6** (new technology without evidence)
+  move ❌ → ✅. Ch7 summary 7|0|3|0 (70%) → 10|0|0|0 (100%). Ch7 #5 and #4
+  reinforced, no shift. Checked against the Rosenberg & Stephens Ch7 text.
+- New kit-extension row under "Key TA concepts": architecture style choice,
+  decision drivers and fitness functions, after Richards & Ford.
+
 ## [1.0.135] — 2026-12-25
 
 ### Changed
