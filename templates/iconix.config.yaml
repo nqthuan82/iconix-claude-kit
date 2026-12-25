@@ -161,6 +161,22 @@ phase9:
   max_iterations_per_uc: 5         # consistent with milestones.max_revisions_per_artifact (3) but slightly higher because Phase 9 has more iteration types
   reviewer_required_for_merge: true   # Pre-merge drift check is mandatory; false = advisory only
 
+# Code coverage gate (added v1.0.133). A kit extension, not an ICONIX rule:
+# the ICONIX coverage gate (every course and every RB controller has a TC)
+# stays the M3 gate. This one adds a code-coverage check at Phase 9.1, run by
+# the Tester. Off by default. A container may override command / report with
+# its own coverage: { command, report } under architecture.containers[].
+testing:
+  code_coverage:
+    enabled: false
+    on_fail: block            # block = Tester does not signal "ready"; warn = record the gap and go on
+    min_line: null            # absolute floor in percent, e.g. 80; null = none
+    min_branch: null          # absolute floor for branches, e.g. 70; null = none
+    no_drop_vs_base: true     # each changed file must not fall below its coverage on the base branch
+    command: ""               # e.g. dotnet test --collect:"XPlat Code Coverage"
+    report: ""                # e.g. coverage/coverage.cobertura.xml
+    exclude: []               # globs left out, e.g. generated code, migrations
+
 # Metrics snapshot (added v0.9.7)
 # Produces audit-friendly markdown + machine-readable JSON for downstream
 # dashboards. Snapshot-based; reads current state from artifacts + git log.

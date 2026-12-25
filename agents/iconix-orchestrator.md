@@ -281,6 +281,7 @@ The feature branch `feature/UC-XXX-<slug>` already exists (created at M1 entry, 
 - Dispatch **Tester** (Test implementation mode) — implement TCs from the M3 catalogue
 - Both run in parallel on the same branch
 - Commits use `[UC-XXX] Impl: <summary>` (v0.9.5 convention)
+- **Code coverage gap** (when `testing.code_coverage.enabled: true` and `on_fail: block`): if the Tester returns the classified `## Coverage gap` rows instead of "ready", put them to the user through `# Confirmation protocol`, one item per row with its owner (type 1 → Developer, type 2 → Tester, type 3 → Reviewer, type 4 → exclude or waive?). After `submit`, dispatch the owners, then the Tester's `# Code coverage gate` again. Each round counts toward `phase9.max_iterations_per_uc`, together with the 9.2 ↔ 9.3 iterations. Only the user waives a gap: record each waiver under `## Coverage waivers` in the cycle log (file or branch, reason, decided by, date); never waive one yourself.
 
 ## 9.2 — Pre-merge drift check
 When Developer + Tester signal "ready" (failing tests are now green; SD coverage feels complete), dispatch **Reviewer** (Pre-merge drift mode) on the PR diff. After the Reviewer returns a verdict, **append one row** to the `## Iteration log` in `phase9-cycles/UC-XXX-cycle.md` (iteration #, date, Developer state, Tester state, Reviewer verdict token, notes). Then route:

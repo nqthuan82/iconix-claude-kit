@@ -37,6 +37,30 @@
 | 1 | YYYY-MM-DD | initial impl complete | TCs implemented | REQUEST CHANGES — 4 drift findings | see reviews/REVIEW-...-1.md |
 | 2 | YYYY-MM-DD | drift fixes applied | regression re-run | APPROVE WITH NOTES | merged via PR #NNN |
 
+## Coverage gap
+
+> Filled by the Tester at 9.1 when `testing.code_coverage.enabled: true`
+> (see `# Code coverage gate` in the Tester agent). One line on a pass;
+> one row per file or class below target on a fail. Types: 1 missing unit
+> test (Developer), 2 missing TC (Tester), 3 code outside the design
+> (Reviewer), 4 not worth testing (user), 5 drop vs base (classified 1-3).
+> Append a new block per round; never edit an earlier round.
+
+Code coverage: pass (line N%, branch M%)
+
+| Round | File / class | Line % | Branch % | Base % | Type | Owner | Resolved by |
+|---|---|---|---|---|---|---|---|
+| 1 | `<path>` | 71 | 58 | 82 | 1 Missing unit test | Developer | <commit SHA> |
+
+## Coverage waivers
+
+> Only the user waives a gap; the Orchestrator records it here. The Tester
+> leaves waived entries out of the next run, and the Reviewer reads them.
+
+| File / branch | Reason | Decided by | Date |
+|---|---|---|---|
+| `<path or method>` | <why it is not tested> | <user> | YYYY-MM-DD |
+
 ## Exit
 - **Final verdict:** APPROVE | APPROVE WITH NOTES
 - **Implementation merge commit:** <SHA, date>

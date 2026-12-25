@@ -384,6 +384,8 @@ jobs:
           test -f docs/iconix/templates/phase9-cycle-template.md || { echo "phase9-cycle-template.md missing"; exit 1; }
           test -d phase9-cycles || { echo "phase9-cycles/ folder missing"; exit 1; }
           grep -q 'phase9:' iconix.config.yaml || { echo "phase9 section missing in iconix.config.yaml"; exit 1; }
+          # v1.0.133: code coverage gate section, off by default
+          grep -q 'code_coverage:' iconix.config.yaml || { echo "testing.code_coverage section missing in iconix.config.yaml"; exit 1; }
           # v0.9.9: kit_version field + upgrade-report template + upgrades/ folder
           grep -q 'kit_version:' iconix.config.yaml || { echo "kit_version field missing in iconix.config.yaml"; exit 1; }
           test -f docs/iconix/templates/upgrade-report-template.md || { echo "upgrade-report-template.md missing"; exit 1; }
@@ -500,6 +502,7 @@ jobs:
           Assert-File "docs\iconix\templates\phase9-cycle-template.md"
           Assert-Dir  "phase9-cycles"
           Assert-Content "iconix.config.yaml" "phase9:" "phase9 section missing"
+          Assert-Content "iconix.config.yaml" "code_coverage:" "testing.code_coverage section missing"
 
           Assert-Content "iconix.config.yaml" "kit_version:" "kit_version field missing"
           Assert-File "docs\iconix\templates\upgrade-report-template.md"

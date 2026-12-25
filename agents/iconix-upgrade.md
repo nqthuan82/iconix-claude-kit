@@ -56,6 +56,7 @@ If the field is missing (project predates v0.9.9), use **two-pass heuristic dete
 
 | Evidence | Implies version ≥ |
 |---|---|
+| `testing:` section in config | v1.0.133 |
 | `phase9-cycles/` folder OR `phase9:` section in config | v0.9.8 |
 | `metrics/` folder OR `metrics-glossary.md` OR `metrics:` section | v0.9.7 |
 | `concurrent-touch-template.md` OR `concurrent_check:` section | v0.9.6 |
@@ -120,6 +121,7 @@ For each config section in `templates/iconix.config.yaml` from the target versio
 - `concurrent_check:` (v0.9.6+) — add with `enabled: false` (surface in upgrade report; user opts in)
 - `metrics:` (v0.9.7+) — add with `enabled: false`
 - `phase9:` (v0.9.8+) — add with `enabled: false`
+- `testing:` (v1.0.133+) — add with `code_coverage.enabled: false` and the template's other keys
 - `kit_version:` (v0.9.9+) — set to target version
 - `meta:` (v1.0.0+) — add as fully commented-out block (no active keys); only activates when user uncomments `system_tests_dir` / `acceptance_tests_dir`
 

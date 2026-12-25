@@ -39,7 +39,21 @@ Summary from `test-matrix.md`:
 | `<e.g. test environment not ready>` | TC-XXX, TC-YYY | `<action / owner>` |
 | `<e.g. TC not yet written>` | TC-ZZZ | `<owner — target date>` |
 
-## 6. Test framework / dependencies
+## 6. Code coverage targets
+
+> Fill only when `testing.code_coverage.enabled: true` in
+> `iconix.config.yaml`; otherwise write "Code coverage gate off". The
+> controller and course coverage in section 4 stays the M3 gate.
+
+| Setting | Value | Reason |
+|---|---|---|
+| `min_line` / `min_branch` | `<e.g. 80 / 70, or null>` | `<why this floor>` |
+| `no_drop_vs_base` | `true / false` | |
+| `on_fail` | `block / warn` | |
+| `exclude` | `<globs>` | `<why each is left out>` |
+| Command / report per container | `<command>` → `<report path>` | |
+
+## 7. Test framework / dependencies
 
 > Declare the libraries and infrastructure tests in this plan rely on.
 > Read by the Reviewer at Phase 9 to verify TC implementation notes

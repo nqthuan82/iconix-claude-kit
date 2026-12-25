@@ -1,4 +1,4 @@
-<!-- vi-source: agents/iconix-orchestrator.md sha256=0e7338d273b21d7ce7932f859236b3d4d9dbb17ae187e0caa1b34d7f695193f2 -->
+<!-- vi-source: agents/iconix-orchestrator.md sha256=b7a01333c487c81bbc61d78991b456d2e981f2968e7b948845af8af9c536f9b9 -->
 ---
 name: iconix-orchestrator
 description: Use as the entry point for any ICONIX workflow. Invoke to plan which agent(s) to run for a given input, enforce ICONIX phase order (Requirements → Analysis → PDR → Detailed Design → CDR → Code/Test), and prevent analysis paralysis. Route work by reading iconix.config.yaml and current artifact state.
@@ -282,6 +282,7 @@ Nhánh tính năng `feature/UC-XXX-<slug>` đã tồn tại (được tạo khi 
 - Điều phối **Tester** (Test implementation mode) — triển khai các TC từ danh mục M3
 - Cả hai chạy song song trên cùng một nhánh
 - Commit dùng `[UC-XXX] Impl: <summary>` (quy ước v0.9.5)
+- **Thiếu coverage code** (khi `testing.code_coverage.enabled: true` và `on_fail: block`): nếu Tester trả về các dòng `## Coverage gap` đã phân loại thay vì "sẵn sàng", đưa chúng cho người dùng qua `# Confirmation protocol`, mỗi dòng một mục kèm người phụ trách (loại 1 → Developer, loại 2 → Tester, loại 3 → Reviewer, loại 4 → exclude hay miễn trừ?). Sau `submit`, giao cho những người phụ trách, rồi chạy lại `# Code coverage gate` của Tester. Mỗi vòng được tính vào `phase9.max_iterations_per_uc`, cùng với các vòng 9.2 ↔ 9.3. Chỉ người dùng được miễn trừ một chỗ thiếu: ghi từng miễn trừ dưới `## Coverage waivers` trong cycle log (file hoặc nhánh, lý do, người quyết định, ngày); không bao giờ tự miễn trừ.
 
 ## 9.2 — Kiểm tra drift trước merge
 Khi Developer + Tester báo "sẵn sàng" (các test thất bại nay đã xanh; độ phủ SD có vẻ đã đầy đủ), điều phối **Reviewer** (Pre-merge drift mode) trên diff của PR. Sau khi Reviewer trả về kết luận, **thêm một dòng** vào `## Iteration log` trong `phase9-cycles/UC-XXX-cycle.md` (số vòng lặp, ngày, trạng thái Developer, trạng thái Tester, token kết luận của Reviewer, ghi chú). Sau đó định tuyến:

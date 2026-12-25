@@ -5,6 +5,20 @@ All notable changes to the ICONIX Claude Kit.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.0.133] — 2026-12-25
+
+### Added
+- **Code coverage gate at Phase 9.1 (opt-in).** New `testing.code_coverage` config section, off by default: `on_fail: block | warn` (default `block`), `min_line` / `min_branch` floors (default `null`), `no_drop_vs_base` (default `true`: a changed file must not lose coverage against the branch it merges into), `command`, `report`, `exclude`; a container may override `command` / `report`. The kit had no code-coverage check: coverage was only "every course and every RB controller has a TC" at M3.
+  - **Tester** `# Code coverage gate`: runs the coverage command once the suite is green, compares floors and the no-drop rule, and classifies each gap: 1 missing unit test (Developer), 2 missing TC (Tester), 3 code outside the design (Reviewer), 4 not worth testing (user), 5 drop vs base (1–3 by cause). With `block` it does not signal "ready"; it never waives a gap.
+  - **Orchestrator** 9.1: puts the classified gaps to the user through the confirmation wizard, dispatches the owners after `submit`, re-runs the gate; each round counts toward `phase9.max_iterations_per_uc`; only the user waives, recorded under `## Coverage waivers`.
+  - **Reviewer** Pre-merge drift mode: checks type 3 rows as Code↔SD drift candidates.
+  - **Upgrade**: adds a missing `testing:` section with `code_coverage.enabled: false`; `testing:` marks v1.0.133 in version detection.
+  - Templates: `phase9-cycle-template.md` gets `## Coverage gap` and `## Coverage waivers`; `test-plan-template.md` gets "6. Code coverage targets" (framework / dependencies becomes 7).
+  - README Phase 9 configuration; both installer smoke tests assert the `code_coverage:` section; state machine HTML (9.1 panel, config, cycle log and test plan templates, EN then VI); Vietnamese copies of the four agents.
+
+### Theory audit
+Kit extension, not an ICONIX rule. The book measures test coverage by RB controllers (Ch12: "ensuring proper test coverage for your controllers"; "those unit tests should be driven from the controllers on your robustness diagrams"), and has no code-coverage percentage; that controller gate stays the M3 gate. The "code outside the design" class feeds the Reviewer's drift check (Ch10 #4, keep design and code in sync). Matrix: one "kit extension, not counted" row next to the TDD row; no rule status or chapter count changes.
+
 ## [1.0.132] — 2026-12-22
 
 ### Changed

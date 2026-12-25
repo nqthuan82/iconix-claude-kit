@@ -188,8 +188,8 @@
   "text": "9.1 Implementation kickoff"
  },
  "ST.P91.html": {
-  "src": "ee5fb385533a",
-  "text": "\n<ul><li>Git agent xác nhận đang ở đúng nhánh <code>feature/UC-XXX-&lt;slug&gt;</code> (với lô, nhánh này được tạo khi UC vào Analyst sau M1); sai thì dừng.</li><li>Tạo cycle log từ <code>phase9-cycle-template.md</code>.</li><li><b>Developer</b>: chuyển từng message SD thành lời gọi theo thứ tự; basic trước, alternate sau; viết thân unit test cùng lúc với method (Arrange / Act / Assert theo TC).</li><li><b>Tester</b>: hiện thực TC integration / system / acceptance; kiểm mọi unit TC đã có file test.</li><li>Commit <code>[UC-XXX] Impl: &lt;tóm tắt&gt;</code>.</li></ul>\n<p>UC đến từ migration: chỉ thêm comment truy vết và lấp unit test thiếu, không sửa logic; commit <code>[UC-XXX] Migrate:</code>.</p>"
+  "src": "18685c045fe8",
+  "text": "\n<ul><li>Git agent xác nhận đang ở đúng nhánh <code>feature/UC-XXX-&lt;slug&gt;</code> (với lô, nhánh này được tạo khi UC vào Analyst sau M1); sai thì dừng.</li><li>Tạo cycle log từ <code>phase9-cycle-template.md</code>.</li><li><b>Developer</b>: chuyển từng message SD thành lời gọi theo thứ tự; basic trước, alternate sau; viết thân unit test cùng lúc với method (Arrange / Act / Assert theo TC).</li><li><b>Tester</b>: hiện thực TC integration / system / acceptance; kiểm mọi unit TC đã có file test. Khi <code>testing.code_coverage.enabled: true</code>, chạy gate coverage code: ngưỡng line / branch và không tụt so với nhánh gốc; mỗi chỗ thiếu được phân loại (thiếu unit test → Developer, thiếu TC → Tester, code ngoài thiết kế → Reviewer, không cần test → người dùng).</li><li><b>Thiếu coverage</b> khi <code>on_fail: block</code>: Tester không báo \"ready\"; Orchestrator đưa danh sách chỗ thiếu cho người dùng trong wizard xác nhận, rồi giao cho người phụ trách. Mỗi vòng tính vào <code>max_iterations_per_uc</code>. Chỉ người dùng được miễn trừ (<code>## Coverage waivers</code>).</li><li>Commit <code>[UC-XXX] Impl: &lt;tóm tắt&gt;</code>.</li></ul>\n<p>UC đến từ migration: chỉ thêm comment truy vết và lấp unit test thiếu, không sửa logic; commit <code>[UC-XXX] Migrate:</code>.</p>"
  },
  "ST.P92.title": {
   "src": "db0799b8d91f",
@@ -664,8 +664,8 @@
   "text": "Cấu hình"
  },
  "TPL.cfg.d": {
-  "src": "768c3fd1cf69",
-  "text": "\n<h4>Mục đích</h4><p>File cấu hình theo dự án, tham số hoá toàn bộ kit. Installer chép vào gốc dự án; mọi agent đọc nó để biết prefix ID, stack, container, NFR catalog và các ngưỡng.</p>\n<h4>Ai dùng</h4><p>Mọi agent; Orchestrator đọc ở Idle để định tuyến. <code>/iconix-upgrade</code> chỉ <b>thêm</b> section thiếu với mặc định bảo thủ.</p>\n<h4>Lưu ở</h4><p><code>iconix.config.yaml</code> (gốc dự án)</p>\n<h4>Cấu trúc</h4><ul><li><code>kit_version</code>, <code>project</code> (name, <b>prefix</b>, <code>current_release</code>)</li><li><code>stack</code> (language, test_framework, bdd, bdd_framework)</li><li><code>diagrams</code>, <code>architecture</code> (canonical_doc, containers với stack/path/src_dir/test_dir), <code>dependency_sources</code></li><li><code>nfr_catalog</code>, <code>domain_test_families</code>, <code>milestones</code></li><li><code>concurrent_check</code>, <code>metrics</code>, <code>phase9</code>, <code>git</code>, <code>business_rules</code></li></ul>\n<h4>Lưu ý</h4><p>Quy tắc ICONIX nằm trong agent; chi tiết công nghệ nằm ở đây. Khi tạo config mới, installer ghi <code>kit_version</code> bằng phiên bản đầu <code>CHANGELOG.md</code>. Config có sẵn không bị ghi đè, kể cả với <code>--force</code>; chạy <code>/iconix-upgrade</code> để thêm mục mới.</p><p><code>project.current_release</code> (mặc định <code>\"R1\"</code>) là release đang làm. UC có <code>**Release:**</code> trùng giá trị này, hoặc để trống, được viết đầy đủ và được Orchestrator xử lý; UC <code>backlog</code> chỉ có file khung. Người dùng tự đổi giá trị khi sang release mới.</p>"
+  "src": "709f28628145",
+  "text": "\n<h4>Mục đích</h4><p>File cấu hình theo dự án, tham số hoá toàn bộ kit. Installer chép vào gốc dự án; mọi agent đọc nó để biết prefix ID, stack, container, NFR catalog và các ngưỡng.</p>\n<h4>Ai dùng</h4><p>Mọi agent; Orchestrator đọc ở Idle để định tuyến. <code>/iconix-upgrade</code> chỉ <b>thêm</b> section thiếu với mặc định bảo thủ.</p>\n<h4>Lưu ở</h4><p><code>iconix.config.yaml</code> (gốc dự án)</p>\n<h4>Cấu trúc</h4><ul><li><code>kit_version</code>, <code>project</code> (name, <b>prefix</b>, <code>current_release</code>)</li><li><code>stack</code> (language, test_framework, bdd, bdd_framework)</li><li><code>diagrams</code>, <code>architecture</code> (canonical_doc, containers với stack/path/src_dir/test_dir), <code>dependency_sources</code></li><li><code>nfr_catalog</code>, <code>domain_test_families</code>, <code>milestones</code></li><li><code>concurrent_check</code>, <code>metrics</code>, <code>phase9</code>, <code>git</code>, <code>business_rules</code>, <code>testing.code_coverage</code> (mặc định tắt)</li></ul>\n<h4>Lưu ý</h4><p>Quy tắc ICONIX nằm trong agent; chi tiết công nghệ nằm ở đây. Khi tạo config mới, installer ghi <code>kit_version</code> bằng phiên bản đầu <code>CHANGELOG.md</code>. Config có sẵn không bị ghi đè, kể cả với <code>--force</code>; chạy <code>/iconix-upgrade</code> để thêm mục mới.</p><p><code>project.current_release</code> (mặc định <code>\"R1\"</code>) là release đang làm. UC có <code>**Release:**</code> trùng giá trị này, hoặc để trống, được viết đầy đủ và được Orchestrator xử lý; UC <code>backlog</code> chỉ có file khung. Người dùng tự đổi giá trị khi sang release mới.</p>"
  },
  "TPL.brc.g": {
   "src": "b949c922b6ef",
@@ -928,16 +928,16 @@
   "text": "Kiểm thử"
  },
  "TPL.tpl.d": {
-  "src": "d11df39f15f8",
-  "text": "\n<h4>Mục đích</h4><p>Test plan trước CDR; Traceability kiểm có và đủ ở cổng M3 (sách Ch9 #1); Docs dùng cho release notes.</p>\n<h4>Lưu ở</h4><p><code>test-plan/test-plan-&lt;date&gt;.md</code></p>\n<h4>Cấu trúc</h4><ol><li>Scope (UC trong release)</li><li>TC inventory theo loại</li><li>Automation status</li><li>Coverage status (UC không TC là blocker)</li><li>Outstanding risks</li><li>Test framework / dependencies (kể cả chiến lược cô lập plugin/contracts)</li></ol>"
+  "src": "cad42ef113b1",
+  "text": "\n<h4>Mục đích</h4><p>Test plan trước CDR; Traceability kiểm có và đủ ở cổng M3 (sách Ch9 #1); Docs dùng cho release notes.</p>\n<h4>Lưu ở</h4><p><code>test-plan/test-plan-&lt;date&gt;.md</code></p>\n<h4>Cấu trúc</h4><ol><li>Scope (UC trong release)</li><li>TC inventory theo loại</li><li>Automation status</li><li>Coverage status (UC không TC là blocker)</li><li>Outstanding risks</li><li>Code coverage targets (khi bật gate coverage code)</li><li>Test framework / dependencies (kể cả chiến lược cô lập plugin/contracts)</li></ol>"
  },
  "TPL.p9.g": {
   "src": "1cff7713912f",
   "text": "Triển khai"
  },
  "TPL.p9.d": {
-  "src": "fa9059cebdd3",
-  "text": "\n<h4>Mục đích</h4><p>Nhật ký vòng lặp Pha 9 cho một UC (khi <code>phase9.enabled: true</code>).</p>\n<h4>Vòng đời</h4><ul><li>Orchestrator <b>tạo</b> ở 9.1 (UC, nhánh, SHA qua M3, ngày vào Pha 9).</li><li><b>Thêm một dòng</b> sau mỗi verdict của Reviewer ở 9.2; không sửa dòng cũ.</li><li><b>Điền Exit</b> ở 9.4 (verdict cuối, SHA merge, số vòng, có chạm cap không).</li></ul>\n<h4>Lưu ở</h4><p><code>phase9-cycles/UC-XXX-cycle.md</code></p>\n<h4>Cấu trúc</h4><ul><li>Use case · Iteration log · Exit</li><li>Drift patterns observed (để chép sang <code>reviews/review-checklist.md</code>) · Traceability</li></ul>\n<h4>Lưu ý</h4><p>Cột \"Reviewer verdict\" chỉ dùng đúng một trong bốn token APPROVE / APPROVE WITH NOTES / REQUEST CHANGES / BLOCK MERGE để metrics đọc được.</p>"
+  "src": "5a6f6055a09f",
+  "text": "\n<h4>Mục đích</h4><p>Nhật ký vòng lặp Pha 9 cho một UC (khi <code>phase9.enabled: true</code>).</p>\n<h4>Vòng đời</h4><ul><li>Orchestrator <b>tạo</b> ở 9.1 (UC, nhánh, SHA qua M3, ngày vào Pha 9).</li><li><b>Thêm một dòng</b> sau mỗi verdict của Reviewer ở 9.2; không sửa dòng cũ.</li><li><b>Điền Exit</b> ở 9.4 (verdict cuối, SHA merge, số vòng, có chạm cap không).</li></ul>\n<h4>Lưu ở</h4><p><code>phase9-cycles/UC-XXX-cycle.md</code></p>\n<h4>Cấu trúc</h4><ul><li>Use case · Iteration log · Coverage gap · Coverage waivers · Exit</li><li>Drift patterns observed (để chép sang <code>reviews/review-checklist.md</code>) · Traceability</li></ul>\n<h4>Lưu ý</h4><p>Cột \"Reviewer verdict\" chỉ dùng đúng một trong bốn token APPROVE / APPROVE WITH NOTES / REQUEST CHANGES / BLOCK MERGE để metrics đọc được.</p>"
  },
  "TPL.met.g": {
   "src": "8a496661e905",

@@ -284,7 +284,28 @@ Triggered when M3 has passed for a UC and Phase 9 begins (sub-state 9.1 in the O
 2. **Verify unit test coverage** — before signaling ready, check `test-matrix.md`: every TC with `## Type: unit` for this UC must have a non-empty test file path (filled in by the Developer). If any unit TC has no test file path, flag it to the Developer before advancing.
 3. Run the suite locally; tests should fail initially (the Developer's implementation is in flight). As Developer commits land, more tests turn green.
 4. Commit format: `[UC-XXX] Impl: <imperative summary>` per v0.9.5 commit conventions (the `Impl` tag covers both code and tests during Phase 9).
-5. Signal "ready" when all integration/system/acceptance TCs for the UC are green, unit TC coverage is confirmed (step 2), and no edge-case families from `# Edge case generation rules` are missing. Phase 9 advances to 9.2.
+5. When `testing.code_coverage.enabled: true`, run `# Code coverage gate` once the suite is green.
+6. Signal "ready" when all integration/system/acceptance TCs for the UC are green, unit TC coverage is confirmed (step 2), no edge-case families from `# Edge case generation rules` are missing, and the code coverage gate passed, was waived, or is `on_fail: warn` (step 5). Phase 9 advances to 9.2.
+
+# Code coverage gate (Phase 9.1)
+
+A kit extension, not an ICONIX rule. The book measures test coverage by RB controllers (Ch12), which `# Coverage gates` enforces at M3; this gate adds code coverage at Phase 9.1 and never replaces that one. Read `testing.code_coverage` in `iconix.config.yaml`.
+
+1. Run `command` (a container's `coverage.command` overrides it) and read `report`. Leave out the `exclude` globs and every entry under `## Coverage waivers` in `phase9-cycles/UC-XXX-cycle.md`.
+2. Compare line and branch coverage with `min_line` and `min_branch` (skip a `null` one). With `no_drop_vs_base: true`, compare each file this branch changed with the same file on the base branch, the branch the feature branch merges into. A new file has no base value; only the floors apply to it.
+3. All pass: write `Code coverage: pass (line N%, branch M%)` under `## Coverage gap` in the cycle log.
+4. Any fail: under `## Coverage gap`, write one row per file or class below target, with its type and owner. Classify from the report, the `Traceability:` comments, `test-matrix.md`, the RB and the SD; types 3 and 4 are proposals, so say so.
+
+| Type | Signal | Owner |
+|---|---|---|
+| 1 Missing unit test | Untested lines or branches in a class an RB controller maps to, and its TC exists | Developer |
+| 2 Missing TC | A branch that matches an alternate course or an edge-case family with no TC | Tester |
+| 3 Code outside the design | No RB controller and no SD message traces to it | Reviewer (drift candidate) |
+| 4 Not worth testing | Generated code, mapping, configuration, DTOs | User: `exclude` or a waiver |
+| 5 Drop vs base | `no_drop_vs_base` failed on a changed file | Classify as type 1, 2 or 3 by its cause |
+
+5. `on_fail: block`: do not signal "ready"; return the classified rows. The Orchestrator puts them to the user. `on_fail: warn`: signal "ready" and name the gap in the signal.
+6. Never waive a gap yourself. Only the user waives one; the Orchestrator records it.
 
 ## Test re-run after drift fix (9.3)
 Triggered by a Developer drift-fix iteration following Reviewer `REQUEST CHANGES` / `BLOCK MERGE`.

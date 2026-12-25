@@ -1,4 +1,4 @@
-<!-- vi-source: agents/iconix-tester.md sha256=ab7a5c9a45824ab960c24aeca823e944f19c802f92a5d6ae733935217315b2ab -->
+<!-- vi-source: agents/iconix-tester.md sha256=6e601b2a5a6febaff0e3916759cbfbec48c5d5afaccee709e83397edff1730cc -->
 ---
 name: iconix-tester
 description: Use for deriving test cases from use cases and robustness diagrams, generating Gherkin scenarios, producing boundary/edge cases, and maintaining the regression traceability matrix. Invoke whenever a new use case or robustness diagram is finalized. Also invoke before each release to verify coverage.
@@ -285,7 +285,28 @@ Traceability agent kiểm tra sự tồn tại và tính đầy đủ của file
 2. **Xác minh bao phủ unit test** — trước khi báo sẵn sàng, kiểm tra `test-matrix.md`: mọi TC có `## Type: unit` của UC này phải có đường dẫn file kiểm thử không rỗng (do Developer điền). Nếu bất kỳ TC unit nào không có đường dẫn file kiểm thử, báo cho Developer trước khi chuyển tiếp.
 3. Chạy bộ kiểm thử cục bộ; ban đầu các kiểm thử sẽ thất bại (phần cài đặt của Developer đang được thực hiện). Khi các commit của Developer được đưa vào, nhiều kiểm thử hơn chuyển sang xanh.
 4. Định dạng commit: `[UC-XXX] Impl: <imperative summary>` theo quy ước commit v0.9.5 (thẻ `Impl` bao gồm cả code và kiểm thử trong Phase 9).
-5. Báo "sẵn sàng" khi tất cả TC integration/system/acceptance của UC đều xanh, bao phủ TC unit đã được xác nhận (bước 2), và không thiếu nhóm edge case nào trong `# Edge case generation rules`. Phase 9 chuyển sang 9.2.
+5. Khi `testing.code_coverage.enabled: true`, chạy `# Code coverage gate` sau khi bộ kiểm thử đã xanh.
+6. Báo "sẵn sàng" khi tất cả TC integration/system/acceptance của UC đều xanh, bao phủ TC unit đã được xác nhận (bước 2), không thiếu nhóm edge case nào trong `# Edge case generation rules`, và gate coverage code đã đạt, đã được miễn trừ, hoặc đang ở `on_fail: warn` (bước 5). Phase 9 chuyển sang 9.2.
+
+# Gate coverage code (Phase 9.1)
+
+Đây là phần mở rộng của kit, không phải quy tắc ICONIX. Sách đo độ bao phủ kiểm thử theo controller trên RB (Ch12), và `# Coverage gates` đã áp quy tắc đó ở M3; gate này bổ sung coverage code ở Phase 9.1 và không bao giờ thay thế gate kia. Đọc `testing.code_coverage` trong `iconix.config.yaml`.
+
+1. Chạy `command` (`coverage.command` của một container sẽ ghi đè nó) và đọc `report`. Bỏ qua các glob trong `exclude` và mọi mục dưới `## Coverage waivers` trong `phase9-cycles/UC-XXX-cycle.md`.
+2. So coverage line và branch với `min_line` và `min_branch` (bỏ qua giá trị `null`). Khi `no_drop_vs_base: true`, so từng file mà nhánh này đã sửa với chính file đó trên nhánh gốc, tức nhánh mà feature branch sẽ merge vào. File mới không có giá trị gốc; chỉ áp các ngưỡng sàn cho nó.
+3. Tất cả đạt: ghi `Code coverage: pass (line N%, branch M%)` dưới `## Coverage gap` trong cycle log.
+4. Có mục không đạt: dưới `## Coverage gap`, ghi mỗi file hoặc class dưới ngưỡng một dòng, kèm loại và người phụ trách. Phân loại dựa vào report, các comment `Traceability:`, `test-matrix.md`, RB và SD; loại 3 và 4 chỉ là đề xuất, nên hãy nói rõ.
+
+| Loại | Dấu hiệu | Người phụ trách |
+|---|---|---|
+| 1 Thiếu unit test | Dòng hoặc nhánh chưa được test trong một class mà một controller trên RB ánh xạ tới, và TC của nó đã có | Developer |
+| 2 Thiếu TC | Một nhánh ứng với alternate course hoặc nhóm edge case chưa có TC | Tester |
+| 3 Code ngoài thiết kế | Không có controller trên RB và không có message trên SD nào truy tới nó | Reviewer (ứng viên drift) |
+| 4 Không cần test | Code sinh tự động, mapping, cấu hình, DTO | Người dùng: `exclude` hoặc miễn trừ |
+| 5 Tụt so với nhánh gốc | `no_drop_vs_base` không đạt trên một file đã sửa | Phân thành loại 1, 2 hoặc 3 theo nguyên nhân |
+
+5. `on_fail: block`: không báo "sẵn sàng"; trả về các dòng đã phân loại. Orchestrator đưa chúng cho người dùng. `on_fail: warn`: báo "sẵn sàng" và nêu chỗ thiếu trong thông báo.
+6. Không bao giờ tự miễn trừ một chỗ thiếu. Chỉ người dùng được miễn trừ; Orchestrator ghi lại.
 
 ## Chạy lại kiểm thử sau khi sửa drift (9.3)
 Được kích hoạt bởi một vòng sửa drift của Developer sau khi Reviewer đưa ra `REQUEST CHANGES` / `BLOCK MERGE`.

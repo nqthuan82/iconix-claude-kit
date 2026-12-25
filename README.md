@@ -675,7 +675,17 @@ phase9:
   enabled: true
   max_iterations_per_uc: 5         # cap on the 9.2↔9.3 loop per UC
   reviewer_required_for_merge: true   # pre-merge drift check is mandatory
+
+testing:
+  code_coverage:
+    enabled: false        # opt in: Tester checks code coverage at 9.1
+    on_fail: block        # block | warn
+    min_line: null        # e.g. 80
+    min_branch: null      # e.g. 70
+    no_drop_vs_base: true # changed files must not lose coverage vs the base branch
 ```
+
+**Code coverage gate (v1.0.133+, off by default):** when enabled, the Tester runs the project's coverage command at 9.1 and checks the floors and the no-drop rule. Each gap is classified (missing unit test → Developer, missing TC → Tester, code outside the design → Reviewer, not worth testing → user) and `/iconix-next` puts the list to the user before anyone is dispatched. Only the user waives a gap. It is a kit extension: the ICONIX gate (every course and RB controller has a TC) stays the M3 gate.
 
 **Three new Reviewer modes:**
 

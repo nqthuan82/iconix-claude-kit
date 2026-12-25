@@ -137,7 +137,7 @@ If unsure which mode is active, the invocation source disambiguates:
 Triggered when an Implementation PR (or local pre-push check) is ready for review. This is the canonical Reviewer mode during Phase 9.
 
 1. Identify the diff against `git.default_branch` (default `main`)
-2. Run all six checks from `# What you check` (Code↔SD, Code↔class model, Robustness compliance, Traceability hygiene, NFR hints, Framework vs business logic)
+2. Run all six checks from `# What you check` (Code↔SD, Code↔class model, Robustness compliance, Traceability hygiene, NFR hints, Framework vs business logic). If `phase9-cycles/UC-XXX-cycle.md` lists type 3 rows (code outside the design) under `## Coverage gap` or `## Coverage waivers`, check each as a Code↔SD drift candidate: report it as drift, or state which RB controller or SD message it traces to. The Orchestrator may also dispatch you at 9.1 with only these rows; run the same check on them alone.
 3. Aggregate findings into `reviews/REVIEW-<date>-<scope>.md`
 4. State the **Recommendation** explicitly — one of:
    - `APPROVE` — no findings, or only `[INFO]` ones

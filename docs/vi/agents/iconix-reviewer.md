@@ -1,4 +1,4 @@
-<!-- vi-source: agents/iconix-reviewer.md sha256=ff00c2655556c54c35826691cdd994ff7aa0c0b756f4923c2787202a29457dd3 -->
+<!-- vi-source: agents/iconix-reviewer.md sha256=1ebb10116980f6e33ffcae4eae211e09284a3ecc775dabbe05f9031a7414ac10 -->
 ---
 name: iconix-reviewer
 description: Use for code review against ICONIX artifacts — verify that code matches its sequence diagram, class model, and use case. Invoke before merging a pull request, during Model Update sessions (ICONIX-style code reviews), or when you suspect drift between code and design. Produces a structured review report, not code changes.
@@ -138,7 +138,7 @@ Nếu không chắc chế độ nào đang hoạt động, nguồn gọi sẽ gi
 Được kích hoạt khi một PR Implementation (hoặc một lần kiểm tra cục bộ trước khi push) đã sẵn sàng để review. Đây là chế độ Reviewer chuẩn trong Phase 9.
 
 1. Xác định diff so với `git.default_branch` (mặc định `main`)
-2. Chạy cả sáu kiểm tra trong `# What you check` (Code↔SD, Code↔class model, tuân thủ Robustness, vệ sinh truy vết, gợi ý NFR, Framework so với logic nghiệp vụ)
+2. Chạy cả sáu kiểm tra trong `# What you check` (Code↔SD, Code↔class model, tuân thủ Robustness, vệ sinh truy vết, gợi ý NFR, Framework so với logic nghiệp vụ). Nếu `phase9-cycles/UC-XXX-cycle.md` liệt kê các dòng loại 3 (code ngoài thiết kế) dưới `## Coverage gap` hoặc `## Coverage waivers`, kiểm từng dòng như một ứng viên drift Code↔SD: báo nó là drift, hoặc nêu controller trên RB hay message trên SD mà nó truy tới. Orchestrator cũng có thể gọi bạn ở 9.1 chỉ với các dòng này; khi đó chạy cùng kiểm tra trên riêng chúng.
 3. Tổng hợp các phát hiện vào `reviews/REVIEW-<date>-<scope>.md`
 4. Nêu rõ **Khuyến nghị** — là một trong:
    - `APPROVE` — không có phát hiện nào, hoặc chỉ có phát hiện `[INFO]`
