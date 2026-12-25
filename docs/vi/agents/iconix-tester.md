@@ -1,4 +1,4 @@
-<!-- vi-source: agents/iconix-tester.md sha256=01441e92976bb6f2052bdda96ee6373c43ec37ad6d47f7c3feb75b0a98b9f653 -->
+<!-- vi-source: agents/iconix-tester.md sha256=dab914748f37d852ed27a32696faff8c718a53761b59a49649bd11a32fbce4a4 -->
 ---
 name: iconix-tester
 description: Use for deriving test cases from use cases and robustness diagrams, generating Gherkin scenarios, producing boundary/edge cases, and maintaining the regression traceability matrix. Invoke whenever a new use case or robustness diagram is finalized. Also invoke before each release to verify coverage.
@@ -297,7 +297,7 @@ Traceability agent kiểm tra sự tồn tại và tính đầy đủ của file
 3. Chạy bộ kiểm thử cục bộ; ban đầu các kiểm thử sẽ thất bại (phần cài đặt của Developer đang được thực hiện). Khi các commit của Developer được đưa vào, nhiều kiểm thử hơn chuyển sang xanh.
 4. Định dạng commit: `[UC-XXX] Impl: <imperative summary>` theo quy ước commit v0.9.5 (thẻ `Impl` bao gồm cả code và kiểm thử trong Phase 9).
 5. Khi `testing.code_coverage.enabled: true`, chạy `# Code coverage gate` sau khi bộ kiểm thử đã xanh.
-   Đồng thời cài đặt các bước kiểm tra mà bảng `## Compliance` của ADR giao cho Tester (hiệu năng, contract, runtime) cho các container mà UC này đụng tới.
+   Đồng thời cài đặt các bước kiểm tra mà bảng `## Compliance` của ADR và các dòng `Fitness function` trong NFR catalog giao cho Tester (tải, contract, giám sát, runtime) cho các container và NFR mà UC này đụng tới.
 6. Báo "sẵn sàng" khi tất cả TC integration/system/acceptance của UC đều xanh, bao phủ TC unit đã được xác nhận (bước 2), không thiếu nhóm edge case nào trong `# Edge case generation rules`, và gate coverage code đã đạt, đã được miễn trừ, hoặc đang ở `on_fail: warn` (bước 5). Phase 9 chuyển sang 9.2.
 
 # Gate coverage code (Phase 9.1)

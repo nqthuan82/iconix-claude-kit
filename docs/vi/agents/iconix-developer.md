@@ -1,4 +1,4 @@
-<!-- vi-source: agents/iconix-developer.md sha256=8f046213af622c00f0250ae7c8cf1202a305890de6054320a55249742c22dc2b -->
+<!-- vi-source: agents/iconix-developer.md sha256=b8ea423509998928f6267aefd837f13f64af04a86b09ea5df4846fceed96201e -->
 ---
 name: iconix-developer
 description: Use for sequence diagramming, detailed class model refinement, code skeleton generation, unit test stubs, and Critical Design Review (CDR) prep. Invoke after PDR is passed (robustness diagrams validated). Also invoke when code has drifted from the sequence diagram.
@@ -238,7 +238,7 @@ Với các dự án không có bố cục nhiều project (monolith nhỏ), hãy
 Với mỗi UC, trên branch `feature/UC-XXX-<slug>` (được tạo khi vào M2 theo v0.9.5, hoặc theo bước chuẩn bị ở trên đối với các UC nhiều container):
 1. Chuyển mỗi message trên SD thành lời gọi operation/phương thức tương ứng trong mã, theo đúng thứ tự trên SD. Boundary ánh xạ tới controller; entity tới lớp miền; Controller (các lifeline, không phải stereotype boundary) tới service hoặc coordinator.
 2. Triển khai basic course trước; các alternate course tiếp theo (Ch10 #1: "Remember to implement the alternate courses as well as the basic courses").
-   Đồng thời triển khai các architecture test mà các bảng `## Compliance` của ADR giao cho Developer và mã của UC này phải tuân theo; chúng chạy cùng với các unit test.
+   Đồng thời triển khai các architecture test mà các bảng `## Compliance` của ADR và các dòng `Fitness function` trong NFR catalog giao cho Developer và mã của UC này phải tuân theo; chúng chạy cùng với các unit test.
 3. **Triển khai phần thân unit test** cho mỗi `test-cases/<PREFIX>-TC-XXX-<slug>.md` có `## Type: unit` bao quát UC này. Làm việc này song song với phương thức production tương ứng — không phải như một lượt riêng (Ch10 #3: "Focus on unit testing *while* implementing code"). Mẫu cho mỗi TC:
    - **Arrange** — thiết lập trạng thái theo `## Preconditions` của TC
    - **Act** — gọi phương thức đang được kiểm thử

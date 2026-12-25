@@ -33,7 +33,7 @@
 - **RBs:** `<total>` | rule violations: `<n>` | UI-dependency mirror gaps: `<n>` | downstream-consumer mirror gaps: `<n>`
 - **Domain model:** entities: `<n>` | unresolved `' VERIFY:` notes: `<n>` | untyped attributes: `<n>`
 - **Container mappings:** `<total>` | UCs without one: `<n>` | testability-risk containers: `<n>`
-- **NFR catalog:** `<total>` | orphan (no covering ADR / mapping): `<n>`
+- **NFR catalog:** `<total>` | orphan (no covering ADR / mapping): `<n>` | implicit NFRs awaiting confirmation (`Origin: implicit`, `[VERIFY]`): `<n>` — list them | decision drivers: `<NFR IDs>`
 - **NFR annotations:** `<total>` | UCs without one: `<n>` | NFR-list mismatches with container-mapping: `<n>`
 - **Architecture artifacts:** package-map present: `<yes/no>` | integration-surface present: `<yes/no>`
 - **ADRs:** `<total>` | with no upstream REQ/NFR/UC/BR ref: `<n>` | `Proposed` past M2: `<n>` | waiting for approval (`Approval needed:` set): `<n>` — list them | broken BR-NNN citations: `<n>` (migration mode only)

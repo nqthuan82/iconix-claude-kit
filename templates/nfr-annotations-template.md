@@ -44,7 +44,8 @@
 
 > Per NFR, what kind of test exercises it? The Tester at M3 reads this to
 > decide which test types (unit / integration / system / regression) cover
-> which NFRs.
+> which NFRs. Include the catalog's `Fitness function` for each applied NFR
+> that has one.
 
 | NFR | Test type that exercises it | Suggested TC scope |
 |---|---|---|

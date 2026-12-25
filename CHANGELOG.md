@@ -5,6 +5,40 @@ All notable changes to the ICONIX Claude Kit.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.0.137] — 2026-12-25
+
+### Added
+- Architect `# Architecture characteristics`: before NFR annotations, the
+  Architect reviews the NFR catalog as the characteristics the architecture
+  must protect. It proposes implicit characteristics the requirements leave
+  unstated (`Origin: implicit`, `[VERIFY]`, confirmed by the user at the M2
+  gate), splits composite goals ("maintainable", "agile", "scalable") into
+  measurable NFRs that name their statistic and load, marks `Structural
+  impact`, fills `Decision drivers (top 3)` (used by the architecture style
+  ADR), and gives every structural NFR a fitness function with an owner.
+- New on-demand reference `docs/iconix/templates/nfr-characteristics-reference.md`
+  (what counts as a characteristic, business goals → characteristics,
+  composite splits, implicit cues, statistics, fitness functions by category),
+  written for the kit after Richards & Ford. Installers copy it; both smoke
+  tests assert it.
+- `nfr-catalog-template.md`: `Decision drivers (top 3)` section; per-NFR
+  `Origin`, `Structural impact`, `Fitness function`; quality checks for
+  statistic and load, composite split, drivers, fitness functions, implicit
+  NFRs. The "do not invent" category note now allows confirmed implicit ones.
+- Package map: default cross-package rule "no dependency cycles".
+- Developer / Tester implement NFR fitness functions assigned to them in
+  Phase 9.1; Reviewer check #5 checks them; nfr-annotations test hints carry
+  them; M2 report lists implicit NFRs awaiting confirmation and the drivers.
+
+### Fixed
+- `nfr-catalog-template.md` second NFR example used an `Owner` field the
+  first one did not; both now use `Defined by` / `Enforced by`.
+
+### Theory audit
+- Kit extension row added under Ch7 "Key TA concepts". Ch7 #8 and #7
+  reinforced, #5 kept (implicit NFRs need the user's confirmation). No rule
+  status shift; Summary Coverage Matrix unchanged.
+
 ## [1.0.136] — 2026-12-25
 
 ### Added

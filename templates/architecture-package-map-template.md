@@ -36,6 +36,7 @@
 
 - `<Domain>` has zero outbound dependencies (excluding the language runtime / BCL).
 - `<Web>` does not directly reference `<Infrastructure>`; goes through `<Application>` interfaces.
+- No dependency cycles between packages (default rule; keep unless an ADR removes it).
 - `<other invariant>` …
 
 ## UC → package allocation

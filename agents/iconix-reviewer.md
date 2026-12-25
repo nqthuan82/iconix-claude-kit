@@ -47,6 +47,7 @@ Read `nfr-annotations/UC-XXX-nfr.md` for the UC and flag obvious violations:
 - Latency NFR but no async / timeout handling visible
 - Audit NFR but no logging call in the relevant method
 - Security NFR but no auth check visible
+- An applied NFR whose catalog `Fitness function` is automated but missing at the named place (`[NFR]`), or is `manual — Reviewer`: do that check here
 
 ## 6. Framework vs. business logic
 - Flag classes where framework concerns (routing, ORM mapping, DI wiring, middleware, serialization) are mixed directly into business-logic code — these should respect the container boundaries from the Architect's mapping

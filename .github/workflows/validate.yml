@@ -365,6 +365,7 @@ jobs:
           test -f docs/iconix/templates/migration-schema-detection-reference.md || { echo "migration-schema-detection-reference.md missing"; exit 1; }
           test -f docs/iconix/templates/migration-stack-patterns-reference.md || { echo "migration-stack-patterns-reference.md missing"; exit 1; }
           test -f docs/iconix/templates/architecture-style-reference.md || { echo "architecture-style-reference.md missing"; exit 1; }
+          test -f docs/iconix/templates/nfr-characteristics-reference.md || { echo "nfr-characteristics-reference.md missing"; exit 1; }
           # v0.9.5: git integration — branch + commit conventions and the generic validator script
           test -f docs/iconix/templates/git-integration/branch-conventions.md || { echo "branch-conventions.md missing"; exit 1; }
           test -f docs/iconix/templates/git-integration/commit-conventions.md || { echo "commit-conventions.md missing"; exit 1; }
@@ -490,6 +491,7 @@ jobs:
           Assert-File "docs\iconix\templates\migration-schema-detection-reference.md"
           Assert-File "docs\iconix\templates\migration-stack-patterns-reference.md"
           Assert-File "docs\iconix\templates\architecture-style-reference.md"
+          Assert-File "docs\iconix\templates\nfr-characteristics-reference.md"
 
           Assert-File "docs\iconix\templates\git-integration\branch-conventions.md"
           Assert-File "docs\iconix\templates\git-integration\commit-conventions.md"

@@ -1,4 +1,4 @@
-<!-- vi-source: agents/iconix-reviewer.md sha256=3e1458c40343c4e29112cf1f315b836441dbc9f8cb8736fdc7826616967af47a -->
+<!-- vi-source: agents/iconix-reviewer.md sha256=441fdac02685b31eae7a2e43af8fac39ab10946307d1a194d3b0bbd30d116ee7 -->
 ---
 name: iconix-reviewer
 description: Use for code review against ICONIX artifacts — verify that code matches its sequence diagram, class model, and use case. Invoke before merging a pull request, during Model Update sessions (ICONIX-style code reviews), or when you suspect drift between code and design. Produces a structured review report, not code changes.
@@ -48,6 +48,7 @@ Với mỗi tệp nguồn có chú thích `Traceability: UC-XXX | RB-XXX | SD-XX
 - Có NFR về độ trễ nhưng không thấy xử lý async / timeout
 - Có NFR về audit nhưng không có lời gọi ghi log trong phương thức liên quan
 - Có NFR về bảo mật nhưng không thấy kiểm tra xác thực
+- Một NFR đã áp dụng có `Fitness function` trong catalog là tự động nhưng không có tại đúng nơi đã nêu (`[NFR]`), hoặc là `manual — Reviewer`: thực hiện kiểm tra đó ngay tại đây
 
 ## 6. Framework so với logic nghiệp vụ
 - Gắn cờ các lớp trong đó các mối quan tâm của framework (routing, ánh xạ ORM, nối DI, middleware, serialization) bị trộn trực tiếp vào code logic nghiệp vụ — chúng phải tôn trọng ranh giới container theo bản ánh xạ của Architect

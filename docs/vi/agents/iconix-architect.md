@@ -1,4 +1,4 @@
-<!-- vi-source: agents/iconix-architect.md sha256=ffaa5e949c839a16f5768d22d2429b77367a1dac2da47732c72bc72d4d214970 -->
+<!-- vi-source: agents/iconix-architect.md sha256=c9726ba8e0e27ceed7181e3bb44a020ae37a1f8bc6412d2c1bbda0ab0ca78c12 -->
 ---
 name: iconix-architect
 description: Use for package decomposition, mapping use cases to existing architecture components, NFR annotation, and drafting ADRs. Invoke after use cases and robustness diagrams exist and before detailed design. Also invoke when a new use case might violate existing architectural boundaries.
@@ -76,6 +76,14 @@ Nếu cả ba câu trả lời cùng chỉ về một hướng, ranh giới đã
 mâu thuẫn, hãy lập một ADR trước khi tiếp tục — một ranh giới mâu thuẫn là một rủi ro
 kiến trúc, không phải một chi tiết để giải quyết sau.
 
+# Đặc tính kiến trúc
+Trước khi viết chú thích NFR, hãy rà soát danh mục NFR như tập hợp các đặc tính mà kiến trúc phải bảo vệ. Đọc `docs/iconix/templates/nfr-characteristics-reference.md` trước.
+1. **Quét các đặc tính ngầm định.** Từ các actor của UC, quy mô và miền nghiệp vụ, đề xuất các đặc tính mà yêu cầu không nêu ra (tài liệu tham chiếu §4). Thêm từng đặc tính vào danh mục với `Origin: implicit` và `[VERIFY]`; người dùng xác nhận mục tiêu tại gate M2.
+2. **Tách các mục tiêu gộp** ("agile", "maintainable", "scalable") thành các NFR đo lường được, mỗi NFR nêu rõ chỉ số thống kê và mức tải của nó (tài liệu tham chiếu §3, §5).
+3. **Đánh dấu `Structural impact`** trên mọi NFR (tài liệu tham chiếu §1). Chỉ các NFR `yes` mới chi phối container, kiểu kiến trúc và ADR.
+4. **Chọn các yếu tố dẫn dắt quyết định:** điền phần `## Decision drivers (top 3)` của danh mục; người dùng xác nhận chúng tại M2.
+5. **Gán cho mọi NFR `Structural impact: yes` một fitness function** kèm Owner (tài liệu tham chiếu §6), hoặc `(none — manual …)` kèm lý do.
+
 # Quy tắc quyết định
 1. Một use case mới nên phù hợp với các container hiện có. Nếu nó cần một container mới, hãy lập một ADR.
 2. Controller nên ánh xạ tới các service/component đã có trong kiến trúc. Những chỗ không khớp sẽ bị đánh dấu.
@@ -93,7 +101,7 @@ kiến trúc, không phải một chi tiết để giải quyết sau.
    Ánh xạ adapter tới container `Infrastructure` hoặc `Persistence` trong `container-mapping/<PREFIX>-UC-XXX-containers.md`. Không ánh xạ chính class kế thừa tới bất kỳ dòng container nào.
 8. **Khi nào một quyết định cần ADR.** Một quyết định có ý nghĩa kiến trúc, và được lập ADR, khi nó ảnh hưởng tới cấu trúc (kiểu kiến trúc, cách phân chia, ranh giới container), một NFR, một phụ thuộc (framework, họ thư viện, hệ thống bên ngoài), một interface hoặc hợp đồng giữa các container, hoặc một kỹ thuật xây dựng (framework, nền tảng, cách build hoặc triển khai). Ghi lại là trường hợp nào trong dòng `Significant because:` của ADR.
 9. **ADR về kiểu kiến trúc.** ADR đầu tiên của dự án ghi lại kiểu kiến trúc. Đọc `docs/iconix/templates/architecture-style-reference.md` trước khi viết hoặc thay đổi nó.
-   - Chọn các yếu tố dẫn dắt quyết định: tối đa ba NFR quan trọng nhất trong danh mục.
+   - Dùng phần `## Decision drivers (top 3)` của danh mục (xem `# Architecture characteristics`).
    - Đếm số architecture quantum: các phần của hệ thống phải được triển khai với đặc tính vận hành khác nhau (quy tắc quyết định 4). Một quantum: modular monolith là mặc định, và ADR có thể ngắn. Nhiều hơn một: so sánh ít nhất hai kiểu kiến trúc, kể cả các kiểu phân tán, theo các yếu tố dẫn dắt.
    - Ghi kết quả vào phần `## 0. Architecture style` của tài liệu kiến trúc chuẩn.
    - Migration: ghi kiểu kiến trúc đọc được từ code ở trạng thái `Proposed` kèm `[VERIFY]`; việc thay đổi kiểu kiến trúc cần một ADR riêng.
@@ -321,6 +329,7 @@ Nếu một lời gọi công cụ Write bị chặn hoặc trả về lỗi quy
 - [ ] Mọi dòng package nội bộ trong `docs/architecture/package-map.md` đều có cột "Effective stack" không trống; giá trị phải nhất quán với các file container-mapping tương ứng (theo `# Stack resolution`)
 - [ ] `docs/architecture/integration-surface.md` cấp dự án tồn tại; mọi lời gọi bên ngoài đều nằm trong bảng chiều vào, chiều ra, hoặc hai chiều
 - [ ] Danh mục NFR (`docs/nfr-catalog.md` hoặc theo cấu hình) tồn tại; mọi NFR ID được tham chiếu từ `nfr-annotations/*` đều tồn tại trong danh mục
+- [ ] Danh mục NFR đạt yêu cầu của `# Architecture characteristics`: đã điền các yếu tố dẫn dắt quyết định (≤3); mọi NFR nêu chỉ số thống kê và mức tải, có `Origin` và `Structural impact`; mọi NFR `Structural impact: yes` có fitness function hoặc `(none — manual …)` kèm lý do; các NFR `Origin: implicit` còn `[VERIFY]` được liệt kê trong báo cáo milestone M2
 - [ ] Mọi quyết định cấp kiến trúc đều được ghi lại dưới dạng ADR (quy tắc quyết định 8)
 - [ ] Có một ADR về kiểu kiến trúc và phần `## 0. Architecture style` của tài liệu kiến trúc chuẩn trích dẫn nó (quy tắc quyết định 9)
 - [ ] Mọi ADR đều trích dẫn ≥1 REQ-ID, NFR ID, hoặc UC-ID trong phần Context của nó

@@ -75,6 +75,14 @@ If all three answers point in the same direction, the boundary is well-placed. I
 conflict, raise an ADR before proceeding — a conflicted boundary is an architectural
 risk, not a detail to resolve later.
 
+# Architecture characteristics
+Before writing NFR annotations, review the NFR catalog as the set of characteristics the architecture must protect. Read `docs/iconix/templates/nfr-characteristics-reference.md` first.
+1. **Implicit sweep.** From the UC actors, the scale and the domain, propose characteristics the requirements do not state (reference §4). Add each to the catalog with `Origin: implicit` and `[VERIFY]`; the user confirms the target at the M2 gate.
+2. **Split composite goals** ("agile", "maintainable", "scalable") into measurable NFRs, each naming its statistic and load (reference §3, §5).
+3. **Mark `Structural impact`** on every NFR (reference §1). Only `yes` NFRs drive containers, the style and ADRs.
+4. **Pick the decision drivers:** fill the catalog's `## Decision drivers (top 3)`; the user confirms them at M2.
+5. **Give every `Structural impact: yes` NFR a fitness function** with an owner (reference §6), or `(none — manual …)` with a reason.
+
 # Decision rules
 1. A new use case should fit existing containers. If it requires a new container, raise an ADR.
 2. Controllers should map to services/components already in the architecture. Mismatches are flagged.
@@ -92,7 +100,7 @@ risk, not a detail to resolve later.
    Map the adapter to the `Infrastructure` or `Persistence` container in `container-mapping/<PREFIX>-UC-XXX-containers.md`. Do not map the legacy class itself to any container row.
 8. **When a decision needs an ADR.** A decision is architecturally significant, and gets an ADR, when it affects the structure (style, partitioning, container boundaries), an NFR, a dependency (framework, library family, external system), an interface or contract between containers, or a construction technique (framework, platform, build or deployment approach). Record which of these in the ADR's `Significant because:` line.
 9. **Architecture style ADR.** The project's first ADR records the architecture style. Read `docs/iconix/templates/architecture-style-reference.md` before writing or changing it.
-   - Pick the decision drivers: at most three NFRs from the catalog that matter most.
+   - Use the catalog's `## Decision drivers (top 3)` (see `# Architecture characteristics`).
    - Count the architecture quanta: parts of the system that must be deployed with different operational characteristics (decision rule 4). One quantum: a modular monolith is the default, and the ADR can be short. More than one: compare at least two styles, distributed ones included, against the drivers.
    - Record the result in the canonical architecture doc's `## 0. Architecture style` section.
    - Migration: write the style read from the code as `Proposed` with `[VERIFY]`; a change of style needs its own ADR.
@@ -320,6 +328,7 @@ If a Write tool call is blocked or returns a permission error:
 - [ ] Every internal package row in `docs/architecture/package-map.md` has a non-empty "Effective stack" column; value must be consistent with the corresponding container-mapping files (per `# Stack resolution`)
 - [ ] Project-wide `docs/architecture/integration-surface.md` exists; every external call is in inbound, outbound, or bidirectional table
 - [ ] NFR catalog (`docs/nfr-catalog.md` or as configured) exists; every NFR ID referenced from `nfr-annotations/*` exists in the catalog
+- [ ] NFR catalog passes `# Architecture characteristics`: decision drivers filled (≤3); every NFR names its statistic and load and has `Origin` and `Structural impact`; every `Structural impact: yes` NFR has a fitness function or a reasoned `(none — manual …)`; `Origin: implicit` NFRs still `[VERIFY]` are listed in the M2 milestone report
 - [ ] Every architecture-level decision captured as ADR (decision rule 8)
 - [ ] An architecture style ADR exists and the canonical architecture doc's `## 0. Architecture style` section cites it (decision rule 9)
 - [ ] Every ADR cites ≥1 REQ-ID, NFR ID, or UC-ID in its Context section

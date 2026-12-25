@@ -296,7 +296,7 @@ Triggered when M3 has passed for a UC and Phase 9 begins (sub-state 9.1 in the O
 3. Run the suite locally; tests should fail initially (the Developer's implementation is in flight). As Developer commits land, more tests turn green.
 4. Commit format: `[UC-XXX] Impl: <imperative summary>` per v0.9.5 commit conventions (the `Impl` tag covers both code and tests during Phase 9).
 5. When `testing.code_coverage.enabled: true`, run `# Code coverage gate` once the suite is green.
-   Also implement the checks that ADR `## Compliance` tables assign to the Tester (performance, contract, runtime) for the containers this UC touches.
+   Also implement the checks that ADR `## Compliance` tables and NFR catalog `Fitness function` lines assign to the Tester (load, contract, monitoring, runtime) for the containers and NFRs this UC touches.
 6. Signal "ready" when all integration/system/acceptance TCs for the UC are green, unit TC coverage is confirmed (step 2), no edge-case families from `# Edge case generation rules` are missing, and the code coverage gate passed, was waived, or is `on_fail: warn` (step 5). Phase 9 advances to 9.2.
 
 # Code coverage gate (Phase 9.1)

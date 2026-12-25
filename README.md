@@ -103,7 +103,8 @@ docs/
         ├── migration-stack-patterns-reference.md    # Block A-D cross-stack patterns → migration-structural Phases 1/1b/3/4 (v1.0.59+)
         ├── migration-verify-tiers-reference.md      # [VERIFY] HIGH/MEDIUM/LOW severity tables → migration-semantic Phases 5-7 (v1.0.85+)
         ├── migration-phase5d-reference.md           # Track V/D tables, classification, UC match, Phase 6 test patterns → migration-semantic (v1.0.85+)
-        └── architecture-style-reference.md          # style choice method, partitioning, styles, costs of distribution → Architect decision rule 9 (v1.0.136+)
+        ├── architecture-style-reference.md          # style choice method, partitioning, styles, costs of distribution → Architect decision rule 9 (v1.0.136+)
+        └── nfr-characteristics-reference.md         # goals → characteristics, composite split, implicit cues, statistics, fitness functions → Architect (v1.0.137+)
 ```
 
 ## Install into a project
@@ -277,6 +278,7 @@ docs/iconix/
     ├── migration-verify-tiers-reference.md
     ├── migration-phase5d-reference.md
     ├── architecture-style-reference.md
+    ├── nfr-characteristics-reference.md
     ├── ids-registry-template.md
     ├── intake-transcript-template.md
     ├── intake-brd-template.md
@@ -475,6 +477,8 @@ Traceability runs **at every gate**, not just at the end. If a link is missing o
 reused, it freezes downstream work until resolved.
 
 **Architecture decisions (v1.0.136+):** the Architect's first ADR records the architecture style. It names at most three NFRs as decision drivers and counts the architecture quanta: one quantum defaults to a modular monolith, more than one needs at least two styles compared (method in `docs/iconix/templates/architecture-style-reference.md`). The result goes into section `0. Architecture style` of the system architecture doc. Every ADR compares at least two options, the status quo among them, in a trade-off table, records evidence and cost, and names a **Compliance** check (a fitness function) that the Developer, Tester or Reviewer applies in Phase 9. An ADR that adds cost, touches security or affects another team stays `Proposed` until the person named in `Approval needed:` accepts it.
+
+**NFRs as architecture characteristics (v1.0.137+):** at M2 the Architect reviews the NFR catalog with `docs/iconix/templates/nfr-characteristics-reference.md`. It proposes characteristics the requirements leave unstated (`Origin: implicit`, confirmed by the user at the M2 gate), splits composite goals such as "maintainable" into measurable NFRs that name their statistic and load, marks which NFRs shape the structure (`Structural impact`), fills the catalog's `Decision drivers (top 3)`, and gives every structural NFR a **fitness function** with an owner. Developer and Tester implement the fitness functions in Phase 9; the Reviewer checks them (check #5). The package map gets a default "no dependency cycles" rule.
 
 ### Handling a new REQ that affects existing use cases (Change mode)
 
