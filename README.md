@@ -683,9 +683,15 @@ testing:
     min_line: null        # e.g. 80
     min_branch: null      # e.g. 70
     no_drop_vs_base: true # changed files must not lose coverage vs the base branch
+  contract:
+    enabled: false        # opt in: contract tests across process boundaries
+    framework: ""         # e.g. Pact, Spring Cloud Contract, schema validation
+    external_providers: consumer_only
 ```
 
 **Code coverage gate (v1.0.133+, off by default):** when enabled, the Tester runs the project's coverage command at 9.1 and checks the floors and the no-drop rule. Each gap is classified (missing unit test → Developer, missing TC → Tester, code outside the design → Reviewer, not worth testing → user) and `/iconix-next` puts the list to the user before anyone is dispatched. Only the user waives a gap. It is a kit extension: the ICONIX gate (every course and RB controller has a TC) stays the M3 gate.
+
+**Contract tests (v1.0.134+, off by default):** when enabled, the Architect lists every interaction that crosses a process boundary (HTTP / gRPC between containers, queues and events, third-party APIs, runtime plugins) in the container mapping's `## Contract seams` table. The Tester derives a `contract` TC from each SD message that crosses a seam marked yes (consumer side, error responses from alternate courses, and the provider side when the team owns it; third-party APIs are checked consumer-side against their published spec). A seam marked yes without its contract TCs blocks M3. Calls inside one process are never contract seams.
 
 **Three new Reviewer modes:**
 

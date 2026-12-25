@@ -1,13 +1,18 @@
 # TC-XXX: `<Test Case Title>`
 
 ## Type
-unit | integration | system | acceptance | acceptance-bdd | regression
+unit | integration | system | acceptance | acceptance-bdd | regression | contract
 
 > **acceptance-bdd** — use for stakeholder-signed acceptance TCs that
 > use Gherkin Given/When/Then format, even when the project's default
 > `iconix.config.yaml` `bdd: false`. The Tester agent's per-TC BDD
 > convention allows BDD-style ONLY for acceptance TCs in mixed-style
 > projects.
+>
+> **contract** — only when `testing.contract.enabled: true`: one interaction
+> across a contract seam listed in the container mapping (consumer side, or
+> the provider checked against every consumer expectation). Name the seam
+> (consumer → provider) in the title.
 
 ## Status
 active | superseded by TC-XXX | retired
@@ -25,7 +30,7 @@ active | superseded by TC-XXX | retired
        (especially system TCs). Required for unit / system / integration TCs;
        omit for acceptance / acceptance-bdd / regression. -->
 - **Sequence diagram:** SD-XXX
-  <!-- Required for unit / integration / regression (when re-verifying);
+  <!-- Required for unit / integration / regression (when re-verifying) / contract;
        omit for system / acceptance / acceptance-bdd. -->
 - **Supersedes TC:** TC-XXX
   <!-- Regression only. The previously passing TC this re-verifies after a

@@ -188,6 +188,8 @@ For every container mapping (`container-mapping/UC-XXX-containers.md`), note at 
 - **Integration seam** — a boundary where a test harness or mock can replace a downstream dependency
 - **System seam** — an HTTP endpoint, message queue, or CLI entry point usable in end-to-end tests
 
+**Contract seams** (when `testing.contract.enabled: true`): fill the container mapping's `## Contract seams` table with every interaction of the UC that crosses a process boundary (HTTP / gRPC between containers, a queue or event, a third-party API from `integration-surface.md`, a runtime plugin through a `role: contracts` interface). A call inside one process is not a contract seam. Per row: consumer, provider, protocol, contract source (OpenAPI, proto, schema, interface), provider owner (this team, another team, third party), and contract test yes or no with the reason. Derive the rows from the RB's Outbound Boundaries that sit in another container and from `integration-surface.md`.
+
 If a container has no identifiable test seam, flag it as a testability risk in the container mapping and raise it in the M2 gate report. Testability is an architectural concern — designing it out early is far cheaper than retrofitting it during CDR.
 
 # Resolving concurrent touches (v0.9.6+)
@@ -302,6 +304,7 @@ If a Write tool call is blocked or returns a permission error:
 - [ ] Every architecture-level decision captured as ADR
 - [ ] Every ADR cites ≥1 REQ-ID, NFR ID, or UC-ID in its Context section
 - [ ] Every container with significant business logic has ≥1 testability seam noted; containers with no seam flagged as testability risks
+- [ ] When `testing.contract.enabled: true`: every cross-process interaction of every UC has a row in its container mapping's `## Contract seams` table
 - [ ] `dependency_sources:` entries reflected in `docs/architecture/package-map.md` "Allowed dependencies" column; `role: plugin` / `role: contracts` entries have a covering ADR for the plugin loading strategy
 - [ ] Every container row in every `container-mapping/*` file has a non-empty "Effective stack" column (per `# Stack resolution`)
 - [ ] Concurrent-touch report (`change-impact/CT-<date>.md`) reviewed; every HIGH conflict either resolved or explicitly accepted in the M2 PR description

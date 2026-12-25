@@ -66,6 +66,8 @@ For each source file that carries a `Traceability: UC-XXX | RB-XXX | SD-XXX` com
 - Cross-check: the resolved container must appear in `container-mapping/<PREFIX>-UC-XXX-containers.md`; if it doesn't, flag as `[DRIFT]` — the file is placed in a container the design never allocated to this UC.
 - Same rule applies to resolved test roots: a file at `<path>/<test_dir>/...` belongs to the container whose `path:` and `test_dir:` resolve to that prefix.
 
+**Contract seams** (when `testing.contract.enabled: true`): a call in the diff that crosses a process boundary (an HTTP or gRPC client, a queue publisher or consumer, a third-party SDK, a plugin load) with no row in the UC's `## Contract seams` table is a `[DRIFT]` finding.
+
 **Stack alignment (applies to both modes):**
 - If the file is a **primary implementation language file** (extension is one of `.cs`, `.java`, `.py`, `.ts`, `.tsx`, `.go`, `.rb`), its extension must be consistent with the "Effective stack" `language` for that container row; flag as `[DRIFT]` on mismatch. Do **not** flag view templates, static assets, or config files — `.cshtml`, `.html`, `.jsx`, `.css`, `.json`, `.xml`, `.yml` are legitimate secondary artifacts in any container regardless of its primary language.
 - For test files: extension must be consistent with the container's "Effective stack" `test_framework` using this mapping — `xunit`/`nunit` → `.cs`; `junit` → `.java`; `pytest` → `.py`; `jest`/`vitest` → `.ts`/`.tsx`/`.js`/`.jsx`; `rspec` → `.rb`; `gotest` → `.go`. Gherkin feature files (`.feature`) and config files (`.json`, `.xml`) are excluded from this check regardless of framework.

@@ -176,6 +176,15 @@ testing:
     command: ""               # e.g. dotnet test --collect:"XPlat Code Coverage"
     report: ""                # e.g. coverage/coverage.cobertura.xml
     exclude: []               # globs left out, e.g. generated code, migrations
+  # Contract tests (added v1.0.134), a kit extension. Off by default. When on,
+  # the Architect lists the contract seams (interactions that cross a process
+  # boundary) in each container mapping, the Tester derives contract TCs from
+  # the SD messages that cross them, and a seam marked yes without its contract
+  # TCs blocks M3. Calls inside one process are never contract seams.
+  contract:
+    enabled: false
+    framework: ""                       # e.g. Pact, Spring Cloud Contract, schema validation (OpenAPI / JSON Schema / proto)
+    external_providers: consumer_only   # third-party APIs: consumer side only, checked against the provider's published spec
 
 # Metrics snapshot (added v0.9.7)
 # Produces audit-friendly markdown + machine-readable JSON for downstream

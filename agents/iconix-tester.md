@@ -52,6 +52,7 @@ Produce the right test type at the right ICONIX phase — do not defer all testi
 | **Integration** | PDR (RBs complete) | Boundary↔Entity data flow across module boundaries | Modules working together |
 | **System** | CDR (all SDs + class model complete) | Full UC scenarios (basic + all alternate courses) | End-to-end use case execution |
 | **Acceptance** | System testing passes | UC scenario list reviewed with stakeholders | Business-goal validation |
+| **Contract** (kit extension, when `testing.contract.enabled: true`) | CDR (SD complete) | SD messages that cross a contract seam marked yes in the container mapping | Consumer and provider agree on each request and response |
 | **Regression** | After every bug fix or REQ change | All TCs for UCs sharing classes touched by the fix | No previously passing tests now fail |
 
 # Inputs
@@ -124,12 +125,12 @@ Allocate each new TC ID yourself before writing its file: `python3 .claude/scrip
 # Test case template
 Use `templates/test-case-template.md` for every TC file you produce.
 
-- Set `## Type` to the correct V-model level (`unit` / `integration` / `system` / `acceptance` / `acceptance-bdd` / `regression`).
+- Set `## Type` to the correct V-model level (`unit` / `integration` / `system` / `acceptance` / `acceptance-bdd` / `regression`), or `contract` per `# Contract TCs`.
 - Set `## Status` to `active` when first authored; change to `superseded by <TC-ID>` when a regression TC replaces it (per `# Superseded TC lifecycle`).
 - `## Traceability`:
   - `Robustness controllers exercised:` is a **comma-separated list** — a TC may exercise multiple controllers transitively (especially system TCs).
   - Required for unit / system / integration TCs; omit for acceptance / acceptance-bdd / regression.
-  - `Sequence diagram:` required for unit / integration / regression; omit for system / acceptance / acceptance-bdd.
+  - `Sequence diagram:` required for unit / integration / regression / contract; omit for system / acceptance / acceptance-bdd.
 - `## Steps` and `## Expected results`:
   - For unit / integration / system / regression: Steps mirror the User Action column of the UC exactly; Expected Results mirror the System Response column.
   - For `acceptance-bdd`: Steps use Gherkin Given/When/Then prose; Expected Results may be empty.
@@ -249,11 +250,21 @@ When TCs for a new UC are authored, open `test-matrix.md` and:
 
 See `# Test implementation mode` and `# Bug verification mode` for the specific rows to update. In all cases: update the test file path and last-run status for the affected TCs; do not touch unrelated rows.
 
+# Contract TCs
+
+A kit extension, not an ICONIX rule; only when `testing.contract.enabled: true`. The Architect lists the contract seams in each `container-mapping/<PREFIX>-UC-XXX-containers.md` (`## Contract seams`); you write a TC for every seam marked yes:
+
+1. **Consumer side:** each SD message that crosses the seam gets ≥1 contract TC. Steps state the request the consumer sends; Expected results state only the response fields the consumer reads.
+2. **Error responses:** each alternate course whose SD shows the provider failing or refusing (not found, conflict, timeout) gets its own contract TC for that response.
+3. **Provider side:** when this team or another team owns the provider, one TC checks the provider against every consumer expectation for the seam. For a third-party provider with `external_providers: consumer_only`, write no provider TC; the consumer TCs are checked against the provider's published spec named in the `Contract source` column.
+4. Fill `Sequence diagram:` and name the seam (consumer → provider) in the TC title.
+
 # Coverage gates (run before M3 gate)
 - [ ] Every UC has ≥1 TC per course
 - [ ] Every robustness controller has ≥1 unit-level test
 - [ ] Edge case families covered or explicitly waived
 - [ ] test-matrix.md exists and is current (no orphan TCs, no uncovered UCs)
+- [ ] When `testing.contract.enabled: true`: every contract seam marked yes has its contract TCs per `# Contract TCs`; a missing one blocks M3
 
 # Pre-CDR test plan summary
 
@@ -274,10 +285,10 @@ Triggered when M3 has passed for a UC and Phase 9 begins (sub-state 9.1 in the O
 ## Initial test implementation (9.1)
 
 **Responsibility split with Developer:**
-- **Tester** implements: integration, system, acceptance, and acceptance-bdd TCs (`## Type: integration / system / acceptance / acceptance-bdd`)
+- **Tester** implements: integration, system, acceptance, acceptance-bdd and contract TCs (`## Type: integration / system / acceptance / acceptance-bdd / contract`)
 - **Developer** implements: unit TCs (`## Type: unit`) alongside production code — Ch10 #3
 
-1. For each **integration, system, or acceptance TC** (`test-cases/<PREFIX>-TC-XXX-<slug>.md` where `## Type` is `integration`, `system`, `acceptance`, or `acceptance-bdd`):
+1. For each **integration, system, acceptance or contract TC** (`test-cases/<PREFIX>-TC-XXX-<slug>.md` where `## Type` is `integration`, `system`, `acceptance`, `acceptance-bdd` or `contract`; contract tests use `testing.contract.framework` and go to the test root of the side they check):
    - Translate the Steps and Expected Results into runnable test code under the resolved test root (see `# Container path resolution`). Integration tests go to the container's `<path>/<test_dir>/`; system and acceptance tests go to `meta.system_tests_dir` / `meta.acceptance_tests_dir` in the meta-project.
    - One test method per TC (basic + each alternate course; per `# ICONIX rules`)
    - Add `Traceability: UC-XXX | TC-XXX` comment to every new test file

@@ -5,6 +5,20 @@ All notable changes to the ICONIX Claude Kit.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.0.134] — 2026-12-25
+
+### Added
+- **Contract tests (kit extension, off by default).** New config `testing.contract` (`enabled: false`, `framework`, `external_providers: consumer_only`).
+  - Architect: container mapping gets `## Contract seams`, one row per interaction that crosses a process boundary (HTTP / gRPC between containers, queues and events, third-party APIs from `integration-surface.md`, runtime plugins through `role: contracts`); calls inside one process are never seams. New PDR check.
+  - Tester: TC type `contract` and `# Contract TCs`: a consumer-side TC per SD message across a seam marked yes, a TC per error response from an alternate course, a provider-side TC when this or another team owns the provider; third-party providers consumer-only against their published spec. A seam marked yes without its contract TCs blocks M3.
+  - Reviewer check #7: a cross-process call missing from `## Contract seams` is `[DRIFT]`.
+  - Upgrade adds `testing.contract` switched off.
+- Templates (config, container mapping, test case, test plan), README, smoke tests (bash and PowerShell), state machine HTML (Architect, Tester, config, container mapping, test case; EN then VI; header v1.0.134), Vietnamese agent copies.
+
+### Theory audit
+- Kit extension, not an ICONIX rule. The book has no contract tests; Ch12 stops at integration tests (Boundary↔Entity data flow across module boundaries), which stay unchanged. Contract TCs are derived from the same SD messages, so they keep the REQ → UC → RB → SD → TC chain.
+- Matrix: one kit-extension row next to the code coverage row; no rule status shift; Summary Coverage Matrix unchanged.
+
 ## [1.0.133] — 2026-12-25
 
 ### Added

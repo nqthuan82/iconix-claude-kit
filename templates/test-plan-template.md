@@ -14,6 +14,7 @@
 | Integration (boundary↔entity data flow) | 0 | |
 | System (full UC scenarios) | 0 | |
 | Acceptance (stakeholder-reviewed scenarios) | 0 | |
+| Contract (contract seams marked yes; only when `testing.contract.enabled: true`) | 0 | |
 | **Total** | **0** | |
 
 ## 3. Automation status

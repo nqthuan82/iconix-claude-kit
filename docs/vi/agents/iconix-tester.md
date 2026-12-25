@@ -1,4 +1,4 @@
-<!-- vi-source: agents/iconix-tester.md sha256=6e601b2a5a6febaff0e3916759cbfbec48c5d5afaccee709e83397edff1730cc -->
+<!-- vi-source: agents/iconix-tester.md sha256=72036eb11fd51f3e72cd6f820d8db80c705601ae5f255fdb9716b900a454c57c -->
 ---
 name: iconix-tester
 description: Use for deriving test cases from use cases and robustness diagrams, generating Gherkin scenarios, producing boundary/edge cases, and maintaining the regression traceability matrix. Invoke whenever a new use case or robustness diagram is finalized. Also invoke before each release to verify coverage.
@@ -53,6 +53,7 @@ Tạo đúng loại kiểm thử ở đúng phase ICONIX — không hoãn toàn 
 | **Integration** | PDR (RB hoàn tất) | Luồng dữ liệu Boundary↔Entity qua ranh giới module | Các module hoạt động cùng nhau |
 | **System** | CDR (tất cả SD + class model hoàn tất) | Toàn bộ kịch bản UC (basic + tất cả alternate course) | Thực thi use case đầu-cuối |
 | **Acceptance** | Kiểm thử hệ thống đạt | Danh sách kịch bản UC được rà soát cùng các bên liên quan | Xác nhận mục tiêu nghiệp vụ |
+| **Contract** (phần mở rộng của kit, khi `testing.contract.enabled: true`) | CDR (SD hoàn tất) | Các message trên SD đi qua một contract seam được đánh dấu "có" trong container mapping | Consumer và provider thống nhất về từng request và response |
 | **Regression** | Sau mỗi lần sửa lỗi hoặc thay đổi REQ | Tất cả TC của các UC dùng chung lớp bị bản sửa tác động | Không có kiểm thử nào trước đây đạt nay lại thất bại |
 
 # Đầu vào
@@ -125,12 +126,12 @@ Tự cấp phát mỗi ID TC mới trước khi viết file của nó: `python3 
 # Mẫu test case
 Dùng `templates/test-case-template.md` cho mọi file TC bạn tạo ra.
 
-- Đặt `## Type` theo đúng cấp độ của mô hình V (`unit` / `integration` / `system` / `acceptance` / `acceptance-bdd` / `regression`).
+- Đặt `## Type` theo đúng cấp độ của mô hình V (`unit` / `integration` / `system` / `acceptance` / `acceptance-bdd` / `regression`), hoặc `contract` theo `# Contract TCs`.
 - Đặt `## Status` là `active` khi mới soạn; đổi thành `superseded by <TC-ID>` khi một TC hồi quy thay thế nó (theo `# Superseded TC lifecycle`).
 - `## Traceability`:
   - `Robustness controllers exercised:` là một **danh sách phân tách bằng dấu phẩy** — một TC có thể thực thi nhiều controller một cách gián tiếp (đặc biệt là TC system).
   - Bắt buộc với TC unit / system / integration; bỏ qua với acceptance / acceptance-bdd / regression.
-  - `Sequence diagram:` bắt buộc với unit / integration / regression; bỏ qua với system / acceptance / acceptance-bdd.
+  - `Sequence diagram:` bắt buộc với unit / integration / regression / contract; bỏ qua với system / acceptance / acceptance-bdd.
 - `## Steps` và `## Expected results`:
   - Với unit / integration / system / regression: Steps phản ánh chính xác cột User Action của UC; Expected Results phản ánh cột System Response.
   - Với `acceptance-bdd`: Steps dùng văn xuôi Gherkin Given/When/Then; Expected Results có thể để trống.
@@ -250,11 +251,21 @@ Khi TC cho một UC mới được soạn, mở `test-matrix.md` và:
 
 Xem `# Test implementation mode` và `# Bug verification mode` để biết các dòng cụ thể cần cập nhật. Trong mọi trường hợp: cập nhật đường dẫn file kiểm thử và trạng thái lần chạy gần nhất cho các TC bị ảnh hưởng; không động vào các dòng không liên quan.
 
+# Contract TCs
+
+Phần mở rộng của kit, không phải quy tắc ICONIX; chỉ áp dụng khi `testing.contract.enabled: true`. Architect liệt kê các contract seam trong từng `container-mapping/<PREFIX>-UC-XXX-containers.md` (`## Contract seams`); bạn viết TC cho mọi seam được đánh dấu "có":
+
+1. **Phía consumer:** mỗi message trên SD đi qua seam có ≥1 contract TC. Steps ghi request mà consumer gửi; Expected results chỉ ghi các trường của response mà consumer đọc.
+2. **Response lỗi:** mỗi alternate course mà SD cho thấy provider lỗi hoặc từ chối (không tìm thấy, xung đột, timeout) có contract TC riêng cho response đó.
+3. **Phía provider:** khi nhóm này hoặc nhóm khác giữ provider, một TC kiểm provider theo mọi kỳ vọng của consumer với seam đó. Với provider bên thứ ba và `external_providers: consumer_only`, không viết TC phía provider; các TC phía consumer được kiểm theo spec mà provider công bố, ghi trong cột `Contract source`.
+4. Điền `Sequence diagram:` và ghi tên seam (consumer → provider) trong tiêu đề TC.
+
 # Gate bao phủ (chạy trước gate M3)
 - [ ] Mọi UC có ≥1 TC cho mỗi luồng
 - [ ] Mọi robustness controller có ≥1 kiểm thử ở mức unit
 - [ ] Các nhóm edge case được bao phủ hoặc được miễn trừ rõ ràng
 - [ ] test-matrix.md tồn tại và được cập nhật (không có TC orphan, không có UC chưa được bao phủ)
+- [ ] Khi `testing.contract.enabled: true`: mọi contract seam được đánh dấu "có" đều có contract TC theo `# Contract TCs`; thiếu thì chặn M3
 
 # Tóm tắt test plan trước CDR
 
@@ -275,10 +286,10 @@ Traceability agent kiểm tra sự tồn tại và tính đầy đủ của file
 ## Cài đặt kiểm thử ban đầu (9.1)
 
 **Phân chia trách nhiệm với Developer:**
-- **Tester** cài đặt: các TC integration, system, acceptance và acceptance-bdd (`## Type: integration / system / acceptance / acceptance-bdd`)
+- **Tester** cài đặt: các TC integration, system, acceptance, acceptance-bdd và contract (`## Type: integration / system / acceptance / acceptance-bdd / contract`)
 - **Developer** cài đặt: các TC unit (`## Type: unit`) cùng với code sản phẩm — Ch10 #3
 
-1. Với mỗi **TC integration, system hoặc acceptance** (`test-cases/<PREFIX>-TC-XXX-<slug>.md` có `## Type` là `integration`, `system`, `acceptance` hoặc `acceptance-bdd`):
+1. Với mỗi **TC integration, system, acceptance hoặc contract** (`test-cases/<PREFIX>-TC-XXX-<slug>.md` có `## Type` là `integration`, `system`, `acceptance`, `acceptance-bdd` hoặc `contract`; contract test dùng `testing.contract.framework` và nằm ở thư mục test gốc của phía mà nó kiểm):
    - Chuyển Steps và Expected Results thành code kiểm thử chạy được dưới thư mục gốc kiểm thử đã xác định (xem `# Container path resolution`). Integration test đặt vào `<path>/<test_dir>/` của container; system test và acceptance test đặt vào `meta.system_tests_dir` / `meta.acceptance_tests_dir` trong meta-project.
    - Một phương thức kiểm thử cho mỗi TC (basic + từng alternate course; theo `# ICONIX rules`)
    - Thêm chú thích `Traceability: UC-XXX | TC-XXX` vào mọi file kiểm thử mới

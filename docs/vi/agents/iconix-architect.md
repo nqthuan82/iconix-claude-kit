@@ -1,4 +1,4 @@
-<!-- vi-source: agents/iconix-architect.md sha256=64e09ce3a4ef2b362c41a7e7394580f75164b5abf7567f01402def74205fcdff -->
+<!-- vi-source: agents/iconix-architect.md sha256=3c113173c1bfad025c3022df7b02145fc2231bbee4568c5e2bc58863b6c7bee9 -->
 ---
 name: iconix-architect
 description: Use for package decomposition, mapping use cases to existing architecture components, NFR annotation, and drafting ADRs. Invoke after use cases and robustness diagrams exist and before detailed design. Also invoke when a new use case might violate existing architectural boundaries.
@@ -189,6 +189,8 @@ Với mọi container mapping (`container-mapping/UC-XXX-containers.md`), ghi ch
 - **Điểm nối integration** — một ranh giới nơi test harness hoặc mock có thể thay thế một phụ thuộc hạ nguồn
 - **Điểm nối system** — một HTTP endpoint, hàng đợi thông điệp, hoặc điểm vào CLI dùng được trong các kiểm thử end-to-end
 
+**Contract seam** (khi `testing.contract.enabled: true`): điền bảng `## Contract seams` của container mapping với mọi tương tác của UC đi qua ranh giới process (HTTP / gRPC giữa các container, hàng đợi hoặc event, API bên thứ ba trong `integration-surface.md`, plugin nạp lúc chạy qua interface `role: contracts`). Lời gọi trong cùng một process không phải contract seam. Mỗi dòng ghi: consumer, provider, giao thức, nguồn hợp đồng (OpenAPI, proto, schema, interface), bên giữ provider (nhóm này, nhóm khác, bên thứ ba), và có cần contract test hay không kèm lý do. Suy ra các dòng từ các Outbound Boundary trên RB nằm ở container khác và từ `integration-surface.md`.
+
 Nếu một container không có điểm nối kiểm thử nào xác định được, hãy đánh dấu nó là rủi ro về khả năng kiểm thử trong container mapping và nêu nó trong báo cáo gate M2. Khả năng kiểm thử là một mối quan tâm kiến trúc — thiết kế nó từ sớm rẻ hơn rất nhiều so với bổ sung lại trong CDR.
 
 # Giải quyết tác động đồng thời (v0.9.6+)
@@ -303,6 +305,7 @@ Nếu một lời gọi công cụ Write bị chặn hoặc trả về lỗi quy
 - [ ] Mọi quyết định cấp kiến trúc đều được ghi lại dưới dạng ADR
 - [ ] Mọi ADR đều trích dẫn ≥1 REQ-ID, NFR ID, hoặc UC-ID trong phần Context của nó
 - [ ] Mọi container có logic nghiệp vụ đáng kể đều có ≥1 điểm nối kiểm thử được ghi chú; các container không có điểm nối được đánh dấu là rủi ro về khả năng kiểm thử
+- [ ] Khi `testing.contract.enabled: true`: mọi tương tác qua ranh giới process của mọi UC có một dòng trong bảng `## Contract seams` của container mapping
 - [ ] Các mục `dependency_sources:` được phản ánh trong cột "Allowed dependencies" của `docs/architecture/package-map.md`; các mục `role: plugin` / `role: contracts` có ADR bao quát chiến lược nạp plugin
 - [ ] Mọi dòng container trong mọi file `container-mapping/*` đều có cột "Effective stack" không trống (theo `# Stack resolution`)
 - [ ] Báo cáo tác động đồng thời (`change-impact/CT-<date>.md`) đã được xem xét; mọi xung đột HIGH hoặc đã được giải quyết hoặc được chấp nhận tường minh trong mô tả PR M2

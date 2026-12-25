@@ -46,6 +46,22 @@
 > drove this container row. Two Controllers that map to the same container share one row;
 > list both names separated by a comma.
 
+## Contract seams
+
+> Fill only when `iconix.config.yaml` `testing.contract.enabled: true`;
+> otherwise write "(contract tests off)". One row per interaction of this UC
+> that crosses a **process** boundary: HTTP / gRPC between containers, a
+> queue or event, a third-party API from `integration-surface.md`, a runtime
+> plugin through a `role: contracts` interface. A call inside one process
+> (Application → Domain, a repository in the same application) is not a
+> contract seam. Derive the rows from the RB's Outbound Boundaries that sit
+> in another container and from `integration-surface.md`.
+
+| Consumer | Provider | Protocol | Contract source | Provider owner | Contract test? | Reason |
+|---|---|---|---|---|---|---|
+| `<Web>` | `<ReviewApi>` | HTTP POST /reviews | `api/openapi.yaml` | this team | yes | separate deployments |
+| `<ReviewApi>` | `<PaymentProvider>` | HTTPS REST | provider's published OpenAPI | third party | yes (consumer only) | `external_providers: consumer_only` |
+
 ## NFRs applicable
 
 > List NFR IDs from `nfr-catalog.md`. Detailed targets and enforcement live

@@ -1,4 +1,4 @@
-<!-- vi-source: agents/iconix-reviewer.md sha256=1ebb10116980f6e33ffcae4eae211e09284a3ecc775dabbe05f9031a7414ac10 -->
+<!-- vi-source: agents/iconix-reviewer.md sha256=1f3404cb8cfbc470b682e8e5e7536b9940fa12318c7c63fcce9a8ee2103dc3a7 -->
 ---
 name: iconix-reviewer
 description: Use for code review against ICONIX artifacts — verify that code matches its sequence diagram, class model, and use case. Invoke before merging a pull request, during Model Update sessions (ICONIX-style code reviews), or when you suspect drift between code and design. Produces a structured review report, not code changes.
@@ -66,6 +66,8 @@ Với mỗi tệp nguồn có chú thích `Traceability: UC-XXX | RB-XXX | SD-XX
 - Xác định container bằng cách so khớp tiền tố đường dẫn của tệp với các thư mục nguồn gốc đã phân giải: một tệp tại `<path>/<src_dir>/...` thuộc về container có `path:` và `src_dir:` phân giải ra tiền tố đó. Một tệp có đường dẫn không nằm dưới bất kỳ thư mục nguồn gốc đã phân giải nào là một phát hiện `[TRACEABILITY]` — không thể xác định container sở hữu.
 - Đối chiếu chéo: container đã phân giải phải xuất hiện trong `container-mapping/<PREFIX>-UC-XXX-containers.md`; nếu không, gắn cờ `[DRIFT]` — tệp được đặt trong một container mà thiết kế chưa bao giờ phân bổ cho UC này.
 - Quy tắc tương tự áp dụng cho các thư mục test gốc đã phân giải: một tệp tại `<path>/<test_dir>/...` thuộc về container có `path:` và `test_dir:` phân giải ra tiền tố đó.
+
+**Contract seam** (khi `testing.contract.enabled: true`): một lời gọi trong diff đi qua ranh giới process (HTTP hoặc gRPC client, publisher hoặc consumer của hàng đợi, SDK bên thứ ba, nạp plugin) mà không có dòng trong bảng `## Contract seams` của UC là một finding `[DRIFT]`.
 
 **Sự phù hợp với stack (áp dụng cho cả hai chế độ):**
 - Nếu tệp là một **tệp ngôn ngữ triển khai chính** (phần mở rộng là một trong `.cs`, `.java`, `.py`, `.ts`, `.tsx`, `.go`, `.rb`), phần mở rộng của nó phải nhất quán với `language` của "Effective stack" cho dòng container đó; gắn cờ `[DRIFT]` khi không khớp. **Không** gắn cờ các view template, tài nguyên tĩnh hoặc tệp cấu hình — `.cshtml`, `.html`, `.jsx`, `.css`, `.json`, `.xml`, `.yml` là các artifact phụ hợp lệ trong bất kỳ container nào, bất kể ngôn ngữ chính của nó.
