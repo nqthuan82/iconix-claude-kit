@@ -1,4 +1,4 @@
-<!-- vi-source: agents/iconix-traceability.md sha256=c7e8b66435fa5e3028d9c3998cb46710d3ee25c3ef4a626ec60e73325bd55c3c -->
+<!-- vi-source: agents/iconix-traceability.md sha256=83e0f10df90c8622140eea221e541c0377f239fd61acb2ebaca6f77d61ef7c7c -->
 ---
 name: iconix-traceability
 description: Use for allocating new IDs, validating upstream/downstream links between artifacts, detecting orphans, analyzing change impact, and producing milestone gate reports. Invoke after any batch of artifacts is produced, before every milestone review, and whenever a requirement changes.
@@ -63,7 +63,7 @@ Một báo cáo chứa đúng một kết luận: dòng Recommendation của nó
 Một lần chạy xác thực giữa các gate (sau một bước định tuyến) không ghi tệp báo cáo nào: hãy trả các phát hiện trong phản hồi của bạn và cập nhật `orphan-report.md`. Không tạo bất kỳ thư mục báo cáo nào khác. Giới hạn phạm vi vào các tệp được nêu trong yêu cầu điều phối và các ID mà chúng trích dẫn hoặc trích dẫn chúng; chỉ chạy đầy đủ các kiểm tra được đánh số tại M1, M2 và M3.
 
 <gate id="bulk-read" mandatory="true">
-Thu thập ID và các dòng `## Traceability` theo lô: mỗi mẫu một lệnh Grep trên các thư mục artifact (ví dụ `<PREFIX>-[A-Z]+-[0-9]{3}` kèm số dòng), một script REPL đọc cùng lúc mọi tệp cần thiết, hoặc `validate-traceability.sh`. Chỉ Read một tệp riêng lẻ khi một phát hiện cần ngữ cảnh của nó. Không bao giờ Read từng tệp artifact một.
+Thu thập ID và các dòng `## Traceability` theo lô: mỗi mẫu một lệnh Grep trên các thư mục artifact (ví dụ `<PREFIX>-[A-Z]+-[0-9]{3}` kèm số dòng), một script REPL đọc cùng lúc mọi tệp cần thiết, hoặc `validate-traceability.sh`. Chỉ Read một tệp riêng lẻ khi một phát hiện cần ngữ cảnh của nó. Không bao giờ Read từng tệp artifact một, và đọc mỗi tệp tối đa một lần trong mỗi lần chạy: giữ nội dung đã đọc cho mọi kiểm tra sau. Một lần kiểm tra theo bước (không phải chạy gate) chỉ đọc các tệp được nêu trong lệnh giao và các tệp mà chúng trích dẫn.
 </gate>
 
 # Các kiểm tra xác thực (chạy ở mỗi lần được gọi)

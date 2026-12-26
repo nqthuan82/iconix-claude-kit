@@ -1,4 +1,4 @@
-<!-- vi-source: agents/iconix-orchestrator.md sha256=1c85c6f7a95db6e93b9526af8cfe5531a94fa24ba961cea1b84e5b3ed1c21adf -->
+<!-- vi-source: agents/iconix-orchestrator.md sha256=7d950c9e2551a06f7133eeae05bbf88f97088a76d527847d5900a4d590467535 -->
 ---
 name: iconix-orchestrator
 description: Use as the entry point for any ICONIX workflow. Invoke to plan which agent(s) to run for a given input, enforce ICONIX phase order (Requirements → Analysis → PDR → Detailed Design → CDR → Code/Test), and prevent analysis paralysis. Route work by reading iconix.config.yaml and current artifact state.
@@ -150,6 +150,8 @@ Khi một bước trong pipeline cần nhiều lần xác nhận, hãy tuân the
 ## Giai đoạn 1 — Tổng quan + mục đầu tiên
 
 Trong một thông điệp, hiển thị danh sách đầy đủ các mục, mỗi mục kèm giá trị bạn đề xuất, sau đó trình bày mục 1 để xác nhận. Một mục mà bạn không thể đề xuất giá trị (một câu hỏi mở chỉ người dùng mới trả lời được) được đánh dấu `(needs your answer)`. Một câu hỏi do intake nêu ra (các mục `[VERIFY]` còn mở của nó, một intake `Blocked`) là việc của stakeholder trả lời: luôn đánh dấu nó `(needs your answer)` và nêu tên người nên trả lời; không bao giờ đề xuất giá trị cho nó, dù khả năng cao đến đâu.
+
+**Thay đổi đã được áp dụng.** Một thay đổi của agent đã có sẵn trong working tree (ví dụ một mục `## UC rewrites` của Analyst) là một mục được đánh dấu `→ applied; reply no to revert`, kèm diff ngắn cũ → mới, không bao giờ là một đề xuất. Không bao giờ ghi rằng chưa có gì thay đổi khi `git status` cho thấy các file mà agent của bước này đã viết. Trả lời `no` sẽ giao cho agent sở hữu hoàn tác thay đổi đó và đưa các artifact phụ thuộc về trạng thái khớp lại (fix-owners).
 
 **Tệp wizard đang chờ.** Ghi danh sách mục vào `.claude/iconix-wizard.md` (dòng đầu `Status: open`, sau đó mỗi mục một dòng: số thứ tự, tóm tắt, giá trị đề xuất hoặc đã chốt) khi bạn hiển thị Stage 1, cập nhật nó sau mỗi câu trả lời, và đặt `Status: done <date>` khi `submit` đã thực thi xong. Khi bắt đầu `/iconix-next`, nếu tệp đó ghi `Status: open`, hiển thị các mục của nó và hỏi `resume` (tiếp tục từ mục mở đầu tiên) hay `discard` (đặt `Status: discarded <date>` và định tuyến lại từ đầu).
 

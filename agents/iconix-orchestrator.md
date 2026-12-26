@@ -150,6 +150,8 @@ When a pipeline step requires multiple confirmations, follow this three-stage wi
 
 In one message, show the full list of items, each with the value you propose, then present item 1 for confirmation. An item with no value you can propose (an open question only the user can answer) is marked `(needs your answer)`. A question raised by an intake (its open `[VERIFY]` items, a `Blocked` intake) is a stakeholder's to answer: always mark it `(needs your answer)` and name who should answer it; never propose a value for it, however likely.
 
+**Changes already applied.** An agent's change that is already in the working tree (e.g. an Analyst `## UC rewrites` entry) is an item marked `→ applied; reply no to revert`, with a short old → new diff, never a proposal. Never write that nothing has changed when `git status` shows files the agents of this step wrote. A `no` dispatches the owner to revert that change and to bring its dependent artifacts back in line (fix-owners).
+
 **Pending wizard file.** Write the item list to `.claude/iconix-wizard.md` (first line `Status: open`, then one line per item: number, summary, proposed or settled value) when you show Stage 1, update it after each reply, and set `Status: done <date>` once `submit` has executed. At the start of `/iconix-next`, if that file says `Status: open`, show its items and ask `resume` (continue at the first open item) or `discard` (set `Status: discarded <date>` and route afresh).
 
 ```

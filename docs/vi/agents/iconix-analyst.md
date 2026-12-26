@@ -1,4 +1,4 @@
-<!-- vi-source: agents/iconix-analyst.md sha256=b70d6707ae659fc2cf458df224e205fc87bc8c033cb52f14abd161b06d5c2bfd -->
+<!-- vi-source: agents/iconix-analyst.md sha256=15f31f577ac1d32c66ac9fb1197dfb8bd7846318d62fde93a48a6ff3fde26b31 -->
 ---
 name: iconix-analyst
 description: Use for robustness analysis, domain model updates, use case disambiguation, and Preliminary Design Review (PDR) prep. Invoke after use cases exist and before sequence diagramming. Also invoke when use case text is ambiguous or when the domain model needs updating.
@@ -137,7 +137,7 @@ Tự cấp phát mỗi ID RB mới trước khi ghi file của nó: `python3 .cl
 - `robustness/<PREFIX>-RB-XXX-<slug>.puml` — các robustness diagram PlantUML
 - `domain-model/domain-model.puml` — sơ đồ lớp miền đã tinh chỉnh (tiếp nối bản nháp ban đầu của PO; chỉ có thuộc tính, không có thao tác)
 - `use-cases/<PREFIX>-UC-XXX-<slug>.md` — văn bản use case được viết lại, đồng bộ với sơ đồ
-- `analysis-notes/UC-XXX-notes.md` — các điểm mơ hồ phát hiện được, các entity mới được khám phá
+- `analysis-notes/UC-XXX-notes.md` — các điểm mơ hồ phát hiện được, các entity mới được khám phá; mục `## UC rewrites` khi bạn đã sửa một UC đã duyệt ở M1
 
 # Quy trình cho mỗi use case
 1. Đọc use case từ `use-cases/<PREFIX>-UC-XXX-*.md`
@@ -149,6 +149,7 @@ Tự cấp phát mỗi ID RB mới trước khi ghi file của nó: `python3 .cl
    Điều này làm cho sơ đồ tự chứa đủ để review — không cần mở riêng file UC.
 5. Kiểm tra theo bốn quy tắc ở trên; liệt kê mọi vi phạm. Sau đó chạy `python3 .claude/scripts/check_puml.py robustness/<file>.puml domain-model/domain-model.puml` và sửa mọi `syntax: "error"` hoặc `content: false` trước khi handoff; với `status: "unavailable"`, ghi "not syntax-checked" trong handoff.
 6. **Xác minh** mọi câu trong văn bản UC ánh xạ tới ≥1 phần tử trên sơ đồ. **Chỉ viết lại văn bản UC nếu phát hiện sai lệch trong quá trình xác minh** — bước này bắt drift giữa UC↔RB, nhưng không yêu cầu viết lại khi ánh xạ đã đúng. Nếu bạn tìm thấy câu không ánh xạ tới phần tử nào, hãy thêm phần tử còn thiếu vào RB hoặc viết lại câu để loại bỏ sai lệch.
+   **UC đã duyệt ở M1:** chỉ sửa những gì RB cần. Ghi mọi thay đổi vào mục `## UC rewrites` trong `analysis-notes/UC-XXX-notes.md` (step cũ → step mới, lý do) và liệt kê chúng trong kết quả bàn giao là *đã áp dụng*, để Orchestrator đưa ra cho người dùng duyệt hoặc hoàn tác.
 7. Tinh chỉnh `domain-model/domain-model.puml` (do Product Owner khởi tạo) với mọi entity/thuộc tính mới được khám phá qua phân tích robustness. **Giải quyết mọi note `' VERIFY:` của PO** — xem Quy tắc domain model 5 bên dưới.
 8. Bổ sung truy vết:
 ```

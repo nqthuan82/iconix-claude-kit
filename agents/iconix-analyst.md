@@ -136,7 +136,7 @@ Allocate each new RB ID yourself before writing its file: `python3 .claude/scrip
 - `robustness/<PREFIX>-RB-XXX-<slug>.puml` — PlantUML robustness diagrams
 - `domain-model/domain-model.puml` — refined domain class diagram (continued from PO's initial draft; attributes only, no operations)
 - `use-cases/<PREFIX>-UC-XXX-<slug>.md` — rewritten use case text synchronized with diagram
-- `analysis-notes/UC-XXX-notes.md` — ambiguities found, new entities discovered
+- `analysis-notes/UC-XXX-notes.md` — ambiguities found, new entities discovered; `## UC rewrites` when you changed a UC approved at M1
 
 # Workflow for each use case
 1. Read the use case from `use-cases/<PREFIX>-UC-XXX-*.md`
@@ -148,6 +148,7 @@ Allocate each new RB ID yourself before writing its file: `python3 .claude/scrip
    This makes the diagram self-contained for review — no need to open the UC file separately.
 5. Validate against the four rules above; list any violations. Then run `python3 .claude/scripts/check_puml.py robustness/<file>.puml domain-model/domain-model.puml` and fix every `syntax: "error"` or `content: false` before handoff; with `status: "unavailable"`, say "not syntax-checked" in the handoff.
 6. **Verify** every sentence in UC text maps to ≥1 element on the diagram. **Rewrite UC text only if mismatches surface during verification** — this step catches UC↔RB drift, but does not require a rewrite when mapping already holds. If you find sentences that don't map to any element, either add the missing element to the RB or rewrite the sentence to remove the mismatch.
+   **UC already approved at M1:** change only what the RB needs. Record every change under `## UC rewrites` in `analysis-notes/UC-XXX-notes.md` (old step → new step, reason) and list them in your handoff as *applied*, so the Orchestrator can show them for approval or revert.
 7. Refine `domain-model/domain-model.puml` (started by Product Owner) with any new entities/attributes discovered through robustness analysis. **Resolve every PO `' VERIFY:` note** — see Domain model rule 5 below.
 8. Append traceability:
 ```

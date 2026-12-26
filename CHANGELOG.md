@@ -5,6 +5,17 @@ All notable changes to the ICONIX Claude Kit.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.0.142] — 2026-12-26
+
+UC rewrites after M1 are shown as applied; Traceability reads each file once (BS trial issues 23, 24).
+
+- **Problem (23).** On BS-UC-001 the Analyst split step 3 into steps 3–5 while drawing BS-RB-002, as ICONIX expects, but the UC was already approved at M1 and the wizard told the user that nothing had changed before `submit`, then asked to approve a change that was already in the file.
+- **Analyst.** When a UC approved at M1 must change for the RB, change only what the RB needs, record each change under `## UC rewrites` in `analysis-notes/UC-XXX-notes.md` (old step → new step, reason) and list them in the handoff as applied.
+- **Orchestrator wizard.** A change already in the working tree is an item marked `→ applied; reply no to revert` with a short old → new diff, never a proposal; the wizard never says nothing has changed when `git status` shows files the step's agents wrote. `no` sends the owner to revert it and bring dependent artifacts back in line (`fix-owners`).
+- **Problem (24).** The step-check Traceability run read about 19 files three times each (56 Reads) and also read UC-004 review, cycle log and metrics files unrelated to the step.
+- **Traceability gate `bulk-read`.** Read each file at most once per run and keep it for every later check; a step check reads only the files named in the dispatch and the files they cite.
+- Vietnamese copies, state machine page header (v1.0.142) and matrix "Last reviewed" updated. Theory audit: Ch5 #8 (expect to rewrite the use case while drawing the robustness diagram) stays ✅ — the Analyst still rewrites UCs; the change only makes the rewrite visible and revertible. No status shift.
+
 ## [1.0.141] — 2026-12-26
 
 `/iconix-upgrade` keeps `kit_version` honest (BS trial issue 21).

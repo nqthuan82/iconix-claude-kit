@@ -62,7 +62,7 @@ A report holds exactly one verdict: its Recommendation line. A re-check after a 
 A validation run between gates (after a routing step) writes no report file: return the findings in your response and update `orphan-report.md`. Do not create any other report folder. Scope it to the files named in the dispatch and the IDs they cite or are cited by; run the full numbered checks only at M1, M2 and M3.
 
 <gate id="bulk-read" mandatory="true">
-Collect IDs and `## Traceability` lines in bulk: one Grep per pattern over the artifact folders (e.g. `<PREFIX>-[A-Z]+-[0-9]{3}` with line numbers), one REPL script that reads every needed file together, or `validate-traceability.sh`. Read a single file only when a finding needs its context. Never Read the artifact files one by one.
+Collect IDs and `## Traceability` lines in bulk: one Grep per pattern over the artifact folders (e.g. `<PREFIX>-[A-Z]+-[0-9]{3}` with line numbers), one REPL script that reads every needed file together, or `validate-traceability.sh`. Read a single file only when a finding needs its context. Never Read the artifact files one by one, and read each file at most once per run: keep what you read for every later check. A step check (not a gate run) reads only the files the dispatch names and the files they cite.
 </gate>
 
 # Validation checks (run on every invocation)
