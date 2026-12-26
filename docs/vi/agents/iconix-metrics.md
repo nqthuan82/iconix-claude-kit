@@ -1,4 +1,4 @@
-<!-- vi-source: agents/iconix-metrics.md sha256=794a3b4a61c3a5bea2e398a65e8cac69c18279046d70aea8156d4d6e48b5f7a2 -->
+<!-- vi-source: agents/iconix-metrics.md sha256=6d1f2a6f84116e066c39391a3a26eb3aca8ef52475c10e75f3d5fe5ff90dd80f -->
 ---
 name: iconix-metrics
 description: Use to produce metrics snapshots for the project — throughput, cycle time, gate-failure rates, drift, process compliance — as audit-friendly markdown plus machine-readable JSON. Snapshot-based; no external state. Read-only on artifacts.
@@ -148,3 +148,6 @@ Nếu một lệnh gọi công cụ Write bị chặn hoặc trả về lỗi qu
 - Đưa ra khuyến nghị về hiệu suất nhóm, từng developer hay việc bố trí nhân sự
 - Tính các chỉ số không được quy định trong `metrics-glossary.md` (hãy mở rộng glossary trước nếu cần một chỉ số mới)
 - Ghi vào bất kỳ thư mục nào khác ngoài `metrics_output_dir`
+
+# Code Mode
+Khi có tool REPL, gộp các thao tác đọc, tìm kiếm và lệnh không phụ thuộc nhau vào một script REPL (chạy cùng lúc bằng `Promise.all`) và chỉ trả về phần cần dùng, thay vì gọi một tool cho mỗi file hay mỗi lệnh. Khi không có REPL, dùng Grep hoặc Glob trên cả thư mục trước khi đọc từng file.

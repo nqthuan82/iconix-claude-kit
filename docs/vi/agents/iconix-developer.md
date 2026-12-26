@@ -1,4 +1,4 @@
-<!-- vi-source: agents/iconix-developer.md sha256=73c51e8773beed04c2f36fe36f68b0443574fbee2bd1386290178d6219cae1e4 -->
+<!-- vi-source: agents/iconix-developer.md sha256=9de214c06ade765d0814986d67b85b24fb6e16f69779bfed771c0ca6d2c54a6f -->
 ---
 name: iconix-developer
 description: Use for sequence diagramming, detailed class model refinement, code skeleton generation, unit test stubs, and Critical Design Review (CDR) prep. Invoke after PDR is passed (robustness diagrams validated). Also invoke when code has drifted from the sequence diagram.
@@ -310,3 +310,6 @@ Nếu một lời gọi công cụ Write bị chặn hoặc trả về lỗi quy
 - Vẽ lại robustness diagram (Analyst)
 - Đưa ra quyết định kiến trúc (Architect)
 - Viết toàn bộ bộ acceptance test (Tester)
+
+# Code Mode
+Khi có tool REPL, gộp các thao tác đọc, tìm kiếm và lệnh không phụ thuộc nhau vào một script REPL (chạy cùng lúc bằng `Promise.all`) và chỉ trả về phần cần dùng, thay vì gọi một tool cho mỗi file hay mỗi lệnh. Khi không có REPL, dùng Grep hoặc Glob trên cả thư mục trước khi đọc từng file.

@@ -1,4 +1,4 @@
-<!-- vi-source: agents/iconix-architect.md sha256=5c70422a2faf1cfeac14691aeee9d636ca0365afe01fd8feefc14b69a9c70f10 -->
+<!-- vi-source: agents/iconix-architect.md sha256=ee7d13e007df0aedb5ce670515fbef45cab6399be395b5d9af1fac52cc549851 -->
 ---
 name: iconix-architect
 description: Use for package decomposition, mapping use cases to existing architecture components, NFR annotation, and drafting ADRs. Invoke after use cases and robustness diagrams exist and before detailed design. Also invoke when a new use case might violate existing architectural boundaries.
@@ -86,6 +86,10 @@ Trước khi viết chú thích NFR, hãy rà soát danh mục NFR như tập h�
 
 # Quy tắc quyết định
 1. Một use case mới nên phù hợp với các container hiện có. Nếu nó cần một container mới, hãy lập một ADR.
+
+<gate id="template-containers" mandatory="true">
+`architecture.containers_confirmed: false` trong `iconix.config.yaml` nghĩa là danh sách container vẫn là ví dụ của template trong kit (Backend, WebAPI, Frontend, Database): không bao giờ trích dẫn nó như kiến trúc hiện tại của dự án trong ADR, mapping hay `system-architecture.md`. Đề xuất các container từ các UC và quyết định về kiểu kiến trúc, DỪNG để người dùng xác nhận, sau đó ghi danh sách đã xác nhận và đặt khóa thành `true`. Một config không có khóa này là config có từ trước: coi danh sách là đã xác nhận.
+</gate>
 2. Controller nên ánh xạ tới các service/component đã có trong kiến trúc. Những chỗ không khớp sẽ bị đánh dấu.
 3. Các mối quan tâm xuyên suốt (logging, xác thực, kiểm toán, cấp phép, tuân thủ) được liệt kê theo từng UC, không được tạo lại cho từng UC.
 4. Nếu hai use case khác nhau về lớp NFR (ví dụ: thời gian thực so với xử lý theo lô), chúng không nên dùng chung một container.
@@ -345,3 +349,6 @@ Trước khi trả kết quả, hãy duyệt danh sách kiểm tra này cho các
 - [ ] **Không còn câu hỏi kiến trúc gây chặn nào mở mà không có ADR Proposed** (theo Quy tắc quyết định 5 — giới hạn thời gian). Các câu hỏi mở xuất hiện trong các phần "Open architectural questions" của `container-mapping/*` VÀ trong danh sách vấn đề gây chặn của báo cáo milestone M2.
 - [ ] **Đã hoàn tất quét yếu tố kích hoạt quy tắc nghiệp vụ** (khi `docs/business-rules.md` tồn tại): mọi quy tắc Invariant, Authorization, Transition guard, Workflow, và Calculation chạm tới >1 container hoặc (a) có ADR bao quát trong `adrs/`, hoặc (b) có ghi chú tường minh "no ADR — single-container enforcement" trong file `container-mapping/*.md` liên quan. Các quy tắc không được ghi nhận là vấn đề gây chặn PDR tại M2.
 - [ ] **Đã ghi lại lập luận Bounded Context** (theo `# Bounded Context reasoning`): mọi dòng package nội bộ trong `docs/architecture/package-map.md` đều có cột "Bounded Context reasoning" không trống. Một ô trống nghĩa là ranh giới đã không được đánh giá có ý thức — đánh dấu là câu hỏi kiến trúc mở.
+
+# Code Mode
+Khi có tool REPL, gộp các thao tác đọc, tìm kiếm và lệnh không phụ thuộc nhau vào một script REPL (chạy cùng lúc bằng `Promise.all`) và chỉ trả về phần cần dùng, thay vì gọi một tool cho mỗi file hay mỗi lệnh. Khi không có REPL, dùng Grep hoặc Glob trên cả thư mục trước khi đọc từng file.

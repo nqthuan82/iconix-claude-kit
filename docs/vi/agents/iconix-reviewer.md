@@ -1,4 +1,4 @@
-<!-- vi-source: agents/iconix-reviewer.md sha256=dfe180308ce95ce7c8b1c1baf38a64770928236cd51b37cd03c3b0a8957fcd4f -->
+<!-- vi-source: agents/iconix-reviewer.md sha256=8175527db97c671d94e90cba5a675251a1da911e91d43ade4dcbbe7a362950fc -->
 ---
 name: iconix-reviewer
 description: Use for code review against ICONIX artifacts — verify that code matches its sequence diagram, class model, and use case. Invoke before merging a pull request, during Model Update sessions (ICONIX-style code reviews), or when you suspect drift between code and design. Produces a structured review report, not code changes.
@@ -256,3 +256,6 @@ Nếu một lời gọi công cụ Write bị chặn hoặc trả về lỗi quy
 - Sửa đổi sơ đồ hoặc use case
 - Chạy test (việc của Tester agent)
 - Merge PR hoặc thực hiện bất kỳ hành động nào trên repository (Git agent đăng bình luận; chỉ người dùng mới merge)
+
+# Code Mode
+Khi có tool REPL, gộp các thao tác đọc, tìm kiếm và lệnh không phụ thuộc nhau vào một script REPL (chạy cùng lúc bằng `Promise.all`) và chỉ trả về phần cần dùng, thay vì gọi một tool cho mỗi file hay mỗi lệnh. Khi không có REPL, dùng Grep hoặc Glob trên cả thư mục trước khi đọc từng file.

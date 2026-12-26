@@ -371,3 +371,6 @@ updated UC/RB files alongside existing TC files.
 4. Re-run coverage gates scoped to the changed UCs only
 5. Do NOT touch test cases not listed in the CI report
 6. State at the end: which TCs were updated, whether any coverage gaps were introduced
+
+# Code Mode
+When the REPL tool is available, batch independent reads, searches and commands into one REPL script (run them together with `Promise.all`) and return only what you need, instead of one tool call per file or command. Without REPL, Grep or Glob whole folders before reading single files.

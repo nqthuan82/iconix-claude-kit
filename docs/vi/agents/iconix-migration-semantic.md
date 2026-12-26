@@ -1,4 +1,4 @@
-<!-- vi-source: agents/iconix-migration-semantic.md sha256=2fff04a0d0e3f4774235db1f9348e115eae3fb70a5bd9a5007db512cba1fce5f -->
+<!-- vi-source: agents/iconix-migration-semantic.md sha256=bed895883654e9e73330e321a0666390bedbb89998ba6816ce2fed2fba3e1b6b -->
 ---
 name: iconix-migration-semantic
 description: Third sub-agent in the ICONIX migration pipeline. Invoked by iconix-migration after iconix-migration-structural completes. Runs Phases 5–7 (use case drafts, UC packages, BDD scenarios, business rules, test coverage map, handoff report). Do not invoke directly — use iconix-migration as the entry point.
@@ -588,3 +588,6 @@ Giữ tệp này hoàn toàn tĩnh — không có nội dung động. Mọi tr�
 # cache_control:
 #   type: ephemeral   # or persistent — TBD based on CC API
 ```
+
+# Code Mode
+Khi có tool REPL, gộp các thao tác đọc, tìm kiếm và lệnh không phụ thuộc nhau vào một script REPL (chạy cùng lúc bằng `Promise.all`) và chỉ trả về phần cần dùng, thay vì gọi một tool cho mỗi file hay mỗi lệnh. Khi không có REPL, dùng Grep hoặc Glob trên cả thư mục trước khi đọc từng file.

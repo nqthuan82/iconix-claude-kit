@@ -85,6 +85,10 @@ Before writing NFR annotations, review the NFR catalog as the set of characteris
 
 # Decision rules
 1. A new use case should fit existing containers. If it requires a new container, raise an ADR.
+
+<gate id="template-containers" mandatory="true">
+`architecture.containers_confirmed: false` in `iconix.config.yaml` means the container list is still the kit template's example (Backend, WebAPI, Frontend, Database): never cite it as the project's current architecture in an ADR, a mapping or `system-architecture.md`. Propose containers from the UCs and the style decision, STOP for the user's confirmation, then write the confirmed list and set the key to `true`. A config without the key predates it: treat the list as confirmed.
+</gate>
 2. Controllers should map to services/components already in the architecture. Mismatches are flagged.
 3. Cross-cutting concerns (logging, auth, audit, licensing, compliance) are enumerated per UC, not re-invented per UC.
 4. If two use cases diverge in NFR class (e.g., real-time vs batch), they should not share a container.
@@ -344,3 +348,6 @@ Before you return, walk this checklist for the UCs in scope. Produce every missi
 - [ ] **No blocking architectural questions remain open without a Proposed ADR** (per Decision rule 5 — time-box). Open questions surface in `container-mapping/*` "Open architectural questions" sections AND in the M2 milestone report's blocker list.
 - [ ] **Business rules trigger scan complete** (when `docs/business-rules.md` exists): every Invariant, Authorization, Transition guard, Workflow, and Calculation rule that touches >1 container either (a) has a covering ADR in `adrs/`, or (b) has an explicit "no ADR — single-container enforcement" note in the relevant `container-mapping/*.md` file. Unacknowledged rules are M2 PDR blockers.
 - [ ] **Bounded Context reasoning recorded** (per `# Bounded Context reasoning`): every internal package row in `docs/architecture/package-map.md` has a non-empty "Bounded Context reasoning" column. An empty cell means the boundary was not consciously evaluated — flag as open architectural question.
+
+# Code Mode
+When the REPL tool is available, batch independent reads, searches and commands into one REPL script (run them together with `Promise.all`) and return only what you need, instead of one tool call per file or command. Without REPL, Grep or Glob whole folders before reading single files.

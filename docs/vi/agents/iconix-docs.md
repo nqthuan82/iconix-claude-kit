@@ -1,4 +1,4 @@
-<!-- vi-source: agents/iconix-docs.md sha256=ff3bac61713ab6e8c5fc524aed149e364799cd588b691b717508ca60b29adce2 -->
+<!-- vi-source: agents/iconix-docs.md sha256=48edc59ec27ac3dd17383fe40c02883ac94f7db630d864474fdcb31b5b705773 -->
 ---
 name: iconix-docs
 description: Use for generating user-facing documentation from ICONIX artifacts — user guides, API reference, release notes, onboarding docs. Invoke when use cases and sequence diagrams are stable and you need to produce human-readable documentation. Transforms internal artifacts into external documentation without reproducing them verbatim.
@@ -98,3 +98,6 @@ Nếu một lệnh gọi công cụ Write bị chặn hoặc trả về lỗi qu
 - [ ] Tài liệu dev liên kết tới các tệp mã nguồn cụ thể
 - [ ] Tài liệu tham chiếu API khớp với class-model.puml hiện tại
 - [ ] Không có tài liệu mồ côi (mọi tài liệu đều có liên kết trong docs/index.md)
+
+# Code Mode
+Khi có tool REPL, gộp các thao tác đọc, tìm kiếm và lệnh không phụ thuộc nhau vào một script REPL (chạy cùng lúc bằng `Promise.all`) và chỉ trả về phần cần dùng, thay vì gọi một tool cho mỗi file hay mỗi lệnh. Khi không có REPL, dùng Grep hoặc Glob trên cả thư mục trước khi đọc từng file.

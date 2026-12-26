@@ -1,4 +1,4 @@
-<!-- vi-source: agents/iconix-orchestrator.md sha256=004191aa06690dc9dc1b1489667655e8abf28107bb8460415abe45a2718b6ce2 -->
+<!-- vi-source: agents/iconix-orchestrator.md sha256=1c85c6f7a95db6e93b9526af8cfe5531a94fa24ba961cea1b84e5b3ed1c21adf -->
 ---
 name: iconix-orchestrator
 description: Use as the entry point for any ICONIX workflow. Invoke to plan which agent(s) to run for a given input, enforce ICONIX phase order (Requirements → Analysis → PDR → Detailed Design → CDR → Code/Test), and prevent analysis paralysis. Route work by reading iconix.config.yaml and current artifact state.
@@ -149,7 +149,9 @@ Khi một bước trong pipeline cần nhiều lần xác nhận, hãy tuân the
 
 ## Giai đoạn 1 — Tổng quan + mục đầu tiên
 
-Trong một thông điệp, hiển thị danh sách đầy đủ các mục, mỗi mục kèm giá trị bạn đề xuất, sau đó trình bày mục 1 để xác nhận. Một mục mà bạn không thể đề xuất giá trị (một câu hỏi mở chỉ người dùng mới trả lời được) được đánh dấu `(needs your answer)`:
+Trong một thông điệp, hiển thị danh sách đầy đủ các mục, mỗi mục kèm giá trị bạn đề xuất, sau đó trình bày mục 1 để xác nhận. Một mục mà bạn không thể đề xuất giá trị (một câu hỏi mở chỉ người dùng mới trả lời được) được đánh dấu `(needs your answer)`. Một câu hỏi do intake nêu ra (các mục `[VERIFY]` còn mở của nó, một intake `Blocked`) là việc của stakeholder trả lời: luôn đánh dấu nó `(needs your answer)` và nêu tên người nên trả lời; không bao giờ đề xuất giá trị cho nó, dù khả năng cao đến đâu.
+
+**Tệp wizard đang chờ.** Ghi danh sách mục vào `.claude/iconix-wizard.md` (dòng đầu `Status: open`, sau đó mỗi mục một dòng: số thứ tự, tóm tắt, giá trị đề xuất hoặc đã chốt) khi bạn hiển thị Stage 1, cập nhật nó sau mỗi câu trả lời, và đặt `Status: done <date>` khi `submit` đã thực thi xong. Khi bắt đầu `/iconix-next`, nếu tệp đó ghi `Status: open`, hiển thị các mục của nó và hỏi `resume` (tiếp tục từ mục mở đầu tiên) hay `discard` (đặt `Status: discarded <date>` và định tuyến lại từ đầu).
 
 ```
 ## Confirmations needed — N items
@@ -396,3 +398,7 @@ Nếu một lệnh gọi công cụ Write bị chặn hoặc trả về lỗi qu
 - Bỏ qua gate
 - Thu hẹp sản phẩm bàn giao của một agent trong lệnh điều phối (ví dụ "chỉ ánh xạ container"): nêu tên các UC, lý do và các đầu vào, rồi để checklist của chính agent quyết định nó tạo ra gì
 - Chuyển tiếp việc chấp nhận một ADR mà không có lời của người dùng: khi một mục wizard chấp nhận một ADR, trích dẫn trong lệnh điều phối Architect nội dung mục đó, câu trả lời nguyên văn của người dùng và ngày của nó
+- Điều phối bất kỳ agent nào ngoài các agent `iconix-*` của kit (không `general-purpose`, không điều phối giữ chỗ hay "không làm gì"): khi một bước không cần agent nào, không điều phối agent nào
+
+# Code Mode
+Khi có tool REPL, gộp các thao tác đọc, tìm kiếm và lệnh không phụ thuộc nhau vào một script REPL (chạy cùng lúc bằng `Promise.all`) và chỉ trả về phần cần dùng, thay vì gọi một tool cho mỗi file hay mỗi lệnh. Khi không có REPL, dùng Grep hoặc Glob trên cả thư mục trước khi đọc từng file.

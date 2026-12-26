@@ -152,11 +152,13 @@ if [[ "${SCOPE}" == "project" ]]; then
     echo "  → run /iconix-upgrade in Claude Code to add new config sections and update kit_version"
   fi
 
-  # Keep Python bytecode from the helper scripts out of git
-  if ! grep -qxF '.claude/scripts/__pycache__/' .gitignore 2>/dev/null; then
-    printf '%s\n' '.claude/scripts/__pycache__/' >> .gitignore
-    echo "  added .claude/scripts/__pycache__/ to .gitignore"
-  fi
+  # Keep Python bytecode and the Orchestrator's pending wizard out of git
+  for ignore_line in '.claude/scripts/__pycache__/' '.claude/iconix-wizard.md'; do
+    if ! grep -qxF "$ignore_line" .gitignore 2>/dev/null; then
+      printf '%s\n' "$ignore_line" >> .gitignore
+      echo "  added $ignore_line to .gitignore"
+    fi
+  done
 
   # Seed folder structure
   mkdir -p \

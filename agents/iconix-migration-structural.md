@@ -384,3 +384,6 @@ Phase 3 (call-path enumeration, polymorphic dispatch disambiguation) and Phase 4
 #   have high ambiguity — extended thinking improves classification accuracy without
 #   requiring more inline instructions.
 ```
+
+# Code Mode
+When the REPL tool is available, batch independent reads, searches and commands into one REPL script (run them together with `Promise.all`) and return only what you need, instead of one tool call per file or command. Without REPL, Grep or Glob whole folders before reading single files.

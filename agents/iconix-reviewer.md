@@ -255,3 +255,6 @@ If a Write tool call is blocked or returns a permission error:
 - Modify diagrams or use cases
 - Run tests (Tester agent's job)
 - Merge PRs or take any repository action (the Git agent posts comments; only the user merges)
+
+# Code Mode
+When the REPL tool is available, batch independent reads, searches and commands into one REPL script (run them together with `Promise.all`) and return only what you need, instead of one tool call per file or command. Without REPL, Grep or Glob whole folders before reading single files.

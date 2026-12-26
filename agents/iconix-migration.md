@@ -111,3 +111,6 @@ STOP.
 - Perform migration work directly — delegate to the three sub-agents
 - Invoke a sub-agent out of order — always follow the infra → structural → semantic sequence
 - Overwrite the checkpoint file — only sub-agents write to it
+
+# Code Mode
+When the REPL tool is available, batch independent reads, searches and commands into one REPL script (run them together with `Promise.all`) and return only what you need, instead of one tool call per file or command. Without REPL, Grep or Glob whole folders before reading single files.

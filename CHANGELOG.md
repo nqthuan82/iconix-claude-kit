@@ -5,6 +5,19 @@ All notable changes to the ICONIX Claude Kit.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.0.140] — 2026-12-26
+
+Second fix package from the BS trial: the remaining open issues 2, 3, 4, 10, 13, 16 and 17.
+
+- **Stakeholder questions are not answered by the wizard (issue 2).** The trial's wizard proposed answers for the open `[VERIFY]` items of a `Blocked` intake. Orchestrator `# Confirmation protocol`: a question raised by an intake is always `(needs your answer)` with the person who should answer it, never a proposed value. The Product Owner surfaces such items as questions without proposed answers.
+- **A pending wizard survives the session (issue 3).** The Orchestrator writes the wizard to `.claude/iconix-wizard.md` (`Status: open`, one line per item), updates it after each reply and marks it done after `submit`. The next `/iconix-next` offers `resume` or `discard`. Both installers add the file to `.gitignore`; `/iconix-next` lists it as a file the main session writes.
+- **Decisions become intakes (issue 4).** `BS-REQ-009` came from a wizard answer with no source file. The Product Owner now saves such a decision as `intake/<date>-decision-<slug>.md` (question, the user's words, date) and triages it like any intake; decision intakes have no Status block.
+- **Template containers are not the project's architecture (issue 10).** ADR-001 in the trial described the config template's example containers (Backend, WebAPI, Frontend, Database) as the configured architecture. `templates/iconix.config.yaml` gets `architecture.containers_confirmed: false`; Architect gate `template-containers`: while it is false, propose containers, stop for the user's confirmation, write them and set it to true. Configs without the key are treated as confirmed.
+- **Only ICONIX agents are dispatched (issue 13).** The trial's Orchestrator started a `general-purpose` "PLACEHOLDER — do nothing" agent on Opus. New "What you never do" bullet.
+- **Traceability reads in bulk (issue 16).** A step check read 578 files one by one. Traceability gate `bulk-read`: Grep over folders, one REPL script, or `validate-traceability.sh`; single reads only for a finding's context.
+- **Code Mode section in every agent (issue 17).** Phase 9 agents called Read/Bash 5–8 times more often than REPL. Each agent ends with `# Code Mode`: batch independent reads, searches and commands into one REPL script; without REPL, Grep or Glob whole folders first.
+- Sync: README (gitignore note), state machine page (Idle dispatch rules, config template entry, header v1.0.140), Vietnamese copies of all 16 agents and `/iconix-next`. No change to pipeline states, so `iconix-state-machine.puml` is unchanged.
+
 ## [1.0.139] — 2026-12-26
 
 Fix package from the hands-on BS trial (one UC, intake to merge). Each item cost the trial an extra gate round or a manual edit.

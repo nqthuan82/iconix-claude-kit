@@ -97,3 +97,6 @@ If a Write tool call is blocked or returns a permission error:
 - [ ] Dev docs link to specific source files
 - [ ] API reference matches current class-model.puml
 - [ ] No orphan docs (every doc has a link in docs/index.md)
+
+# Code Mode
+When the REPL tool is available, batch independent reads, searches and commands into one REPL script (run them together with `Promise.all`) and return only what you need, instead of one tool call per file or command. Without REPL, Grep or Glob whole folders before reading single files.

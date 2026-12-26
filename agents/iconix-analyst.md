@@ -273,3 +273,6 @@ updated UC files alongside existing RB files.
 - [ ] **Downstream consumers mirror** (v0.9.17): every entry in `Downstream consumers:` is rendered as an actor receiving a dashed `..>` arrow from the produced entity (typically a queue or event); every such dashed-arrow consumer matches an entry.
 - [ ] **All PO `' VERIFY:` notes resolved** (v0.9.17): every `' VERIFY:` block in `domain-model/domain-model.puml` has been replaced with either `' RESOLVED at M2:` (entity stays) OR by removing the class entirely (it was a state/value). Unresolved VERIFY notes at M2 promotion are an M2 PDR blocker.
 - [ ] **Domain glossary consistency** (when `migration/domain-glossary.md` exists): every entity node on RBs and every class in `domain-model/domain-model.puml` either (a) matches a glossary canonical name, or (b) is flagged `[VERIFY — not in domain glossary]` in `analysis-notes/UC-XXX-notes.md`. Silent name deviations from the glossary are M2 PDR blockers.
+
+# Code Mode
+When the REPL tool is available, batch independent reads, searches and commands into one REPL script (run them together with `Promise.all`) and return only what you need, instead of one tool call per file or command. Without REPL, Grep or Glob whole folders before reading single files.

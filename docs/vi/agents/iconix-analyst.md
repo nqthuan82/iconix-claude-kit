@@ -1,4 +1,4 @@
-<!-- vi-source: agents/iconix-analyst.md sha256=a7a3ad9bfd9df13149bbbce2a73e67edfaeed527ded3adbf6d4b638bf39e8675 -->
+<!-- vi-source: agents/iconix-analyst.md sha256=b70d6707ae659fc2cf458df224e205fc87bc8c033cb52f14abd161b06d5c2bfd -->
 ---
 name: iconix-analyst
 description: Use for robustness analysis, domain model updates, use case disambiguation, and Preliminary Design Review (PDR) prep. Invoke after use cases exist and before sequence diagramming. Also invoke when use case text is ambiguous or when the domain model needs updating.
@@ -274,3 +274,6 @@ các file UC đã cập nhật cùng với các file RB hiện có.
 - [ ] **Đối xứng Downstream consumers** (v0.9.17): mọi mục trong `Downstream consumers:` được thể hiện bằng một actor nhận mũi tên nét đứt `..>` từ entity được tạo ra (thường là hàng đợi hoặc sự kiện); mọi bên tiêu thụ có mũi tên nét đứt như vậy khớp với một mục.
 - [ ] **Mọi note `' VERIFY:` của PO đã được giải quyết** (v0.9.17): mọi khối `' VERIFY:` trong `domain-model/domain-model.puml` đã được thay bằng `' RESOLVED at M2:` (entity được giữ lại) HOẶC bằng việc xóa hẳn lớp đó (nó là trạng thái/giá trị). Các note VERIFY chưa được giải quyết khi thăng cấp M2 là một điểm chặn M2 PDR.
 - [ ] **Nhất quán với domain glossary** (khi `migration/domain-glossary.md` tồn tại): mọi nút entity trên RB và mọi lớp trong `domain-model/domain-model.puml` hoặc (a) khớp với một tên chuẩn trong glossary, hoặc (b) được đánh dấu `[VERIFY — not in domain glossary]` trong `analysis-notes/UC-XXX-notes.md`. Sai lệch tên ngầm so với glossary là điểm chặn M2 PDR.
+
+# Code Mode
+Khi có tool REPL, gộp các thao tác đọc, tìm kiếm và lệnh không phụ thuộc nhau vào một script REPL (chạy cùng lúc bằng `Promise.all`) và chỉ trả về phần cần dùng, thay vì gọi một tool cho mỗi file hay mỗi lệnh. Khi không có REPL, dùng Grep hoặc Glob trên cả thư mục trước khi đọc từng file.

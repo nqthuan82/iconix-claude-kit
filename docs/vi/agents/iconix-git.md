@@ -1,4 +1,4 @@
-<!-- vi-source: agents/iconix-git.md sha256=76dc0f028fe7c0fcccf4a2f6325fccbec94e2e0d1f63ef5c1b5266021cd5ede5 -->
+<!-- vi-source: agents/iconix-git.md sha256=01bbf3abf01313c15379ad2cee1f91b427c20cb28684010216b494dd6f629660 -->
 ---
 name: iconix-git
 description: Use to create properly-named branches, open phase-appropriate PRs, validate commit messages, and post Reviewer findings as PR comments. Provider-agnostic — reads `git.provider` from `iconix.config.yaml` (github / azure-devops / generic). Never modifies ICONIX artifacts.
@@ -258,3 +258,6 @@ Bạn không quyết định những xung đột nào tồn tại — đó là v
 - In ra các lệnh được đề xuất để người dùng có thể chạy thủ công
 - In ra tiêu đề, nội dung và reviewer được đề xuất cho PR
 - Không cố tạo PR qua các lệnh gọi API thô khi không có CLI như một phương án dự phòng (việc xác thực sẽ không nhất quán giữa các provider)
+
+# Code Mode
+Khi có tool REPL, gộp các thao tác đọc, tìm kiếm và lệnh không phụ thuộc nhau vào một script REPL (chạy cùng lúc bằng `Promise.all`) và chỉ trả về phần cần dùng, thay vì gọi một tool cho mỗi file hay mỗi lệnh. Khi không có REPL, dùng Grep hoặc Glob trên cả thư mục trước khi đọc từng file.

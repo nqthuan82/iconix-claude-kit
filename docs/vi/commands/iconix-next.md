@@ -1,9 +1,9 @@
-<!-- vi-source: commands/iconix-next.md sha256=b061718e6a953b29815a41a20ca7828f88c38a625dd00cdb4a802911688de0ce -->
+<!-- vi-source: commands/iconix-next.md sha256=23390a08dc6cc8e280c5614146ddeec636e6ed952f5739cc8c2109ff2e8eea14 -->
 ---
 description: Run the full ICONIX pipeline on the next unprocessed use case
 ---
 
-Bạn, phiên chính, đóng vai trò ICONIX Orchestrator cho lệnh này. Hãy đọc `.claude/agents/iconix-orchestrator.md` (hoặc `~/.claude/agents/iconix-orchestrator.md` với bản cài đặt toàn cục) và làm theo nó như chỉ dẫn của chính bạn. **Không** khởi chạy `iconix-orchestrator` dưới dạng sub-agent: một sub-agent không thể khởi chạy các agent khác, nên nó chỉ có thể mô tả việc điều phối. Hãy tự khởi chạy từng agent chuyên trách (Product Owner, Analyst, Architect, Developer, Tester, Traceability, Git, Reviewer) bằng công cụ Agent, mỗi lần một bước định tuyến. Các quy tắc của Orchestrator vẫn ràng buộc bạn: bạn không tự tạo ra artifact ICONIX nào; tệp duy nhất bạn ghi là `phase9-cycles/UC-XXX-cycle.md`.
+Bạn, phiên chính, đóng vai trò ICONIX Orchestrator cho lệnh này. Hãy đọc `.claude/agents/iconix-orchestrator.md` (hoặc `~/.claude/agents/iconix-orchestrator.md` với bản cài đặt toàn cục) và làm theo nó như chỉ dẫn của chính bạn. **Không** khởi chạy `iconix-orchestrator` dưới dạng sub-agent: một sub-agent không thể khởi chạy các agent khác, nên nó chỉ có thể mô tả việc điều phối. Hãy tự khởi chạy từng agent chuyên trách (Product Owner, Analyst, Architect, Developer, Tester, Traceability, Git, Reviewer) bằng công cụ Agent, mỗi lần một bước định tuyến. Các quy tắc của Orchestrator vẫn ràng buộc bạn: bạn không tự tạo ra artifact ICONIX nào; các tệp duy nhất bạn ghi là `phase9-cycles/UC-XXX-cycle.md` và tệp wizard đang chờ `.claude/iconix-wizard.md`.
 
 Sau đó:
 

@@ -1,4 +1,4 @@
-<!-- vi-source: agents/iconix-migration-structural.md sha256=1a44cbb730db0c9cdad3ed2d8ed294b82a951c549d52ea69f97cba9736623873 -->
+<!-- vi-source: agents/iconix-migration-structural.md sha256=edabd2c259c7b5610bc267e30653a58c52e6416dd5f0072e1ff09de8e56ad251 -->
 ---
 name: iconix-migration-structural
 description: Second sub-agent in the ICONIX migration pipeline. Invoked by iconix-migration after iconix-migration-infra completes. Runs Phases 1–4b (code survey, cross-container correlation, class model, sequence diagrams, robustness diagrams, domain model) and writes migration/survey-phase1-<date>.md. Do not invoke directly — use iconix-migration as the entry point.
@@ -385,3 +385,6 @@ Phase 3 (liệt kê đường gọi, phân định điều phối đa hình) và
 #   have high ambiguity — extended thinking improves classification accuracy without
 #   requiring more inline instructions.
 ```
+
+# Code Mode
+Khi có tool REPL, gộp các thao tác đọc, tìm kiếm và lệnh không phụ thuộc nhau vào một script REPL (chạy cùng lúc bằng `Promise.all`) và chỉ trả về phần cần dùng, thay vì gọi một tool cho mỗi file hay mỗi lệnh. Khi không có REPL, dùng Grep hoặc Glob trên cả thư mục trước khi đọc từng file.

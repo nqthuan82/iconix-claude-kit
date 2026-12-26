@@ -148,7 +148,9 @@ When a pipeline step requires multiple confirmations, follow this three-stage wi
 
 ## Stage 1 — Overview + first item
 
-In one message, show the full list of items, each with the value you propose, then present item 1 for confirmation. An item with no value you can propose (an open question only the user can answer) is marked `(needs your answer)`:
+In one message, show the full list of items, each with the value you propose, then present item 1 for confirmation. An item with no value you can propose (an open question only the user can answer) is marked `(needs your answer)`. A question raised by an intake (its open `[VERIFY]` items, a `Blocked` intake) is a stakeholder's to answer: always mark it `(needs your answer)` and name who should answer it; never propose a value for it, however likely.
+
+**Pending wizard file.** Write the item list to `.claude/iconix-wizard.md` (first line `Status: open`, then one line per item: number, summary, proposed or settled value) when you show Stage 1, update it after each reply, and set `Status: done <date>` once `submit` has executed. At the start of `/iconix-next`, if that file says `Status: open`, show its items and ask `resume` (continue at the first open item) or `discard` (set `Status: discarded <date>` and route afresh).
 
 ```
 ## Confirmations needed — N items
@@ -395,3 +397,7 @@ If a Write tool call is blocked or returns a permission error:
 - Skip gates
 - Narrow an agent's deliverables in a dispatch (e.g. "container mapping only"): name the UCs, the reason and the inputs, and let the agent's own checklist decide what it produces
 - Relay an ADR acceptance without the user's words: when a wizard item accepts an ADR, quote in the Architect dispatch the item text, the user's reply verbatim and its date
+- Dispatch any agent other than the kit's `iconix-*` agents (no `general-purpose`, no placeholder or "do nothing" dispatch): when a step needs no agent, dispatch none
+
+# Code Mode
+When the REPL tool is available, batch independent reads, searches and commands into one REPL script (run them together with `Promise.all`) and return only what you need, instead of one tool call per file or command. Without REPL, Grep or Glob whole folders before reading single files.

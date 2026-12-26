@@ -110,11 +110,12 @@ try {
             Write-Host "  -> run /iconix-upgrade in Claude Code to add new config sections and update kit_version"
         }
 
-        # Keep Python bytecode from the helper scripts out of git
-        $IgnoreLine = '.claude/scripts/__pycache__/'
-        if (-not ((Test-Path .gitignore) -and (Select-String -Path .gitignore -SimpleMatch -Pattern $IgnoreLine -Quiet))) {
-            Add-Content -Path .gitignore -Value $IgnoreLine
-            Write-Host "  added $IgnoreLine to .gitignore"
+        # Keep Python bytecode and the Orchestrator's pending wizard out of git
+        foreach ($IgnoreLine in @('.claude/scripts/__pycache__/', '.claude/iconix-wizard.md')) {
+            if (-not ((Test-Path .gitignore) -and (Select-String -Path .gitignore -SimpleMatch -Pattern $IgnoreLine -Quiet))) {
+                Add-Content -Path .gitignore -Value $IgnoreLine
+                Write-Host "  added $IgnoreLine to .gitignore"
+            }
         }
 
         $folders = @(

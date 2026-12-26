@@ -506,3 +506,6 @@ This file is fully static — no dynamic content embedded. All dynamic state flo
 # cache_control:
 #   type: ephemeral
 ```
+
+# Code Mode
+When the REPL tool is available, batch independent reads, searches and commands into one REPL script (run them together with `Promise.all`) and return only what you need, instead of one tool call per file or command. Without REPL, Grep or Glob whole folders before reading single files.

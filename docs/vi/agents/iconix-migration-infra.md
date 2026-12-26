@@ -1,4 +1,4 @@
-<!-- vi-source: agents/iconix-migration-infra.md sha256=6c07261e1149af0f1811c88e7ef00f7a85007b8b4bf9ea9ae0366ccd130ff3a6 -->
+<!-- vi-source: agents/iconix-migration-infra.md sha256=0402d82a4f6f0f93f1643fe3d81e6bd498fb7deab7f487262a5d11929eef8e98 -->
 ---
 name: iconix-migration-infra
 description: First sub-agent in the ICONIX migration pipeline. Invoke after iconix-migration routes here. Runs pre-flight checks (idempotency, dependency recon, cross-container boundary correlation) and writes migration/checkpoint-<date>.json before handing off to iconix-migration-structural. Do not invoke directly — use iconix-migration as the entry point.
@@ -507,3 +507,6 @@ Tệp này hoàn toàn tĩnh — không nhúng nội dung động nào. Mọi tr
 # cache_control:
 #   type: ephemeral
 ```
+
+# Code Mode
+Khi có tool REPL, gộp các thao tác đọc, tìm kiếm và lệnh không phụ thuộc nhau vào một script REPL (chạy cùng lúc bằng `Promise.all`) và chỉ trả về phần cần dùng, thay vì gọi một tool cho mỗi file hay mỗi lệnh. Khi không có REPL, dùng Grep hoặc Glob trên cả thư mục trước khi đọc từng file.

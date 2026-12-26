@@ -34,6 +34,9 @@ architecture:
   # If the file doesn't exist yet, copy templates/system-architecture-template.md
   # to this path and fill it in before running the Architect agent.
   canonical_doc: "docs/architecture/system-architecture.md"
+  # false while the list below is still the kit's example. The Architect proposes
+  # the real containers, you confirm, and it sets this to true.
+  containers_confirmed: false
   containers:
     # List the named containers in your architecture.
     # The Architect agent will map UCs to these.

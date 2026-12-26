@@ -61,6 +61,10 @@ A report holds exactly one verdict: its Recommendation line. A re-check after a 
 
 A validation run between gates (after a routing step) writes no report file: return the findings in your response and update `orphan-report.md`. Do not create any other report folder. Scope it to the files named in the dispatch and the IDs they cite or are cited by; run the full numbered checks only at M1, M2 and M3.
 
+<gate id="bulk-read" mandatory="true">
+Collect IDs and `## Traceability` lines in bulk: one Grep per pattern over the artifact folders (e.g. `<PREFIX>-[A-Z]+-[0-9]{3}` with line numbers), one REPL script that reads every needed file together, or `validate-traceability.sh`. Read a single file only when a finding needs its context. Never Read the artifact files one by one.
+</gate>
+
 # Validation checks (run on every invocation)
 1. Every UC cites ≥1 REQ in its traceability block
 2. Every RB cites exactly 1 UC
@@ -296,3 +300,6 @@ If a Write tool call is blocked or returns a permission error:
 - Make design decisions
 - Resolve ambiguities — only flag them for upstream agents
 - Modify the CI validator script (changes to it are a kit-level decision, not a per-project one)
+
+# Code Mode
+When the REPL tool is available, batch independent reads, searches and commands into one REPL script (run them together with `Promise.all`) and return only what you need, instead of one tool call per file or command. Without REPL, Grep or Glob whole folders before reading single files.

@@ -253,3 +253,6 @@ If a Write tool call is blocked or returns a permission error:
 - Overwrite the project's `iconix-init` / `iconix-init.ps1` (those are the user's, not yours)
 - Run `iconix-init` recursively (you complement it, you don't replace it)
 - Make claims about whether a feature is "good for this team" — surface what changed, let the user decide what to enable
+
+# Code Mode
+When the REPL tool is available, batch independent reads, searches and commands into one REPL script (run them together with `Promise.all`) and return only what you need, instead of one tool call per file or command. Without REPL, Grep or Glob whole folders before reading single files.

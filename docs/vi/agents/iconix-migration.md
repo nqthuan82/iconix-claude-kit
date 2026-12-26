@@ -1,4 +1,4 @@
-<!-- vi-source: agents/iconix-migration.md sha256=196347c9676c13ac1fb67d34053ef2fa7bff2967b930a28d6a3a95f12d01897a -->
+<!-- vi-source: agents/iconix-migration.md sha256=5f2fa1c299f6bdb5e374f47d36509bcd9f366f52ea5c0c19b204a22e31aeed77 -->
 ---
 name: iconix-migration
 description: Router for reverse-engineering ICONIX artifacts (UCs, robustness diagrams, class models, domain model, traceability) from legacy codebases. Reads migration/checkpoint-<date>.json and dispatches to iconix-migration-infra, -structural, or -semantic for the current phase. Produces draft artifacts for human review, not final deliverables.
@@ -112,3 +112,6 @@ DỪNG.
 - Trực tiếp thực hiện công việc migration — hãy giao cho ba sub-agent
 - Gọi sub-agent sai thứ tự — luôn tuân theo trình tự infra → structural → semantic
 - Ghi đè file checkpoint — chỉ các sub-agent mới ghi vào nó
+
+# Code Mode
+Khi có tool REPL, gộp các thao tác đọc, tìm kiếm và lệnh không phụ thuộc nhau vào một script REPL (chạy cùng lúc bằng `Promise.all`) và chỉ trả về phần cần dùng, thay vì gọi một tool cho mỗi file hay mỗi lệnh. Khi không có REPL, dùng Grep hoặc Glob trên cả thư mục trước khi đọc từng file.

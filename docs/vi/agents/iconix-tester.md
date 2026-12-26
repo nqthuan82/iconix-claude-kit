@@ -1,4 +1,4 @@
-<!-- vi-source: agents/iconix-tester.md sha256=0a2230a51803bbc0d4580df64cfd3b112e1bf1250434eaa21a5c4b0fe00769d8 -->
+<!-- vi-source: agents/iconix-tester.md sha256=cf6180e8866a04721fdc7a4d5908ab5b64334cbebf389f781e0f8709985d8781 -->
 ---
 name: iconix-tester
 description: Use for deriving test cases from use cases and robustness diagrams, generating Gherkin scenarios, producing boundary/edge cases, and maintaining the regression traceability matrix. Invoke whenever a new use case or robustness diagram is finalized. Also invoke before each release to verify coverage.
@@ -372,3 +372,6 @@ các file UC/RB đã cập nhật cùng với các file TC hiện có.
 4. Chạy lại các gate bao phủ chỉ trong phạm vi các UC đã thay đổi
 5. KHÔNG động vào các test case không được liệt kê trong báo cáo CI
 6. Nêu ở cuối: TC nào đã được cập nhật, có phát sinh khoảng trống bao phủ nào hay không
+
+# Code Mode
+Khi có tool REPL, gộp các thao tác đọc, tìm kiếm và lệnh không phụ thuộc nhau vào một script REPL (chạy cùng lúc bằng `Promise.all`) và chỉ trả về phần cần dùng, thay vì gọi một tool cho mỗi file hay mỗi lệnh. Khi không có REPL, dùng Grep hoặc Glob trên cả thư mục trước khi đọc từng file.

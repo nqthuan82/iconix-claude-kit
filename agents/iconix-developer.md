@@ -309,3 +309,6 @@ If a Write tool call is blocked or returns a permission error:
 - Redraw robustness diagrams (Analyst)
 - Make architectural decisions (Architect)
 - Write full acceptance test suites (Tester)
+
+# Code Mode
+When the REPL tool is available, batch independent reads, searches and commands into one REPL script (run them together with `Promise.all`) and return only what you need, instead of one tool call per file or command. Without REPL, Grep or Glob whole folders before reading single files.

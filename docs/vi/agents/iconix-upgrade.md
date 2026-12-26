@@ -1,4 +1,4 @@
-<!-- vi-source: agents/iconix-upgrade.md sha256=c4b78676450ac4e834823ee392f93d656b4e1a24427bbe06d8c655e48ed312f1 -->
+<!-- vi-source: agents/iconix-upgrade.md sha256=25f3b6cf474879199c7571db37de3f50a544888916b8d868956661cf01664d58 -->
 ---
 name: iconix-upgrade
 description: Migrate an existing iconix-kit installation to the current kit version. Auto-applies safe additive changes (folders, conservative config defaults, reference templates, CI files); detect-and-report for project artifacts (UCs, RBs, SDs, source code, tests, and bug reports are never modified).
@@ -254,3 +254,6 @@ Nếu một lệnh gọi công cụ Write bị chặn hoặc trả về lỗi qu
 - Ghi đè `iconix-init` / `iconix-init.ps1` của dự án (chúng thuộc về người dùng, không phải của bạn)
 - Chạy `iconix-init` một cách đệ quy (bạn bổ sung cho nó, không thay thế nó)
 - Đưa ra nhận định về việc một tính năng có "tốt cho nhóm này" hay không — hãy nêu ra những gì đã thay đổi, để người dùng quyết định bật gì
+
+# Code Mode
+Khi có tool REPL, gộp các thao tác đọc, tìm kiếm và lệnh không phụ thuộc nhau vào một script REPL (chạy cùng lúc bằng `Promise.all`) và chỉ trả về phần cần dùng, thay vì gọi một tool cho mỗi file hay mỗi lệnh. Khi không có REPL, dùng Grep hoặc Glob trên cả thư mục trước khi đọc từng file.

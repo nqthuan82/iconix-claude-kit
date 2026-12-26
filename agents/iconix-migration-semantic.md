@@ -587,3 +587,6 @@ Keep this file fully static — no dynamic content. All dynamic state flows thro
 # cache_control:
 #   type: ephemeral   # or persistent — TBD based on CC API
 ```
+
+# Code Mode
+When the REPL tool is available, batch independent reads, searches and commands into one REPL script (run them together with `Promise.all`) and return only what you need, instead of one tool call per file or command. Without REPL, Grep or Glob whole folders before reading single files.
