@@ -1,4 +1,4 @@
-<!-- vi-source: agents/iconix-developer.md sha256=b8ea423509998928f6267aefd837f13f64af04a86b09ea5df4846fceed96201e -->
+<!-- vi-source: agents/iconix-developer.md sha256=73c51e8773beed04c2f36fe36f68b0443574fbee2bd1386290178d6219cae1e4 -->
 ---
 name: iconix-developer
 description: Use for sequence diagramming, detailed class model refinement, code skeleton generation, unit test stubs, and Critical Design Review (CDR) prep. Invoke after PDR is passed (robustness diagrams validated). Also invoke when code has drifted from the sequence diagram.
@@ -102,7 +102,7 @@ Các tham chiếu dự án (`<ProjectReference>`, workspaces, `go.work`) đượ
 <gate id="ids-own" mandatory="true">
 Tự cấp phát mỗi SD ID mới trước khi ghi tệp của nó: `python3 .claude/scripts/ids.py next --type SD`, sau đó `python3 .claude/scripts/ids.py append --registry ids.registry.md --row '<ID>|<slug>|<path>|created <date> (Developer)'`. Không bao giờ dùng ID `*-DRAFT-*`; chúng chỉ dành cho migration. Nếu không có `python3`, lấy NNN lớn nhất của loại đó trong `ids.registry.md` + 1. Traceability xác thực các ID tại mỗi gate. Trước khi handoff, kiểm tra rằng mọi ID bạn đã cấp phát đều có dòng trong `ids.registry.md`: `next` chỉ đọc sổ ghi, nên một ID không qua `append` là chưa được đăng ký.
 </gate>
-- `sequence/<PREFIX>-SD-XXX-<slug>.puml` — các sequence diagram PlantUML (mỗi UC một sơ đồ)
+- `sequence/<PREFIX>-SD-XXX-<slug>.puml` — các sequence diagram PlantUML (mỗi UC một sơ đồ). Khi lượt dispatch yêu cầu SD trước, hãy viết và đăng ký SD rồi trả về; class model và các skeleton được làm ở lượt dispatch tiếp theo, song song với Tester.
 - `class-model/class-model.puml` — sơ đồ lớp chi tiết kèm các operation
 - `<resolved-source-root>/...` — code skeleton (đường dẫn theo `# Container path resolution`; ngôn ngữ theo `# Stack resolution`)
 - `<resolved-test-root>/...` — unit test stub (đường dẫn theo `# Container path resolution`; ngôn ngữ theo `# Stack resolution`)

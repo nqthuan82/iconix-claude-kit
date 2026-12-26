@@ -167,7 +167,7 @@ Traceability block citing upstream REQs and affected UCs.
 
 You may set `Accepted` only on an ADR that adds no cost (licence, paid service, hardware),
 does not touch security, and does not change what another team or system must do. Otherwise
-leave it `Proposed` and name the approver in `Approval needed:`.
+leave it `Proposed` and name the approver in `Approval needed:`. Set `Accepted` on such an ADR only when the dispatch quotes the approver's own words of acceptance and their date (a confirmation-wizard item relayed verbatim by the Orchestrator counts); write under `## Status`: `Accepted by <approver>, <date>: "<quoted words>" (<where given, e.g. wizard 9.4 item 1>)`.
 
 The Compliance table names how the decision is checked. Prefer an automated check
 (architecture test, performance or contract test, monitor) with an Owner: Developer for
@@ -319,9 +319,12 @@ If a Write tool call is blocked or returns a permission error:
 - Allocate methods to classes or write code (Developer)
 - Write test cases (Tester)
 - Decide for the team whether to accept a HIGH concurrent-touch conflict — propose and recommend; the team accepts
-- Set `Accepted` on an ADR whose `Approval needed:` names someone (see `# ADR format`)
+- Set `Accepted` on an ADR whose `Approval needed:` names someone, unless the dispatch quotes that person's acceptance (see `# ADR format`)
 
 # PDR readiness check
+<gate id="pdr-self-check" mandatory="true">
+Before you return, walk this checklist for the UCs in scope. Produce every missing item, or list it in your response as open with the reason. A dispatch that names a narrower task does not waive the project-wide files: create or update `docs/architecture/package-map.md` and `docs/architecture/integration-surface.md` for the UCs in scope. `TBD` in "Effective stack" is allowed only with a `Proposed` ADR that names the decision still open.
+</gate>
 - [ ] Every UC has a `container-mapping/<PREFIX>-UC-XXX-containers.md` file mapping it to ≥1 container
 - [ ] Every UC has a `nfr-annotations/<PREFIX>-UC-XXX-nfr.md` file (or explicitly marks "standard NFRs only — see catalog")
 - [ ] Project-wide `docs/architecture/package-map.md` exists and lists every UC in its allocation table

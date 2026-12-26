@@ -1084,10 +1084,10 @@ REQ → UC → RB → SD → CLS → TC
 
 ### Parallelization
 
-Two parallel lanes are built into the pipeline:
+Two parallel lanes are built into the pipeline. Each lane starts only once the input it reads exists, so no agent cites an artifact that is not there yet (Orchestrator gate `parallel-inputs`):
 
-- **M1 → M2**: Analyst (robustness diagrams) ∥ Architect (containers, ADRs)
-- **M2 → M3**: Developer (sequence diagrams, code) ∥ Tester (test cases, coverage matrix)
+- **M1 → M2**: Analyst (robustness diagrams) → Architect (containers, ADRs, package map, integration surface). The Architect starts on a UC once the Analyst returns its RB; with several UCs, the Architect works on one UC while the Analyst draws the next.
+- **M2 → M3**: Developer registers the sequence diagram first, then Developer (class model, code skeletons) ∥ Tester (test cases, coverage matrix).
 
 ### Evaluator / gate
 

@@ -5,6 +5,21 @@ All notable changes to the ICONIX Claude Kit.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.0.139] — 2026-12-26
+
+Fix package from the hands-on BS trial (one UC, intake to merge). Each item cost the trial an extra gate round or a manual edit.
+
+### Changed
+- **Orchestrator `parallel-inputs` gate (trial issue 9).** The Architect starts on a UC only after the Analyst returns its RB, and the Tester only after the Developer has registered the SD; then the Tester runs in parallel with the class model and skeletons. In the trial the Architect read the RB 19 seconds after it was written (right only by timing), and 52 TCs cited `BS-SD-pending`. The Developer accepts an "SD first" dispatch; the Tester never writes a placeholder SD ID.
+- **Architect `pdr-self-check` gate (issue 11).** Before returning, the Architect walks its PDR checklist and produces `package-map.md` and `integration-surface.md` even when the dispatch names a narrower task; `TBD` in "Effective stack" needs a `Proposed` ADR. The Orchestrator no longer narrows an agent's deliverables in a dispatch. The trial's M2 r1 failed on the two missing files.
+- **Orchestrator `fix-owners` gate (issue 12).** A fix that changes a UC, an RB or a container mapping is traced along UC → RB → container mapping / NFR / ADR → SD → TC, and every owner is dispatched. The trial added an alternate course with the PO and Analyst only, and M2 r3 failed because the container mapping did not cover it.
+- **M3 checklist allows skeletons (issue 14).** `milestone-report-template.md` and both M3 PR templates said "No code under `src/`", contradicting the Developer's skeletons before M3. They now require skeleton-only code (signatures, bodies not implemented).
+- **9.1 stack decisions first (issue 15).** A TBD "Effective stack" or a technology choice the user makes at 9.1 goes to the Architect for an ADR before the Developer codes. In the trial SQLite / EF Core reached the code with no ADR and the Reviewer raised R-05.
+- **Relayed ADR acceptance (issue 19).** The Architect may set `Accepted` on an ADR that names an approver when the dispatch quotes the approver's own words and date (a confirmation-wizard item relayed verbatim counts), and records them under `## Status`. The Orchestrator must quote them. In the trial no agent could accept BS-ADR-004 and the user edited it by hand.
+- **`validate-traceability.sh` scope (issues 18, 20).** `--full-scan` now includes untracked files not excluded by `.gitignore` (new Phase 9 code was invisible to it). Only code files need a `Traceability:` comment; project, config and data files (`.csproj`, `.json`, …) are skipped, and globs in an optional `.traceignore` are skipped too. The trial merge failed on 6 `.csproj` and 2 JSON files.
+- README Parallelization, `iconix-state-machine.puml` notes N1 / N2 and 9.1, `/iconix-trace-check`, the state machine page (N1, N2, 9.1) and the Vietnamese copies of the four agents and the command updated to match.
+- Theory audit: Ch7 #2 and #3 / #5, Ch12 #8 cited; matrix "Last reviewed" bumped, no status shift.
+
 ## [1.0.138] — 2026-12-25
 
 ### Added

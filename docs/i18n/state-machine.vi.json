@@ -188,8 +188,8 @@
   "text": "9.1 Implementation kickoff"
  },
  "ST.P91.html": {
-  "src": "18685c045fe8",
-  "text": "\n<ul><li>Git agent xác nhận đang ở đúng nhánh <code>feature/UC-XXX-&lt;slug&gt;</code> (với lô, nhánh này được tạo khi UC vào Analyst sau M1); sai thì dừng.</li><li>Tạo cycle log từ <code>phase9-cycle-template.md</code>.</li><li><b>Developer</b>: chuyển từng message SD thành lời gọi theo thứ tự; basic trước, alternate sau; viết thân unit test cùng lúc với method (Arrange / Act / Assert theo TC).</li><li><b>Tester</b>: hiện thực TC integration / system / acceptance; kiểm mọi unit TC đã có file test. Khi <code>testing.code_coverage.enabled: true</code>, chạy gate coverage code: ngưỡng line / branch và không tụt so với nhánh gốc; mỗi chỗ thiếu được phân loại (thiếu unit test → Developer, thiếu TC → Tester, code ngoài thiết kế → Reviewer, không cần test → người dùng).</li><li><b>Thiếu coverage</b> khi <code>on_fail: block</code>: Tester không báo \"ready\"; Orchestrator đưa danh sách chỗ thiếu cho người dùng trong wizard xác nhận, rồi giao cho người phụ trách. Mỗi vòng tính vào <code>max_iterations_per_uc</code>. Chỉ người dùng được miễn trừ (<code>## Coverage waivers</code>).</li><li>Commit <code>[UC-XXX] Impl: &lt;tóm tắt&gt;</code>.</li></ul>\n<p>UC đến từ migration: chỉ thêm comment truy vết và lấp unit test thiếu, không sửa logic; commit <code>[UC-XXX] Migrate:</code>.</p>"
+  "src": "549d9d691c08",
+  "text": "\n<ul><li>Git agent xác nhận đang ở đúng nhánh <code>feature/UC-XXX-&lt;slug&gt;</code> (với lô, nhánh này được tạo khi UC vào Analyst sau M1); sai thì dừng.</li><li>Tạo cycle log từ <code>phase9-cycle-template.md</code>.</li><li><b>Quyết định công nghệ trước</b>: container mà UC dùng còn \"Effective stack\" là TBD, hoặc lựa chọn công nghệ người dùng đưa ra lúc này (database, framework, hosting), được chuyển cho <b>Architect</b> ghi vào ADR và mapping; Developer chỉ code sau bước đó.</li><li><b>Developer</b>: chuyển từng message SD thành lời gọi theo thứ tự; basic trước, alternate sau; viết thân unit test cùng lúc với method (Arrange / Act / Assert theo TC).</li><li><b>Tester</b>: hiện thực TC integration / system / acceptance; kiểm mọi unit TC đã có file test. Khi <code>testing.code_coverage.enabled: true</code>, chạy gate coverage code: ngưỡng line / branch và không tụt so với nhánh gốc; mỗi chỗ thiếu được phân loại (thiếu unit test → Developer, thiếu TC → Tester, code ngoài thiết kế → Reviewer, không cần test → người dùng).</li><li><b>Thiếu coverage</b> khi <code>on_fail: block</code>: Tester không báo \"ready\"; Orchestrator đưa danh sách chỗ thiếu cho người dùng trong wizard xác nhận, rồi giao cho người phụ trách. Mỗi vòng tính vào <code>max_iterations_per_uc</code>. Chỉ người dùng được miễn trừ (<code>## Coverage waivers</code>).</li><li>Commit <code>[UC-XXX] Impl: &lt;tóm tắt&gt;</code>.</li></ul>\n<p>UC đến từ migration: chỉ thêm comment truy vết và lấp unit test thiếu, không sửa logic; commit <code>[UC-XXX] Migrate:</code>.</p>"
  },
  "ST.P92.title": {
   "src": "db0799b8d91f",
@@ -316,16 +316,16 @@
   "text": "Ghi chú: Analyst ∥ Architect"
  },
  "NT.N1.html": {
-  "src": "73bb2cc13fac",
-  "text": "<p>\"Analyst and Architect run in parallel.\" Architect có thể bắt đầu ngay khi có RB đầu tiên, không cần chờ mọi RB xong.</p>"
+  "src": "e5bb2937c7e0",
+  "text": "<p>\"Analyst và Architect chạy song song\" giữa các UC: Architect bắt đầu một UC khi Analyst đã trả RB của UC đó, để container mapping phủ mọi node của RB. Khi có nhiều UC, Architect làm UC này trong lúc Analyst vẽ UC kế tiếp.</p>"
  },
  "NT.N2.title": {
   "src": "417500d966a1",
   "text": "Ghi chú: Developer ∥ Tester"
  },
  "NT.N2.html": {
-  "src": "5bf850909e41",
-  "text": "<p>\"Developer and Tester run in parallel.\" Tester bắt đầu khi có SD đầu tiên; TC phải có trước khi viết code.</p>"
+  "src": "721dbe88fe49",
+  "text": "<p>\"Developer và Tester chạy song song\" sau khi đã có SD: Developer viết và đăng ký SD trước, rồi Tester cùng phần class model và skeleton của Developer chạy đồng thời. TC không bao giờ trích ID SD tạm. TC phải có trước khi viết code.</p>"
  },
  "NT.NMig.title": {
   "src": "6cabff1b6d2e",

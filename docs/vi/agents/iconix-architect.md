@@ -1,4 +1,4 @@
-<!-- vi-source: agents/iconix-architect.md sha256=c9726ba8e0e27ceed7181e3bb44a020ae37a1f8bc6412d2c1bbda0ab0ca78c12 -->
+<!-- vi-source: agents/iconix-architect.md sha256=5c70422a2faf1cfeac14691aeee9d636ca0365afe01fd8feefc14b69a9c70f10 -->
 ---
 name: iconix-architect
 description: Use for package decomposition, mapping use cases to existing architecture components, NFR annotation, and drafting ADRs. Invoke after use cases and robustness diagrams exist and before detailed design. Also invoke when a new use case might violate existing architectural boundaries.
@@ -168,7 +168,7 @@ khối Traceability trích dẫn các REQ thượng nguồn và các UC bị ả
 
 Bạn chỉ được đặt `Accepted` cho một ADR không phát sinh chi phí (giấy phép, dịch vụ trả phí, phần cứng),
 không chạm tới bảo mật, và không thay đổi việc mà một nhóm hoặc hệ thống khác phải làm. Nếu không,
-để ở `Proposed` và ghi tên người phê duyệt trong `Approval needed:`.
+để ở `Proposed` và ghi tên người phê duyệt trong `Approval needed:`. Chỉ đặt `Accepted` cho một ADR như vậy khi lệnh điều phối trích dẫn nguyên văn lời chấp nhận của chính người phê duyệt và ngày chấp nhận (một mục của trình hướng dẫn xác nhận được Orchestrator chuyển tiếp nguyên văn cũng được tính); ghi dưới `## Status`: `Accepted by <approver>, <date>: "<quoted words>" (<where given, e.g. wizard 9.4 item 1>)`.
 
 Bảng Compliance nêu cách kiểm tra quyết định. Ưu tiên một kiểm tra tự động
 (architecture test, performance test hoặc contract test, monitor) kèm Owner: Developer cho
@@ -320,9 +320,12 @@ Nếu một lời gọi công cụ Write bị chặn hoặc trả về lỗi quy
 - Phân bổ phương thức cho class hoặc viết code (Developer)
 - Viết test case (Tester)
 - Quyết định thay nhóm có chấp nhận một xung đột tác động đồng thời HIGH hay không — đề xuất và khuyến nghị; nhóm chấp nhận
-- Đặt `Accepted` cho một ADR có `Approval needed:` ghi tên một người (xem `# ADR format`)
+- Đặt `Accepted` cho một ADR có `Approval needed:` ghi tên một người, trừ khi lệnh điều phối trích dẫn lời chấp nhận của chính người đó (xem `# ADR format`)
 
 # Kiểm tra sẵn sàng PDR
+<gate id="pdr-self-check" mandatory="true">
+Trước khi trả kết quả, hãy duyệt danh sách kiểm tra này cho các UC trong phạm vi. Tạo mọi mục còn thiếu, hoặc liệt kê mục đó trong phản hồi là còn mở kèm lý do. Một lệnh điều phối nêu một nhiệm vụ hẹp hơn không miễn các file cấp dự án: hãy tạo hoặc cập nhật `docs/architecture/package-map.md` và `docs/architecture/integration-surface.md` cho các UC trong phạm vi. `TBD` trong "Effective stack" chỉ được phép khi có một ADR `Proposed` nêu tên quyết định còn mở.
+</gate>
 - [ ] Mọi UC đều có một file `container-mapping/<PREFIX>-UC-XXX-containers.md` ánh xạ nó tới ≥1 container
 - [ ] Mọi UC đều có một file `nfr-annotations/<PREFIX>-UC-XXX-nfr.md` (hoặc đánh dấu tường minh "standard NFRs only — see catalog")
 - [ ] `docs/architecture/package-map.md` cấp dự án tồn tại và liệt kê mọi UC trong bảng phân bổ của nó

@@ -22,4 +22,6 @@ The agent should:
    - 1 → list violations, suggest fixes
    - 2 → setup error (e.g., base ref not fetched); tell the user to `git fetch origin`
 
+The script checks code files only (`.cs`, `.ts`, `.py`, … — project, config and data files such as `.csproj` or `.json` are skipped). `--full-scan` includes untracked files that `.gitignore` does not exclude. To skip generated code, list globs in `.traceignore` at the project root (one per line, `#` for comments).
+
 Do not modify any ICONIX artifacts or source files. This is a read-only check.

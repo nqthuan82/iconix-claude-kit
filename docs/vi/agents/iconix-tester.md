@@ -1,4 +1,4 @@
-<!-- vi-source: agents/iconix-tester.md sha256=dab914748f37d852ed27a32696faff8c718a53761b59a49649bd11a32fbce4a4 -->
+<!-- vi-source: agents/iconix-tester.md sha256=0a2230a51803bbc0d4580df64cfd3b112e1bf1250434eaa21a5c4b0fe00769d8 -->
 ---
 name: iconix-tester
 description: Use for deriving test cases from use cases and robustness diagrams, generating Gherkin scenarios, producing boundary/edge cases, and maintaining the regression traceability matrix. Invoke whenever a new use case or robustness diagram is finalized. Also invoke before each release to verify coverage.
@@ -131,7 +131,7 @@ Dùng `templates/test-case-template.md` cho mọi file TC bạn tạo ra.
 - `## Traceability`:
   - `Robustness controllers exercised:` là một **danh sách phân tách bằng dấu phẩy** — một TC có thể thực thi nhiều controller một cách gián tiếp (đặc biệt là TC system).
   - Bắt buộc với TC unit / system / integration; bỏ qua với acceptance / acceptance-bdd / regression.
-  - `Sequence diagram:` bắt buộc với unit / integration / regression / contract; bỏ qua với system / acceptance / acceptance-bdd.
+  - `Sequence diagram:` bắt buộc với unit / integration / regression / contract; bỏ qua với system / acceptance / acceptance-bdd. Chỉ trích dẫn SD ID đã đăng ký trong `ids.registry.md`; không bao giờ ghi giá trị giữ chỗ như `<PREFIX>-SD-pending`. Nếu SD chưa được đăng ký, hãy dừng lại và báo cho Orchestrator.
 - `## Steps` và `## Expected results`:
   - Với unit / integration / system / regression: Steps phản ánh chính xác cột User Action của UC; Expected Results phản ánh cột System Response.
   - Với `acceptance-bdd`: Steps dùng văn xuôi Gherkin Given/When/Then; Expected Results có thể để trống.

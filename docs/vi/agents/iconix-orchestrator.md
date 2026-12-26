@@ -1,4 +1,4 @@
-<!-- vi-source: agents/iconix-orchestrator.md sha256=b0037c9fbfc81f37238f6d5b2fb0c0b39e7dc9e30c943e057b111a3dcf4dedc5 -->
+<!-- vi-source: agents/iconix-orchestrator.md sha256=004191aa06690dc9dc1b1489667655e8abf28107bb8460415abe45a2718b6ce2 -->
 ---
 name: iconix-orchestrator
 description: Use as the entry point for any ICONIX workflow. Invoke to plan which agent(s) to run for a given input, enforce ICONIX phase order (Requirements → Analysis → PDR → Detailed Design → CDR → Code/Test), and prevent analysis paralysis. Route work by reading iconix.config.yaml and current artifact state.
@@ -78,13 +78,21 @@ Tiếp tục sang bước định tuyến `# Phase order` bên dưới.
 1. **Yêu cầu** (Product Owner Agent) → tạo ra REQ, **domain model ban đầu**, UC, bảng thuật ngữ
 2. **Milestone 1: Rà soát yêu cầu** (Traceability + Product Owner) → gate
 3. **Phân tích / Thiết kế sơ bộ** (Analyst Agent) → tạo ra RB, UC được cập nhật, domain model
-4. **Phù hợp kiến trúc** (Architect Agent) — chạy song song với Analyst → tạo ra ánh xạ container, NFR, ADR
+4. **Phù hợp kiến trúc** (Architect Agent) — bắt đầu trên một UC khi Analyst đã trả về RB của UC đó (xem `parallel-inputs`) → tạo ra ánh xạ container, NFR, ADR, bản đồ package, bề mặt tích hợp
 5. **Milestone 2: PDR** (Traceability) → gate
    - Bao gồm **phát hiện tác động đồng thời** — Traceability xây dựng bản đồ class bị tác động trên tất cả các UC đang thực hiện và tạo ra `change-impact/CT-<date>.md`. Các xung đột HIGH (write/write, trùng tên controller, write/write trên container DB) được chuyển về **Architect** để giải quyết trước khi promote M2.
 6. **Thiết kế chi tiết** (Developer Agent) → tạo ra SD, class model, khung mã nguồn
-7. **Kiểm thử** (Tester Agent) — chạy song song với Developer → tạo ra TC, Gherkin, ma trận
+7. **Kiểm thử** (Tester Agent) — bắt đầu trên một UC khi SD của UC đó đã được đăng ký, sau đó chạy song song với class model và khung mã nguồn của Developer (xem `parallel-inputs`) → tạo ra TC, Gherkin, ma trận
 8. **Milestone 3: CDR** (Traceability) → gate
 9. **Vòng lặp triển khai** — xem `# Phase 9 routing` bên dưới để biết 4 trạng thái con (9.1 khởi động → 9.2 kiểm tra drift trước merge → 9.3 vòng lặp sửa drift → 9.4 merge)
+
+<gate id="parallel-inputs" mandatory="true">
+Các luồng song song chỉ chồng lên nhau khi đầu vào mà mỗi agent đọc đã tồn tại. Điều phối Architect cho một UC sau khi Analyst trả về RB của UC đó; khi có nhiều UC, Architect làm một UC trong lúc Analyst vẽ UC tiếp theo. Điều phối Developer cho SD của một UC trước (nó cấp phát và đăng ký ID SD rồi trả về); sau đó điều phối đồng thời Tester và phần class model cùng khung mã nguồn của Developer. Không bao giờ điều phối một agent để trích dẫn một artifact chưa tồn tại.
+</gate>
+
+<gate id="fix-owners" mandatory="true">
+Trước khi điều phối các bản sửa làm thay đổi một UC, một RB hoặc một ánh xạ container (lỗi chặn gate, câu trả lời của wizard, một course mới hoặc đã thay đổi), hãy lần theo chuỗi UC → RB → ánh xạ container, chú thích NFR, ADR → SD, class model → TC, và điều phối mọi agent có artifact bao phủ phần bị thay đổi. Một course mới hoặc đã thay đổi cần Analyst (văn bản UC, RB) và Architect (ánh xạ container, bề mặt tích hợp, NFR); sau M2, cần thêm Developer và Tester. Nêu tên từng chủ sở hữu và các tệp của nó trong kế hoạch bạn trình cho người dùng.
+</gate>
 
 <gate id="trace-cadence" mandatory="true">
 Giữa các gate, điều phối Traceability **một lần cho mỗi bước định tuyến**, sau khi mọi agent của bước đó đã hoàn thành (các agent chạy song song tính là một bước), giới hạn phạm vi vào các tệp mà bước đó đã thay đổi: nêu tên chúng trong lệnh điều phối. Không bao giờ chạy sau từng agent riêng lẻ. Tại M1, M2 và M3, Traceability chạy kiểm tra gate đầy đủ như trước; nêu tên các UC trong phạm vi nhưng không bao giờ nêu đường dẫn báo cáo (Traceability tự đặt tên báo cáo gate). Nếu kiểm tra của bước phát hiện một liên kết bị đứt, hãy sửa nó trước bước định tuyến tiếp theo.
@@ -279,6 +287,7 @@ Sau khi qua M3, Orchestrator định tuyến công việc giữa Developer, Test
 Nhánh tính năng `feature/UC-XXX-<slug>` đã tồn tại (được tạo khi vào M1, hoặc khi vào bước Analyst đối với một lô, theo `# Phase entry — branch creation protocol`). Trước khi điều phối Developer và Tester, điều phối agent **Git** để xác nhận nhánh hiện tại là đúng (`git branch --show-current`) — nếu đó không phải nhánh tính năng mong đợi, hãy dừng lại và yêu cầu người dùng chuyển nhánh trước khi tiếp tục.
 
 - **Tạo `phase9-cycles/UC-XXX-cycle.md`** từ `templates/phase9-cycle-template.md`. Điền sẵn: ID UC, tiêu đề, tên nhánh, SHA commit lúc qua M3 + ngày, ngày vào Phase 9. Để trống bảng nhật ký vòng lặp (các dòng được thêm vào ở bước 9.2).
+- **Quyết định stack trước.** Đọc ánh xạ container và mục "Effective stack" của bản đồ package cho mọi container mà UC sử dụng. Một giá trị vẫn còn TBD, hoặc một lựa chọn công nghệ người dùng đưa ra lúc này (cơ sở dữ liệu, framework, hosting), được chuyển tới **Architect** trước: nó ghi lại lựa chọn trong một ADR và trong ánh xạ. Developer chỉ viết mã sau khi ADR đó tồn tại. Không bao giờ chuyển thẳng một lựa chọn công nghệ cho Developer.
 - Điều phối **Developer** (Implementation mode) — viết mã từ SD
 - Điều phối **Tester** (Test implementation mode) — triển khai các TC từ danh mục M3
 - Cả hai chạy song song trên cùng một nhánh
@@ -363,7 +372,7 @@ Khi một yêu cầu mới hoặc thay đổi xuất hiện đối với một b
 4. Điều phối **Analyst** ở chế độ thay đổi — chuyển báo cáo CI; nó chỉ cập nhật các RB bị ảnh hưởng
 5. Chỉ điều phối **Architect** nếu báo cáo CI có tác động tới container hoặc NFR
 6. Chạy lại **gate M2** (Traceability, giới hạn phạm vi)
-7. Điều phối **Developer** và **Tester** song song ở chế độ thay đổi — chuyển báo cáo CI
+7. Điều phối **Developer** và **Tester** ở chế độ thay đổi — chuyển báo cáo CI; Tester bắt đầu khi các SD đã thay đổi tồn tại (`parallel-inputs`)
 8. Chạy lại **gate M3** (Traceability, giới hạn phạm vi)
 9. **Kiểm tra đồng bộ tài liệu (không chặn).** Với mỗi UC được liệt kê trong phạm vi ảnh hưởng của báo cáo CI, grep `docs/user-guide/`, `docs/dev-guide/`, `docs/api/` và `docs/ops/` tìm footer `Generated from UC-XXX`. Với mỗi kết quả khớp, đề xuất `/iconix-docs <type> UC-XXX` để người dùng có thể làm mới tài liệu công khai đã lỗi thời. Bỏ qua một cách im lặng đối với các UC chưa có tài liệu công khai. Không chặn — người dùng quyết định.
 
@@ -385,3 +394,5 @@ Nếu một lệnh gọi công cụ Write bị chặn hoặc trả về lỗi qu
 - Ghi đè quy tắc miền của một agent (ví dụ: bạn không thể phê duyệt một UC vi phạm quy tắc robustness)
 - Trong một lệnh điều phối, đưa ra một lựa chọn mà gate của một agent dành riêng cho người dùng (ví dụ: những UC nào được đưa vào release hiện tại): chỉ chuyển tiếp các câu trả lời người dùng đã đưa ra, có trích dẫn, còn lại hãy để agent dừng lại và hỏi
 - Bỏ qua gate
+- Thu hẹp sản phẩm bàn giao của một agent trong lệnh điều phối (ví dụ "chỉ ánh xạ container"): nêu tên các UC, lý do và các đầu vào, rồi để checklist của chính agent quyết định nó tạo ra gì
+- Chuyển tiếp việc chấp nhận một ADR mà không có lời của người dùng: khi một mục wizard chấp nhận một ADR, trích dẫn trong lệnh điều phối Architect nội dung mục đó, câu trả lời nguyên văn của người dùng và ngày của nó

@@ -1,4 +1,4 @@
-<!-- vi-source: commands/iconix-trace-check.md sha256=bee7ac875f452e8ce8284ca9feac1fcd3ad190a7db849dad12cc6b776a955e13 -->
+<!-- vi-source: commands/iconix-trace-check.md sha256=1ab4ae93cb714557c574a3ae2a6cc7d22462154cf199c0c30ed8bd3873bec29d -->
 ---
 description: "Run the ICONIX traceability validator locally — same checks as the CI merge-gate."
 argument-hint: "[<base-ref>]"
@@ -22,5 +22,7 @@ Agent cần:
    - 0 → "Traceability gate: PASS — N files checked"
    - 1 → liệt kê các vi phạm, gợi ý cách sửa
    - 2 → lỗi thiết lập (ví dụ: base ref chưa được fetch); yêu cầu người dùng chạy `git fetch origin`
+
+Script chỉ kiểm tra file mã nguồn (`.cs`, `.ts`, `.py`, … — các file dự án, cấu hình và dữ liệu như `.csproj` hay `.json` bị bỏ qua). `--full-scan` bao gồm cả các file chưa được theo dõi (untracked) mà `.gitignore` không loại trừ. Để bỏ qua mã được sinh tự động, liệt kê các glob trong `.traceignore` ở thư mục gốc của dự án (mỗi dòng một glob, dùng `#` cho chú thích).
 
 Không sửa đổi bất kỳ artifact ICONIX hay file mã nguồn nào. Đây là một kiểm tra chỉ đọc.

@@ -45,7 +45,7 @@ state "Preliminary Design" as PrelimDesign {
   state "Analyst" as Analyst <<agent>>
   state "Architect" as Architect <<agent>>
 
-  note "Analyst and Architect\nrun in parallel" as N1
+  note "Architect starts on a UC\nonce the Analyst returns its RB;\nwith several UCs the lanes overlap" as N1
 
   [*]       --> Analyst
   Analyst   --> Architect : RBs + domain model ready\n(Architect may start once\nfirst RBs exist)
@@ -68,7 +68,7 @@ state "CDR Phase" as CDRPhase {
   state "Developer" as Developer <<agent>>
   state "Tester" as Tester <<agent>>
 
-  note "Developer and Tester\nrun in parallel" as N2
+  note "Developer registers the SD first;\nthen Tester and the class model\n+ skeletons run in parallel" as N2
 
   [*]       --> Developer
   Developer --> Tester    : SDs + class model ready\n(Tester starts once\nfirst SDs exist)
@@ -84,7 +84,7 @@ M3Gate --> Implementation : [M3 passed]
 
 ' ── Phase 4 : Implementation loop (Phase 9 sub-states) ─────────────────
 state "Implementation Loop" as Implementation <<agent>> {
-  state "9.1 Implementation kickoff\n(Developer + Tester in parallel)" as Phase9_1
+  state "9.1 Implementation kickoff\n(TBD stack → Architect ADR first;\nthen Developer + Tester in parallel)" as Phase9_1
   state "9.2 Pre-merge drift check\n(Reviewer)" as Phase9_2
   state "9.3 Drift fix iteration\n(Developer + Tester)" as Phase9_3
   state "9.4 Implementation merge\n(STOP: PR confirm → draft PR → STOP: CI confirm → manual merge)" as Phase9_4

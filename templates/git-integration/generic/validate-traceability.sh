@@ -5,7 +5,10 @@
 # Bitbucket Pipelines, plain Jenkins, etc.) as a merge-gate check.
 #
 # What it checks:
-#   1. Every source/test file has a `Traceability:` comment in its first 30 lines.
+#   1. Every source/test code file has a `Traceability:` comment in its first 30 lines.
+#      Only code files are checked (see SOURCE_EXT_RE); project, config and data files
+#      (.csproj, .json, .yaml, ...) are skipped. Paths matching a glob in .traceignore
+#      (one per line, # for comments) are skipped too.
 #   2. Every cited UC-XXX / RB-XXX / SD-XXX / REQ-XXX / TC-XXX ID exists in the
 #      corresponding artifact folder; every cited <PREFIX>-CLS-<ClassName> is
 #      declared in class-model/*.puml.
@@ -20,7 +23,8 @@
 # Usage:
 #   validate-traceability.sh [--full-scan] [<base-ref>] [<head-ref>]
 #
-#   --full-scan       Scan all tracked files under src/ and tests/ (git ls-files),
+#   --full-scan       Scan all files under src/ and tests/: tracked, plus untracked files
+#                     not ignored by .gitignore (git ls-files --cached --others --exclude-standard),
 #                     not just files changed since <base-ref>. Use this for metrics
 #                     snapshots (iconix-metrics trace_comment_coverage_pct). Check 4
 #                     (container-mapping Effective stack) is skipped in this mode.
@@ -73,14 +77,29 @@ fi
 
 violations=0
 
+# Code files that must carry a Traceability comment (case-insensitive extension match).
+SOURCE_EXT_RE='\.(cs|vb|fs|java|kt|kts|scala|go|rs|py|rb|php|swift|c|cc|cpp|h|hpp|m|js|jsx|mjs|cjs|ts|tsx|vue|svelte|sql|ps1|sh)$'
+TRACEIGNORE="${ARTIFACT_ROOT}/.traceignore"
+is_ignored() {
+  local path="$1" pat
+  [[ -f "$TRACEIGNORE" ]] || return 1
+  while IFS= read -r pat || [[ -n "$pat" ]]; do
+    pat="${pat%%#*}"; pat="${pat%"${pat##*[![:space:]]}"}"
+    [[ -z "$pat" ]] && continue
+    # shellcheck disable=SC2053
+    [[ "$path" == $pat ]] && return 0
+  done < "$TRACEIGNORE"
+  return 1
+}
+
 if [[ "$FULL_SCAN" == "true" ]]; then
   # Full-scan mode: all tracked files under src/ and tests/.
-  CHANGED_FILES="$(git ls-files -- 'src/**' 'tests/**' 2>/dev/null || true)"
+  CHANGED_FILES="$(git ls-files --cached --others --exclude-standard -- 'src/**' 'tests/**' 2>/dev/null || true)"
   if [[ -z "${CHANGED_FILES}" ]]; then
     echo "validate-traceability: no tracked source or test files found; skipping."
     exit 0
   fi
-  echo "validate-traceability: full scan (all tracked source/test files)"
+  echo "validate-traceability: full scan (all source/test files, tracked and untracked)"
 else
   # Make sure the base ref exists locally.
   if ! git rev-parse --verify "${BASE_REF}" >/dev/null 2>&1; then
@@ -96,13 +115,17 @@ fi
 
 # ── Check 1: every file has a Traceability comment ─────────────────────
 if [[ "$FULL_SCAN" == "true" ]]; then
-  echo "validate-traceability: checking all tracked files"
+  echo "validate-traceability: checking all files"
 else
   echo "validate-traceability: checking ${BASE_REF}...${HEAD_REF}"
 fi
 
 while IFS= read -r f; do
   [[ -z "$f" || ! -f "$f" ]] && continue
+  shopt -s nocasematch
+  if [[ ! "$f" =~ $SOURCE_EXT_RE ]]; then shopt -u nocasematch; continue; fi
+  shopt -u nocasematch
+  is_ignored "$f" && continue
 
   # Look for `Traceability:` in the first 30 lines (any comment style)
   if ! head -n 30 "$f" | grep -q -E '(Traceability|@traceability)\s*[:|=]'; then

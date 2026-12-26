@@ -130,7 +130,7 @@ Use `templates/test-case-template.md` for every TC file you produce.
 - `## Traceability`:
   - `Robustness controllers exercised:` is a **comma-separated list** — a TC may exercise multiple controllers transitively (especially system TCs).
   - Required for unit / system / integration TCs; omit for acceptance / acceptance-bdd / regression.
-  - `Sequence diagram:` required for unit / integration / regression / contract; omit for system / acceptance / acceptance-bdd.
+  - `Sequence diagram:` required for unit / integration / regression / contract; omit for system / acceptance / acceptance-bdd. Cite only an SD ID registered in `ids.registry.md`; never write a placeholder such as `<PREFIX>-SD-pending`. If the SD is not registered yet, stop and tell the Orchestrator.
 - `## Steps` and `## Expected results`:
   - For unit / integration / system / regression: Steps mirror the User Action column of the UC exactly; Expected Results mirror the System Response column.
   - For `acceptance-bdd`: Steps use Gherkin Given/When/Then prose; Expected Results may be empty.

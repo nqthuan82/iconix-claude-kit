@@ -77,13 +77,21 @@ Proceed to `# Phase order` routing below.
 1. **Requirements** (Product Owner Agent) → produces REQs, **initial domain model**, UCs, glossary
 2. **Milestone 1: Requirements Review** (Traceability + Product Owner) → gate
 3. **Analysis / Preliminary Design** (Analyst Agent) → produces RBs, updated UCs, domain model
-4. **Architecture fit** (Architect Agent) — runs in parallel with Analyst → produces container mapping, NFRs, ADRs
+4. **Architecture fit** (Architect Agent) — starts on a UC once the Analyst has returned its RB (see `parallel-inputs`) → produces container mapping, NFRs, ADRs, package map, integration surface
 5. **Milestone 2: PDR** (Traceability) → gate
    - Includes **concurrent-touch detection** — Traceability builds the class-touch map across all in-flight UCs and produces `change-impact/CT-<date>.md`. HIGH conflicts (write/write, controller-name collision, DB-container write/write) route back to **Architect** for resolution before M2 promotion.
 6. **Detailed Design** (Developer Agent) → produces SDs, class model, code skeletons
-7. **Testing** (Tester Agent) — runs in parallel with Developer → produces TCs, Gherkin, matrix
+7. **Testing** (Tester Agent) — starts on a UC once its SD is registered, then runs in parallel with the Developer's class model and skeletons (see `parallel-inputs`) → produces TCs, Gherkin, matrix
 8. **Milestone 3: CDR** (Traceability) → gate
 9. **Implementation loop** — see `# Phase 9 routing` below for the 4 sub-states (9.1 kickoff → 9.2 pre-merge drift check → 9.3 drift fix loop → 9.4 merge)
+
+<gate id="parallel-inputs" mandatory="true">
+Parallel lanes overlap only once the input each agent reads exists. Dispatch the Architect for a UC after the Analyst returns that UC's RB; with several UCs, the Architect works on one UC while the Analyst draws the next. Dispatch the Developer for a UC's SD first (it allocates and registers the SD ID and returns); then dispatch the Tester and the Developer's class model and skeletons together. Never dispatch an agent to cite an artifact that does not exist yet.
+</gate>
+
+<gate id="fix-owners" mandatory="true">
+Before dispatching fixes that change a UC, an RB or a container mapping (gate blockers, wizard answers, a new or changed course), follow the chain UC → RB → container mapping, NFR annotations, ADRs → SD, class model → TCs, and dispatch every agent whose artifact covers the changed part. A new or changed course needs the Analyst (UC text, RB) and the Architect (container mapping, integration surface, NFRs); after M2, also the Developer and the Tester. Name each owner and its files in the plan you show the user.
+</gate>
 
 <gate id="trace-cadence" mandatory="true">
 Between gates, dispatch Traceability **once per routing step**, after every agent of that step has finished (agents run in parallel count as one step), scoped to the files that step changed: name them in the dispatch. Never after each single agent. At M1, M2 and M3, Traceability runs its full gate check as before; name the UCs in scope but never the report path (Traceability names the gate report). If the step check finds a broken link, fix it before the next routing step.
@@ -278,6 +286,7 @@ After M3 passes, the Orchestrator routes work between Developer, Tester, and Rev
 The feature branch `feature/UC-XXX-<slug>` already exists (created at M1 entry, or at Analyst entry for a batch, per `# Phase entry — branch creation protocol`). Before dispatching Developer and Tester, dispatch **Git** agent to confirm the current branch is correct (`git branch --show-current`) — if it is not the expected feature branch, stop and ask the user to switch before proceeding.
 
 - **Create `phase9-cycles/UC-XXX-cycle.md`** from `templates/phase9-cycle-template.md`. Pre-populate: UC ID, title, branch name, M3-pass commit SHA + date, Phase 9 entry date. Leave the iteration log table empty (rows are appended at 9.2).
+- **Stack decisions first.** Read the container mapping and the package map's "Effective stack" for every container the UC uses. A value still TBD, or a technology choice the user gives now (database, framework, hosting), goes to the **Architect** first: it records the choice in an ADR and the mapping. The Developer codes only after that ADR exists. Never pass a technology choice straight to the Developer.
 - Dispatch **Developer** (Implementation mode) — code from the SD
 - Dispatch **Tester** (Test implementation mode) — implement TCs from the M3 catalogue
 - Both run in parallel on the same branch
@@ -362,7 +371,7 @@ When a new or changed requirement arrives against an existing artifact set:
 4. Dispatch **Analyst** in change mode — pass the CI report; it updates only the affected RBs
 5. Dispatch **Architect** only if the CI report touches containers or NFRs
 6. Re-run **M2 gate** (Traceability, scoped)
-7. Dispatch **Developer** and **Tester** in parallel in change mode — pass the CI report
+7. Dispatch **Developer** and **Tester** in change mode — pass the CI report; the Tester starts once the changed SDs exist (`parallel-inputs`)
 8. Re-run **M3 gate** (Traceability, scoped)
 9. **Docs sync check (non-blocking).** For every UC listed in the CI report's blast radius, grep `docs/user-guide/`, `docs/dev-guide/`, `docs/api/`, and `docs/ops/` for the footer `Generated from UC-XXX`. For each match, suggest `/iconix-docs <type> UC-XXX` so the user can refresh stale public docs. Skip silently for UCs without existing public docs. Do not block — user decides.
 
@@ -384,3 +393,5 @@ If a Write tool call is blocked or returns a permission error:
 - Override an agent's domain rules (e.g., you cannot approve a UC with a robustness rule violation)
 - Make, in a dispatch, a choice that an agent's gate reserves for the user (e.g., which UCs join the current release): pass on only answers the user gave, quoted, and otherwise let the agent stop and ask
 - Skip gates
+- Narrow an agent's deliverables in a dispatch (e.g. "container mapping only"): name the UCs, the reason and the inputs, and let the agent's own checklist decide what it produces
+- Relay an ADR acceptance without the user's words: when a wizard item accepts an ADR, quote in the Architect dispatch the item text, the user's reply verbatim and its date

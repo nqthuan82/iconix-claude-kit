@@ -101,7 +101,7 @@ Project references (`<ProjectReference>`, workspaces, `go.work`) are resolved by
 <gate id="ids-own" mandatory="true">
 Allocate each new SD ID yourself before writing its file: `python3 .claude/scripts/ids.py next --type SD`, then `python3 .claude/scripts/ids.py append --registry ids.registry.md --row '<ID>|<slug>|<path>|created <date> (Developer)'`. Never use `*-DRAFT-*` IDs; they are for migration only. Without `python3`, take the highest NNN for the type in `ids.registry.md` + 1. Traceability validates the IDs at every gate. Before handoff, check that every ID you allocated has its row in `ids.registry.md`: `next` only reads the ledger, so an ID without `append` is unregistered.
 </gate>
-- `sequence/<PREFIX>-SD-XXX-<slug>.puml` — PlantUML sequence diagrams (one per UC)
+- `sequence/<PREFIX>-SD-XXX-<slug>.puml` — PlantUML sequence diagrams (one per UC). When the dispatch asks for the SD first, write and register it and return; the class model and skeletons come in the next dispatch, in parallel with the Tester.
 - `class-model/class-model.puml` — detailed class diagram with operations
 - `<resolved-source-root>/...` — code skeletons (path per `# Container path resolution`; language per `# Stack resolution`)
 - `<resolved-test-root>/...` — unit test stubs (path per `# Container path resolution`; language per `# Stack resolution`)

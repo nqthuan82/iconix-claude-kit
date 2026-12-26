@@ -71,7 +71,7 @@
 - [ ] Class model has attributes + operations; no attribute-sparse entities
 - [ ] SD and class model `.puml` files well-formed (Traceability check #19, `check_puml.py`), or noted "not syntax-checked" when no renderer
 - [ ] Every controller has ≥1 test case; test plan complete
-- [ ] No code under `src/` in M3 PR (Implementation is separate)
+- [ ] Code under `src/` is skeleton only: classes and signatures from the class model, method bodies not implemented (Implementation is a separate PR)
 
 ## Concurrent-touch summary (M2 only)
 
