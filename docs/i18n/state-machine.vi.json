@@ -976,8 +976,8 @@
   "text": "Metrics & bảo trì"
  },
  "TPL.upg.d": {
-  "src": "c71d1e6043b3",
-  "text": "\n<h4>Mục đích</h4><p>Ghi lại một lần nâng cấp phiên bản kit: cái gì tự áp dụng, cái gì cần người xem. Là bằng chứng audit về sự tiến hoá phương pháp.</p>\n<h4>Lưu ở</h4><p><code>upgrades/upgrade-&lt;from&gt;-to-&lt;to&gt;-&lt;date&gt;.md</code></p>\n<h4>Cấu trúc</h4><ul><li>Summary</li><li>Auto-applied: A thư mục, B config, C template tham chiếu, E CI/git</li><li>Detected for review (Layer D): UC, source, bug report, milestone report</li><li>Suggested config flips · Recommended manual actions · Rollback notes</li></ul>\n<p>Không gắn với trạng thái nào trên sơ đồ; dùng với <code>/iconix-upgrade</code>.</p>"
+  "src": "b571ba780e18",
+  "text": "\n<h4>Mục đích</h4><p>Ghi lại một lần nâng cấp phiên bản kit: cái gì tự áp dụng, cái gì cần người xem. Là bằng chứng audit về sự tiến hoá phương pháp.</p>\n<h4>Lưu ở</h4><p><code>upgrades/upgrade-&lt;from&gt;-to-&lt;to&gt;-&lt;date&gt;.md</code></p>\n<h4>Cấu trúc</h4><ul><li>Summary</li><li>Auto-applied: A thư mục, B config, C template tham chiếu, E CI/git, F tệp kit (agent, command, script, validator) và số tệp còn chậm phiên bản</li><li>Detected for review (Layer D): UC, source, bug report, milestone report</li><li>Suggested config flips · Recommended manual actions · Rollback notes</li></ul>\n<p>Không gắn với trạng thái nào trên sơ đồ; dùng với <code>/iconix-upgrade</code>.</p>"
  },
  "TPL.rbt.g": {
   "src": "e70d8eb90500",
@@ -1148,8 +1148,8 @@
   "text": "Upgrade"
  },
  "CMD.upgrade.d": {
-  "src": "3d2d092ca840",
-  "text": "<p>Nâng cấp bản cài kit trong dự án lên phiên bản hiện tại. Tự thêm những thay đổi an toàn (thư mục, mục config với mặc định bảo thủ, template tham chiếu, file CI) và cập nhật <code>kit_version</code>; với artifact dự án thì chỉ phát hiện và báo cáo. Không sửa UC, code, test hay bug report.</p>"
+  "src": "a06691c89e4b",
+  "text": "<p>Nâng cấp bản cài kit trong dự án lên phiên bản hiện tại. Tự thêm những thay đổi an toàn (thư mục, mục config với mặc định bảo thủ, template tham chiếu, file CI) so sánh agent, command và script đã cài với kit, đề nghị chạy lại <code>iconix-init --force</code> khi có khác biệt, và chỉ cập nhật <code>kit_version</code> khi chúng đã khớp; với artifact dự án thì chỉ phát hiện và báo cáo. Không sửa UC, code, test hay bug report.</p>"
  },
  "SCEN.0.n": {
   "src": "2acfd5df465d",

@@ -423,7 +423,7 @@ issue is resolved.
 | `/iconix-trace-check [<base>]` | Git | Run the traceability validator locally (same checks as the CI merge-gate) |
 | `/iconix-concurrent [<UC-ID>]` | Traceability (concurrent-touch mode) | Detect class- and container-level conflicts between in-flight UCs at M2 (or any time) |
 | `/iconix-metrics [trend]` | Metrics | Produce snapshot (markdown + JSON) of throughput, cycle time, quality, process compliance; `trend` arg for delta vs. prior snapshot |
-| `/iconix-upgrade [--dry-run]` | Upgrade | Migrate the project's installed kit version to current; auto-applies safe additive changes; produces detect-and-report for project artifacts |
+| `/iconix-upgrade [--dry-run]` | Upgrade | Migrate the project's installed kit version to current; auto-applies safe additive changes; checks the installed agents, commands and scripts against the kit and offers the `iconix-init --force` re-run; produces detect-and-report for project artifacts |
 | `/iconix-docs <type> [scope]` | Docs | Generate user / dev / API / release / ops docs |
 | `/iconix-migrate [path]` | Migration | Reverse-engineer ICONIX artifacts from legacy code |
 | `/iconix-promote [slug\|all]` | Migration | Promote reviewed DRAFTs to permanent IDs; runs after human review of migration output |
@@ -984,7 +984,7 @@ The two Opus agents are the kit's most expensive invocations. They cover reverse
 
 Re-run the installer with `--force` to overwrite agent definitions. Your
 `iconix.config.yaml` and generated artifacts are never touched. Then run
-`/iconix-upgrade` to add any new config sections and update `kit_version`.
+`/iconix-upgrade` to add any new config sections and update `kit_version`. If you skip the installer, `/iconix-upgrade` lists the agents, commands and scripts that differ from the kit and offers to run it for you; `kit_version` only moves to the new version once they match.
 A fresh install stamps `kit_version` with the kit's current version, and the
 installer adds `.claude/scripts/__pycache__/` and `.claude/iconix-wizard.md` (the Orchestrator's pending wizard) to `.gitignore`.
 

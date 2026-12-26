@@ -5,6 +5,15 @@ All notable changes to the ICONIX Claude Kit.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.0.141] — 2026-12-26
+
+`/iconix-upgrade` keeps `kit_version` honest (BS trial issue 21).
+
+- **Problem.** On the BS project, `/iconix-upgrade` 1.0.138 → 1.0.140 set `kit_version: "1.0.140"` while all 16 agents, the commands and `.ci/validate-traceability.sh` were still 1.0.138: the upgrade agent only adds config, templates and CI files, and agents are refreshed by `iconix-init --force`, which nothing prompted. None of the v1.0.139/140 fixes were active, yet the version said they were.
+- **Layer F — kit files.** The upgrade agent compares the installed `.claude/agents`, `.claude/commands`, `.claude/scripts`, `.ci/validate-traceability.sh` and the installer's `.gitignore` lines with the kit source. Gate `kit-files-sync`: when any differ, it shows the list and the `iconix-init --force` command and stops; the user runs it or replies `run`. It then compares again and tells the user to start a new session.
+- **Step 4.** `kit_version` is set to the target only when Layer F is in sync; otherwise it stays unchanged and the report's Summary records `Kit files behind: N`.
+- `/iconix-upgrade` command, upgrade report template (Layer F table, Summary line), README (`Updating the kit`, command table), state machine page (command and template entries, header v1.0.141), Vietnamese copies updated. Tooling change: no theory audit needed.
+
 ## [1.0.140] — 2026-12-26
 
 Second fix package from the BS trial: the remaining open issues 2, 3, 4, 10, 13, 16 and 17.

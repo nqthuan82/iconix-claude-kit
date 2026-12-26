@@ -12,7 +12,8 @@
 - **From version:** v<X.Y.Z> (detected via <kit_version field | Pass 1 canonical paths | Pass 2 content-based fallback | --from override>)
 - **To version:** v<A.B.C>
 - **Mode:** dry-run | applied
-- **Layers run:** <A,B,C,D,E> | <subset, e.g., D only>
+- **Layers run:** <A,B,C,D,E,F> | <subset, e.g., D only>
+- **Kit files behind:** <0 | N — kit_version left unchanged until the installer is re-run>
 - **Config file used:** `iconix.config.yaml` | `<other matched filename>`
 - **Layout:** canonical | non-canonical (Pass 2 found artifacts at non-standard paths — see "Detected for review")
 - **Result:** OK | partial (some auto-applies blocked) | failed
@@ -52,6 +53,14 @@
 
 - [ ] **`git.provider` is `generic`** — only the generic validator was copied to `.ci/`. Set `git.provider` to `github` or `azure-devops` and re-run `iconix-init` to install the matching CI workflow + PR templates.
 - (or:) [x] Provider `<github|azure-devops>` detected; copied workflow + PR templates.
+
+### F. Kit files installed by `iconix-init`
+
+| File | State | Action |
+|---|---|---|
+| <!-- .claude/agents/iconix-tester.md --> | <!-- differs / missing / in sync --> | <!-- installer re-run (by user / on `run`) / none --> |
+
+Kit files behind after this run: <!-- 0 → kit_version set to target; N > 0 → kit_version unchanged -->
 
 ## 2. Detected for review (Layer D — project artifacts)
 

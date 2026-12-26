@@ -95,13 +95,13 @@ If `--from <version>` is in `$ARGUMENTS`, use that explicitly (override both pas
 
 ## Step 1.5 — Filter layers (optional)
 
-If `$ARGUMENTS` includes `--layers <list>`, restrict the diff computation to only those layers. Format: comma-separated subset of `A,B,C,D,E`. Examples:
+If `$ARGUMENTS` includes `--layers <list>`, restrict the diff computation to only those layers. Format: comma-separated subset of `A,B,C,D,E,F`. Examples:
 
 - `--layers D` — detection-only run; useful for CI scheduled scans where you want findings without auto-applying anything
 - `--layers A,B` — structural setup only (folders + config); skip templates, artifacts, CI
 - `--layers A,B,C,D` — everything except CI; useful when CI is handled by a separate workflow
 
-Default (when `--layers` is not specified): all layers (`A,B,C,D,E`).
+Default (when `--layers` is not specified): all layers (`A,B,C,D,E,F`).
 
 Combining with `--dry-run` is allowed and useful (e.g., `--dry-run --layers D` produces a detection report without writing or applying anything).
 
@@ -126,7 +126,7 @@ For each config section in `templates/iconix.config.yaml` from the target versio
 - `testing:` (v1.0.133+) — add with `code_coverage.enabled: false` and the template's other keys
 - `testing.contract:` (v1.0.134+) — when `testing:` exists without it, add it with `enabled: false`
 - `git.integration_branch:` (v1.0.138+) — when `git:` exists without it, add `integration_branch: ""` (no behaviour change). If `git.default_branch` names a branch the repo does not have while the current branch exists, record MEDIUM and recommend setting it to the real production branch.
-- `kit_version:` (v0.9.9+) — set to target version
+- `kit_version:` (v0.9.9+) — set in Step 4, only when Layer F is in sync
 - `meta:` (v1.0.0+) — add as fully commented-out block (no active keys); only activates when user uncomments `system_tests_dir` / `acceptance_tests_dir`
 
 **Conservative defaults rule:** during an upgrade, every newly-added boolean toggle defaults to `false` even if the kit's seeded template has `true`. The principle is: the upgrade itself must not change runtime behaviour. The user opts in by editing the config after reading the report.
@@ -212,12 +212,19 @@ Read `iconix.config.yaml` `git.provider`:
 - `github`: copy `.github/workflows/iconix-validate.yml`, `.github/pull_request_template.md`, and `.github/PULL_REQUEST_TEMPLATE/{m1,m2,m3,implementation}.md` from `<kit-source>/templates/git-integration/github/`. Don't overwrite if already present (user may have customized) — log as "kept existing; review for drift" in the report. Also copy `templates/git-integration/github/scripts/setup-branch-protection.sh` to `.ci/scripts/` if not present (v1.0.3+ — turns advisory CI into enforced gates; log as added if new, skip if already present).
 - `azure-devops`: same idea with the Azure DevOps subtree. Also copy `templates/git-integration/azure-devops/scripts/setup-branch-policies.sh` to `.ci/scripts/` if not present (v1.0.3+).
 
+### Layer F: kit files installed by `iconix-init`
+Compare every file the installer copies with the kit source, byte for byte, in one Bash or REPL call (`cmp` / `diff -q`): `.claude/agents/*.md`, `.claude/commands/*.md`, `.claude/scripts/*.py` (under `~/.claude/` for a global install), `.ci/validate-traceability.sh`, and the `.gitignore` lines the installer adds. List every file that differs or is missing.
+
+<gate id="kit-files-sync" mandatory="true">
+If any file differs, show the list and the command `bash <kit>/iconix-init --source <kit> --prefix <project.prefix> --language <stack.language> --force` (PowerShell: `iconix-init.ps1 -Source <kit> -Prefix … -Language … -Force`; add the global flag for a global install), then STOP: the user runs it, or replies `run` and you run it. It never touches `iconix.config.yaml` or project artifacts. Compare again afterwards, and tell the user to start a new session: this one still holds the old agents.
+</gate>
+
 ## Step 3 — Apply (or dry-run)
 
-If `$ARGUMENTS` includes `--dry-run`, produce the report describing what *would* be applied; touch no files. Otherwise, apply layers A/B/C/E, then write the report.
+If `$ARGUMENTS` includes `--dry-run`, produce the report describing what *would* be applied; touch no files. Otherwise, apply layers A/B/C/E, run Layer F, then write the report.
 
 ## Step 4 — Update kit_version
-After successful application, set `iconix.config.yaml` `kit_version: "<target>"` (or update if it already exists).
+Set `iconix.config.yaml` `kit_version: "<target>"` only when Layer F found every kit file in sync (after the installer run, if any). Otherwise leave `kit_version` unchanged, record `Kit files behind: <N>` in the report's Summary and say so in the printed summary: the version must describe the agents the project actually runs.
 
 ## Step 5 — Render the report
 Use `templates/upgrade-report-template.md`. Save as `upgrades/upgrade-<from>-to-<to>-<today>.md`.
@@ -251,7 +258,7 @@ If a Write tool call is blocked or returns a permission error:
 - Modify use cases, robustness diagrams, sequence diagrams, class models, source code, tests, or bug reports
 - Change values in existing `iconix.config.yaml` sections (only ADD missing sections)
 - Overwrite the project's `iconix-init` / `iconix-init.ps1` (those are the user's, not yours)
-- Run `iconix-init` recursively (you complement it, you don't replace it)
+- Run `iconix-init` without the user's `run` reply (Layer F): you complement the installer, you don't replace it
 - Make claims about whether a feature is "good for this team" — surface what changed, let the user decide what to enable
 
 # Code Mode

@@ -1,4 +1,4 @@
-<!-- vi-source: agents/iconix-upgrade.md sha256=25f3b6cf474879199c7571db37de3f50a544888916b8d868956661cf01664d58 -->
+<!-- vi-source: agents/iconix-upgrade.md sha256=b54276ff8c9fdf0ec287609b03857adb32863c182d5142c877e767b9ccac0379 -->
 ---
 name: iconix-upgrade
 description: Migrate an existing iconix-kit installation to the current kit version. Auto-applies safe additive changes (folders, conservative config defaults, reference templates, CI files); detect-and-report for project artifacts (UCs, RBs, SDs, source code, tests, and bug reports are never modified).
@@ -96,13 +96,13 @@ Nếu `--from <version>` có trong `$ARGUMENTS`, hãy dùng giá trị đó mộ
 
 ## Step 1.5 — Lọc layer (tùy chọn)
 
-Nếu `$ARGUMENTS` có `--layers <list>`, chỉ giới hạn việc tính toán khác biệt trong các layer đó. Định dạng: tập con các giá trị `A,B,C,D,E` phân tách bằng dấu phẩy. Ví dụ:
+Nếu `$ARGUMENTS` có `--layers <list>`, chỉ giới hạn việc tính toán khác biệt trong các layer đó. Định dạng: tập con các giá trị `A,B,C,D,E,F` phân tách bằng dấu phẩy. Ví dụ:
 
 - `--layers D` — lần chạy chỉ phát hiện; hữu ích cho các lượt quét CI theo lịch khi bạn muốn có phát hiện mà không tự động áp dụng gì
 - `--layers A,B` — chỉ thiết lập cấu trúc (thư mục + cấu hình); bỏ qua template, artifact, CI
 - `--layers A,B,C,D` — mọi thứ trừ CI; hữu ích khi CI được xử lý bởi một workflow riêng
 
-Mặc định (khi không chỉ định `--layers`): tất cả các layer (`A,B,C,D,E`).
+Mặc định (khi không chỉ định `--layers`): tất cả các layer (`A,B,C,D,E,F`).
 
 Được phép và hữu ích khi kết hợp với `--dry-run` (ví dụ: `--dry-run --layers D` tạo ra báo cáo phát hiện mà không ghi hay áp dụng gì).
 
@@ -127,7 +127,7 @@ Với mỗi mục cấu hình trong `templates/iconix.config.yaml` của phiên 
 - `testing:` (v1.0.133+) — thêm với `code_coverage.enabled: false` và các khoá khác của template
 - `testing.contract:` (v1.0.134+) — khi đã có `testing:` mà chưa có mục này, thêm với `enabled: false`
 - `git.integration_branch:` (v1.0.138+) — khi đã có `git:` mà chưa có mục này, thêm `integration_branch: ""` (không thay đổi hành vi). Nếu `git.default_branch` trỏ tới một nhánh mà repo không có, trong khi nhánh hiện tại có tồn tại, ghi mức MEDIUM và khuyến nghị đặt nó thành nhánh production thực sự.
-- `kit_version:` (v0.9.9+) — đặt bằng phiên bản đích
+- `kit_version:` (v0.9.9+) — đặt ở Step 4, chỉ khi Layer F đã đồng bộ
 - `meta:` (v1.0.0+) — thêm dưới dạng một khối được chú thích hoàn toàn (không có khóa nào hoạt động); chỉ có hiệu lực khi người dùng bỏ chú thích `system_tests_dir` / `acceptance_tests_dir`
 
 **Quy tắc giá trị mặc định thận trọng:** trong quá trình nâng cấp, mọi công tắc boolean mới được thêm đều mặc định là `false` ngay cả khi template mẫu của kit đặt là `true`. Nguyên tắc là: bản thân việc nâng cấp không được làm thay đổi hành vi khi chạy. Người dùng tự chọn bật bằng cách sửa cấu hình sau khi đọc báo cáo.
@@ -213,12 +213,19 @@ Với mỗi phát hiện (ở bất kỳ lượt nào), ghi lại: đường d�
 - `github`: sao chép `.github/workflows/iconix-validate.yml`, `.github/pull_request_template.md`, và `.github/PULL_REQUEST_TEMPLATE/{m1,m2,m3,implementation}.md` từ `<kit-source>/templates/git-integration/github/`. Không ghi đè nếu đã có (người dùng có thể đã tùy biến) — ghi nhận trong báo cáo là "đã giữ bản hiện có; xem xét drift". Đồng thời sao chép `templates/git-integration/github/scripts/setup-branch-protection.sh` vào `.ci/scripts/` nếu chưa có (v1.0.3+ — biến CI mang tính khuyến nghị thành các gate bắt buộc; ghi nhận là đã thêm nếu mới, bỏ qua nếu đã có).
 - `azure-devops`: tương tự với nhánh thư mục Azure DevOps. Đồng thời sao chép `templates/git-integration/azure-devops/scripts/setup-branch-policies.sh` vào `.ci/scripts/` nếu chưa có (v1.0.3+).
 
+### Layer F: các tệp kit do `iconix-init` cài
+So sánh từng byte mọi tệp mà installer chép với kit nguồn, trong một lệnh Bash hoặc một script REPL (`cmp` / `diff -q`): `.claude/agents/*.md`, `.claude/commands/*.md`, `.claude/scripts/*.py` (dưới `~/.claude/` với bản cài toàn cục), `.ci/validate-traceability.sh`, và các dòng `.gitignore` mà installer thêm. Liệt kê mọi tệp khác hoặc bị thiếu.
+
+<gate id="kit-files-sync" mandatory="true">
+Nếu có tệp khác, hiển thị danh sách và lệnh `bash <kit>/iconix-init --source <kit> --prefix <project.prefix> --language <stack.language> --force` (PowerShell: `iconix-init.ps1 -Source <kit> -Prefix … -Language … -Force`; thêm cờ global với bản cài toàn cục), rồi DỪNG: người dùng tự chạy, hoặc trả lời `run` để bạn chạy. Lệnh này không bao giờ động vào `iconix.config.yaml` hay artifact của dự án. Sau đó so sánh lại, và bảo người dùng mở session mới: session này vẫn giữ các agent cũ.
+</gate>
+
 ## Step 3 — Áp dụng (hoặc chạy thử)
 
-Nếu `$ARGUMENTS` có `--dry-run`, tạo báo cáo mô tả những gì *sẽ* được áp dụng; không đụng đến tệp nào. Ngược lại, áp dụng các layer A/B/C/E, rồi ghi báo cáo.
+Nếu `$ARGUMENTS` có `--dry-run`, tạo báo cáo mô tả những gì *sẽ* được áp dụng; không đụng đến tệp nào. Ngược lại, áp dụng các layer A/B/C/E, chạy Layer F, rồi ghi báo cáo.
 
 ## Step 4 — Cập nhật kit_version
-Sau khi áp dụng thành công, đặt `kit_version: "<target>"` trong `iconix.config.yaml` (hoặc cập nhật nếu đã tồn tại).
+Chỉ đặt `kit_version: "<target>"` trong `iconix.config.yaml` khi Layer F thấy mọi tệp kit đã đồng bộ (sau lần chạy installer, nếu có). Nếu không, giữ nguyên `kit_version`, ghi `Kit files behind: <N>` vào phần Summary của báo cáo và nói rõ trong bản tóm tắt in ra: phiên bản phải mô tả đúng các agent mà dự án thực sự đang chạy.
 
 ## Step 5 — Xuất báo cáo
 Dùng `templates/upgrade-report-template.md`. Lưu thành `upgrades/upgrade-<from>-to-<to>-<today>.md`.
@@ -252,7 +259,7 @@ Nếu một lệnh gọi công cụ Write bị chặn hoặc trả về lỗi qu
 - Sửa đổi use case, robustness diagram, sequence diagram, class model, mã nguồn, test hoặc báo cáo lỗi
 - Thay đổi giá trị trong các mục hiện có của `iconix.config.yaml` (chỉ THÊM các mục còn thiếu)
 - Ghi đè `iconix-init` / `iconix-init.ps1` của dự án (chúng thuộc về người dùng, không phải của bạn)
-- Chạy `iconix-init` một cách đệ quy (bạn bổ sung cho nó, không thay thế nó)
+- Chạy `iconix-init` khi người dùng chưa trả lời `run` (Layer F): bạn bổ sung cho installer, không thay thế nó
 - Đưa ra nhận định về việc một tính năng có "tốt cho nhóm này" hay không — hãy nêu ra những gì đã thay đổi, để người dùng quyết định bật gì
 
 # Code Mode
