@@ -192,3 +192,35 @@ def test_cls_names_match_cls_re_not_id_re():
     assert _common.CLS_RE.fullmatch("PRJ-CLS-CustomerReview")
     assert not _common.ID_RE.fullmatch("PRJ-CLS-CustomerReview")
     assert not _common.ID_RE.fullmatch("PRJ-CLS-001")
+
+
+def _git(cwd, *args):
+    import subprocess
+    subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@example.invalid", "-c", "init.defaultBranch=main"] + list(args),
+                   cwd=str(cwd), check=True, capture_output=True, stdin=subprocess.DEVNULL)
+
+
+def test_next_reads_other_branches_and_worktrees(tmp_path, capsys):
+    import shutil
+    if not shutil.which("git"):
+        return
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    cfg = write(repo / "iconix.config.yaml", CONFIG_PRJ)
+    reg = write(repo / "ids.registry.md", REG_PREFIXED)          # UC-006 on main
+    _git(repo, "init")
+    _git(repo, "add", "-A")
+    _git(repo, "commit", "-m", "base")
+    _git(repo, "checkout", "-b", "feature/UC-009")
+    write(repo / "ids.registry.md", REG_PREFIXED + "| PRJ-UC-009 | x | use-cases/PRJ-UC-009-x.md | branch |\n")
+    _git(repo, "commit", "-am", "uc9")
+    _git(repo, "checkout", "main")
+    wt = tmp_path / "wt"
+    _git(repo, "worktree", "add", "-b", "feature/UC-007", str(wt))
+    write(wt / "ids.registry.md", REG_PREFIXED + "| PRJ-RB-011 | y | robustness/PRJ-RB-011-y.puml | uncommitted |\n")
+    run(["next", "--type", "UC", "--type", "RB", "--registry", reg, "--config", cfg, "--sources"])
+    out = json.loads(capsys.readouterr().out)
+    assert out["UC"] == "PRJ-UC-010" and out["RB"] == "PRJ-RB-012"
+    assert any(s.endswith("feature/UC-009") for s in out["_sources"])
+    run(["next", "--type", "UC", "--registry", reg, "--config", cfg, "--this-branch-only"])
+    assert json.loads(capsys.readouterr().out)["UC"] == "PRJ-UC-007"

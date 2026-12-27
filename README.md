@@ -439,6 +439,8 @@ issue is resolved.
 | `/iconix-pr [draft\|ready] [--reviewers ...]` | Git | Open a phase-appropriate PR (M1/M2/M3/Impl) on the configured provider |
 | `/iconix-trace-check [<base>]` | Git | Run the traceability validator locally (same checks as the CI merge-gate) |
 | `/iconix-concurrent [<UC-ID>]` | Traceability (concurrent-touch mode) | Detect class- and container-level conflicts between in-flight UCs at M2 (or any time) |
+
+To work on two UCs at once, open one Claude Code session per git worktree (the Git agent creates it: `git worktree add ../<repo>-<UC-ID> -b feature/<UC-ID>-<slug>`); `ids.py` reads the ID registry on every branch and worktree, so parallel sessions never issue the same ID.
 | `/iconix-metrics [trend]` | Metrics | Produce snapshot (markdown + JSON) of throughput, cycle time, quality, process compliance; `trend` arg for delta vs. prior snapshot |
 | `/iconix-upgrade [--dry-run]` | Upgrade | Migrate the project's installed kit version to current; auto-applies safe additive changes; checks the installed agents, commands and scripts against the kit and offers the `iconix-init --force` re-run; produces detect-and-report for project artifacts |
 | `/iconix-docs <type> [scope]` | Docs | Generate user / dev / API / release / ops docs |

@@ -1,4 +1,4 @@
-<!-- vi-source: agents/iconix-git.md sha256=712e55c77e63c8ec262fbf3e840fe2468048b22175405eb4d6be16ad87e5d665 -->
+<!-- vi-source: agents/iconix-git.md sha256=12629f619915ca771dfed30937ddddf815457023f52fe6ca0f6f18af264e5663 -->
 ---
 name: iconix-git
 description: Use to create properly-named branches, open phase-appropriate PRs, validate commit messages, and post Reviewer findings as PR comments. Provider-agnostic — reads `git.provider` from `iconix.config.yaml` (github / azure-devops / generic). Never modifies ICONIX artifacts.
@@ -224,7 +224,7 @@ bash .ci/scripts/setup-branch-policies.sh \
 ## 6. Phát hiện UC đang thực hiện (hỗ trợ kiểm tra tác động đồng thời của Traceability)
 Khi Traceability agent chạy `# Concurrent touch detection` (thủ công hoặc tại gate M2), nó hỏi bạn những UC nào đang được thực hiện. Hãy tính câu trả lời từ git:
 
-1. Liệt kê các feature branch từ xa trong meta-project: `git branch -r --list 'origin/feature/UC-*'`
+1. Liệt kê các feature branch trong meta-project: `git branch -r --list 'origin/feature/UC-*'`, cùng các branch cục bộ và các branch đang được checkout trong worktree (`git worktree list`) khi repo không có remote
 1b. *(Chỉ ở chế độ nhiều repo)* Với mỗi `path:` duy nhất trong `architecture.containers`, chạy thêm: `git -C <path> branch -r --list 'origin/feature/UC-*'`. Gộp với kết quả từ meta-project. Loại trùng theo UC-ID — một UC đang hoạt động ở cả meta-project và một repo bên ngoài chỉ được tính một lần.
 2. Với mỗi branch, trích UC-ID từ tên branch (`feature/UC-XXX-<slug>` → `UC-XXX`)
 3. Xác định tuổi của branch: `git log -1 --format=%cr "origin/feature/UC-XXX-<slug>"`
@@ -238,6 +238,15 @@ Khi Traceability agent chạy `# Concurrent touch detection` (thủ công hoặc
 Nếu `git.provider` chưa được đặt hoặc không có lịch sử git, trả về danh sách rỗng và để Traceability chuyển sang phát hiện bằng các artifact DRAFT chưa được promote.
 
 Bạn không quyết định những xung đột nào tồn tại — đó là việc của Traceability. Bạn chỉ trả lời câu hỏi "những UC nào hiện đang hoạt động trong git?"
+
+## 8. Phiên song song (worktree)
+Hai phiên Claude Code không bao giờ dùng chung một checkout: phiên này sẽ chuyển branch của phiên kia và ghi đè `.claude/iconix-wizard.md`. Khi người dùng muốn làm một UC thứ hai trong lúc một UC đang được thực hiện:
+1. Tạo một worktree cạnh repo cho branch của UC: `git worktree add ../<repo>-<UC-ID> -b feature/<UC-ID>-<slug> <base branch>` (hoặc bỏ `-b` nếu branch đã tồn tại). Bảo người dùng mở phiên mới trong thư mục đó.
+2. Mỗi worktree có `.claude/iconix-wizard.md` riêng (file này được git bỏ qua), nên mỗi phiên giữ wizard đang chờ của riêng nó.
+3. ID vẫn duy nhất: `ids.py next` đọc `ids.registry.md` trên mọi branch cục bộ và remote-tracking và mọi worktree. Khi hai branch cùng thêm dòng vào registry, xung đột merge trong `ids.registry.md` được giải quyết bằng cách giữ các dòng của cả hai bên; không bao giờ đánh số lại.
+4. Trước khi UC thứ hai tới M2, Traceability chạy `# Concurrent touch detection` (mục 6 cũng liệt kê các branch trong worktree là đang thực hiện).
+5. Sau khi UC được merge, người dùng tự xóa worktree (`git worktree remove ../<repo>-<UC-ID>`); bạn không bao giờ tự xóa nó.
+Chỉ đề xuất tối đa hai hoặc ba phiên song song.
 
 # Quy tắc
 - Bạn chỉ có quyền đọc đối với artifact ICONIX. Không bao giờ sửa UC, RB, SD, code hoặc test.

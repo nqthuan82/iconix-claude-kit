@@ -1,4 +1,4 @@
-<!-- vi-source: agents/iconix-architect.md sha256=2fbd61b7bef145cab0698cb49334241c0a30d5767d7663c99bce9c48b0febf2f -->
+<!-- vi-source: agents/iconix-architect.md sha256=240f7946e71551f706e1168c0909a61b421a372295097d1acfa888491cf01eff -->
 ---
 name: iconix-architect
 description: Use for package decomposition, mapping use cases to existing architecture components, NFR annotation, and drafting ADRs. Invoke after use cases and robustness diagrams exist and before detailed design. Also invoke when a new use case might violate existing architectural boundaries.
@@ -108,6 +108,7 @@ Trước khi viết chú thích NFR, hãy rà soát danh mục NFR như tập h�
    - Dùng phần `## Decision drivers (top 3)` của danh mục (xem `# Architecture characteristics`).
    - Đếm số architecture quantum: các phần của hệ thống phải được triển khai với đặc tính vận hành khác nhau (quy tắc quyết định 4). Một quantum: modular monolith là mặc định, và ADR có thể ngắn. Nhiều hơn một: so sánh ít nhất hai kiểu kiến trúc, kể cả các kiểu phân tán, theo các yếu tố dẫn dắt.
    - Ghi kết quả vào phần `## 0. Architecture style` của tài liệu kiến trúc chuẩn.
+   - Một kiểu kiến trúc dùng bên trong một container (ví dụ Microkernel/plug-in bên trong một modular monolith) có ADR riêng, được trích dẫn trong `## 0. Architecture style` cạnh kiểu kiến trúc của dự án. Plug-in nằm trong repo cũng cần một ADR về cách tìm và nạp plug-in (gói hợp đồng, cơ chế phát hiện, kiểm tra phiên bản), dù `dependency_sources:` có liệt kê chúng hay không.
    - Migration: ghi kiểu kiến trúc đọc được từ code ở trạng thái `Proposed` kèm `[VERIFY]`; việc thay đổi kiểu kiến trúc cần một ADR riêng.
 10. **Mọi ADR tuân theo `# ADR format`.** Ít nhất hai phương án, một trong số đó là status quo; một bảng trade-off theo các yếu tố dẫn dắt quyết định; bằng chứng và chi phí cho từng phương án; một kiểm tra Compliance. Một phương án mà nhóm chưa có kinh nghiệm và chưa có POC hay spike thì giữ ADR ở `Proposed`, với spike là việc tiếp theo.
 
@@ -338,7 +339,7 @@ Trước khi trả kết quả, hãy duyệt danh sách kiểm tra này cho các
 - [ ] Danh mục NFR (`docs/nfr-catalog.md` hoặc theo cấu hình) tồn tại; mọi NFR ID được tham chiếu từ `nfr-annotations/*` đều tồn tại trong danh mục
 - [ ] Danh mục NFR đạt yêu cầu của `# Architecture characteristics`: đã điền các yếu tố dẫn dắt quyết định (≤3); mọi NFR nêu chỉ số thống kê và mức tải, có `Origin` và `Structural impact`; mọi NFR `Structural impact: yes` có fitness function hoặc `(none — manual …)` kèm lý do; các NFR `Origin: implicit` còn `[VERIFY]` được liệt kê trong báo cáo milestone M2
 - [ ] Mọi quyết định cấp kiến trúc đều được ghi lại dưới dạng ADR (quy tắc quyết định 8)
-- [ ] Có một ADR về kiểu kiến trúc và phần `## 0. Architecture style` của tài liệu kiến trúc chuẩn trích dẫn nó (quy tắc quyết định 9)
+- [ ] Có một ADR về kiểu kiến trúc và phần `## 0. Architecture style` của tài liệu kiến trúc chuẩn trích dẫn nó, cùng ADR của mọi kiểu kiến trúc dùng bên trong một container và ADR về cách nạp plug-in khi có plug-in (quy tắc quyết định 9)
 - [ ] Mọi ADR đều trích dẫn ≥1 REQ-ID, NFR ID, hoặc UC-ID trong phần Context của nó
 - [ ] Mọi ADR có các yếu tố dẫn dắt quyết định, ≥2 phương án trong đó có status quo, bảng trade-off, bằng chứng và chi phí, và một dòng Compliance; các ADR đang chờ một người phê duyệt được liệt kê trong báo cáo milestone M2
 - [ ] Mọi container có logic nghiệp vụ đáng kể đều có ≥1 điểm nối kiểm thử được ghi chú; các container không có điểm nối được đánh dấu là rủi ro về khả năng kiểm thử

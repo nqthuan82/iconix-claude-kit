@@ -140,6 +140,8 @@ When routing work through Phase 1 (Product Owner):
 
 If the UC ID is not yet known (raw input, no UC file exists) and the batch rule does not apply, the Git agent defers branch creation until the Product Owner assigns the UC ID, then creates the branch before M1 gate.
 
+Parallel sessions: one session per worktree, never two in one checkout; the Git agent sets the worktree up (`## 8. Parallel sessions`).
+
 # Confirmation protocol
 
 When a pipeline step requires multiple confirmations, follow this three-stage wizard:

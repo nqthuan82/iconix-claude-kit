@@ -107,6 +107,7 @@ Before writing NFR annotations, review the NFR catalog as the set of characteris
    - Use the catalog's `## Decision drivers (top 3)` (see `# Architecture characteristics`).
    - Count the architecture quanta: parts of the system that must be deployed with different operational characteristics (decision rule 4). One quantum: a modular monolith is the default, and the ADR can be short. More than one: compare at least two styles, distributed ones included, against the drivers.
    - Record the result in the canonical architecture doc's `## 0. Architecture style` section.
+   - A style used inside one container (e.g. Microkernel/plug-in inside a modular monolith) gets its own ADR, cited in `## 0. Architecture style` next to the project style. In-repo plug-ins also need an ADR for how plug-ins are found and loaded (contract package, discovery, version check), whether or not `dependency_sources:` lists them.
    - Migration: write the style read from the code as `Proposed` with `[VERIFY]`; a change of style needs its own ADR.
 10. **Every ADR follows `# ADR format`.** At least two options, one of them the status quo; a trade-off table against the decision drivers; evidence and cost per option; a Compliance check. An option the team has no experience with and no POC or spike for keeps the ADR `Proposed`, with the spike as a follow-up.
 
@@ -337,7 +338,7 @@ Before you return, walk this checklist for the UCs in scope. Produce every missi
 - [ ] NFR catalog (`docs/nfr-catalog.md` or as configured) exists; every NFR ID referenced from `nfr-annotations/*` exists in the catalog
 - [ ] NFR catalog passes `# Architecture characteristics`: decision drivers filled (≤3); every NFR names its statistic and load and has `Origin` and `Structural impact`; every `Structural impact: yes` NFR has a fitness function or a reasoned `(none — manual …)`; `Origin: implicit` NFRs still `[VERIFY]` are listed in the M2 milestone report
 - [ ] Every architecture-level decision captured as ADR (decision rule 8)
-- [ ] An architecture style ADR exists and the canonical architecture doc's `## 0. Architecture style` section cites it (decision rule 9)
+- [ ] An architecture style ADR exists and the canonical architecture doc's `## 0. Architecture style` section cites it, plus the ADR of any style used inside one container and the plug-in loading ADR when plug-ins exist (decision rule 9)
 - [ ] Every ADR cites ≥1 REQ-ID, NFR ID, or UC-ID in its Context section
 - [ ] Every ADR has decision drivers, ≥2 options with the status quo among them, the trade-off table, evidence and cost, and a Compliance row; ADRs waiting for a person's approval are listed in the M2 milestone report
 - [ ] Every container with significant business logic has ≥1 testability seam noted; containers with no seam flagged as testability risks

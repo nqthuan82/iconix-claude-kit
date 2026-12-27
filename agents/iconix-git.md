@@ -223,7 +223,7 @@ bash .ci/scripts/setup-branch-policies.sh \
 ## 6. In-flight UC detection (helper for Traceability's concurrent-touch check)
 When the Traceability agent runs `# Concurrent touch detection` (manually or at M2 gate), it asks you which UCs are currently in-flight. Compute the answer from git:
 
-1. List remote feature branches in the meta-project: `git branch -r --list 'origin/feature/UC-*'`
+1. List feature branches in the meta-project: `git branch -r --list 'origin/feature/UC-*'`, plus local ones and those checked out in worktrees (`git worktree list`) when the repo has no remote
 1b. *(Multi-repo mode only)* For each unique `path:` in `architecture.containers`, also run: `git -C <path> branch -r --list 'origin/feature/UC-*'`. Combine with meta-project results. Deduplicate by UC-ID — a UC active in both meta-project and an external repo counts once.
 2. For each branch, extract the UC-ID from the branch name (`feature/UC-XXX-<slug>` → `UC-XXX`)
 3. Determine branch age: `git log -1 --format=%cr "origin/feature/UC-XXX-<slug>"`
@@ -237,6 +237,15 @@ When the Traceability agent runs `# Concurrent touch detection` (manually or at 
 If `git.provider` is unset or there's no git history, return an empty list and let Traceability fall back to detection by unpromoted DRAFT artifacts.
 
 You don't decide what conflicts exist — that's Traceability's job. You just answer "which UCs are currently active in git?"
+
+## 8. Parallel sessions (worktrees)
+Two Claude Code sessions never share one checkout: each would switch the other's branch and overwrite `.claude/iconix-wizard.md`. When the user wants to work on a second UC while one is in flight:
+1. Create a worktree next to the repo for the UC branch: `git worktree add ../<repo>-<UC-ID> -b feature/<UC-ID>-<slug> <base branch>` (or without `-b` if the branch exists). Tell the user to open the new session in that folder.
+2. Each worktree has its own `.claude/iconix-wizard.md` (it is git-ignored), so each session keeps its own pending wizard.
+3. IDs stay unique: `ids.py next` reads `ids.registry.md` on every local and remote-tracking branch and every worktree. When two branches add registry rows, a merge conflict in `ids.registry.md` is resolved by keeping both sides' rows; never renumber.
+4. Before the second UC reaches M2, Traceability runs `# Concurrent touch detection` (section 6 lists worktree branches as in-flight too).
+5. After the UC merges, the user removes the worktree (`git worktree remove ../<repo>-<UC-ID>`); you never remove it yourself.
+Suggest at most two or three parallel sessions.
 
 # Rules
 - You are read-only on ICONIX artifacts. Never modify UCs, RBs, SDs, code, or tests.

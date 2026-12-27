@@ -16,7 +16,7 @@ Status legend:
 ## BS trial improvement plan (packages A–F)
 
 **Status:** Proposed (2026-12-27). Order agreed with the user: A → B → C → D, with E alongside C; F (playbook lessons) after D. Start after the BS (bookstore-bs) trial finishes.
-**Origin:** hands-on BS trial, kit v1.0.137–v1.0.142. Issues 1–24 are fixed (v1.0.138–v1.0.142); issue 22 was dropped by the user (would make the kit too complex). Issues 25–40 below are open (25, 28, 30–32, 36, 37 done in v1.0.146; 26, 29, 34, 35, 39 in v1.0.147; 38 in v1.0.149).
+**Origin:** hands-on BS trial, kit v1.0.137–v1.0.142. Issues 1–24 are fixed (v1.0.138–v1.0.142); issue 22 was dropped by the user (would make the kit too complex). Issues 25–40 below are open (25, 28, 30–32, 36, 37 done in v1.0.146; 26, 29, 34, 35, 39 in v1.0.147; 38 in v1.0.149; 27, 33 in v1.0.150).
 
 ### Baseline (BS trial, measured 2026-12-27 from transcripts and reports)
 
@@ -106,7 +106,7 @@ Each pack is off by default: config + template + owner agent + gate check; refer
 - **6b UX**: screen sketch per screen boundary (PlantUML Salt or markdown) tied to UC steps (Analyst, M1/M2). Completes the book's prototype/storyboard guidance (Ch3–4) rather than extending it.
 - **6c Data migration**: "data evolution" section in ADRs; migration up/down TCs and seed data (Architect, Tester, M3).
 - **6d Operations**: runbook per container, logs/metrics/alerts mapped to NFRs, release deploy checklist (Docs, Architect, release end).
-- Issues 27, 33.
+- Issues 27, 33: done in v1.0.150 (worktree per session, `ids.py next` reads every branch and worktree; ADR for a style inside one container and for plug-in loading). Packs 6a–6d still open.
 
 ### Package E — kit regression evals (alongside C)
 

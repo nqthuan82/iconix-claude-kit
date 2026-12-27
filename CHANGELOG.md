@@ -5,6 +5,16 @@ All notable changes to the ICONIX Claude Kit.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.0.150] — 2026-12-28
+
+Package D, issues 27 and 33 from the BS trial. The extension packs 6a–6d stay in the backlog.
+
+- **Parallel sessions (issue 27).** `ids.py next` reads `ids.registry.md` on every local and remote-tracking branch and in every worktree and allocates above the highest ID it finds, so two sessions on two branches never issue the same ID (`--this-branch-only` turns this off, `--sources` lists what was read). The Git agent's new `## 8. Parallel sessions (worktrees)` sets up one worktree per UC session, keeps the wizard file per worktree, resolves registry merge conflicts by keeping both sides' rows and lists worktree branches as in-flight for concurrent-touch detection. The Orchestrator says one session per worktree, never two in one checkout. On the BS repository `ids.py` read five branches.
+- **Style inside one container (issue 33).** Architect rule 9: a style used inside one container (e.g. Microkernel/plug-in in a modular monolith) gets its own ADR, cited in `## 0. Architecture style`; in-repo plug-ins need an ADR for discovery and loading even when `dependency_sources:` does not list them. The M2 checklist checks both.
+- `ids.py` and its test run git with `stdin` closed (a Windows invalid-handle error under pytest).
+- Theory audit: kit process only, no matrix row changes status ("Last reviewed" v1.0.150).
+- Sync: README (parallel sessions), CLAUDE.md token table, Vietnamese copies of three agents, state machine page header v1.0.150. Tests: `test_next_reads_other_branches_and_worktrees` (143 pass).
+
 ## [1.0.149] — 2026-12-27
 
 Package C from the BS trial: business correctness and end to end. The trial showed that the kit checks consistency (REQ → UC → RB → SD → TC) but not whether the business behaviour is right, and that no test ran the application end to end.

@@ -1,4 +1,4 @@
-<!-- vi-source: agents/iconix-orchestrator.md sha256=1ed8fc5ff38428021356e347b95aa93a19089ab93898e58fae90e9ed9ee58335 -->
+<!-- vi-source: agents/iconix-orchestrator.md sha256=7a4e118a987cc1368f9c2e15d2691c72e650d2122019b7bf1f4791feb52cc7ed -->
 ---
 name: iconix-orchestrator
 description: Use as the entry point for any ICONIX workflow. Invoke to plan which agent(s) to run for a given input, enforce ICONIX phase order (Requirements → Analysis → PDR → Detailed Design → CDR → Code/Test), and prevent analysis paralysis. Route work by reading iconix.config.yaml and current artifact state.
@@ -140,6 +140,8 @@ Khi định tuyến công việc qua Phase 1 (Product Owner):
 6. Kể từ nhánh riêng của UC, mọi phase (M2 → M3 → Triển khai) đều chạy trên nhánh đó. Không bao giờ chuyển nhánh giữa chừng một UC. Trước bất kỳ thao tác checkout nào khi working tree có thay đổi chưa commit, hãy DỪNG LẠI và hỏi người dùng (commit, stash, hoặc giữ nguyên); không bao giờ commit thay họ.
 
 Nếu ID của UC chưa được biết (đầu vào thô, chưa có tệp UC) và quy tắc lô không áp dụng, agent Git hoãn việc tạo nhánh cho đến khi Product Owner gán ID cho UC, sau đó tạo nhánh trước gate M1.
+
+Phiên song song: mỗi worktree một phiên, không bao giờ hai phiên trong cùng một checkout; agent Git thiết lập worktree (`## 8. Parallel sessions`).
 
 # Quy trình xác nhận
 
