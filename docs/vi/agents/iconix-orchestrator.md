@@ -1,4 +1,4 @@
-<!-- vi-source: agents/iconix-orchestrator.md sha256=7d950c9e2551a06f7133eeae05bbf88f97088a76d527847d5900a4d590467535 -->
+<!-- vi-source: agents/iconix-orchestrator.md sha256=84028352c1e0ebe7165aa76d15d6d72b33565e3ba78399e567c7d58b8883988f -->
 ---
 name: iconix-orchestrator
 description: Use as the entry point for any ICONIX workflow. Invoke to plan which agent(s) to run for a given input, enforce ICONIX phase order (Requirements → Analysis → PDR → Detailed Design → CDR → Code/Test), and prevent analysis paralysis. Route work by reading iconix.config.yaml and current artifact state.
@@ -153,7 +153,7 @@ Trong một thông điệp, hiển thị danh sách đầy đủ các mục, m�
 
 **Thay đổi đã được áp dụng.** Một thay đổi của agent đã có sẵn trong working tree (ví dụ một mục `## UC rewrites` của Analyst) là một mục được đánh dấu `→ applied; reply no to revert`, kèm diff ngắn cũ → mới, không bao giờ là một đề xuất. Không bao giờ ghi rằng chưa có gì thay đổi khi `git status` cho thấy các file mà agent của bước này đã viết. Trả lời `no` sẽ giao cho agent sở hữu hoàn tác thay đổi đó và đưa các artifact phụ thuộc về trạng thái khớp lại (fix-owners).
 
-**Tệp wizard đang chờ.** Ghi danh sách mục vào `.claude/iconix-wizard.md` (dòng đầu `Status: open`, sau đó mỗi mục một dòng: số thứ tự, tóm tắt, giá trị đề xuất hoặc đã chốt) khi bạn hiển thị Stage 1, cập nhật nó sau mỗi câu trả lời, và đặt `Status: done <date>` khi `submit` đã thực thi xong. Khi bắt đầu `/iconix-next`, nếu tệp đó ghi `Status: open`, hiển thị các mục của nó và hỏi `resume` (tiếp tục từ mục mở đầu tiên) hay `discard` (đặt `Status: discarded <date>` và định tuyến lại từ đầu).
+**Tệp wizard đang chờ.** Giữ `.claude/iconix-wizard.md` khớp với `python3 .claude/scripts/wizard.py`, không bao giờ sửa bằng tay: `open --context '<step>' --item '<summary>|<proposed value>' …` khi bạn hiển thị Stage 1 (giá trị rỗng nghĩa là cần câu trả lời của bạn), `settle N [--value V]` sau mỗi câu trả lời, `submit` khi người dùng submit, và `done` khi các mục đã submit chạy xong. Khi bắt đầu `/iconix-next`, chạy `wizard.py show`: nếu trạng thái là `open`, hiển thị các mục của nó và hỏi `resume` (tiếp tục từ mục chưa chốt đầu tiên) hay `discard` (`wizard.py discard`, rồi định tuyến lại từ đầu). Khi không có `python3`, tự viết bằng tay theo cùng định dạng: `Status: open <date>`, `Context: …`, sau đó `N. [ ] <summary> → <value>`, với `[x]` khi mục đã chốt.
 
 ```
 ## Confirmations needed — N items
@@ -292,6 +292,7 @@ Nhánh tính năng `feature/UC-XXX-<slug>` đã tồn tại (được tạo khi 
 
 - **Tạo `phase9-cycles/UC-XXX-cycle.md`** từ `templates/phase9-cycle-template.md`. Điền sẵn: ID UC, tiêu đề, tên nhánh, SHA commit lúc qua M3 + ngày, ngày vào Phase 9. Để trống bảng nhật ký vòng lặp (các dòng được thêm vào ở bước 9.2).
 - **Quyết định stack trước.** Đọc ánh xạ container và mục "Effective stack" của bản đồ package cho mọi container mà UC sử dụng. Một giá trị vẫn còn TBD, hoặc một lựa chọn công nghệ người dùng đưa ra lúc này (cơ sở dữ liệu, framework, hosting), được chuyển tới **Architect** trước: nó ghi lại lựa chọn trong một ADR và trong ánh xạ. Developer chỉ viết mã sau khi ADR đó tồn tại. Không bao giờ chuyển thẳng một lựa chọn công nghệ cho Developer.
+- **Điều kiện gate còn mở.** Chép mọi điều kiện trong báo cáo M2 và M3 của UC mà `## Dispositions` chưa đóng (ID, nội dung, người phụ trách) vào cycle log dưới `## Gate conditions`, và nêu tên từng điều kiện trong lệnh điều phối Developer và Tester. Một điều kiện vẫn cần người dùng quyết định phải đi qua `# Confirmation protocol` trước. Không chuyển sang 9.2 khi còn một điều kiện chưa có báo cáo từ người phụ trách của nó (đã xong kèm file, hoặc trả lại kèm lý do).
 - Điều phối **Developer** (Implementation mode) — viết mã từ SD
 - Điều phối **Tester** (Test implementation mode) — triển khai các TC từ danh mục M3
 - Cả hai chạy song song trên cùng một nhánh

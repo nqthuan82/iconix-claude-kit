@@ -1,7 +1,8 @@
 # Traceability Matrix — `<project>` — `<YYYY-MM-DD>`
 
 > Produced by the Traceability agent. Every column derives from artifact content — do not
-> edit manually. Re-run via `/iconix-status` to refresh.
+> edit manually. `.claude/scripts/trace_refresh.py --write` rewrites its generated UC chain
+> block at every gate and step check; the Traceability agent writes the rest outside that block.
 >
 > **BR-NNN column:** populated when `docs/business-rules.md` exists
 > and Phase 5d Step 4 has annotated UC files. Omit the column when no business rules exist.

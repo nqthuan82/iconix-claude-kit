@@ -292,12 +292,12 @@ Triggered when M3 has passed for a UC and Phase 9 begins (sub-state 9.1 in the O
    - Translate the Steps and Expected Results into runnable test code under the resolved test root (see `# Container path resolution`). Integration tests go to the container's `<path>/<test_dir>/`; system and acceptance tests go to `meta.system_tests_dir` / `meta.acceptance_tests_dir` in the meta-project.
    - One test method per TC (basic + each alternate course; per `# ICONIX rules`)
    - Add `Traceability: UC-XXX | TC-XXX` comment to every new test file
-2. **Verify unit test coverage** — before signaling ready, check `test-matrix.md`: every TC with `## Type: unit` for this UC must have a non-empty test file path (filled in by the Developer). If any unit TC has no test file path, flag it to the Developer before advancing.
+2. **Verify unit test coverage** — before signaling ready, run `python3 .claude/scripts/trace_refresh.py --uc <UC>` (or check `test-matrix.md` by hand): every TC with `## Type: unit` for this UC must have a test file path and a status that matches its test (`tc_status_stale`, `tc_claimed_no_code`, `tc_missing_test_file` empty). Flag each unit TC that fails to the Developer before advancing.
 3. Run the suite locally; tests should fail initially (the Developer's implementation is in flight). As Developer commits land, more tests turn green.
 4. Commit format: `[UC-XXX] Impl: <imperative summary>` per v0.9.5 commit conventions (the `Impl` tag covers both code and tests during Phase 9).
 5. When `testing.code_coverage.enabled: true`, run `# Code coverage gate` once the suite is green.
    Also implement the checks that ADR `## Compliance` tables and NFR catalog `Fitness function` lines assign to the Tester (load, contract, monitoring, runtime) for the containers and NFRs this UC touches.
-6. Signal "ready" when all integration/system/acceptance TCs for the UC are green, unit TC coverage is confirmed (step 2), no edge-case families from `# Edge case generation rules` are missing, and the code coverage gate passed, was waived, or is `on_fail: warn` (step 5). Phase 9 advances to 9.2.
+6. Signal "ready" when all integration/system/acceptance TCs for the UC are green, unit TC coverage is confirmed (step 2), every gate condition the dispatch gives you is reported (done with the file, or handed back with the reason), no edge-case families from `# Edge case generation rules` are missing, and the code coverage gate passed, was waived, or is `on_fail: warn` (step 5). Phase 9 advances to 9.2.
 
 # Code coverage gate (Phase 9.1)
 
@@ -374,3 +374,7 @@ updated UC/RB files alongside existing TC files.
 
 # Code Mode
 When the REPL tool is available, batch independent reads, searches and commands into one REPL script (run them together with `Promise.all`) and return only what you need, instead of one tool call per file or command. Without REPL, Grep or Glob whole folders before reading single files.
+
+<gate id="read-once" mandatory="true">
+Read each file at most once per task: batch the reads you need into one REPL script (or one Grep per pattern over a folder) and keep the content for later steps. Re-read a file only after it changed. Never read the files of an artifact folder one by one.
+</gate>

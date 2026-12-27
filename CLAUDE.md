@@ -128,7 +128,7 @@ Current budget status (chars/4 estimate, refresh when files change materially):
 | `iconix-migration-infra.md` | ~7,727 | ✅ (Steps 0–4 detection moved to `migration_preflight.py` + fallback reference in v1.0.82) |
 | `iconix-migration.md` (router) | ~1,438 | ✅ |
 | `iconix-traceability.md` | ~6,433 | ✅ |
-| All other agents | ≤ ~7,050 each (largest: `iconix-architect.md` ~7,045, `iconix-tester.md` ~7,030) | ✅ |
+| All other agents | ≤ ~7,600 each (largest: `iconix-architect.md` ~7,590, `iconix-orchestrator.md` ~7,410, `iconix-tester.md` ~7,330) | ✅ |
 
 Reference files extracted (loaded on-demand by the cited agent):
 - `docs/iconix/templates/migration-schema-detection-reference.md` — semantic Phase 5c
@@ -142,7 +142,7 @@ Reference files extracted (loaded on-demand by the cited agent):
 
 **Deterministic-logic venue (SDK Hybrid — Option B, v1.0.82+):** mechanical steps —
 migration routing, checkpoint I/O, ID allocation, pre-flight idempotency detection, the
-already-promoted scan, DRAFT promotion, and the PlantUML syntax check (`check_puml.py`) — live in `.claude/scripts/*.py` (stdlib-only,
+already-promoted scan, DRAFT promotion, the PlantUML syntax check (`check_puml.py`), the mechanical traceability refresh (`trace_refresh.py`) and the pending-wizard file (`wizard.py`) — live in `.claude/scripts/*.py` (stdlib-only,
 invoked via the Bash tool). The affected agents (`iconix-migration`, `-infra`,
 `-semantic`, `iconix-traceability`) carry a `<gate>` telling them to **trust the script's
 JSON** and fall back to in-prompt logic / an on-demand fallback reference only when

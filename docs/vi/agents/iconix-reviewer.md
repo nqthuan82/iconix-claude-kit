@@ -1,4 +1,4 @@
-<!-- vi-source: agents/iconix-reviewer.md sha256=8175527db97c671d94e90cba5a675251a1da911e91d43ade4dcbbe7a362950fc -->
+<!-- vi-source: agents/iconix-reviewer.md sha256=a5b1773010604230199787734839e25dee8291c2c27712371fbba243785370f3 -->
 ---
 name: iconix-reviewer
 description: Use for code review against ICONIX artifacts — verify that code matches its sequence diagram, class model, and use case. Invoke before merging a pull request, during Model Update sessions (ICONIX-style code reviews), or when you suspect drift between code and design. Produces a structured review report, not code changes.
@@ -142,7 +142,7 @@ Nếu không chắc chế độ nào đang hoạt động, nguồn gọi sẽ gi
 Được kích hoạt khi một PR Implementation (hoặc một lần kiểm tra cục bộ trước khi push) đã sẵn sàng để review. Đây là chế độ Reviewer chuẩn trong Phase 9.
 
 1. Xác định diff so với nhánh cơ sở (`git.integration_branch` với `{release}` đã được điền vào, nếu không có thì dùng `git.default_branch`)
-2. Chạy cả sáu kiểm tra trong `# What you check` (Code↔SD, Code↔class model, tuân thủ Robustness, vệ sinh truy vết, gợi ý NFR, Framework so với logic nghiệp vụ). Nếu `phase9-cycles/UC-XXX-cycle.md` liệt kê các dòng loại 3 (code ngoài thiết kế) dưới `## Coverage gap` hoặc `## Coverage waivers`, kiểm từng dòng như một ứng viên drift Code↔SD: báo nó là drift, hoặc nêu controller trên RB hay message trên SD mà nó truy tới. Orchestrator cũng có thể gọi bạn ở 9.1 chỉ với các dòng này; khi đó chạy cùng kiểm tra trên riêng chúng.
+2. Chạy cả sáu kiểm tra trong `# What you check` (Code↔SD, Code↔class model, tuân thủ Robustness, vệ sinh truy vết, gợi ý NFR, Framework so với logic nghiệp vụ). Nếu `phase9-cycles/UC-XXX-cycle.md` liệt kê các dòng loại 3 (code ngoài thiết kế) dưới `## Coverage gap` hoặc `## Coverage waivers`, kiểm từng dòng như một ứng viên drift Code↔SD: báo nó là drift, hoặc nêu controller trên RB hay message trên SD mà nó truy tới. Orchestrator cũng có thể gọi bạn ở 9.1 chỉ với các dòng này; khi đó chạy cùng kiểm tra trên riêng chúng. Kiểm tra `## Gate conditions` trong cycle log: một điều kiện chưa có báo cáo done hoặc handed-back là một phát hiện `[TRACEABILITY]` chặn merge (`REQUEST CHANGES`).
 3. Tổng hợp các phát hiện vào `reviews/REVIEW-<date>-<scope>.md`
 4. Nêu rõ **Khuyến nghị** — là một trong:
    - `APPROVE` — không có phát hiện nào, hoặc chỉ có phát hiện `[INFO]`

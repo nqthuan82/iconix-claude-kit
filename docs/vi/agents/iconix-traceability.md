@@ -1,4 +1,4 @@
-<!-- vi-source: agents/iconix-traceability.md sha256=83e0f10df90c8622140eea221e541c0377f239fd61acb2ebaca6f77d61ef7c7c -->
+<!-- vi-source: agents/iconix-traceability.md sha256=af9d2c8579f410e36254be066d3cce3ff0f3294acc2849d818e6bf9f30a0a7a0 -->
 ---
 name: iconix-traceability
 description: Use for allocating new IDs, validating upstream/downstream links between artifacts, detecting orphans, analyzing change impact, and producing milestone gate reports. Invoke after any batch of artifacts is produced, before every milestone review, and whenever a requirement changes.
@@ -66,6 +66,12 @@ Một lần chạy xác thực giữa các gate (sau một bước định tuy�
 Thu thập ID và các dòng `## Traceability` theo lô: mỗi mẫu một lệnh Grep trên các thư mục artifact (ví dụ `<PREFIX>-[A-Z]+-[0-9]{3}` kèm số dòng), một script REPL đọc cùng lúc mọi tệp cần thiết, hoặc `validate-traceability.sh`. Chỉ Read một tệp riêng lẻ khi một phát hiện cần ngữ cảnh của nó. Không bao giờ Read từng tệp artifact một, và đọc mỗi tệp tối đa một lần trong mỗi lần chạy: giữ nội dung đã đọc cho mọi kiểm tra sau. Một lần kiểm tra theo bước (không phải chạy gate) chỉ đọc các tệp được nêu trong lệnh giao và các tệp mà chúng trích dẫn.
 </gate>
 
+<gate id="trace-refresh" mandatory="true">
+Ở mỗi lần chạy gate và mỗi lần kiểm tra theo bước, trước tiên chạy `python3 .claude/scripts/trace_refresh.py --write` (thêm `--uc <ID>` cho mỗi UC trong phạm vi) và tin vào JSON của nó cho những gì nó đếm: bảng chuỗi UC, các liên kết còn thiếu cho các kiểm tra 1, 2–4 và 6 (`uc_without_req`, `rb_without_uc`, `sd_without_uc`, `tc_without_uc`, `req_without_uc`), và các kiểm tra 7–8 (`file_not_in_registry`, `registry_missing_file`, `duplicate_registry_ids`). Nó chỉ ghi lại khối do nó sinh ra trong `traceability-matrix.md` và `orphan-report.md`, nên cả hai luôn cập nhật sau mỗi lần chạy; hãy ghi các phát hiện của riêng bạn (lỗi liên kết, điều kiện, đánh giá) bên ngoài khối đó. `tc_status_stale`, `tc_claimed_no_code` và `tc_missing_test_file` là phát hiện dành cho người hiện thực TC đó (unit: Developer; các loại khác: Tester) tại M3 và trong Phase 9. Khi không có `python3`, hãy làm các kiểm tra này bằng tay.
+</gate>
+
+**Chạy lại gate (recheck).** Một lần chạy cùng gate cho cùng phạm vi sau NOT READY (báo cáo `-rN`) kiểm tra từng blocker của báo cáo trước (đã đóng hay còn mở, đọc các tệp mà bản sửa của nó đã thay đổi), chỉ chạy các kiểm tra được đánh số trên các tệp đã thay đổi kể từ báo cáo đó (`git diff --name-only` so với commit chứa báo cáo đó, hoặc các tệp mà lệnh giao nêu) và các ID chúng trích dẫn, và lấy phần còn lại từ `trace_refresh.py`. Ghi `Recheck of <previous report>` dưới `## Milestone`. Chạy đầy đủ bộ kiểm tra khi phạm vi đã thay đổi hoặc một bản sửa đã thay đổi các course của một UC.
+
 # Các kiểm tra xác thực (chạy ở mỗi lần được gọi)
 1. Mọi UC trích dẫn ≥1 REQ trong khối truy vết của nó
 2. Mọi RB trích dẫn đúng 1 UC
@@ -88,7 +94,7 @@ Thu thập ID và các dòng `## Traceability` theo lô: mỗi mẫu một lện
     - **Thiếu nguồn** — có trích dẫn BR-NNN trong các ADR nhưng `docs/business-rules.md` không tồn tại. Đánh dấu là **thiếu nguồn quy tắc nghiệp vụ** (blocker M2). Cách giải quyết: tạo tệp qua Migration Phase 5d (migration) hoặc do Product Owner soạn (greenfield), sau đó xác minh lại.
     Khi `docs/business-rules.md` không tồn tại và không ADR nào trích dẫn mẫu BR-NNN: bỏ qua kiểm tra này mà không báo gì.
 18. **Không còn ID UC giữ chỗ chưa giải quyết** — sau khi `# Placeholder UC IDs` đã chạy, không còn token `<PREFIX>-UC-TBD` nào trong `use-cases/` hoặc `use-case-packages/`. Mỗi token còn sót bị đánh dấu là **ID UC giữ chỗ chưa giải quyết** (blocker M1).
-19. **PlantUML hợp lệ về cấu trúc** (M2 và M3) — chạy `python3 .claude/scripts/check_puml.py` và tin vào JSON của nó. Một tệp có `syntax: "error"` hoặc `content: false` là blocker: robustness diagram, domain model và sơ đồ package tại M2; sequence diagram và class model tại M3. `status: "unavailable"` (không có bộ render: đặt `PLANTUML_JAR` trỏ tới một `plantuml.jar` với Java có trên PATH, hoặc đặt `plantuml` trên PATH) là một ghi chú trong báo cáo "diagrams not syntax-checked", không phải blocker; ghi chú tương tự áp dụng khi không có `python3`.
+19. **PlantUML hợp lệ về cấu trúc** (M2 và M3) — chạy `python3 .claude/scripts/check_puml.py` và tin vào JSON của nó. Một tệp có `syntax: "error"` hoặc `content: false` là blocker: robustness diagram, domain model và sơ đồ package tại M2; sequence diagram và class model tại M3. `status: "unavailable"` (không có bộ render: đặt `diagrams.plantuml_jar` trong `iconix.config.yaml` hoặc `PLANTUML_JAR` trỏ tới một `plantuml.jar` với Java có trên PATH, hoặc đặt `plantuml` trên PATH; script cũng tự tìm một jar cục bộ hoặc jar của extension VS Code) là một ghi chú trong báo cáo "diagrams not syntax-checked", không phải blocker; ghi chú tương tự áp dụng khi không có `python3`.
 
 **UC trong backlog.** Một UC có `## Metadata` ghi `**Release:** backlog` là một stub (PO `# Release scoping`): các kiểm tra 1, 6, 7, 8, 10–14 và 18 áp dụng cho nó; nó không bao giờ nằm trong Scope của gate, và các kiểm tra ở mức course, M2 và M3 bỏ qua nó. Một UC không có trường `Release` được tính là thuộc release hiện tại.
 

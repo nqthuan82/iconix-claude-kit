@@ -5,6 +5,24 @@ All notable changes to the ICONIX Claude Kit.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.0.146] — 2026-12-27
+
+Package A from the BS trial: stability and cost. Scripts take over the bookkeeping the trial showed agents doing badly by hand.
+
+- **`scripts/trace_refresh.py` (new, issues 25 and 37).** Rebuilds the mechanical part of the traceability matrix and orphan report from the registry and the artifacts: the UC chain table (REQ, RB, SD, TC count by type, ADR, NFR per UC) and the checks for missing links, registry rows without files, files without registry rows, duplicate IDs, and TC status against test code (`tc_status_stale`, `tc_claimed_no_code`, `tc_missing_test_file`). With `--write` it rewrites only its generated block in `traceability-matrix.md` and `orphan-report.md`. Traceability runs it first at every gate and step check (new `<gate id="trace-refresh">`); the Tester uses it to confirm unit TC status before 9.2.
+- **`scripts/wizard.py` (new, issue 28).** `open`, `settle`, `submit`, `done`, `discard`, `show` keep `.claude/iconix-wizard.md` in step; the Orchestrator no longer edits the file by hand. The trial left the file at "waiting for submit" after the submit had run.
+- **PlantUML jar lookup (issue 31).** `_common.find_plantuml_jar`: `--jar`, config `diagrams.plantuml_jar` (new key, empty by default), `PLANTUML_JAR`, `tools/plantuml.jar`, `plantuml.jar`, `~/.claude/tools/plantuml.jar`, the newest VS Code PlantUML extension jar; then `plantuml` on PATH. `check_puml.py` uses it, so it finds the same jar Traceability found by hand in the trial.
+- **`_common.emit` on Windows.** A console in a legacy code page (cp1252) crashed any script that printed a non-ASCII character such as "→"; it now falls back to `\u` escapes.
+- **Gate conditions carried into Phase 9 (issue 36).** At 9.1 the Orchestrator copies every M2 / M3 condition that `## Dispositions` does not close into the cycle log (`## Gate conditions`, new section in `phase9-cycle-template.md`) and names each in the Developer and Tester dispatches; 9.2 waits until each owner reports it done or handed back; the Reviewer flags an unreported one. In the trial, M3 condition C2 for BS-UC-001 reached the Reviewer unhandled.
+- **Unit TC status (issue 37).** The Developer updates a unit TC's `test-matrix.md` row in the same change as its test body. In the trial, 93 unit rows still said pending after the code existed.
+- **Read-once gate (issue 30).** Developer, Tester and Architect read each file at most once per task, batched in one REPL script; the trial's Tester made 112 reads of 49 files for one UC.
+- **Gate re-run as a recheck (4c).** A `-rN` run after NOT READY checks the previous blockers and the files changed since that report, and takes the rest from `trace_refresh.py`; the full check set runs when the scope or a UC's courses changed.
+- **Developer rule 8 (issue 32).** Its text had slipped to the end of rule 9; rule 8 now holds it and adds the bound: a pattern or abstraction only for a concrete SD problem (ADR, real variants, legacy), reason on the class model, never on the domain model.
+- Theory audit: Ch9 #6 stays ✅ and its note records the bound (book Ch2 Exercise 2-4 "Premature Patternization", Ch8 "a tendency to overapply design patterns"); the other changes are execution venue or bookkeeping, no other row changes. Matrix "Last reviewed" bumped.
+- Sync: README (script list, Python note), CLAUDE.md (deterministic-logic list, token table), CI installer smoke tests (both now assert `trace_refresh.py` and `wizard.py`), `traceability-matrix-template.md` header, Vietnamese copies of the six changed agents, state machine page (Idle, 9.1, traceability matrix and cycle log templates; header v1.0.146).
+- Backlog: issues 36, 37 (package A, done here) and 38 (package C item 2f: performance tests with `testing.performance`, Type `performance`, containers via podman or docker as the default environment) recorded.
+- Tests: `test_trace_refresh.py`, `test_wizard.py`, `test_common_jar.py` (137 tests pass).
+
 ## [1.0.145] — 2026-12-27
 
 Backlog adds BS trial issues 34 and 35 and a Code Mode A/B eval (documentation only).

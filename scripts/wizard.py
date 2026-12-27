@@ -1,0 +1,159 @@
+#!/usr/bin/env python3
+"""wizard.py — keep the pending-wizard file `.claude/iconix-wizard.md` in step.
+
+The Orchestrator calls this script instead of editing the file by hand, so the file
+always states where a wizard is (a trial left it at "Status: open" after its submit had
+run). File layout:
+
+    Status: open 2026-12-27
+    Context: <one line>
+    1. [ ] <summary> → <proposed value>
+    2. [x] <summary> → <settled value>
+
+Subcommands (all print JSON of the file after the change)
+  open    --context TEXT --item 'summary|value' [--item ...] [--replace]
+              start a wizard; an empty value becomes "(needs your answer)".
+              Exit 1 when a wizard is still open and --replace is not given.
+  settle  N [--value V]     mark item N settled (optionally with a new value)
+  submit                    Status: submitted <date> (all items must be settled, else exit 1)
+  done                      Status: done <date> (after the submitted items were executed)
+  discard                   Status: discarded <date>
+  show                      print the file as JSON; {"status": "none"} when absent
+
+Options: --file P (default <artifact root>/.claude/iconix-wizard.md), --date YYYY-MM-DD.
+Exit codes: 0 ok · 1 gate (wizard state does not allow the step) · 2 IO / parse error.
+"""
+
+import argparse
+import datetime
+import os
+import re
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import _common  # noqa: E402
+
+NEEDS = "(needs your answer)"
+_ITEM_RE = re.compile(r"^(\d+)\.\s+\[( |x)\]\s+(.*?)\s+→\s+(.*)$")
+_STATUS_RE = re.compile(r"^Status:\s*(\w+)\s*(.*)$")
+
+
+def default_path():
+    return os.path.join(_common.artifact_root(), ".claude", "iconix-wizard.md")
+
+
+def parse(path):
+    if not os.path.isfile(path):
+        return {"status": "none", "date": "", "context": "", "items": []}
+    state = {"status": "unknown", "date": "", "context": "", "items": [], "notes": []}
+    with open(path, encoding="utf-8-sig") as fh:
+        for line in fh.read().splitlines():
+            m = _STATUS_RE.match(line)
+            if m and state["status"] == "unknown":
+                state["status"], state["date"] = m.group(1).lower(), m.group(2).strip()
+                continue
+            if line.startswith("Context:"):
+                state["context"] = line[len("Context:"):].strip()
+                continue
+            m = _ITEM_RE.match(line)
+            if m:
+                state["items"].append({"n": int(m.group(1)), "settled": m.group(2) == "x",
+                                       "summary": m.group(3), "value": m.group(4)})
+            elif line.strip():
+                state["notes"].append(line)
+    return state
+
+
+def render(state):
+    lines = ["Status: %s %s" % (state["status"], state["date"]) if state["date"] else "Status: %s" % state["status"]]
+    if state.get("context"):
+        lines.append("Context: " + state["context"])
+    for it in state["items"]:
+        lines.append("%d. [%s] %s → %s" % (it["n"], "x" if it["settled"] else " ", it["summary"], it["value"]))
+    lines.extend(state.get("notes", []))
+    return "\n".join(lines) + "\n"
+
+
+def save(path, state):
+    os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
+    with open(path, "w", encoding="utf-8", newline="\n") as fh:
+        fh.write(render(state))
+
+
+def gate(message, state):
+    out = dict(state)
+    out["error"] = message
+    _common.emit(out)
+    return _common.EXIT_GATE
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description="Keep .claude/iconix-wizard.md in step.")
+    parser.add_argument("--file")
+    parser.add_argument("--date")
+    sub = parser.add_subparsers(dest="cmd", required=True)
+    p_open = sub.add_parser("open")
+    p_open.add_argument("--context", default="")
+    p_open.add_argument("--item", action="append", default=[])
+    p_open.add_argument("--replace", action="store_true")
+    p_settle = sub.add_parser("settle")
+    p_settle.add_argument("n", type=int)
+    p_settle.add_argument("--value")
+    for name in ("submit", "done", "discard", "show"):
+        sub.add_parser(name)
+    args = parser.parse_args(argv)
+
+    path = args.file or default_path()
+    today = args.date or datetime.date.today().isoformat()
+    state = parse(path)
+
+    if args.cmd == "show":
+        _common.emit(state)
+        return _common.EXIT_OK
+
+    if args.cmd == "open":
+        if state["status"] == "open" and not args.replace:
+            return gate("a wizard is still open: resume it, discard it, or pass --replace", state)
+        if not args.item:
+            _common.die("open needs at least one --item 'summary|value'")
+        items = []
+        for i, raw in enumerate(args.item, 1):
+            summary, _, value = raw.partition("|")
+            if not summary.strip():
+                _common.die("item %d has no summary" % i)
+            items.append({"n": i, "settled": False, "summary": summary.strip(), "value": value.strip() or NEEDS})
+        state = {"status": "open", "date": today, "context": args.context.strip(), "items": items, "notes": []}
+    elif state["status"] == "none":
+        return gate("no wizard file", state)
+    elif args.cmd == "settle":
+        if state["status"] != "open":
+            return gate("the wizard is %s, not open" % state["status"], state)
+        match = [it for it in state["items"] if it["n"] == args.n]
+        if not match:
+            _common.die("no item %d" % args.n)
+        if args.value is not None:
+            match[0]["value"] = args.value.strip()
+        if match[0]["value"] == NEEDS:
+            return gate("item %d has no value yet: pass --value" % args.n, state)
+        match[0]["settled"] = True
+    elif args.cmd == "submit":
+        if state["status"] != "open":
+            return gate("the wizard is %s, not open" % state["status"], state)
+        unsettled = [it["n"] for it in state["items"] if not it["settled"]]
+        if unsettled:
+            return gate("items not settled: %s" % ", ".join(map(str, unsettled)), state)
+        state["status"], state["date"] = "submitted", today
+    elif args.cmd == "done":
+        if state["status"] not in ("submitted", "open"):
+            return gate("the wizard is %s" % state["status"], state)
+        state["status"], state["date"] = "done", today
+    elif args.cmd == "discard":
+        state["status"], state["date"] = "discarded", today
+
+    save(path, state)
+    _common.emit(parse(path))
+    return _common.EXIT_OK
+
+
+if __name__ == "__main__":
+    sys.exit(main())

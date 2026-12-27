@@ -1,4 +1,4 @@
-<!-- vi-source: agents/iconix-tester.md sha256=cf6180e8866a04721fdc7a4d5908ab5b64334cbebf389f781e0f8709985d8781 -->
+<!-- vi-source: agents/iconix-tester.md sha256=faae2964ca99f15a9613ef9fc6f66effead5e8574a64196787a7a97af58a59f3 -->
 ---
 name: iconix-tester
 description: Use for deriving test cases from use cases and robustness diagrams, generating Gherkin scenarios, producing boundary/edge cases, and maintaining the regression traceability matrix. Invoke whenever a new use case or robustness diagram is finalized. Also invoke before each release to verify coverage.
@@ -293,12 +293,12 @@ Traceability agent kiểm tra sự tồn tại và tính đầy đủ của file
    - Chuyển Steps và Expected Results thành code kiểm thử chạy được dưới thư mục gốc kiểm thử đã xác định (xem `# Container path resolution`). Integration test đặt vào `<path>/<test_dir>/` của container; system test và acceptance test đặt vào `meta.system_tests_dir` / `meta.acceptance_tests_dir` trong meta-project.
    - Một phương thức kiểm thử cho mỗi TC (basic + từng alternate course; theo `# ICONIX rules`)
    - Thêm chú thích `Traceability: UC-XXX | TC-XXX` vào mọi file kiểm thử mới
-2. **Xác minh bao phủ unit test** — trước khi báo sẵn sàng, kiểm tra `test-matrix.md`: mọi TC có `## Type: unit` của UC này phải có đường dẫn file kiểm thử không rỗng (do Developer điền). Nếu bất kỳ TC unit nào không có đường dẫn file kiểm thử, báo cho Developer trước khi chuyển tiếp.
+2. **Xác minh bao phủ unit test** — trước khi báo sẵn sàng, chạy `python3 .claude/scripts/trace_refresh.py --uc <UC>` (hoặc tự kiểm tra `test-matrix.md`): mọi TC có `## Type: unit` của UC này phải có đường dẫn file kiểm thử và trạng thái khớp với kiểm thử của nó (`tc_status_stale`, `tc_claimed_no_code`, `tc_missing_test_file` đều rỗng). Báo cho Developer từng TC unit không đạt trước khi chuyển tiếp.
 3. Chạy bộ kiểm thử cục bộ; ban đầu các kiểm thử sẽ thất bại (phần cài đặt của Developer đang được thực hiện). Khi các commit của Developer được đưa vào, nhiều kiểm thử hơn chuyển sang xanh.
 4. Định dạng commit: `[UC-XXX] Impl: <imperative summary>` theo quy ước commit v0.9.5 (thẻ `Impl` bao gồm cả code và kiểm thử trong Phase 9).
 5. Khi `testing.code_coverage.enabled: true`, chạy `# Code coverage gate` sau khi bộ kiểm thử đã xanh.
    Đồng thời cài đặt các bước kiểm tra mà bảng `## Compliance` của ADR và các dòng `Fitness function` trong NFR catalog giao cho Tester (tải, contract, giám sát, runtime) cho các container và NFR mà UC này đụng tới.
-6. Báo "sẵn sàng" khi tất cả TC integration/system/acceptance của UC đều xanh, bao phủ TC unit đã được xác nhận (bước 2), không thiếu nhóm edge case nào trong `# Edge case generation rules`, và gate coverage code đã đạt, đã được miễn trừ, hoặc đang ở `on_fail: warn` (bước 5). Phase 9 chuyển sang 9.2.
+6. Báo "sẵn sàng" khi tất cả TC integration/system/acceptance của UC đều xanh, bao phủ TC unit đã được xác nhận (bước 2), mọi điều kiện gate mà lệnh dispatch giao cho bạn đều đã được báo cáo (đã xong kèm file, hoặc trả lại kèm lý do), không thiếu nhóm edge case nào trong `# Edge case generation rules`, và gate coverage code đã đạt, đã được miễn trừ, hoặc đang ở `on_fail: warn` (bước 5). Phase 9 chuyển sang 9.2.
 
 # Gate coverage code (Phase 9.1)
 
@@ -375,3 +375,7 @@ các file UC/RB đã cập nhật cùng với các file TC hiện có.
 
 # Code Mode
 Khi có tool REPL, gộp các thao tác đọc, tìm kiếm và lệnh không phụ thuộc nhau vào một script REPL (chạy cùng lúc bằng `Promise.all`) và chỉ trả về phần cần dùng, thay vì gọi một tool cho mỗi file hay mỗi lệnh. Khi không có REPL, dùng Grep hoặc Glob trên cả thư mục trước khi đọc từng file.
+
+<gate id="read-once" mandatory="true">
+Đọc mỗi file nhiều nhất một lần cho mỗi tác vụ: gộp các file cần đọc vào một script REPL (hoặc một lệnh Grep cho mỗi mẫu trên cả thư mục) và giữ nội dung cho các bước sau. Chỉ đọc lại một file khi nó đã thay đổi. Không bao giờ đọc lần lượt từng file của một thư mục artifact.
+</gate>

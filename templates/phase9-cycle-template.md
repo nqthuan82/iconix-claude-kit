@@ -13,6 +13,16 @@
 - **M3 pass commit:** <SHA, date>
 - **Phase 9 entry:** <date>
 
+## Gate conditions
+
+> Copied at **9.1 kickoff** by the Orchestrator from the UC's M2 and M3
+> reports: every condition that `## Dispositions` does not close. The owner
+> reports each before 9.2; the Reviewer checks this table.
+
+| ID | Condition | Owner | Report | Date |
+|---|---|---|---|---|
+| M3-C2 | <condition text> | Developer | done: `<file>` / handed back: <reason> | YYYY-MM-DD |
+
 ## Iteration log
 
 > One row per Developer ↔ Tester ↔ Reviewer cycle. Append; never edit

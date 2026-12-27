@@ -16,7 +16,7 @@ Status legend:
 ## BS trial improvement plan (packages A–F)
 
 **Status:** Proposed (2026-12-27). Order agreed with the user: A → B → C → D, with E alongside C; F (playbook lessons) after D. Start after the BS (bookstore-bs) trial finishes.
-**Origin:** hands-on BS trial, kit v1.0.137–v1.0.142. Issues 1–24 are fixed (v1.0.138–v1.0.142); issue 22 was dropped by the user (would make the kit too complex). Issues 25–33 below are open.
+**Origin:** hands-on BS trial, kit v1.0.137–v1.0.142. Issues 1–24 are fixed (v1.0.138–v1.0.142); issue 22 was dropped by the user (would make the kit too complex). Issues 25–38 below are open.
 
 ### Baseline (BS trial, measured 2026-12-27 from transcripts and reports)
 
@@ -47,8 +47,13 @@ Status legend:
 | 33 | Architect: a style used inside one container (e.g. Microkernel/plug-in in a modular monolith) must have its ADR cited in `## 0. Architecture style`; in-repo plug-ins also need a plug-in loading ADR (today only `dependency_sources` role contracts/plugin triggers it) | D |
 | 34 | Tester produced 148 TCs for BS-UC-001 Search Books (UC-004: 73, then 102); Tester cost $15.3 for that step. Merge variants of one rule into one data-driven TC (a table of inputs → expected); the M3 report shows TCs per UC step and alternate course so growth is visible | B |
 | 35 | Anti-paralysis cap is not measurable: no agent reads `milestones.max_revisions_per_artifact`, gate reports do not show the run number, and blocker fixes, improvement rounds and user-requested changes are counted as one. BS: M2 for BS-UC-004 ran 4 times on 2026-12-25 (r3 after a user-requested alternate course) with no warning. Fix: Traceability writes `Run: N of <max>` per UC and kind in each gate report (counted by a script); on the 3rd NOT READY for the same UC the Orchestrator stops fixing and asks: split the UC, approve with conditions, narrow or defer the blocked part, or one more run with a recorded reason; an improvement round after READY needs the user's yes from the 2nd round | B |
+| 36 | Gate conditions are not carried into Phase 9: M3 condition C2 for BS-UC-001 (read timeout and Frontend backstop) was approved by the user, but Phase 9.1 ran without it and only Reviewer iteration 1 caught it (A-1). Fix: at the 9.1 dispatch the Orchestrator lists the open conditions of the UC's gate reports; Developer and Tester report each as done or handed back before 9.2; Reviewer checks the list | A |
+| 37 | TC status is not updated after the test code exists: 93 unit TC documents of BS-UC-001 still said "not implemented / pending" after Phase 9.1 (Reviewer T-1). Fix: the Developer sets a unit TC's status when its test body is written; `trace_refresh.py` (3a) reports TCs whose test file exists but whose status is still pending, and TCs marked done with no test file | A |
+| 38 | Load and performance tests have no venue: the Tester wrote BS-TC-247..249 (BS-NFR-001/004, 300 customers, p95 ≤ 2 s over HTTP) as Type `system`, but the config has no tool, command, environment or schedule for them, so they never ran and no gate blocks a release on them. Fix in package C, item 2f | C |
 
 ### Package A — stability and cost
+
+**Status:** Implemented in v1.0.146 (3a, 3b, 3c, 4a, 4c, issues 25, 28, 30, 31, 32, 36, 37). The cost and read targets are measured on the next trial UC.
 
 Methodology-neutral; no matrix status change expected.
 - **3a** `scripts/trace_refresh.py`: rebuild the matrix and orphan report from the registry and artifacts; Traceability calls it at every gate (issue 25).
@@ -57,6 +62,8 @@ Methodology-neutral; no matrix status change expected.
 - **4a** Bulk-read gate in Architect, Tester, Developer: read each file once, batch reads in one REPL script (issue 30).
 - **4c** Gate recheck mode: a re-run checks the previous blockers and the changed files only, not the full check set.
 - Issue 32 (Developer wording + rule 8 fix).
+- Issue 36: open gate conditions listed at the 9.1 dispatch, each closed before 9.2 (Orchestrator lists, Developer/Tester report, Reviewer checks).
+- Issue 37: Developer updates unit TC status with the test body; `trace_refresh.py` flags status/test-file mismatches.
 - Target: first UC < $60, change < $25, reads per unique file < 1.5.
 
 ### Package B — wizard
@@ -81,9 +88,10 @@ Methodology surface: needs the theory audit (Specification by Example is an exte
 - **2c** Orchestrator: 9.4 merge needs e2e pass evidence in the cycle log.
 - **2d** Reviewer: every RB boundary has a production caller (not a test); else `[DRIFT]`, or `[INFO]` naming the UC that will wire it (BS I-1, HomePage).
 - **2e** Release smoke: run the whole e2e suite once on `RC/<release>` before the release merge.
+- **2f** Performance tests (issue 38). Config `testing.performance` (off by default): `tool` (e.g. k6, NBomber, JMeter, Locust), `command`, `environment`, `when: before_release | nightly | every_merge`, `on_fail: block|warn`. New `## Type: performance` for TCs derived from an NFR fitness function (no longer filed as `system`). **Default environment: containers** (`environment: container`, `container_engine: auto` → podman if present, else docker): the system under test is started from the project's container files (compose file or Dockerfile per container in the container mapping) with the release build and the seeded data the NFR names; the load client runs in its own container (e.g. the tool's official image), so it never shares CPU with the system under test. The Tester writes the load script for the chosen tool; with no tool set, the Tester asks in a wizard instead of leaving the TC unrunnable. The release gate (with 2e) blocks when an NFR's performance TC has not run or failed; the result (p50/p95/p99, throughput, failures, engine and image versions) goes into the cycle log or a `perf-reports/` file. Both installers and smoke tests.
 - **4b** Developer and Tester self-check against their M3 checks before handoff.
 - **4d** Spike limits: the ADR names the question, a time box and a cost cap.
-- Target: REQ changes after M2 halved; e2e pass before every merge; 0 unwired boundaries without an owner.
+- Target: REQ changes after M2 halved; e2e pass before every merge; 0 unwired boundaries without an owner; every load-bound NFR has a performance TC that ran before release.
 
 ### Package D — extension packs
 

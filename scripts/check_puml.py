@@ -6,8 +6,10 @@ each file it runs `plantuml -checkonly` (or `java -jar <jar> -checkonly`) and th
 same content rule as the kit's own CI: at least one declaration or arrow, so a
 file whose body is all comments (renders nothing) is caught.
 
-Renderer lookup: --jar P or $PLANTUML_JAR (needs `java` on PATH), else `plantuml`
-on PATH. With no renderer the syntax check is skipped (status "unavailable") but
+Renderer lookup (needs `java` on PATH for a jar): --jar P, config
+`diagrams.plantuml_jar`, $PLANTUML_JAR, <project>/tools/plantuml.jar,
+<project>/plantuml.jar, ~/.claude/tools/plantuml.jar, the newest VS Code PlantUML
+extension jar; else `plantuml` on PATH. With no renderer the syntax check is skipped (status "unavailable") but
 the content check still runs; the caller reports the diagrams as not
 syntax-checked.
 
@@ -57,13 +59,15 @@ def has_content(text):
 
 
 def find_renderer(jar=None):
-    """Return the command prefix for a PlantUML renderer, or None."""
-    jar = jar or os.environ.get("PLANTUML_JAR")
-    if jar:
-        java = shutil.which("java")
-        if java and os.path.isfile(jar):
-            return [java, "-jar", jar]
-        return None
+    """Return the command prefix for a PlantUML renderer, or None.
+
+    A local jar (see _common.find_plantuml_jar) run with `java` comes first, then
+    `plantuml` on PATH.
+    """
+    jar = _common.find_plantuml_jar(jar)
+    java = shutil.which("java")
+    if jar and java:
+        return [java, "-jar", jar]
     exe = shutil.which("plantuml")
     return [exe] if exe else None
 
@@ -113,7 +117,7 @@ def _error_line(cmd, path):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description="Check PlantUML artifacts (syntax + content).")
-    parser.add_argument("--jar", help="path to plantuml.jar (default: $PLANTUML_JAR, else plantuml on PATH)")
+    parser.add_argument("--jar", help="path to plantuml.jar (default: config diagrams.plantuml_jar, $PLANTUML_JAR, a local or VS Code jar, else plantuml on PATH)")
     parser.add_argument("paths", nargs="*")
     args = parser.parse_args(argv)
 

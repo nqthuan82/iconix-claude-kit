@@ -27,6 +27,7 @@ stack:
 diagrams:
   format: "plantuml"       # plantuml | mermaid
   output_dir: "docs/iconix"
+  plantuml_jar: ""         # path to plantuml.jar for check_puml.py; empty = $PLANTUML_JAR, tools/plantuml.jar, ~/.claude/tools/plantuml.jar, the VS Code PlantUML extension jar, then plantuml on PATH
 
 architecture:
   # Path to your system architecture document (C4-flavoured .md or .pdf).

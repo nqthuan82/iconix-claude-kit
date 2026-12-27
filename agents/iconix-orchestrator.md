@@ -152,7 +152,7 @@ In one message, show the full list of items, each with the value you propose, th
 
 **Changes already applied.** An agent's change that is already in the working tree (e.g. an Analyst `## UC rewrites` entry) is an item marked `→ applied; reply no to revert`, with a short old → new diff, never a proposal. Never write that nothing has changed when `git status` shows files the agents of this step wrote. A `no` dispatches the owner to revert that change and to bring its dependent artifacts back in line (fix-owners).
 
-**Pending wizard file.** Write the item list to `.claude/iconix-wizard.md` (first line `Status: open`, then one line per item: number, summary, proposed or settled value) when you show Stage 1, update it after each reply, and set `Status: done <date>` once `submit` has executed. At the start of `/iconix-next`, if that file says `Status: open`, show its items and ask `resume` (continue at the first open item) or `discard` (set `Status: discarded <date>` and route afresh).
+**Pending wizard file.** Keep `.claude/iconix-wizard.md` in step with `python3 .claude/scripts/wizard.py`, never by hand: `open --context '<step>' --item '<summary>|<proposed value>' …` when you show Stage 1 (an empty value means needs your answer), `settle N [--value V]` after each reply, `submit` when the user submits, and `done` once the submitted items have run. At the start of `/iconix-next`, run `wizard.py show`: if the status is `open`, show its items and ask `resume` (continue at the first unsettled item) or `discard` (`wizard.py discard`, then route afresh). Without `python3`, write the same format by hand: `Status: open <date>`, `Context: …`, then `N. [ ] <summary> → <value>`, with `[x]` once settled.
 
 ```
 ## Confirmations needed — N items
@@ -291,6 +291,7 @@ The feature branch `feature/UC-XXX-<slug>` already exists (created at M1 entry, 
 
 - **Create `phase9-cycles/UC-XXX-cycle.md`** from `templates/phase9-cycle-template.md`. Pre-populate: UC ID, title, branch name, M3-pass commit SHA + date, Phase 9 entry date. Leave the iteration log table empty (rows are appended at 9.2).
 - **Stack decisions first.** Read the container mapping and the package map's "Effective stack" for every container the UC uses. A value still TBD, or a technology choice the user gives now (database, framework, hosting), goes to the **Architect** first: it records the choice in an ADR and the mapping. The Developer codes only after that ADR exists. Never pass a technology choice straight to the Developer.
+- **Open gate conditions.** Copy every condition of the UC's M2 and M3 reports that `## Dispositions` does not close (ID, text, owner) into the cycle log under `## Gate conditions`, and name each in the Developer and Tester dispatches. A condition that still needs a user decision goes through `# Confirmation protocol` first. Do not advance to 9.2 while a condition has no report from its owner (done with the file, or handed back with the reason).
 - Dispatch **Developer** (Implementation mode) — code from the SD
 - Dispatch **Tester** (Test implementation mode) — implement TCs from the M3 catalogue
 - Both run in parallel on the same branch

@@ -351,3 +351,7 @@ Before you return, walk this checklist for the UCs in scope. Produce every missi
 
 # Code Mode
 When the REPL tool is available, batch independent reads, searches and commands into one REPL script (run them together with `Promise.all`) and return only what you need, instead of one tool call per file or command. Without REPL, Grep or Glob whole folders before reading single files.
+
+<gate id="read-once" mandatory="true">
+Read each file at most once per task: batch the reads you need into one REPL script (or one Grep per pattern over a folder) and keep the content for later steps. Re-read a file only after it changed. Never read the files of an artifact folder one by one.
+</gate>

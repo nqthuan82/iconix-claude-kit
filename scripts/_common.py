@@ -51,8 +51,13 @@ _PREFIX_RE = re.compile(r"""^\s*prefix\s*:\s*["']?([^"'\n#]+)""", re.M)
 # ── stdout / stderr helpers ────────────────────────────────────────────────
 def emit(obj):
     """Print a JSON object to stdout (the script's machine-readable return value)."""
-    json.dump(obj, sys.stdout, ensure_ascii=False, indent=2, sort_keys=True)
-    sys.stdout.write("\n")
+    text = json.dumps(obj, ensure_ascii=False, indent=2, sort_keys=True)
+    try:
+        sys.stdout.write(text + "\n")
+    except UnicodeEncodeError:
+        # A console in a legacy code page (Windows cp1252) cannot print every
+        # character: fall back to \u escapes, which any JSON reader decodes.
+        sys.stdout.write(json.dumps(obj, ensure_ascii=True, indent=2, sort_keys=True) + "\n")
 
 
 def die(message, code=EXIT_IO):
@@ -144,6 +149,75 @@ def get_prefix(config_path=None):
     with open(config_path, encoding="utf-8") as fh:
         match = _PREFIX_RE.search(fh.read())
     return match.group(1).strip() if match else ""
+
+
+def config_value(section, key, config_path=None):
+    """Read `section.key` (one level, scalar) from iconix.config.yaml. '' when absent.
+
+    Stdlib-only: scans the indented block under `section:` for `key: value`,
+    drops an inline `# comment` and surrounding quotes.
+    """
+    if config_path is None:
+        config_path = find_config()
+    if not config_path or not os.path.isfile(config_path):
+        return ""
+    in_section = False
+    with open(config_path, encoding="utf-8-sig") as fh:
+        for raw in fh:
+            line = raw.rstrip("\n")
+            if not line.strip() or line.lstrip().startswith("#"):
+                continue
+            if not line.startswith((" ", "\t")):
+                in_section = line.split(":", 1)[0].strip() == section
+                continue
+            if in_section:
+                match = re.match(r"\s+" + re.escape(key) + r"\s*:\s*(.*)$", line)
+                if match:
+                    value = match.group(1).strip()
+                    if value[:1] in ("'", '"'):
+                        end = value.find(value[0], 1)
+                        value = value[1:end] if end > 0 else value[1:]
+                    else:
+                        value = value.split(" #", 1)[0]
+                    value = value.strip()
+                    return "" if is_nullish(value) else value
+    return ""
+
+
+def _version_key(path):
+    return [int(p) if p.isdigit() else p for p in re.split(r"(\d+)", path)]
+
+
+def find_plantuml_jar(explicit=None, config_path=None):
+    """Return the path of a local plantuml.jar, or None.
+
+    Order: `explicit` → config `diagrams.plantuml_jar` → $PLANTUML_JAR →
+    <project>/tools/plantuml.jar → <project>/plantuml.jar → ~/.claude/tools/plantuml.jar →
+    the newest VS Code PlantUML extension jar (~/.vscode/extensions/jebbs.plantuml-*/plantuml.jar).
+    """
+    import glob
+
+    if config_path is None:
+        config_path = find_config()
+    root = artifact_root(config_path)
+    home = os.path.expanduser("~")
+    candidates = [
+        explicit,
+        config_value("diagrams", "plantuml_jar", config_path),
+        os.environ.get("PLANTUML_JAR"),
+        os.path.join(root, "tools", "plantuml.jar"),
+        os.path.join(root, "plantuml.jar"),
+        os.path.join(home, ".claude", "tools", "plantuml.jar"),
+    ]
+    for cand in candidates:
+        if cand:
+            cand = os.path.expanduser(cand)
+            if not os.path.isabs(cand):
+                cand = os.path.join(root, cand)
+            if os.path.isfile(cand):
+                return cand
+    found = glob.glob(os.path.join(home, ".vscode", "extensions", "jebbs.plantuml-*", "plantuml.jar"))
+    return sorted(found, key=_version_key)[-1] if found else None
 
 
 # ── Checkpoint selection ───────────────────────────────────────────────────

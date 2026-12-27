@@ -137,7 +137,7 @@ When both scopes define the same agent, project scope wins (Claude Code behavior
 - `bash`, `git`, `sed` (standard on macOS/Linux; use WSL on Windows)
 - **Python 3.10+** on PATH (invoked as `python3`) — recommended. Powers the
   deterministic `.claude/scripts/` helpers (migration routing, checkpoint I/O, ID
-  allocation, DRAFT promotion). They are **stdlib-only** (no `pip install`). If Python
+  allocation, DRAFT promotion, traceability refresh, the wizard file). They are **stdlib-only** (no `pip install`). If Python
   is absent the agents fall back to their in-prompt logic, so the kit still works — it
   just does the mechanical steps by reasoning instead of by script.
 - Optional: a PlantUML renderer for diagrams
@@ -229,8 +229,10 @@ After `iconix-init` the project gains two layers: **kit machinery** (agents, com
 └── scripts/                         ← deterministic Python helpers, invoked via Bash (v1.0.82+)
     ├── _common.py                   shared: config/prefix resolve, ID regex, checkpoint selector
     ├── checkpoint.py                migration checkpoint read/write/update/validate
-    ├── check_puml.py                PlantUML syntax + content check (Traceability check #19; needs PLANTUML_JAR + Java, or plantuml on PATH)
+    ├── check_puml.py                PlantUML syntax + content check (Traceability check #19; a plantuml.jar with Java — config diagrams.plantuml_jar, PLANTUML_JAR, tools/, ~/.claude/tools/ or the VS Code extension — or plantuml on PATH)
     ├── ids.py                       ID allocation (highest+1 per type, never reuse)
+    ├── trace_refresh.py             mechanical UC chain + orphan/registry/TC-status checks; rewrites the generated block of traceability-matrix.md and orphan-report.md
+    ├── wizard.py                    keeps .claude/iconix-wizard.md in step (open, settle, submit, done, discard)
     ├── migration_params.py          normalize --scope / --max-uc / --entry-point
     ├── router.py                    migration routing (checkpoint Cases A–E)
     ├── migration_preflight.py       pre-flight idempotency detection (Steps 0–4)

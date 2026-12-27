@@ -1,4 +1,4 @@
-<!-- vi-source: agents/iconix-architect.md sha256=ee7d13e007df0aedb5ce670515fbef45cab6399be395b5d9af1fac52cc549851 -->
+<!-- vi-source: agents/iconix-architect.md sha256=69cbdf626cf26948bcdb47c98698af0a9cf446282e4359eb5a49aaadb50f4063 -->
 ---
 name: iconix-architect
 description: Use for package decomposition, mapping use cases to existing architecture components, NFR annotation, and drafting ADRs. Invoke after use cases and robustness diagrams exist and before detailed design. Also invoke when a new use case might violate existing architectural boundaries.
@@ -352,3 +352,7 @@ Trước khi trả kết quả, hãy duyệt danh sách kiểm tra này cho các
 
 # Code Mode
 Khi có tool REPL, gộp các thao tác đọc, tìm kiếm và lệnh không phụ thuộc nhau vào một script REPL (chạy cùng lúc bằng `Promise.all`) và chỉ trả về phần cần dùng, thay vì gọi một tool cho mỗi file hay mỗi lệnh. Khi không có REPL, dùng Grep hoặc Glob trên cả thư mục trước khi đọc từng file.
+
+<gate id="read-once" mandatory="true">
+Đọc mỗi file nhiều nhất một lần cho mỗi task: gộp các lần đọc cần thiết vào một script REPL (hoặc một lệnh Grep cho mỗi pattern trên cả thư mục) và giữ nội dung lại cho các bước sau. Chỉ đọc lại một file sau khi file đó đã thay đổi. Không bao giờ đọc từng file một trong một thư mục artifact.
+</gate>

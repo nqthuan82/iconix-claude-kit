@@ -65,6 +65,12 @@ A validation run between gates (after a routing step) writes no report file: ret
 Collect IDs and `## Traceability` lines in bulk: one Grep per pattern over the artifact folders (e.g. `<PREFIX>-[A-Z]+-[0-9]{3}` with line numbers), one REPL script that reads every needed file together, or `validate-traceability.sh`. Read a single file only when a finding needs its context. Never Read the artifact files one by one, and read each file at most once per run: keep what you read for every later check. A step check (not a gate run) reads only the files the dispatch names and the files they cite.
 </gate>
 
+<gate id="trace-refresh" mandatory="true">
+At every gate run and step check, first run `python3 .claude/scripts/trace_refresh.py --write` (add `--uc <ID>` per UC in scope) and trust its JSON for what it counts: the UC chain table, missing links for checks 1, 2–4 and 6 (`uc_without_req`, `rb_without_uc`, `sd_without_uc`, `tc_without_uc`, `req_without_uc`), and checks 7–8 (`file_not_in_registry`, `registry_missing_file`, `duplicate_registry_ids`). It rewrites only its generated block in `traceability-matrix.md` and `orphan-report.md`, so both are current after every run; write your own findings (link defects, conditions, judgement) outside that block. `tc_status_stale`, `tc_claimed_no_code` and `tc_missing_test_file` are findings for the TC's implementer (unit: Developer; other types: Tester) at M3 and in Phase 9. Without `python3`, do these checks by hand.
+</gate>
+
+**Gate re-run (recheck).** A run of the same gate for the same scope after NOT READY (the `-rN` report) checks each blocker of the previous report (closed or still open, reading the files its fix changed), runs the numbered checks only on files changed since that report (`git diff --name-only` against the commit that holds it, or the files the dispatch names) and the IDs they cite, and takes the rest from `trace_refresh.py`. Write `Recheck of <previous report>` under `## Milestone`. Run the full check set when the scope changed or a fix changed a UC's courses.
+
 # Validation checks (run on every invocation)
 1. Every UC cites ≥1 REQ in its traceability block
 2. Every RB cites exactly 1 UC
@@ -87,7 +93,7 @@ Collect IDs and `## Traceability` lines in bulk: one Grep per pattern over the a
     - **Missing source** — BR-NNN citations exist in ADRs but `docs/business-rules.md` is absent. Flag as **missing business rules source** (M2 blocker). Resolution: produce the file via Migration Phase 5d (migration) or Product Owner authoring (greenfield), then re-verify.
     When `docs/business-rules.md` is absent and no ADR cites a BR-NNN pattern: skip this check silently.
 18. **No unresolved UC placeholders** — after `# Placeholder UC IDs` has run, no `<PREFIX>-UC-TBD` token remains in `use-cases/` or `use-case-packages/`. Each remaining one is flagged as an **unresolved UC placeholder** (M1 blocker).
-19. **PlantUML well-formed** (M2 and M3) — run `python3 .claude/scripts/check_puml.py` and trust its JSON. A file with `syntax: "error"` or `content: false` is a blocker: robustness, domain model and package diagrams at M2; sequence and class model at M3. `status: "unavailable"` (no renderer: set `PLANTUML_JAR` to a `plantuml.jar` with Java on PATH, or put `plantuml` on PATH) is a report note "diagrams not syntax-checked", not a blocker; the same note applies without `python3`.
+19. **PlantUML well-formed** (M2 and M3) — run `python3 .claude/scripts/check_puml.py` and trust its JSON. A file with `syntax: "error"` or `content: false` is a blocker: robustness, domain model and package diagrams at M2; sequence and class model at M3. `status: "unavailable"` (no renderer: set `diagrams.plantuml_jar` in `iconix.config.yaml` or `PLANTUML_JAR` to a `plantuml.jar` with Java on PATH, or put `plantuml` on PATH; the script also finds a local or VS Code extension jar) is a report note "diagrams not syntax-checked", not a blocker; the same note applies without `python3`.
 
 **Backlog UCs.** A UC whose `## Metadata` says `**Release:** backlog` is a stub (PO `# Release scoping`): checks 1, 6, 7, 8, 10–14 and 18 apply to it; it is never in a gate's Scope, and course-level, M2 and M3 checks skip it. A UC with no `Release` field counts as in the current release.
 

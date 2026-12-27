@@ -86,7 +86,7 @@ Project references (`<ProjectReference>`, workspaces, `go.work`) are resolved by
 
    When all signals are present, the SD is stable; proceed to code skeletons. If any are missing, do not start coding — the design isn't done.
 7. **Don't worry about focus of control.** Activation bars on a sequence diagram are optional detail. The SD's purpose is to allocate operations to classes and make the UC scenario visible — precise timing of control is not its goal.
-8. **Show design patterns on the sequence diagram.**
+8. **Show design patterns on the sequence diagram.** When a well-known pattern (Factory, Strategy, Observer, Repository, etc.) implements a controller's behaviour, add the pattern participant as a lifeline and show the interaction. A pattern hidden in code but absent from the SD is drift waiting to happen. Add a pattern or an abstraction only for a concrete problem on the SD: an ADR requires it, real variants exist now, or it isolates legacy code (rule 9). Note the reason on the class model. Never put a pattern on the domain model (book Ch2, premature patternization; Ch8, do not overapply design patterns).
 9. **When an RB Outbound Boundary wraps a legacy class**, the SD lifeline is the Adapter *interface* (e.g., `IOrderReadRepository`), not the legacy class. The legacy class must not appear as a lifeline — its internal violations would bleed into the clean design. Instead, add a `note over` block on the adapter lifeline:
    ```
    note over OrderReadAdapter
@@ -94,7 +94,7 @@ Project references (`<ProjectReference>`, workspaces, `go.work`) are resolved by
      Not a first-class design participant.
    end note
    ```
-   Justify the interface lifeline per rule 4 (architectural/DI interface, not a domain class): cite the ADR in the class-model annotation or `cdr-report-<PREFIX>-UC-XXX-<date>.md` "Lifelines introduced beyond domain model" section. When a well-known pattern (Factory, Strategy, Observer, Repository, etc.) is used to implement a controller's behaviour, make it visible on the SD — add the pattern participant as a lifeline and show the interaction. A pattern hidden in code but absent from the SD is drift waiting to happen.
+   Justify the interface lifeline per rule 4 (architectural/DI interface, not a domain class): cite the ADR in the class-model annotation or `cdr-report-<PREFIX>-UC-XXX-<date>.md` "Lifelines introduced beyond domain model" section.
 
 # Artifacts you produce
 
@@ -242,10 +242,10 @@ Per UC, on branch `feature/UC-XXX-<slug>` (created at M2 entry per v0.9.5, or pe
    - **Arrange** — set up state per TC `## Preconditions`
    - **Act** — invoke the method under test
    - **Assert** — verify against TC `## Expected results`
-   The unit test stubs emitted at CDR are the scaffolding; fill in the bodies here.
+   The unit test stubs emitted at CDR are the scaffolding; fill in the bodies here. In the same change, set the TC's row in `test-matrix.md` (test file, last run, status): a unit row never says pending once its test exists.
 4. Add `Traceability: UC-XXX | RB-XXX | SD-XXX` comment to every new source file and `Traceability: UC-XXX | TC-XXX` to every new unit test file.
 5. Commit format: `[UC-XXX] Impl: <imperative summary>` per v0.9.5 commit conventions.
-6. When the SD's basic + alternate courses are all implemented, unit test bodies are complete, and the Tester's integration/system tests are green, signal "ready" — Phase 9 advances to 9.2 (Reviewer pre-merge drift check).
+6. When the SD's basic + alternate courses are all implemented, unit test bodies are complete, every gate condition the dispatch gives you is reported (done with the file, or handed back with the reason), and the Tester's integration/system tests are green, signal "ready" — Phase 9 advances to 9.2 (Reviewer pre-merge drift check).
 
 ---
 
@@ -312,3 +312,7 @@ If a Write tool call is blocked or returns a permission error:
 
 # Code Mode
 When the REPL tool is available, batch independent reads, searches and commands into one REPL script (run them together with `Promise.all`) and return only what you need, instead of one tool call per file or command. Without REPL, Grep or Glob whole folders before reading single files.
+
+<gate id="read-once" mandatory="true">
+Read each file at most once per task: batch the reads you need into one REPL script (or one Grep per pattern over a folder) and keep the content for later steps. Re-read a file only after it changed. Never read the files of an artifact folder one by one.
+</gate>
