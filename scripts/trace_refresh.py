@@ -27,6 +27,12 @@ Checks
                       use_cases.split_signal_steps / split_signal_alternates
                       (defaults 6 / 4)
   Both are split signals, not blockers: split the UC or record a reason.
+  br_without_examples rule in docs/business-rules.md with fewer than 2 examples
+                      (BR-NNN.N lines) or none marked (edge); rules under
+                      "Candidate missing rules" are skipped
+  example_unconfirmed example line without "confirmed <date>"
+  example_without_tc  example ID that no test case cites
+  With config requirements.rule_examples: optional the three are advice only.
 
 Also reported per UC: TC counts per course (`tc_courses`, from each TC's
 "Use Case: … (course: …)" line), course size (`size`), and the gate runs that
@@ -78,11 +84,14 @@ CODE_EXT = (".cs", ".ts", ".tsx", ".js", ".jsx", ".py", ".java", ".kt", ".go", "
 SKIP_DIRS = {"node_modules", "bin", "obj", ".git", "dist", "build", "target", "__pycache__", ".venv", "venv"}
 PENDING_RE = re.compile(r"pending|not implemented|not run|\btodo\b|\bstub\b", re.I)
 PASS_RE = re.compile(r"\bpass", re.I)
+SIGNALS = ("uc_over_one_page", "uc_split_signal")
+EXAMPLE_CHECKS = ("br_without_examples", "example_unconfirmed", "example_without_tc")
+BR_RE = re.compile(r"^\s*-\s*\*\*(BR-\d{3})\*\*", re.M)
+EX_RE = re.compile(r"^\s*-\s*\*\*(BR-\d{3})\.(\d+)\*\*(.*)$", re.M)
 CHECKS = ("req_without_uc", "uc_without_req", "uc_without_rb", "uc_without_tc", "rb_without_uc",
           "sd_without_uc", "tc_without_uc", "registry_missing_file", "file_not_in_registry",
           "duplicate_registry_ids", "tc_status_stale", "tc_claimed_no_code", "tc_missing_test_file",
-          "uc_over_one_page", "uc_split_signal")
-SIGNALS = ("uc_over_one_page", "uc_split_signal")
+          "uc_over_one_page", "uc_split_signal") + EXAMPLE_CHECKS
 REPORT_RE = re.compile(r"^M([123])-(\d{4}-\d{2}-\d{2})(?:-r(\d+))?\.md$")
 
 
@@ -166,6 +175,27 @@ def course_keys(line):
         if k not in keys:
             keys.append(k)
     return keys or ["?"]
+
+
+def scan_examples(root, tc_texts):
+    """Business rules and their examples → (rules, examples, cited example IDs)."""
+    path = os.path.join(root, "docs", "business-rules.md")
+    text = read(path) if os.path.isfile(path) else ""
+    if not text:
+        return {}, {}, set()
+    text = re.split(r"^##\s+Candidate missing rules", text, flags=re.M)[0]
+    rules = {m.group(1): [] for m in BR_RE.finditer(text)}
+    examples = {}
+    for m in EX_RE.finditer(text):
+        ex_id = "%s.%s" % (m.group(1), m.group(2))
+        rest = m.group(3)
+        examples[ex_id] = {"edge": bool(re.match(r"\s*\(edge\)", rest)),
+                           "confirmed": bool(re.search(r"confirmed\s+\d{4}-\d{2}-\d{2}", rest))}
+        rules.setdefault(m.group(1), []).append(ex_id)
+    cited = set()
+    for t in tc_texts:
+        cited.update(re.findall(r"\bBR-\d{3}\.\d+\b", t))
+    return rules, examples, cited
 
 
 def scan_reports(root, prefix):
@@ -346,6 +376,14 @@ def build(root, prefix, only_ucs=None, config=None):
             checks["uc_over_one_page"].append("%s: %d words (max %d)" % (uc, s["words"], max_words))
         if s["basic_steps"] > sig_steps or s["alternates"] > sig_alts:
             checks["uc_split_signal"].append("%s: %d basic steps, %d alternate courses" % (uc, s["basic_steps"], s["alternates"]))
+    rules, examples, cited = scan_examples(root, texts["TC"].values())
+    for br in sorted(rules):
+        exs = rules[br]
+        if len(exs) < 2 or not any(examples[e]["edge"] for e in exs):
+            checks["br_without_examples"].append("%s: %d examples, %s" % (
+                br, len(exs), "edge case present" if any(examples[e]["edge"] for e in exs) else "no edge case"))
+    checks["example_unconfirmed"] = sorted(e for e, v in examples.items() if not v["confirmed"])
+    checks["example_without_tc"] = sorted(e for e in examples if e not in cited)
     checks["rb_without_uc"] = sorted(r for r, o in rb_own.items() if not o)
     checks["sd_without_uc"] = sorted(s for s, o in sd_own.items() if not o)
     checks["tc_without_uc"] = sorted(t for t, u in tc_uc.items() if not u)
@@ -452,7 +490,8 @@ def main(argv=None):
     except OSError as exc:
         _common.die("cannot read artifacts: %s" % exc)
 
-    findings = any(v for k, v in counts.items() if k not in SIGNALS)
+    advice = SIGNALS + (EXAMPLE_CHECKS if _common.config_value("requirements", "rule_examples", config) == "optional" else ())
+    findings = any(v for k, v in counts.items() if k not in advice)
     if args.write:
         splice(os.path.join(root, "traceability-matrix.md"), render_matrix(chain, date), "Traceability Matrix")
         splice(os.path.join(root, "orphan-report.md"), render_orphans(checks, counts, date), "Orphan Report")

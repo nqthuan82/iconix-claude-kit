@@ -84,8 +84,8 @@
   "text": "M1Checklist"
  },
  "ST.M1Checklist.html": {
-  "src": "0da4276c1fb4",
-  "text": "\n<p>PO tự kiểm trước khi giao cho Analyst:</p>\n<ul><li>Mọi intake có dòng trong <code>intake/intake-log.md</code>.</li><li>Domain model ban đầu có và được vẽ trước luồng UC.</li><li>Người dùng đã chọn release cho mọi UC ứng viên; UC backlog có file khung.</li><li>UC ↔ REQ liên kết hai chiều.</li><li>Basic + ≥1 alternate; chủ động; mỗi UC không quá một trang; khi có tín hiệu tách (hơn <code>use_cases.max_course_words</code>, mặc định 600 từ, ~6 hàng hoặc ~4 alternate) thì phải tách hoặc ghi lý do; không có \"shall\".</li><li>Không trừu tượng (\"the system\", \"a page\", \"the data\").</li><li>Danh từ có trong glossary và domain model; danh từ thiếu được gắn cờ cho Analyst.</li><li><code>docs/business-rules.md</code> tồn tại, rule có <code>BR-NNN</code>.</li><li>UC thể hiện mục tiêu người dùng.</li><li>Package: không orphan, không ghost, không liên kết treo; \"system invokes\" khớp trường Invokes.</li><li>Mọi ID đã cấp có dòng trong <code>ids.registry.md</code>.</li></ul>"
+  "src": "d6ee62f209ed",
+  "text": "\n<p>PO tự kiểm trước khi giao cho Analyst:</p>\n<ul><li>Mọi intake có dòng trong <code>intake/intake-log.md</code>.</li><li>Domain model ban đầu có và được vẽ trước luồng UC.</li><li>Người dùng đã chọn release cho mọi UC ứng viên; UC backlog có file khung.</li><li>UC ↔ REQ liên kết hai chiều.</li><li>Basic + ≥1 alternate; chủ động; mỗi UC không quá một trang; khi có tín hiệu tách (hơn <code>use_cases.max_course_words</code>, mặc định 600 từ, ~6 hàng hoặc ~4 alternate) thì phải tách hoặc ghi lý do; không có \"shall\".</li><li>Không trừu tượng (\"the system\", \"a page\", \"the data\").</li><li>Danh từ có trong glossary và domain model; danh từ thiếu được gắn cờ cho Analyst.</li><li><code>docs/business-rules.md</code> tồn tại, rule có <code>BR-NNN</code>, mỗi rule có ≥ 2 ví dụ đã xác nhận, một là ca biên.</li><li>Mỗi UC có bản business review một trang (<code>business-reviews/</code>).</li><li>UC thể hiện mục tiêu người dùng.</li><li>Package: không orphan, không ghost, không liên kết treo; \"system invokes\" khớp trường Invokes.</li><li>Mọi ID đã cấp có dòng trong <code>ids.registry.md</code>.</li></ul>"
  },
  "ST.M1Gate.title": {
   "src": "213f6dead6d9",
@@ -768,8 +768,16 @@
   "text": "Yêu cầu & use case"
  },
  "TPL.brl.d": {
-  "src": "2bb5f37fd2c9",
-  "text": "\n<h4>Mục đích</h4><p>Danh mục business rule toàn dự án. Greenfield: PO viết; migration: Phase 5d sinh ra, mọi mục INFERRED phải [VERIFY].</p>\n<h4>Lưu ở</h4><p><code>docs/business-rules.md</code> — cập nhật dần, không sinh lại từ đầu.</p>\n<h4>Cấu trúc</h4><ul><li>Invariants (theo entity)</li><li>Preconditions (theo operation)</li><li>Transition guards (theo <code>Entity.StatusField</code>)</li><li>Calculations · Authorization · Workflow</li><li>Candidate missing rules</li><li>What this catalog does not cover · Traceability</li></ul>\n<h4>Lưu ý</h4><p>ID <code>BR-NNN</code> không tái sử dụng. NFR (hiệu năng, SLA) thuộc NFR catalog, không thuộc file này. Architect ra ADR cho rule trải nhiều container.</p>"
+  "src": "57efe59b2e7e",
+  "text": "\n<h4>Mục đích</h4><p>Danh mục business rule toàn dự án. Greenfield: PO viết; migration: Phase 5d sinh ra, mọi mục INFERRED phải [VERIFY].</p>\n<h4>Lưu ở</h4><p><code>docs/business-rules.md</code> — cập nhật dần, không sinh lại từ đầu.</p>\n<h4>Cấu trúc</h4><ul><li>Invariants (theo entity)</li><li>Preconditions (theo operation)</li><li>Transition guards (theo <code>Entity.StatusField</code>)</li><li>Calculations · Authorization · Workflow</li><li>Candidate missing rules</li><li>What this catalog does not cover · Traceability</li></ul>\n<h4>Lưu ý</h4><p>ID <code>BR-NNN</code> không tái sử dụng. NFR (hiệu năng, SLA) thuộc NFR catalog, không thuộc file này. Architect ra ADR cho rule trải nhiều container. Mỗi rule có ít nhất hai ví dụ <code>BR-NNN.N</code> (đầu vào → kết quả), một ví dụ đánh dấu <code>(edge)</code>, mỗi ví dụ được người dùng xác nhận ở M1; Tester biến mỗi ví dụ thành một acceptance TC (<code>requirements.rule_examples</code>).</p>"
+ },
+ "TPL.brv.g": {
+  "src": "c3039055d481",
+  "text": "Yêu cầu & use case"
+ },
+ "TPL.brv.d": {
+  "src": "51269aff958b",
+  "text": "\n<h4>Mục đích</h4><p>Bản duyệt một trang cho UC, dành cho người phía nghiệp vụ duyệt UC, viết bằng ngôn ngữ nghiệp vụ (không có controller, entity, API hay class).</p>\n<h4>Dùng bởi</h4><p>Product Owner ở M1, mỗi UC của release hiện tại một file.</p>\n<h4>Lưu ở</h4><p><code>business-reviews/&lt;PREFIX&gt;-UC-XXX-review.md</code></p>\n<h4>Cấu trúc</h4><ul><li>Người dùng làm được gì · Luồng chính tóm tắt · Khi mọi việc diễn ra khác</li><li>Luật nghiệp vụ và ví dụ (kèm ca biên)</li><li>Không thuộc use case này · Câu hỏi cho người duyệt · Kết quả duyệt (người duyệt, ngày, kết quả)</li></ul>"
  },
  "TPL.ms.g": {
   "src": "ea47e9da98fb",
@@ -856,8 +864,8 @@
   "text": "Kiến trúc"
  },
  "TPL.adr.d": {
-  "src": "e6ed02ef73c1",
-  "text": "\n<h4>Mục đích</h4><p>Architecture Decision Record cho một quyết định.</p>\n<h4>Lưu ở</h4><p><code>adrs/&lt;PREFIX&gt;-ADR-XXX-&lt;slug&gt;.md</code></p>\n<h4>Cấu trúc</h4><ul><li><b>Status</b>: Proposed | Accepted | Deprecated | Superseded by ADR-YYY, kèm <b>Approval needed</b> và <b>Decided by / date</b></li><li><b>Context</b>: vấn đề/ràng buộc, trích ID phía trên (REQ, NFR, UC, BR), và vì sao quyết định này quan trọng về kiến trúc</li><li><b>Decision drivers</b>: tối đa ba NFR hoặc ràng buộc</li><li>Options considered (ít nhất hai, có phương án giữ nguyên hiện trạng, mỗi phương án có ít nhất một nhược điểm) và <b>bảng trade-off</b> (+ / 0 / − theo từng driver)</li><li><b>Evidence and cost</b> cho từng phương án</li><li>Decision (viết dạng khẳng định, nêu rõ điều phải đánh đổi)</li><li>Consequences: tích cực, tiêu cực, rủi ro, follow-up, khi nào xem lại</li><li><b>Compliance</b>: kiểm tra giữ code đúng với quyết định (cơ chế, người phụ trách, khi nào chạy)</li><li>Traceability</li></ul>\n<h4>Lưu ý</h4><p>ADR không trích ID nào bị gắn cờ. <code>Proposed</code> là lối thoát time-box để không chặn M2. Đó cũng là trạng thái của công nghệ chưa thử (cho tới khi có spike) và của ADR đang chờ người duyệt (chi phí, bảo mật, nhóm khác).</p>"
+  "src": "be5da092786e",
+  "text": "\n<h4>Mục đích</h4><p>Architecture Decision Record cho một quyết định.</p>\n<h4>Lưu ở</h4><p><code>adrs/&lt;PREFIX&gt;-ADR-XXX-&lt;slug&gt;.md</code></p>\n<h4>Cấu trúc</h4><ul><li><b>Status</b>: Proposed | Accepted | Deprecated | Superseded by ADR-YYY, kèm <b>Approval needed</b> và <b>Decided by / date</b></li><li><b>Context</b>: vấn đề/ràng buộc, trích ID phía trên (REQ, NFR, UC, BR), và vì sao quyết định này quan trọng về kiến trúc</li><li><b>Decision drivers</b>: tối đa ba NFR hoặc ràng buộc</li><li>Options considered (ít nhất hai, có phương án giữ nguyên hiện trạng, mỗi phương án có ít nhất một nhược điểm) và <b>bảng trade-off</b> (+ / 0 / − theo từng driver)</li><li><b>Evidence and cost</b> cho từng phương án; spike dự kiến ghi rõ câu hỏi, thời gian tối đa và chi phí tối đa</li><li>Decision (viết dạng khẳng định, nêu rõ điều phải đánh đổi)</li><li>Consequences: tích cực, tiêu cực, rủi ro, follow-up, khi nào xem lại</li><li><b>Compliance</b>: kiểm tra giữ code đúng với quyết định (cơ chế, người phụ trách, khi nào chạy)</li><li>Traceability</li></ul>\n<h4>Lưu ý</h4><p>ADR không trích ID nào bị gắn cờ. <code>Proposed</code> là lối thoát time-box để không chặn M2. Đó cũng là trạng thái của công nghệ chưa thử (cho tới khi có spike) và của ADR đang chờ người duyệt (chi phí, bảo mật, nhóm khác).</p>"
  },
  "TPL.ctr.g": {
   "src": "ea47e9da98fb",
@@ -896,8 +904,8 @@
   "text": "Kiểm thử"
  },
  "TPL.tc.d": {
-  "src": "43f8aeb38540",
-  "text": "\n<h4>Mục đích</h4><p>Một test case, một course hoặc một controller.</p>\n<h4>Lưu ở</h4><p><code>test-cases/&lt;PREFIX&gt;-TC-XXX-&lt;slug&gt;.md</code></p>\n<h4>Cấu trúc</h4><ul><li><b>Type</b>: unit | integration | system | acceptance | acceptance-bdd | regression | contract (khi bật contract test)</li><li><b>Status</b>: active | superseded by &lt;TC-ID&gt;</li><li><b>Traceability</b>: UC, Robustness controllers exercised (danh sách), Sequence diagram, Supersedes TC</li><li>Preconditions · Steps (phản chiếu cột User Action) · Expected results (phản chiếu System Response) · Postconditions</li><li>Priority · Edge case family (chỉ khi là edge case)</li><li><b>Implementation note</b> (stack + framework, ADR): bắt buộc, làm TC chạy được</li></ul>"
+  "src": "428634752a3a",
+  "text": "\n<h4>Mục đích</h4><p>Một test case, một course hoặc một controller.</p>\n<h4>Lưu ở</h4><p><code>test-cases/&lt;PREFIX&gt;-TC-XXX-&lt;slug&gt;.md</code></p>\n<h4>Cấu trúc</h4><ul><li><b>Type</b>: unit | integration | system | acceptance | acceptance-bdd | regression | contract (khi bật contract test) | performance (từ fitness function tải hoặc độ trễ của một NFR, khi bật performance test)</li><li><b>Status</b>: active | superseded by &lt;TC-ID&gt;</li><li><b>Traceability</b>: UC, Robustness controllers exercised (danh sách), Sequence diagram, Supersedes TC, Business rule examples (BR-NNN.N), NFR (TC performance)</li><li>Preconditions · Steps (phản chiếu cột User Action) · Expected results (phản chiếu System Response) · Postconditions</li><li>Priority · Edge case family (chỉ khi là edge case)</li><li><b>Implementation note</b> (stack + framework, ADR): bắt buộc, làm TC chạy được</li></ul>"
  },
  "TPL.feat.g": {
   "src": "e806a291cfc3",
@@ -936,8 +944,8 @@
   "text": "Triển khai"
  },
  "TPL.p9.d": {
-  "src": "1e3ceea55503",
-  "text": "\n<h4>Mục đích</h4><p>Nhật ký vòng lặp Pha 9 cho một UC (khi <code>phase9.enabled: true</code>).</p>\n<h4>Vòng đời</h4><ul><li>Orchestrator <b>tạo</b> ở 9.1 (UC, nhánh, SHA qua M3, ngày vào Pha 9).</li><li><b>Thêm một dòng</b> sau mỗi verdict của Reviewer ở 9.2; không sửa dòng cũ.</li><li><b>Điền Exit</b> ở 9.4 (verdict cuối, SHA merge, số vòng, có chạm cap không).</li></ul>\n<h4>Lưu ở</h4><p><code>phase9-cycles/UC-XXX-cycle.md</code></p>\n<h4>Cấu trúc</h4><ul><li>Use case · Gate conditions (điều kiện M2 / M3 còn mở, người phụ trách báo từng điều kiện trước 9.2) · Iteration log · Coverage gap · Coverage waivers · Exit</li><li>Drift patterns observed (để chép sang <code>reviews/review-checklist.md</code>) · Traceability</li></ul>\n<h4>Lưu ý</h4><p>Cột \"Reviewer verdict\" chỉ dùng đúng một trong bốn token APPROVE / APPROVE WITH NOTES / REQUEST CHANGES / BLOCK MERGE để metrics đọc được.</p>"
+  "src": "4a8247fcc08b",
+  "text": "\n<h4>Mục đích</h4><p>Nhật ký vòng lặp Pha 9 cho một UC (khi <code>phase9.enabled: true</code>).</p>\n<h4>Vòng đời</h4><ul><li>Orchestrator <b>tạo</b> ở 9.1 (UC, nhánh, SHA qua M3, ngày vào Pha 9).</li><li><b>Thêm một dòng</b> sau mỗi verdict của Reviewer ở 9.2; không sửa dòng cũ.</li><li><b>Điền Exit</b> ở 9.4 (verdict cuối, SHA merge, số vòng, có chạm cap không).</li></ul>\n<h4>Lưu ở</h4><p><code>phase9-cycles/UC-XXX-cycle.md</code></p>\n<h4>Cấu trúc</h4><ul><li>Use case · Gate conditions (điều kiện M2 / M3 còn mở, người phụ trách báo từng điều kiện trước 9.2) · E2E evidence (một lần chạy đạt trên commit được merge khi bật <code>testing.e2e</code>) · Performance results · Iteration log · Coverage gap · Coverage waivers · Exit</li><li>Drift patterns observed (để chép sang <code>reviews/review-checklist.md</code>) · Traceability</li></ul>\n<h4>Lưu ý</h4><p>Cột \"Reviewer verdict\" chỉ dùng đúng một trong bốn token APPROVE / APPROVE WITH NOTES / REQUEST CHANGES / BLOCK MERGE để metrics đọc được.</p>"
  },
  "TPL.met.g": {
   "src": "8a496661e905",

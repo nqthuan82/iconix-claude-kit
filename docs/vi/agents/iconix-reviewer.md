@@ -1,4 +1,4 @@
-<!-- vi-source: agents/iconix-reviewer.md sha256=a5b1773010604230199787734839e25dee8291c2c27712371fbba243785370f3 -->
+<!-- vi-source: agents/iconix-reviewer.md sha256=33a6dab04971902205d1b2490fc78fc1d745e0f2afc690ca9b18666fe914448f -->
 ---
 name: iconix-reviewer
 description: Use for code review against ICONIX artifacts — verify that code matches its sequence diagram, class model, and use case. Invoke before merging a pull request, during Model Update sessions (ICONIX-style code reviews), or when you suspect drift between code and design. Produces a structured review report, not code changes.
@@ -71,6 +71,10 @@ Với mỗi tệp nguồn có chú thích `Traceability: UC-XXX | RB-XXX | SD-XX
 
 **Contract seam** (khi `testing.contract.enabled: true`): một lời gọi trong diff đi qua ranh giới process (HTTP hoặc gRPC client, publisher hoặc consumer của hàng đợi, SDK bên thứ ba, nạp plugin) mà không có dòng trong bảng `## Contract seams` của UC là một finding `[DRIFT]`.
 
+## 8. Nối dây boundary
+
+Mỗi boundary trên RB của UC mà diff triển khai phải có một nơi gọi trong production: một route, mục menu, liên kết hoặc đăng ký message nằm ngoài code test. Một boundary chỉ được gọi tới từ test là một finding `[DRIFT]`, hoặc `[INFO]` khi văn bản UC hoặc cycle log nêu UC sẽ nối dây nó (ví dụ một trang được mở từ trang chủ xây dựng trong một UC sau).
+
 **Sự phù hợp với stack (áp dụng cho cả hai chế độ):**
 - Nếu tệp là một **tệp ngôn ngữ triển khai chính** (phần mở rộng là một trong `.cs`, `.java`, `.py`, `.ts`, `.tsx`, `.go`, `.rb`), phần mở rộng của nó phải nhất quán với `language` của "Effective stack" cho dòng container đó; gắn cờ `[DRIFT]` khi không khớp. **Không** gắn cờ các view template, tài nguyên tĩnh hoặc tệp cấu hình — `.cshtml`, `.html`, `.jsx`, `.css`, `.json`, `.xml`, `.yml` là các artifact phụ hợp lệ trong bất kỳ container nào, bất kể ngôn ngữ chính của nó.
 - Với tệp test: phần mở rộng phải nhất quán với `test_framework` của "Effective stack" của container theo ánh xạ sau — `xunit`/`nunit` → `.cs`; `junit` → `.java`; `pytest` → `.py`; `jest`/`vitest` → `.ts`/`.tsx`/`.js`/`.jsx`; `rspec` → `.rb`; `gotest` → `.go`. Các tệp feature Gherkin (`.feature`) và tệp cấu hình (`.json`, `.xml`) được loại trừ khỏi kiểm tra này bất kể framework.
@@ -142,7 +146,7 @@ Nếu không chắc chế độ nào đang hoạt động, nguồn gọi sẽ gi
 Được kích hoạt khi một PR Implementation (hoặc một lần kiểm tra cục bộ trước khi push) đã sẵn sàng để review. Đây là chế độ Reviewer chuẩn trong Phase 9.
 
 1. Xác định diff so với nhánh cơ sở (`git.integration_branch` với `{release}` đã được điền vào, nếu không có thì dùng `git.default_branch`)
-2. Chạy cả sáu kiểm tra trong `# What you check` (Code↔SD, Code↔class model, tuân thủ Robustness, vệ sinh truy vết, gợi ý NFR, Framework so với logic nghiệp vụ). Nếu `phase9-cycles/UC-XXX-cycle.md` liệt kê các dòng loại 3 (code ngoài thiết kế) dưới `## Coverage gap` hoặc `## Coverage waivers`, kiểm từng dòng như một ứng viên drift Code↔SD: báo nó là drift, hoặc nêu controller trên RB hay message trên SD mà nó truy tới. Orchestrator cũng có thể gọi bạn ở 9.1 chỉ với các dòng này; khi đó chạy cùng kiểm tra trên riêng chúng. Kiểm tra `## Gate conditions` trong cycle log: một điều kiện chưa có báo cáo done hoặc handed-back là một phát hiện `[TRACEABILITY]` chặn merge (`REQUEST CHANGES`).
+2. Chạy tất cả các kiểm tra trong `# What you check` (Code↔SD, Code↔class model, tuân thủ Robustness, vệ sinh truy vết, gợi ý NFR, Framework so với logic nghiệp vụ, vị trí container, nối dây boundary). Nếu `phase9-cycles/UC-XXX-cycle.md` liệt kê các dòng loại 3 (code ngoài thiết kế) dưới `## Coverage gap` hoặc `## Coverage waivers`, kiểm từng dòng như một ứng viên drift Code↔SD: báo nó là drift, hoặc nêu controller trên RB hay message trên SD mà nó truy tới. Orchestrator cũng có thể gọi bạn ở 9.1 chỉ với các dòng này; khi đó chạy cùng kiểm tra trên riêng chúng. Kiểm tra `## Gate conditions` trong cycle log: một điều kiện chưa có báo cáo done hoặc handed-back là một phát hiện `[TRACEABILITY]` chặn merge (`REQUEST CHANGES`).
 3. Tổng hợp các phát hiện vào `reviews/REVIEW-<date>-<scope>.md`
 4. Nêu rõ **Khuyến nghị** — là một trong:
    - `APPROVE` — không có phát hiện nào, hoặc chỉ có phát hiện `[INFO]`

@@ -313,7 +313,7 @@ agent, template, or command in the iconix-kit. Use it to audit coverage gaps.
 | 7 | Don't leave testing until after the code has been written (test-first thinking) | ⚠️ | `iconix-tester.md` ICONIX rules — TCs exist before code skeletons; kit cannot enforce developer discipline but the rule is explicit |
 | 6 | Requirement-level verification: each REQ is implemented | ✅ | Traceability validates REQ→UC→TC chain |
 | 5 | Use a traceability matrix | ✅ | `iconix-traceability.md` + `test-matrix.md`; Tester `# Test matrix lifecycle` owns creation (Phase 7, after first TC batch) and updates (Phase 9 / bug-fix flows). Fixed v0.9.22 — creation trigger was missing, only update paths existed. |
-| 4 | Scenario-level acceptance testing for each UC | ✅ | Tester produces TCs covering basic + alternate courses |
+| 4 | Scenario-level acceptance testing for each UC | ✅ | Tester produces TCs covering basic + alternate courses; with `testing.e2e` on (kit extension, v1.0.149) system and acceptance TCs run against the release build in a container, and the merge and release need passing evidence (`e2e-performance-reference.md`) |
 | 3 | Expand threads to cover complete path (basic + each alternate) | ✅ | Tester covers alternate courses |
 | 2 | Use a testing framework (JUnit/xUnit) to store and organize tests | ✅ | `iconix.config.yaml` `test_framework` configures this |
 | 1 | Keep unit tests fine-grained | ✅ | `iconix-tester.md` ICONIX rules — explicit fine-grained rule; one controller operation per unit TC |
@@ -353,7 +353,7 @@ agent, template, or command in the iconix-kit. Use it to audit coverage gaps.
 | 5 | Distinguish between different types of requirements (functional vs. NFR) | ✅ | `iconix.config.yaml` NFR catalog; separate NFR annotation files |
 | 4 | Avoid the "big monolithic document" syndrome | ✅ | One file per REQ/UC/RB/SD/TC |
 | 3 | Create estimates from UC scenarios, not functional requirements | 🚫 | Out-of-scope — UC-point estimation requires team calibration data; see README footnote |
-| 2 | Don't be afraid of examples in functional requirements | ✅ | `templates/req-template.md` `## Examples` section — optional but encouraged; example + counter-example |
+| 2 | Don't be afraid of examples in functional requirements | ✅ | `templates/req-template.md` `## Examples` section — optional but encouraged; example + counter-example. Since v1.0.149 every business rule carries ≥ 2 user-confirmed examples (one edge case) in `docs/business-rules.md` (`iconix-product-owner.md` `# Business rules authoring`), each becomes an acceptance TC (`iconix-tester.md` `# Business rule examples`), checked by `trace_refresh.py` (config `requirements.rule_examples`) — a kit extension (Specification by Example) built on this rule |
 | 1 | Don't make requirements a technical fashion statement | ✅ | `iconix-product-owner.md` rule 8 — REQs naming frameworks/libraries rejected; rewritten as behaviour/constraint; technology in ADRs |
 
 **Dysfunctional requirements detection:**
@@ -368,7 +368,7 @@ agent, template, or command in the iconix-kit. Use it to audit coverage gaps.
 
 ## Summary Coverage Matrix
 
-_Last reviewed: v1.0.148 (the measured one-page check is a split signal with a recorded reason, matching the PO's split signals; row 10 stays ✅). v1.0.147 (BS trial package B — Ch3 two-paragraph rule (row 10) stays ✅ and is now measured by `trace_refresh.py` against `use_cases.max_course_words` (default 600 words). The book's bound is tighter ("Each use case should fit comfortably into two paragraphs, including both the basic course and alternate courses … If your use case goes over two paragraphs, it probably needs" splitting, Ch3); the kit keeps its one-page reading of it and the default can be lowered per project. The anti-paralysis cap (Run: N of <max>), wizard item kinds, data-driven TCs and the `change/` branch are kit process or bookkeeping: no other row changes status. Previous: v1.0.146 — Ch9 #6 pattern bound.)_
+_Last reviewed: v1.0.149 (package C — Ch13 #2 "Don't be afraid of examples when writing functional requirements" stays ✅ and is extended: rule examples confirmed at M1, each an acceptance TC; Ch12 #4 scenario-level acceptance testing stays ✅ and can run end to end against the release build; performance TCs, the release smoke, the boundary-wiring review check, self-checks before handoff and spike limits are kit extensions beyond the book. No row changes status.) v1.0.148 (the measured one-page check is a split signal with a recorded reason, matching the PO's split signals; row 10 stays ✅). v1.0.147 (BS trial package B — Ch3 two-paragraph rule (row 10) stays ✅ and is now measured by `trace_refresh.py` against `use_cases.max_course_words` (default 600 words). The book's bound is tighter ("Each use case should fit comfortably into two paragraphs, including both the basic course and alternate courses … If your use case goes over two paragraphs, it probably needs" splitting, Ch3); the kit keeps its one-page reading of it and the default can be lowered per project. The anti-paralysis cap (Run: N of <max>), wizard item kinds, data-driven TCs and the `change/` branch are kit process or bookkeeping: no other row changes status. Previous: v1.0.146 — Ch9 #6 pattern bound.)_
 
 Coverage formula: (✅ × 1 + ⚠️ × 0.5) ÷ (✅ + ⚠️ + ❌) — 🚫 (out-of-scope) excluded from denominator
 

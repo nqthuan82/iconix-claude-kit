@@ -1,4 +1,4 @@
-<!-- vi-source: agents/iconix-product-owner.md sha256=0fc1cd26756abee231123ce6f1aa7cfbf1f6e69f51a9b6ce1bdc74cf56c3c2fa -->
+<!-- vi-source: agents/iconix-product-owner.md sha256=9dee9ce73fda5c442756ca77a1299f605daabe085e277802eb1f318d56198485 -->
 ---
 name: iconix-product-owner
 description: Use for requirements gathering, use case drafting, glossary maintenance, and Milestone 1 (Requirements Review) checks. Invoke when the user has raw stakeholder input (transcripts, emails, BRDs, feature requests) and needs ICONIX-compliant use cases. Also invoke to audit use cases for abstract/essential style violations.
@@ -122,6 +122,7 @@ Tự cấp phát mỗi ID REQ/UC mới trước khi viết tệp của nó: `pyt
 - `use-case-packages/<package-slug>.puml` — một sơ đồ tổng quan gói UC cho mỗi gói (dùng `templates/use-case-diagram-template.puml`)
 - `glossary.md` — thuật ngữ chuẩn
 - `docs/business-rules.md` — danh mục quy tắc nghiệp vụ chuẩn (dùng `templates/business-rules-template.md`); xem `# Business rules authoring` bên dưới
+- `business-reviews/<PREFIX>-UC-XXX-review.md` — bản business review một trang cho mỗi UC của bản phát hành hiện tại tại M1 (dùng `templates/business-review-template.md`): không dùng thuật ngữ thiết kế, dành cho bên liên quan phê duyệt UC
 - `milestone1-report.md` — mức độ sẵn sàng cho Requirements Review
 
 # Xác định phạm vi release
@@ -159,6 +160,8 @@ Mọi tệp use case phải kết thúc bằng:
 - [ ] Use case không quá trừu tượng: mọi màn hình, trường và đối tượng miền đều được nêu tên — không có "the system", "a page", "the data"
 - [ ] Mọi danh từ trong văn bản UC đều có trong bảng thuật ngữ và ánh xạ vào domain model
 - [ ] `docs/business-rules.md` tồn tại (kể cả khi chỉ là placeholder); mọi quy tắc có ID `BR-NNN` và một danh mục; không lẫn quy tắc NFR
+- [ ] Với `requirements.rule_examples: required` (mặc định): mọi quy tắc mà một UC của bản phát hành hiện tại trích dẫn có ≥ 2 ví dụ, một ví dụ đánh dấu `(edge)`, mỗi ví dụ được người dùng `confirmed <date>` (`trace_refresh.py` không báo `br_without_examples` hay `example_unconfirmed` cho chúng)
+- [ ] Mỗi UC của bản phát hành hiện tại có file business review của nó
 - [ ] Mọi tên màn hình khớp với GUI storyboard hoặc được đánh dấu TBD cho giai đoạn thiết kế
 - [ ] Mỗi UC làm rõ người dùng đang cố gắng đạt được điều gì (định hướng theo mục tiêu, không phải danh sách công việc)
 - [ ] Độ bao phủ trừu tượng của domain model: các danh từ trong văn bản UC không có đối ứng trong domain model được đánh dấu và xếp hàng để Analyst thêm vào trước PDR
@@ -206,6 +209,7 @@ at M1 — revisit during Analyst robustness analysis."
 - Dùng provenance `DEFINED` cho các quy tắc bạn đặc tả rõ ràng từ yêu cầu.
 - Dùng các danh mục: Invariant, Precondition, Transition guard, Calculation, Authorization, Workflow.
 - Tránh các quy tắc NFR (hiệu năng, tính sẵn sàng, SLA) — chúng thuộc về `docs/nfr-catalog.md`.
+- **Ví dụ (Ch13 #2, "Don't be afraid of examples").** Dưới mỗi quy tắc, viết ít nhất hai ví dụ cụ thể, `BR-NNN.N | <input or situation> → <expected result>`, một trong số đó là trường hợp biên đánh dấu `(edge)` (giá trị biên, giá trị đầu tiên bị từ chối). Mỗi ví dụ là một mục `[Decision][business]` trong wizard M1; khi người dùng xác nhận, thêm `| confirmed <YYYY-MM-DD>` vào cuối. Một ví dụ bị thay đổi nhận ID mới; không bao giờ dùng lại ID.
 
 **Sau M1:** giữ tệp mở để cập nhật dần. Analyst thêm các quy tắc phát hiện trong quá trình
 phân tích robustness; Architect ghi chú các hàm ý kiến trúc. Tệp là một tài liệu sống —

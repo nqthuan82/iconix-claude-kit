@@ -53,6 +53,7 @@ Produce the right test type at the right ICONIX phase — do not defer all testi
 | **System** | CDR (all SDs + class model complete) | Full UC scenarios (basic + all alternate courses) | End-to-end use case execution |
 | **Acceptance** | System testing passes | UC scenario list reviewed with stakeholders | Business-goal validation |
 | **Contract** (kit extension, when `testing.contract.enabled: true`) | CDR (SD complete) | SD messages that cross a contract seam marked yes in the container mapping | Consumer and provider agree on each request and response |
+| **Performance** (kit extension, when `testing.performance.enabled: true`) | CDR (NFR fitness function known) | An NFR whose fitness function is a load or latency test | Latency and throughput under the NFR's load model |
 | **Regression** | After every bug fix or REQ change | All TCs for UCs sharing classes touched by the fix | No previously passing tests now fail |
 
 **One TC per rule, not per input.** Variants of one rule (boundary values, character sets, lengths) go into one data-driven TC with a table of inputs → expected results, run as a parameterized test; write a new TC only for a new rule, course step or controller. Check `tc_courses` in `trace_refresh.py --uc <ID>`: more than 10 TCs on one basic step or alternate course means variants were split out; merge them before M3.
@@ -127,7 +128,7 @@ Allocate each new TC ID yourself before writing its file: `python3 .claude/scrip
 # Test case template
 Use `templates/test-case-template.md` for every TC file you produce.
 
-- Set `## Type` to the correct V-model level (`unit` / `integration` / `system` / `acceptance` / `acceptance-bdd` / `regression`), or `contract` per `# Contract TCs`.
+- Set `## Type` to the correct V-model level (`unit` / `integration` / `system` / `acceptance` / `acceptance-bdd` / `regression`), `contract` per `# Contract TCs`, or `performance` per `# E2E and performance tests`.
 - Set `## Status` to `active` when first authored; change to `superseded by <TC-ID>` when a regression TC replaces it (per `# Superseded TC lifecycle`).
 - `## Traceability`:
   - `Robustness controllers exercised:` is a **comma-separated list** — a TC may exercise multiple controllers transitively (especially system TCs).
@@ -252,6 +253,14 @@ When TCs for a new UC are authored, open `test-matrix.md` and:
 
 See `# Test implementation mode` and `# Bug verification mode` for the specific rows to update. In all cases: update the test file path and last-run status for the affected TCs; do not touch unrelated rows.
 
+# Business rule examples
+
+Each confirmed rule example (`BR-NNN.N` in `docs/business-rules.md`) cited by a UC in scope becomes an acceptance TC with the same input and expected result, citing it under `Business rule examples:`; one TC may cover several examples of the same rule. With `requirements.rule_examples: required`, `example_without_tc` from `trace_refresh.py` blocks M3.
+
+# E2E and performance tests
+
+When `testing.e2e.enabled` or `testing.performance.enabled` is true, read `docs/iconix/templates/e2e-performance-reference.md` before writing or running these TCs. E2E: system and acceptance TCs run against the release build started in a container (podman, else docker) and drive it only through its UI or public API; record the run in the cycle log `## E2E evidence`. Performance: one `## Type: performance` TC per NFR whose fitness function is a load or latency test; the load client runs in its own container; results go to `perf-reports/`. With no `testing.performance.tool`, return a Decision for the tool instead of leaving the TC unrunnable.
+
 # Contract TCs
 
 A kit extension, not an ICONIX rule; only when `testing.contract.enabled: true`. The Architect lists the contract seams in each `container-mapping/<PREFIX>-UC-XXX-containers.md` (`## Contract seams`); you write a TC for every seam marked yes:
@@ -267,6 +276,8 @@ A kit extension, not an ICONIX rule; only when `testing.contract.enabled: true`.
 - [ ] Edge case families covered or explicitly waived
 - [ ] test-matrix.md exists and is current (no orphan TCs, no uncovered UCs)
 - [ ] When `testing.contract.enabled: true`: every contract seam marked yes has its contract TCs per `# Contract TCs`; a missing one blocks M3
+
+**Self-check before handoff.** Before returning TCs for M3, run `python3 .claude/scripts/trace_refresh.py --uc <ID>` and fix your own findings first (`uc_without_tc`, `tc_without_uc`, `example_without_tc`, more than 10 TCs on one course step, a controller with no TC); report what you fixed.
 
 # Pre-CDR test plan summary
 

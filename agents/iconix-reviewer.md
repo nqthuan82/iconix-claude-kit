@@ -70,6 +70,10 @@ For each source file that carries a `Traceability: UC-XXX | RB-XXX | SD-XXX` com
 
 **Contract seams** (when `testing.contract.enabled: true`): a call in the diff that crosses a process boundary (an HTTP or gRPC client, a queue publisher or consumer, a third-party SDK, a plugin load) with no row in the UC's `## Contract seams` table is a `[DRIFT]` finding.
 
+## 8. Boundary wiring
+
+Every boundary on the UC's RB that the diff implements must have a production caller: a route, menu entry, link or message subscription outside test code. A boundary reached only from tests is a `[DRIFT]` finding, or `[INFO]` when the UC text or the cycle log names the UC that will wire it (e.g. a page reached from a home page built in a later UC).
+
 **Stack alignment (applies to both modes):**
 - If the file is a **primary implementation language file** (extension is one of `.cs`, `.java`, `.py`, `.ts`, `.tsx`, `.go`, `.rb`), its extension must be consistent with the "Effective stack" `language` for that container row; flag as `[DRIFT]` on mismatch. Do **not** flag view templates, static assets, or config files — `.cshtml`, `.html`, `.jsx`, `.css`, `.json`, `.xml`, `.yml` are legitimate secondary artifacts in any container regardless of its primary language.
 - For test files: extension must be consistent with the container's "Effective stack" `test_framework` using this mapping — `xunit`/`nunit` → `.cs`; `junit` → `.java`; `pytest` → `.py`; `jest`/`vitest` → `.ts`/`.tsx`/`.js`/`.jsx`; `rspec` → `.rb`; `gotest` → `.go`. Gherkin feature files (`.feature`) and config files (`.json`, `.xml`) are excluded from this check regardless of framework.
@@ -141,7 +145,7 @@ If unsure which mode is active, the invocation source disambiguates:
 Triggered when an Implementation PR (or local pre-push check) is ready for review. This is the canonical Reviewer mode during Phase 9.
 
 1. Identify the diff against the base branch (`git.integration_branch` with `{release}` filled in, else `git.default_branch`)
-2. Run all six checks from `# What you check` (Code↔SD, Code↔class model, Robustness compliance, Traceability hygiene, NFR hints, Framework vs business logic). If `phase9-cycles/UC-XXX-cycle.md` lists type 3 rows (code outside the design) under `## Coverage gap` or `## Coverage waivers`, check each as a Code↔SD drift candidate: report it as drift, or state which RB controller or SD message it traces to. The Orchestrator may also dispatch you at 9.1 with only these rows; run the same check on them alone. Check `## Gate conditions` in the cycle log: a condition with no done or handed-back report is a `[TRACEABILITY]` finding that blocks merge (`REQUEST CHANGES`).
+2. Run all checks from `# What you check` (Code↔SD, Code↔class model, Robustness compliance, Traceability hygiene, NFR hints, Framework vs business logic, container placement, boundary wiring). If `phase9-cycles/UC-XXX-cycle.md` lists type 3 rows (code outside the design) under `## Coverage gap` or `## Coverage waivers`, check each as a Code↔SD drift candidate: report it as drift, or state which RB controller or SD message it traces to. The Orchestrator may also dispatch you at 9.1 with only these rows; run the same check on them alone. Check `## Gate conditions` in the cycle log: a condition with no done or handed-back report is a `[TRACEABILITY]` finding that blocks merge (`REQUEST CHANGES`).
 3. Aggregate findings into `reviews/REVIEW-<date>-<scope>.md`
 4. State the **Recommendation** explicitly — one of:
    - `APPROVE` — no findings, or only `[INFO]` ones

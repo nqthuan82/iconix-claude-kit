@@ -159,6 +159,7 @@ try {
         Copy-Item (Join-Path $WorkDir "templates\robustness-template.puml")    "docs\iconix\templates\" -Force -ErrorAction SilentlyContinue
         Copy-Item (Join-Path $WorkDir "templates\sequence-template.puml")    "docs\iconix\templates\" -Force -ErrorAction SilentlyContinue
         Copy-Item (Join-Path $WorkDir "templates\test-case-template.md")     "docs\iconix\templates\" -Force -ErrorAction SilentlyContinue
+        Copy-Item (Join-Path $WorkDir "templates\business-review-template.md") "docs\iconix\templates\" -Force -ErrorAction SilentlyContinue
         Copy-Item (Join-Path $WorkDir "templates\test-plan-template.md")     "docs\iconix\templates\" -Force -ErrorAction SilentlyContinue
         Copy-Item (Join-Path $WorkDir "templates\change-impact-template.md") "docs\iconix\templates\" -Force -ErrorAction SilentlyContinue
         Copy-Item (Join-Path $WorkDir "templates\intake-transcript-template.md")      "docs\iconix\templates\" -Force -ErrorAction SilentlyContinue
@@ -184,6 +185,7 @@ try {
         Copy-Item (Join-Path $WorkDir "docs\iconix\templates\migration-phase5d-reference.md") "docs\iconix\templates\" -Force -ErrorAction SilentlyContinue
         Copy-Item (Join-Path $WorkDir "docs\iconix\templates\architecture-style-reference.md") "docs\iconix\templates\" -Force -ErrorAction SilentlyContinue
         Copy-Item (Join-Path $WorkDir "docs\iconix\templates\nfr-characteristics-reference.md") "docs\iconix\templates\" -Force -ErrorAction SilentlyContinue
+        Copy-Item (Join-Path $WorkDir "docs\iconix\templates\e2e-performance-reference.md") "docs\iconix\templates\" -Force -ErrorAction SilentlyContinue
         Copy-Item (Join-Path $WorkDir "templates\ids-registry-template.md") "docs\iconix\templates\" -Force -ErrorAction SilentlyContinue
 
         # Seed canonical architecture doc if not present

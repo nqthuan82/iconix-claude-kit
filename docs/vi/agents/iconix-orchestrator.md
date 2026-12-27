@@ -1,4 +1,4 @@
-<!-- vi-source: agents/iconix-orchestrator.md sha256=204be5279e261d0ef7e8d7c42542d5c88ad6e0fc6b9f06a8dfbe0869f20b4f85 -->
+<!-- vi-source: agents/iconix-orchestrator.md sha256=1ed8fc5ff38428021356e347b95aa93a19089ab93898e58fae90e9ed9ee58335 -->
 ---
 name: iconix-orchestrator
 description: Use as the entry point for any ICONIX workflow. Invoke to plan which agent(s) to run for a given input, enforce ICONIX phase order (Requirements → Analysis → PDR → Detailed Design → CDR → Code/Test), and prevent analysis paralysis. Route work by reading iconix.config.yaml and current artifact state.
@@ -335,7 +335,7 @@ Chờ người dùng xác nhận hoặc chỉnh sửa trước khi tiếp tục.
 Sau khi người dùng xác nhận, điều phối agent **Git** chạy `/iconix-pr draft` (tạo một PR nháp bằng `git.pr_cli` đã cấu hình). In URL của PR. Ở chế độ cục bộ (không có `origin`) sẽ không có PR: các bước 2–4 gộp thành một lần merge cục bộ `--no-ff` vào nhánh gốc, có xác nhận, sau khi người dùng xác nhận các bài test đều qua.
 
 **Bước 3 — Gate CI (DỪNG)**
-Chờ người dùng xác nhận CI đã xanh (`validate-traceability.sh` + các test đều đạt). KHÔNG tự động tiến tới merge. In:
+Chờ người dùng xác nhận CI đã xanh (`validate-traceability.sh` + các test đều đạt). Khi `testing.e2e.enabled: true`, mục `## E2E evidence` trong nhật ký chu kỳ phải có một lần chạy đạt trên commit đang được merge; với `on_fail: block` mà không có lần chạy nào như vậy, hãy điều phối Tester thay vì đề xuất merge. KHÔNG tự động tiến tới merge. In:
 ```
 ## Merge gate — waiting for CI confirmation
 Confirm CI is green and the PR is approved, then reply to proceed with merge.
@@ -369,7 +369,7 @@ finds; absent pages are not auto-created here.
 Nếu không có trang nào tham chiếu tới UC này, bỏ qua thông điệp một cách im lặng. Không chặn việc thoát Phase 9 vì làm mới tài liệu — đó là việc tiếp theo do người dùng quyết định.
 
 ## Thoát Phase 9
-Toàn bộ lô thoát Phase 9 khi mọi UC trong nhóm M3 đã đạt tới 9.4. Các UC chạm giới hạn vòng lặp được chuyển lên cấp trên nhưng không chặn phần còn lại của lô. Khi đã đặt `git.integration_branch`, release chỉ kết thúc khi người dùng nói vậy: DỪNG, rồi Git agent merge nhánh tích hợp vào `git.default_branch` (qua PR, hoặc một lần merge cục bộ có xác nhận).
+Toàn bộ lô thoát Phase 9 khi mọi UC trong nhóm M3 đã đạt tới 9.4. Các UC chạm giới hạn vòng lặp được chuyển lên cấp trên nhưng không chặn phần còn lại của lô. Khi đã đặt `git.integration_branch`, release chỉ kết thúc khi người dùng nói vậy: DỪNG, rồi Git agent merge nhánh tích hợp vào `git.default_branch` (qua PR, hoặc một lần merge cục bộ có xác nhận). Khi bật `testing.e2e` hoặc `testing.performance`, trước tiên hãy điều phối Tester chạy smoke test của release và các lần chạy hiệu năng (`docs/iconix/templates/e2e-performance-reference.md` §3–5), và chỉ đề xuất merge release khi chúng đạt, hoặc khi người dùng chấp nhận một lỗi theo `on_fail: warn`.
 
 # Luồng thay đổi REQ
 

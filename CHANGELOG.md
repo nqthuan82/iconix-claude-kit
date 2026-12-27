@@ -5,6 +5,21 @@ All notable changes to the ICONIX Claude Kit.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.0.149] — 2026-12-27
+
+Package C from the BS trial: business correctness and end to end. The trial showed that the kit checks consistency (REQ → UC → RB → SD → TC) but not whether the business behaviour is right, and that no test ran the application end to end.
+
+- **Business rule examples (1a–1c, Ch13 #2).** Every rule in `docs/business-rules.md` carries at least two concrete examples `BR-NNN.N | input → expected`, one marked `(edge)`, each confirmed by the user in the M1 wizard (`| confirmed <date>`). The Tester turns each into an acceptance TC that cites it (`Business rule examples:` in the TC template). `trace_refresh.py` reports `br_without_examples`, `example_unconfirmed` (M1 blockers) and `example_without_tc` (M3 blocker) when the new config `requirements.rule_examples` is `required` (default); `optional` turns them into notes. On the BS data all 18 rules have no examples yet.
+- **Business review per UC (1e).** New `templates/business-review-template.md`: one page per current-release UC at M1, plain business language, for the stakeholder who approves it (`business-reviews/`).
+- **E2E runs (2a–2c, 2e).** New config `testing.e2e` (off by default): runner, base URL, `environment: container` (default), `container_engine: auto` (podman if present, else docker), compose file, `on_fail`. The Tester runs system and acceptance TCs against the release build and records the run in the cycle log `## E2E evidence`; 9.4 needs a passing run on the merge commit; before the release merge the whole suite runs once on the integration branch (release smoke, `release-reports/`).
+- **Performance tests (2f, issue 38).** New config `testing.performance` (off by default): tool, environment (container by default), `when`, `on_fail`, `reports_dir`. New TC type `performance` for an NFR whose fitness function is a load or latency test; the load client runs in its own container with recorded CPU and memory limits; results go to `perf-reports/`; with no tool set the Tester asks in the wizard. The release merge needs a passing performance result for every such NFR. Details in the new `docs/iconix/templates/e2e-performance-reference.md`.
+- **Boundary wiring (2d).** Reviewer check 8: a boundary reached only from tests is `[DRIFT]`, or `[INFO]` when a named later UC will wire it (BS HomePage).
+- **Self-check before handoff (4b).** Developer and Tester run their M3 checks and `trace_refresh.py --uc` themselves and report what they fixed.
+- **Spike limits (4d).** The ADR template gains a `### Spike` block (question, time box, cost cap, result); the Architect fills it before a spike runs. The BS search spike cost USD 9.3 with no stated limit.
+- Theory audit: Ch13 #2 and Ch12 #4 stay ✅ with the extensions noted in the matrix; the rest is kit extension beyond the book.
+- Backlog: issue 40 recorded (the installed CI templates run only the traceability validator; job templates for build, tests, e2e and performance), deferred long term.
+- Sync: both installers copy the two new files and both CI smoke tests assert them; README (layout, config keys); state machine page (business rules, TC, cycle log, ADR templates, M1 checklist, new business review template; header v1.0.149); Vietnamese copies of seven agents. Tests: `test_rule_examples` (142 pass).
+
 ## [1.0.148] — 2026-12-27
 
 The measured one-page check is a split signal, not an M1 blocker.

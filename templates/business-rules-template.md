@@ -6,12 +6,20 @@
 >
 > This file is the canonical project-wide business rule catalog. Save at `docs/business-rules.md`.
 > Update it incrementally as new rules are discovered — do not regenerate from scratch.
+>
+> **Examples (v1.0.149+, `requirements.rule_examples: required`).** Under each rule, at least
+> two concrete examples (input or situation → expected result), one of them an edge case
+> marked `(edge)`, each confirmed by the user at M1. Example IDs are the rule ID plus
+> `.N` (BR-001.1, BR-001.2), never reused. The Tester turns each example into an
+> acceptance TC that cites it.
 
 ## Invariants
 *Constraints that always hold on an entity, regardless of operation.*
 
 ### `<Entity>`
 - **BR-001** | `<description>` | Source: `<file:line or "PO — intakes/BRD-NNN">` | `<EXTRACTED | INFERRED [VERIFY] | DEFINED>`
+  - **BR-001.1** | `<input or situation>` → `<expected result>` | confirmed `<YYYY-MM-DD>`
+  - **BR-001.2** (edge) | `<boundary input>` → `<expected result>` | confirmed `<YYYY-MM-DD>`
 
 ## Preconditions
 *Conditions that must hold before an operation can proceed.*

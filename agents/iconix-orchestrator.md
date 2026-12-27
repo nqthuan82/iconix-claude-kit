@@ -334,7 +334,7 @@ Wait for the user to confirm or edit before proceeding. Do NOT open the PR autom
 After user confirmation, dispatch **Git** agent to run `/iconix-pr draft` (creates a draft PR using the configured `git.pr_cli`). Print the PR URL. In local mode (no `origin`) there is no PR: steps 2–4 become one confirmed local `--no-ff` merge into the base branch, after the user confirms the tests pass.
 
 **Step 3 — CI gate (STOP)**
-Wait for the user to confirm CI is green (`validate-traceability.sh` + tests pass). Do NOT proceed to merge automatically. Print:
+Wait for the user to confirm CI is green (`validate-traceability.sh` + tests pass). With `testing.e2e.enabled: true`, the cycle log's `## E2E evidence` must hold a passing run on the commit being merged; with `on_fail: block` and none, dispatch the Tester instead of offering the merge. Do NOT proceed to merge automatically. Print:
 ```
 ## Merge gate — waiting for CI confirmation
 Confirm CI is green and the PR is approved, then reply to proceed with merge.
@@ -368,7 +368,7 @@ finds; absent pages are not auto-created here.
 If no pages reference this UC, skip the message silently. Do not block Phase 9 exit on docs refresh — it's a follow-up the user decides.
 
 ## Phase 9 exit
-The whole batch exits Phase 9 when every UC in the M3 cohort has reached 9.4. UCs hitting the iteration cap escalate but don't block the rest of the batch. With `git.integration_branch` set, the release closes when the user says so: STOP, then the Git agent merges the integration branch into `git.default_branch` (PR, or a confirmed local merge).
+The whole batch exits Phase 9 when every UC in the M3 cohort has reached 9.4. UCs hitting the iteration cap escalate but don't block the rest of the batch. With `git.integration_branch` set, the release closes when the user says so: STOP, then the Git agent merges the integration branch into `git.default_branch` (PR, or a confirmed local merge). With `testing.e2e` or `testing.performance` enabled, first dispatch the Tester for the release smoke and the performance runs (`docs/iconix/templates/e2e-performance-reference.md` §3–5) and offer the release merge only when they pass, or the user accepts a failure under `on_fail: warn`.
 
 # REQ change flow
 

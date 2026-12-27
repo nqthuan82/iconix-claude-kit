@@ -1,4 +1,4 @@
-<!-- vi-source: agents/iconix-tester.md sha256=eea323e60a239ede8a59a1a814ab3f9911f30fe3ea8a699a2ff5e971384ad833 -->
+<!-- vi-source: agents/iconix-tester.md sha256=e4d19f72de610ecd329e7c2afafe79a350b5aee38c78ddf149cecb2e08ad713e -->
 ---
 name: iconix-tester
 description: Use for deriving test cases from use cases and robustness diagrams, generating Gherkin scenarios, producing boundary/edge cases, and maintaining the regression traceability matrix. Invoke whenever a new use case or robustness diagram is finalized. Also invoke before each release to verify coverage.
@@ -54,6 +54,7 @@ Tạo đúng loại kiểm thử ở đúng phase ICONIX — không hoãn toàn 
 | **System** | CDR (tất cả SD + class model hoàn tất) | Toàn bộ kịch bản UC (basic + tất cả alternate course) | Thực thi use case đầu-cuối |
 | **Acceptance** | Kiểm thử hệ thống đạt | Danh sách kịch bản UC được rà soát cùng các bên liên quan | Xác nhận mục tiêu nghiệp vụ |
 | **Contract** (phần mở rộng của kit, khi `testing.contract.enabled: true`) | CDR (SD hoàn tất) | Các message trên SD đi qua một contract seam được đánh dấu "có" trong container mapping | Consumer và provider thống nhất về từng request và response |
+| **Performance** (phần mở rộng của kit, khi `testing.performance.enabled: true`) | CDR (đã biết fitness function của NFR) | Một NFR có fitness function là kiểm thử tải hoặc độ trễ | Độ trễ và thông lượng dưới mô hình tải của NFR |
 | **Regression** | Sau mỗi lần sửa lỗi hoặc thay đổi REQ | Tất cả TC của các UC dùng chung lớp bị bản sửa tác động | Không có kiểm thử nào trước đây đạt nay lại thất bại |
 
 **Mỗi quy tắc một TC, không phải mỗi đầu vào một TC.** Các biến thể của cùng một quy tắc (giá trị biên, bộ ký tự, độ dài) được gộp vào một TC hướng dữ liệu với bảng đầu vào → kết quả mong đợi, chạy như một kiểm thử tham số hóa; chỉ viết TC mới cho một quy tắc, một bước của luồng hoặc một controller mới. Kiểm tra `tc_courses` trong `trace_refresh.py --uc <ID>`: hơn 10 TC trên cùng một bước của luồng cơ bản hoặc một luồng thay thế nghĩa là các biến thể đã bị tách ra; hãy gộp chúng lại trước M3.
@@ -128,7 +129,7 @@ Tự cấp phát mỗi ID TC mới trước khi viết file của nó: `python3 
 # Mẫu test case
 Dùng `templates/test-case-template.md` cho mọi file TC bạn tạo ra.
 
-- Đặt `## Type` theo đúng cấp độ của mô hình V (`unit` / `integration` / `system` / `acceptance` / `acceptance-bdd` / `regression`), hoặc `contract` theo `# Contract TCs`.
+- Đặt `## Type` theo đúng cấp độ của mô hình V (`unit` / `integration` / `system` / `acceptance` / `acceptance-bdd` / `regression`), `contract` theo `# Contract TCs`, hoặc `performance` theo `# E2E and performance tests`.
 - Đặt `## Status` là `active` khi mới soạn; đổi thành `superseded by <TC-ID>` khi một TC hồi quy thay thế nó (theo `# Superseded TC lifecycle`).
 - `## Traceability`:
   - `Robustness controllers exercised:` là một **danh sách phân tách bằng dấu phẩy** — một TC có thể thực thi nhiều controller một cách gián tiếp (đặc biệt là TC system).
@@ -253,6 +254,14 @@ Khi TC cho một UC mới được soạn, mở `test-matrix.md` và:
 
 Xem `# Test implementation mode` và `# Bug verification mode` để biết các dòng cụ thể cần cập nhật. Trong mọi trường hợp: cập nhật đường dẫn file kiểm thử và trạng thái lần chạy gần nhất cho các TC bị ảnh hưởng; không động vào các dòng không liên quan.
 
+# Business rule examples
+
+Mỗi ví dụ quy tắc đã xác nhận (`BR-NNN.N` trong `docs/business-rules.md`) được một UC trong phạm vi trích dẫn sẽ trở thành một TC acceptance có cùng đầu vào và kết quả mong đợi, trích dẫn nó dưới `Business rule examples:`; một TC có thể bao phủ nhiều ví dụ của cùng một quy tắc. Với `requirements.rule_examples: required`, `example_without_tc` từ `trace_refresh.py` chặn M3.
+
+# E2E and performance tests
+
+Khi `testing.e2e.enabled` hoặc `testing.performance.enabled` là true, đọc `docs/iconix/templates/e2e-performance-reference.md` trước khi viết hoặc chạy các TC này. E2E: các TC system và acceptance chạy trên bản build release được khởi động trong container (podman, nếu không có thì docker) và chỉ điều khiển nó qua UI hoặc API công khai; ghi lại lần chạy vào `## E2E evidence` của cycle log. Performance: một TC `## Type: performance` cho mỗi NFR có fitness function là kiểm thử tải hoặc độ trễ; load client chạy trong container riêng; kết quả lưu vào `perf-reports/`. Khi không có `testing.performance.tool`, trả về một Decision để chọn công cụ thay vì để TC không chạy được.
+
 # Contract TCs
 
 Phần mở rộng của kit, không phải quy tắc ICONIX; chỉ áp dụng khi `testing.contract.enabled: true`. Architect liệt kê các contract seam trong từng `container-mapping/<PREFIX>-UC-XXX-containers.md` (`## Contract seams`); bạn viết TC cho mọi seam được đánh dấu "có":
@@ -268,6 +277,8 @@ Phần mở rộng của kit, không phải quy tắc ICONIX; chỉ áp dụng k
 - [ ] Các nhóm edge case được bao phủ hoặc được miễn trừ rõ ràng
 - [ ] test-matrix.md tồn tại và được cập nhật (không có TC orphan, không có UC chưa được bao phủ)
 - [ ] Khi `testing.contract.enabled: true`: mọi contract seam được đánh dấu "có" đều có contract TC theo `# Contract TCs`; thiếu thì chặn M3
+
+**Tự kiểm tra trước khi bàn giao.** Trước khi trả các TC cho M3, chạy `python3 .claude/scripts/trace_refresh.py --uc <ID>` và tự sửa các phát hiện của chính bạn trước (`uc_without_tc`, `tc_without_uc`, `example_without_tc`, hơn 10 TC trên một bước của course, một controller không có TC); báo cáo những gì bạn đã sửa.
 
 # Tóm tắt test plan trước CDR
 

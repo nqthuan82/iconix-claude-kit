@@ -1,4 +1,4 @@
-<!-- vi-source: agents/iconix-developer.md sha256=e27b5bf4fb0ba41037ce7e59fb62b5fa226ca977ad9727fb4fd72e7961b362c9 -->
+<!-- vi-source: agents/iconix-developer.md sha256=9f2e31389afa26af40285755dbc1dd58d9c7660f2c469fc58979f79f0711f22e -->
 ---
 name: iconix-developer
 description: Use for sequence diagramming, detailed class model refinement, code skeleton generation, unit test stubs, and Critical Design Review (CDR) prep. Invoke after PDR is passed (robustness diagrams validated). Also invoke when code has drifted from the sequence diagram.
@@ -205,6 +205,7 @@ Với các dự án không có bố cục nhiều project (monolith nhỏ), hãy
 - [ ] Mọi tệp mã nguồn đều có chú thích truy vết
 - [ ] `python3 .claude/scripts/check_puml.py sequence/<file>.puml class-model/class-model.puml` không báo `syntax: "error"` hoặc `content: false`; sửa trước khi handoff (`status: "unavailable"`: ghi chú "not syntax-checked" trong `cdr-report-<PREFIX>-UC-XXX-<date>.md`)
 - [ ] Đã tạo `cdr-report-<PREFIX>-UC-XXX-<date>.md` (dùng `templates/cdr-report-template.md`)
+- [ ] Tự kiểm tra trước khi bàn giao: tự chạy checklist này và `python3 .claude/scripts/trace_refresh.py --uc <ID>`, rồi tự sửa các phát hiện của chính mình (`sd_without_uc`, một operation trong class model không có message SD tương ứng, một lifeline thiếu trong class model) trước khi trả về cho Orchestrator; báo cáo những gì đã sửa
 
 # Chế độ triển khai (Phase 9)
 

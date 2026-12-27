@@ -23,6 +23,22 @@
 |---|---|---|---|---|
 | M3-C2 | <condition text> | Developer | done: `<file>` / handed back: <reason> | YYYY-MM-DD |
 
+## E2E evidence
+
+> Only with `testing.e2e.enabled: true`. Filled by the Tester at 9.1 (and after each
+> fix); 9.4 needs a passing row on the commit being merged.
+
+| Date | Commit | Engine / images | Runner | Passed / failed / skipped | Failing TCs |
+|---|---|---|---|---|---|
+
+## Performance results
+
+> Only with `testing.performance.enabled: true` and `when: every_merge`, or when a
+> performance TC of this UC ran. Full results in `perf-reports/<TC-ID>-<date>.md`.
+
+| Date | TC / NFR | Commit | p95 | Error rate | Pass |
+|---|---|---|---|---|---|
+
 ## Iteration log
 
 > One row per Developer ↔ Tester ↔ Reviewer cycle. Append; never edit

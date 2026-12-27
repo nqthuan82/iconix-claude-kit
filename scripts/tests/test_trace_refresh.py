@@ -125,6 +125,25 @@ def test_tc_courses_and_gate_runs(tmp_path, capsys, monkeypatch):
     assert [r["kind"] for r in uc1["gate_runs"]] == ["?", "fix"]
 
 
+def test_rule_examples(tmp_path, capsys, monkeypatch):
+    cfg = project(tmp_path)
+    put(tmp_path, "docs/business-rules.md",
+        "# Business Rules\n\n## Invariants\n"
+        "- **BR-001** | Cart holds at most 10 copies. | Source: PO | DEFINED\n"
+        "  - **BR-001.1** | add 1 to 9 copies → 10 copies | confirmed 2026-12-27\n"
+        "  - **BR-001.2** (edge) | add 1 to 10 copies → refused | confirmed 2026-12-27\n"
+        "- **BR-002** | One item per book. | Source: PO | DEFINED\n"
+        "  - **BR-002.1** | add same book → quantity +1\n"
+        "\n## Candidate missing rules\n- **BR-009** | maybe | AMBIGUOUS\n")
+    put(tmp_path, "test-cases/PRJ-TC-009-ex.md",
+        "# PRJ-TC-009\n\n## Type\nacceptance\n\n## Traceability\n- **Use Case:** PRJ-UC-001 (course: basic)\n- **Business rule examples:** BR-001.1, BR-001.2\n")
+    code, out = run(["--config", cfg], capsys, monkeypatch)
+    c = out["checks"]
+    assert c["br_without_examples"] == ["BR-002: 1 examples, no edge case"]
+    assert c["example_unconfirmed"] == ["BR-002.1"]
+    assert c["example_without_tc"] == ["BR-002.1"]
+
+
 def test_strict_exit(tmp_path, capsys, monkeypatch):
     cfg = project(tmp_path)
     code, _ = run(["--config", cfg, "--strict"], capsys, monkeypatch)

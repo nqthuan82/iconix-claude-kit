@@ -147,6 +147,11 @@ milestones:
   require_rule_validation: true
   max_revisions_per_artifact: 3   # anti-analysis-paralysis guardrail: gate runs per UC and gate; the 3rd NOT READY stops the fix loop and asks the user
 
+# Requirements (added v1.0.149)
+requirements:
+  rule_examples: required       # required = every BR has >= 2 confirmed examples (one marked edge) before
+                                # M1, and every example has an acceptance TC before M3; optional = advice only
+
 # Use case size (added v1.0.147), measured by trace_refresh.py on the Basic and
 # Alternate Course sections.
 use_cases:
@@ -202,6 +207,32 @@ testing:
     enabled: false
     framework: ""                       # e.g. Pact, Spring Cloud Contract, schema validation (OpenAPI / JSON Schema / proto)
     external_providers: consumer_only   # third-party APIs: consumer side only, checked against the provider's published spec
+  # End-to-end runs (added v1.0.149), a kit extension. Off by default. When on, the
+  # Tester runs system and acceptance TCs against the running release build, 9.4
+  # merge needs passing evidence in the cycle log, and the whole suite runs once on
+  # the integration branch before the release merge (release smoke).
+  # See docs/iconix/templates/e2e-performance-reference.md.
+  e2e:
+    enabled: false
+    runner: ""                # e.g. Playwright, Cypress, Selenium, or HTTP tests in the project's framework
+    base_url: ""              # e.g. http://localhost:8080
+    environment: container    # container (default) | local
+    container_engine: auto    # auto = podman if present, else docker
+    compose_file: ""          # e.g. compose.yaml; empty = one image per container (Dockerfile) from the container mapping
+    start_command: ""         # environment: local, or no container files
+    on_fail: block            # block | warn
+  # Performance tests (added v1.0.149). Off by default. TCs of Type performance come
+  # from NFR fitness functions that are load or latency tests; the load client runs in
+  # its own container, never beside the system under test.
+  performance:
+    enabled: false
+    tool: ""                  # e.g. k6, Locust, NBomber, JMeter; empty = the Tester asks in a wizard
+    command: ""               # optional override; default = the tool's official image on perf/<TC-ID>.*
+    environment: container    # container (default) | local
+    container_engine: auto    # auto = podman if present, else docker
+    when: before_release      # before_release | nightly | every_merge
+    on_fail: block            # block | warn
+    reports_dir: perf-reports
 
 # Metrics snapshot (added v0.9.7)
 # Produces audit-friendly markdown + machine-readable JSON for downstream

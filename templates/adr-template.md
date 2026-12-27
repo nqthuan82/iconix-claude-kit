@@ -67,6 +67,12 @@ Include relevant NFRs, regulatory constraints, or architectural boundaries.>
 > chosen in an `Accepted` ADR: keep the ADR `Proposed` and add the spike as a
 > follow-up.
 
+### Spike (only while a spike is planned or running)
+- **Question:** <the one question the spike answers, with the measure that settles it>
+- **Time box:** <e.g. 2 hours of agent work / 1 day>
+- **Cost cap:** <e.g. USD 5 of model usage; stop and report at the cap>
+- **Result:** <answer, numbers, date; or "stopped at the cap: <what is known>">
+
 ## Decision
 We will <chosen option, affirmative voice>.
 

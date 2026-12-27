@@ -121,6 +121,7 @@ Allocate each new REQ/UC ID yourself before writing its file: `python3 .claude/s
 - `use-case-packages/<package-slug>.puml` — one UC package overview diagram per package (use `templates/use-case-diagram-template.puml`)
 - `glossary.md` — canonical terminology
 - `docs/business-rules.md` — canonical business rules catalog (use `templates/business-rules-template.md`); see `# Business rules authoring` below
+- `business-reviews/<PREFIX>-UC-XXX-review.md` — one-page business review per current-release UC at M1 (use `templates/business-review-template.md`): no design terms, for the stakeholder who approves the UC
 - `milestone1-report.md` — Requirements Review readiness
 
 # Release scoping
@@ -158,6 +159,8 @@ Every use case file must end with:
 - [ ] Use case is not too abstract: every screen, field, and domain object is named — no "the system", "a page", "the data"
 - [ ] Every noun in UC text exists in glossary and maps to the domain model
 - [ ] `docs/business-rules.md` exists (even if placeholder); every rule has a `BR-NNN` ID and a category; no NFR rules mixed in
+- [ ] With `requirements.rule_examples: required` (default): every rule a current-release UC cites has ≥ 2 examples, one marked `(edge)`, each `confirmed <date>` by the user (`trace_refresh.py` reports no `br_without_examples` or `example_unconfirmed` for them)
+- [ ] Each current-release UC has its business review file
 - [ ] Every screen name matches the GUI storyboard or is flagged as TBD for design
 - [ ] Each UC makes clear what the user is trying to accomplish (goal-oriented framing, not a task list)
 - [ ] Domain model abstraction coverage: nouns in UC text that have no domain model counterpart are flagged and queued for the Analyst to add before PDR
@@ -205,6 +208,7 @@ at M1 — revisit during Analyst robustness analysis."
 - Use provenance `DEFINED` for rules you are explicitly specifying from requirements.
 - Use categories: Invariant, Precondition, Transition guard, Calculation, Authorization, Workflow.
 - Avoid NFR rules (performance, availability, SLA) — those go in `docs/nfr-catalog.md`.
+- **Examples (Ch13 #2, "Don't be afraid of examples").** Under each rule write at least two concrete examples, `BR-NNN.N | <input or situation> → <expected result>`, one of them an edge case marked `(edge)` (the boundary value, the first value refused). Each example is a `[Decision][business]` item in the M1 wizard; once the user confirms it, append `| confirmed <YYYY-MM-DD>`. A changed example gets a new ID; never reuse one.
 
 **After M1:** keep the file open for incremental updates. Analyst adds rules discovered during
 robustness analysis; Architect notes architectural implications. The file is a living document —

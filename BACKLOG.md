@@ -16,7 +16,7 @@ Status legend:
 ## BS trial improvement plan (packages A–F)
 
 **Status:** Proposed (2026-12-27). Order agreed with the user: A → B → C → D, with E alongside C; F (playbook lessons) after D. Start after the BS (bookstore-bs) trial finishes.
-**Origin:** hands-on BS trial, kit v1.0.137–v1.0.142. Issues 1–24 are fixed (v1.0.138–v1.0.142); issue 22 was dropped by the user (would make the kit too complex). Issues 25–39 below are open (25, 28, 30–32, 36, 37 done in v1.0.146; 26, 29, 34, 35, 39 in v1.0.147).
+**Origin:** hands-on BS trial, kit v1.0.137–v1.0.142. Issues 1–24 are fixed (v1.0.138–v1.0.142); issue 22 was dropped by the user (would make the kit too complex). Issues 25–40 below are open (25, 28, 30–32, 36, 37 done in v1.0.146; 26, 29, 34, 35, 39 in v1.0.147; 38 in v1.0.149).
 
 ### Baseline (BS trial, measured 2026-12-27 from transcripts and reports)
 
@@ -51,6 +51,7 @@ Status legend:
 | 37 | TC status is not updated after the test code exists: 93 unit TC documents of BS-UC-001 still said "not implemented / pending" after Phase 9.1 (Reviewer T-1). Fix: the Developer sets a unit TC's status when its test body is written; `trace_refresh.py` (3a) reports TCs whose test file exists but whose status is still pending, and TCs marked done with no test file | A |
 | 38 | Load and performance tests have no venue: the Tester wrote BS-TC-247..249 (BS-NFR-001/004, 300 customers, p95 ≤ 2 s over HTTP) as Type `system`, but the config has no tool, command, environment or schedule for them, so they never ran and no gate blocks a release on them. Fix in package C, item 2f | C |
 | 39 | Installer target directory: CLAUDE.md shows `bash iconix-init --source . --prefix TEST --language typescript /tmp/smoke-test-project` (and `-Target` for PowerShell), but `iconix-init` takes no target argument and stops with "Unknown flag"; it always installs into the current directory. Fix: accept an optional target directory (`--target DIR` and a positional DIR in bash, `-Target` in PowerShell) or correct the docs | B |
+| 40 | The CI templates the kit installs (`.github/workflows/iconix-validate.yml`, `azure-pipelines-iconix-validate.yml`) run only `validate-traceability.sh`: no build, no unit tests, no e2e or performance runs, so a green CI at 9.4 means traceability only and `## E2E evidence` / `perf-reports/` come from the agents' local runs. Fix: job templates in `templates/git-integration/github/` and `azure-devops/` that build, run the unit and integration tests, start the system under test with compose (podman or docker agent), run the e2e runner and the performance TCs, and fail the PR or release on failure. **Deferred (long term), by the user's choice on 2026-12-27; not part of any current package** | later |
 
 ### Package A — stability and cost
 
@@ -80,6 +81,8 @@ Methodology-neutral; no matrix status change expected.
 - Target: ≤ 3 items to answer per step; no wrong decision caused by an auto-applied item.
 
 ### Package C — business correctness and end-to-end
+
+**Status:** Implemented in v1.0.149 (1a–1c, 1e, 2a–2f, 4b, 4d; issue 38). The targets are measured on the next trial UC with e2e and performance switched on.
 
 Methodology surface: needs the theory audit (Specification by Example is an extension beyond the book; cite the Ch3 and Ch12 rows).
 - **1a** PO: every business rule has ≥ 2 concrete examples (input → expected), ≥ 1 an edge case, confirmed by the user at M1; `## Examples` in `templates/req-template.md`.

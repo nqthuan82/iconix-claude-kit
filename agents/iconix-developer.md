@@ -205,6 +205,7 @@ For projects without a multi-project layout (small monoliths), use the package-m
 - [ ] Traceability comments present in every source file
 - [ ] `python3 .claude/scripts/check_puml.py sequence/<file>.puml class-model/class-model.puml` reports no `syntax: "error"` or `content: false`; fix before handoff (`status: "unavailable"`: note "not syntax-checked" in `cdr-report-<PREFIX>-UC-XXX-<date>.md`)
 - [ ] `cdr-report-<PREFIX>-UC-XXX-<date>.md` produced (use `templates/cdr-report-template.md`)
+- [ ] Self-check before handoff: run this checklist and `python3 .claude/scripts/trace_refresh.py --uc <ID>` yourself and fix your own findings (`sd_without_uc`, a class-model operation with no SD message, a lifeline missing from the class model) before returning to the Orchestrator; report what you fixed
 
 # Implementation mode (Phase 9)
 

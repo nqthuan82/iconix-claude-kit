@@ -87,7 +87,8 @@ iconix-kit/
     ├── metrics-schema.json             # JSON schema for snapshot output (v0.9.7+)
     ├── upgrade-report-template.md      # kit-version upgrade report format (v0.9.9+)
     ├── handoff-report-template.md      # migration handoff report format (v0.9.44+)
-    ├── business-rules-template.md      # business rules catalog scaffold (greenfield + migration) (v1.0.44+)
+    ├── business-rules-template.md      # business rules catalog scaffold (greenfield + migration) (v1.0.44+); examples BR-NNN.N (v1.0.149+)
+    ├── business-review-template.md     # one-page business review per UC at M1 (v1.0.149+)
     └── git-integration/                # v0.9.5+ — provider-agnostic + provider-specific
         ├── README.md
         ├── branch-conventions.md       # branch naming reference (any provider)
@@ -104,7 +105,8 @@ docs/
         ├── migration-verify-tiers-reference.md      # [VERIFY] HIGH/MEDIUM/LOW severity tables → migration-semantic Phases 5-7 (v1.0.85+)
         ├── migration-phase5d-reference.md           # Track V/D tables, classification, UC match, Phase 6 test patterns → migration-semantic (v1.0.85+)
         ├── architecture-style-reference.md          # style choice method, partitioning, styles, costs of distribution → Architect decision rule 9 (v1.0.136+)
-        └── nfr-characteristics-reference.md         # goals → characteristics, composite split, implicit cues, statistics, fitness functions → Architect (v1.0.137+)
+        ├── nfr-characteristics-reference.md         # goals → characteristics, composite split, implicit cues, statistics, fitness functions → Architect (v1.0.137+)
+        └── e2e-performance-reference.md             # container environment, e2e runs, release smoke, load tests → Tester, Orchestrator release gate (v1.0.149+)
 ```
 
 ## Install into a project
@@ -165,6 +167,8 @@ Edit `iconix.config.yaml` at your project root:
 - `milestones.max_revisions_per_artifact` — anti-analysis-paralysis guardrail: gate runs per UC and gate (each report shows `Run: N of <max>`); at the cap with NOT READY the Orchestrator asks to split, approve with conditions, defer, or run once more
 - `use_cases.max_course_words` / `split_signal_steps` / `split_signal_alternates` — measured split signals (`trace_refresh.py`): each needs a split or a reason in the M1 report, never blocks M1 on its own
 - `wizard.auto_confirm` — `none` (default) or `low`: low-risk Confirmations are applied at once; Decisions always wait
+- `requirements.rule_examples` — `required` (default): every business rule has ≥ 2 confirmed examples (one edge case) before M1, each with an acceptance TC before M3
+- `testing.e2e` / `testing.performance` — off by default; e2e runs against the release build and load tests, both in containers (podman, else docker) by default; see `docs/iconix/templates/e2e-performance-reference.md`
 
 ### Multi-repo / microservices (v1.0.0+)
 
@@ -278,6 +282,7 @@ docs/iconix/
     ├── upgrade-report-template.md
     ├── handoff-report-template.md
     ├── business-rules-template.md
+    ├── business-review-template.md
     ├── migration-schema-detection-reference.md
     ├── migration-stack-patterns-reference.md
     ├── migration-preflight-fallback-reference.md
@@ -286,6 +291,7 @@ docs/iconix/
     ├── migration-phase5d-reference.md
     ├── architecture-style-reference.md
     ├── nfr-characteristics-reference.md
+    ├── e2e-performance-reference.md
     ├── ids-registry-template.md
     ├── intake-transcript-template.md
     ├── intake-brd-template.md
@@ -374,6 +380,10 @@ Audit trail and tracking
   phase9-cycles/   [install]  UC-XXX-cycle.md     ← optional Phase 9 audit log per UC
   metrics/         [install]  snapshot-<date>.md, snapshot-<date>.json, trend-<date>.md
   upgrades/        [install]  upgrade-<from>-to-<to>-<date>.md
+  business-reviews/ [agent]   <PREFIX>-UC-XXX-review.md (PO, one page per UC at M1)
+  perf/            [agent]    <TC-ID>.js|.py|.jmx load scripts (testing.performance)
+  perf-reports/    [agent]    <TC-ID>-<date>.md performance results
+  release-reports/ [agent]    <release>-smoke-<date>.md (release smoke, testing.e2e)
 
 Traceability (root level — accessible by all agents without path resolution)
   ids.registry.md  [agent]

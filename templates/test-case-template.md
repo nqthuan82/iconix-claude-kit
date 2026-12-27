@@ -1,7 +1,7 @@
 # TC-XXX: `<Test Case Title>`
 
 ## Type
-unit | integration | system | acceptance | acceptance-bdd | regression | contract
+unit | integration | system | acceptance | acceptance-bdd | regression | contract | performance
 
 > **acceptance-bdd** — use for stakeholder-signed acceptance TCs that
 > use Gherkin Given/When/Then format, even when the project's default
@@ -13,6 +13,12 @@ unit | integration | system | acceptance | acceptance-bdd | regression | contrac
 > across a contract seam listed in the container mapping (consumer side, or
 > the provider checked against every consumer expectation). Name the seam
 > (consumer → provider) in the title.
+>
+> **performance** — only when `testing.performance.enabled: true`: derived from an
+> NFR fitness function that is a load or latency test. Name the NFR, the load model
+> (users, arrival rate or burst, think time, duration), the data volume and the pass
+> criterion; the script lives in `perf/<TC-ID>.*` (see
+> `docs/iconix/templates/e2e-performance-reference.md`).
 
 ## Status
 active | superseded by TC-XXX | retired
@@ -25,6 +31,8 @@ active | superseded by TC-XXX | retired
 ## Traceability
 - **Requirement:** REQ-XXX
 - **Use Case:** UC-XXX (course: basic | alt-A | alt-B | ...)
+- **Business rule examples:** BR-NNN.N, … (acceptance TCs derived from rule examples; omit otherwise)
+- **NFR:** NFR-XXX (performance TCs only)
 - **Robustness controllers exercised:** RB-XXX: `<Controller1>`, `<Controller2>`, ...
   <!-- Plural — one TC may exercise multiple controllers transitively
        (especially system TCs). Required for unit / system / integration TCs;
