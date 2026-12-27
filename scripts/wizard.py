@@ -11,8 +11,10 @@ run). File layout:
     2. [x] <summary> → <settled value>
 
 Subcommands (all print JSON of the file after the change)
-  open    --context TEXT --item 'summary|value' [--item ...] [--replace]
+  open    --context TEXT --item 'summary|value' [--item ...] [--settled-item 'summary|value' ...] [--replace]
               start a wizard; an empty value becomes "(needs your answer)".
+              --settled-item adds an item already settled (a Confirmation applied
+              under wizard.auto_confirm: low; the user can still change it).
               Exit 1 when a wizard is still open and --replace is not given.
   settle  N [--value V]     mark item N settled (optionally with a new value)
   submit                    Status: submitted <date> (all items must be settled, else exit 1)
@@ -95,6 +97,7 @@ def main(argv=None):
     p_open = sub.add_parser("open")
     p_open.add_argument("--context", default="")
     p_open.add_argument("--item", action="append", default=[])
+    p_open.add_argument("--settled-item", action="append", default=[])
     p_open.add_argument("--replace", action="store_true")
     p_settle = sub.add_parser("settle")
     p_settle.add_argument("n", type=int)
@@ -114,14 +117,17 @@ def main(argv=None):
     if args.cmd == "open":
         if state["status"] == "open" and not args.replace:
             return gate("a wizard is still open: resume it, discard it, or pass --replace", state)
-        if not args.item:
+        raw_items = [(r, False) for r in args.item] + [(r, True) for r in args.settled_item]
+        if not raw_items:
             _common.die("open needs at least one --item 'summary|value'")
         items = []
-        for i, raw in enumerate(args.item, 1):
+        for i, (raw, settled) in enumerate(raw_items, 1):
             summary, _, value = raw.partition("|")
             if not summary.strip():
                 _common.die("item %d has no summary" % i)
-            items.append({"n": i, "settled": False, "summary": summary.strip(), "value": value.strip() or NEEDS})
+            if settled and not value.strip():
+                _common.die("settled item %d needs a value" % i)
+            items.append({"n": i, "settled": settled, "summary": summary.strip(), "value": value.strip() or NEEDS})
         state = {"status": "open", "date": today, "context": args.context.strip(), "items": items, "notes": []}
     elif state["status"] == "none":
         return gate("no wizard file", state)

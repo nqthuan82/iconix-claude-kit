@@ -1,4 +1,4 @@
-<!-- vi-source: agents/iconix-git.md sha256=01bbf3abf01313c15379ad2cee1f91b427c20cb28684010216b494dd6f629660 -->
+<!-- vi-source: agents/iconix-git.md sha256=712e55c77e63c8ec262fbf3e840fe2468048b22175405eb4d6be16ad87e5d665 -->
 ---
 name: iconix-git
 description: Use to create properly-named branches, open phase-appropriate PRs, validate commit messages, and post Reviewer findings as PR comments. Provider-agnostic — reads `git.provider` from `iconix.config.yaml` (github / azure-devops / generic). Never modifies ICONIX artifacts.
@@ -80,6 +80,7 @@ Khi có trigger vào phase (người dùng bắt đầu công việc M1, Reviewe
 | Trigger | Branch |
 |---|---|
 | Bắt đầu làm UC-017 | `feature/UC-017-<slug>` |
+| Mở lại UC-017 sau khi nó đã merge vào base branch (luồng thay đổi REQ; bug Type 2 vẫn giữ `bugfix/T2-…`) | `change/UC-017-<slug>` tạo từ base branch; mỗi lần mở lại tiếp theo thêm `-2`, `-3`. Không bao giờ dùng lại hoặc reset branch `feature/` đã merge |
 | Phase 1 cho một lô UC (phân loại intake → M1) | `requirements/<release>-<slug>` (ví dụ `requirements/R1-wishlist`) |
 | Quyết định kiến trúc xuyên nhiều UC | `arch/<scope>` |
 | Reviewer phân loại → Type 1 | `bugfix/T1-<slug>` |

@@ -118,6 +118,9 @@ docs/
 
 # Option C: from a git repository
 ./iconix-init --source https://github.com/your-org/iconix-claude-kit.git --prefix ACME
+
+# Option D: into another directory (created if missing); PowerShell: -Target
+./iconix-init --source /path/to/iconix-kit --prefix MYPRJ --target ../my-project
 ```
 
 ## Project scope vs user scope
@@ -159,7 +162,9 @@ Edit `iconix.config.yaml` at your project root:
 - `project.current_release` — the release being built (e.g., `R1`). The Product Owner writes full use cases only for UCs you put in it; the rest stay `backlog` stubs on the package diagrams. Optional: without it, every UC counts as in the current release (`/iconix-upgrade` does not add keys to an existing section, so add it by hand)
 - `stack.language` + `stack.test_framework` — drives Developer & Tester output
 - `architecture.containers` — list of containers the Architect maps UCs to
-- `milestones.max_revisions_per_artifact` — anti-analysis-paralysis guardrail
+- `milestones.max_revisions_per_artifact` — anti-analysis-paralysis guardrail: gate runs per UC and gate (each report shows `Run: N of <max>`); at the cap with NOT READY the Orchestrator asks to split, approve with conditions, defer, or run once more
+- `use_cases.max_course_words` / `split_signal_steps` / `split_signal_alternates` — the measured one-page UC check (`trace_refresh.py`)
+- `wizard.auto_confirm` — `none` (default) or `low`: low-risk Confirmations are applied at once; Decisions always wait
 
 ### Multi-repo / microservices (v1.0.0+)
 

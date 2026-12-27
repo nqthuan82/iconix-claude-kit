@@ -21,6 +21,17 @@ Checks
                       not implemented / not run / todo / stub
   tc_claimed_no_code  test-matrix.md says Pass but no test code cites the TC
   tc_missing_test_file  a test file named in test-matrix.md does not exist
+  uc_over_one_page    words in the Basic and Alternate Course sections above
+                      config use_cases.max_course_words (default 600)
+  uc_split_signal     more basic steps or alternate courses than
+                      use_cases.split_signal_steps / split_signal_alternates
+                      (defaults 6 / 4): a prompt to consider a split, not a blocker
+
+Also reported per UC: TC counts per course (`tc_courses`, from each TC's
+"Use Case: … (course: …)" line), course size (`size`), and the gate runs that
+named the UC in their Scope (`gate_runs`: report, gate, verdict, and the
+report's "Run kind:" line — first, fix, improvement, user-change — in date order),
+with the config `milestones.max_revisions_per_artifact` as `max_runs`.
 
 Usage
   trace_refresh.py [--uc ID ...] [--write] [--strict] [--date YYYY-MM-DD]
@@ -28,12 +39,13 @@ Usage
     --write  replace the generated block in traceability-matrix.md and
              orphan-report.md (between the trace_refresh markers; inserted under
              the title when absent, file created when missing)
-    --strict exit 1 when any check has findings
+    --strict exit 1 when any check other than uc_split_signal has findings
 
 Output JSON
   {"prefix", "date", "status": "ok" | "findings",
+   "max_runs": n,
    "uc_chain": [{"uc", "title", "release", "reqs", "rbs", "sds", "tcs",
-                 "tc_types", "adrs", "nfrs"}],
+                 "tc_types", "tc_courses", "size", "gate_runs", "adrs", "nfrs"}],
    "checks": {<name>: [items]}, "counts": {<name>: n}}
 
 Exit codes: 0 ok · 1 findings with --strict · 2 IO / parse error.
@@ -67,7 +79,9 @@ PENDING_RE = re.compile(r"pending|not implemented|not run|\btodo\b|\bstub\b", re
 PASS_RE = re.compile(r"\bpass", re.I)
 CHECKS = ("req_without_uc", "uc_without_req", "uc_without_rb", "uc_without_tc", "rb_without_uc",
           "sd_without_uc", "tc_without_uc", "registry_missing_file", "file_not_in_registry",
-          "duplicate_registry_ids", "tc_status_stale", "tc_claimed_no_code", "tc_missing_test_file")
+          "duplicate_registry_ids", "tc_status_stale", "tc_claimed_no_code", "tc_missing_test_file",
+          "uc_over_one_page", "uc_split_signal")
+REPORT_RE = re.compile(r"^M([123])-(\d{4}-\d{2}-\d{2})(?:-r(\d+))?\.md$")
 
 
 def read(path):
@@ -101,6 +115,77 @@ def section(text, title):
 def first_line_after(text, title):
     body = section(text, title).strip().splitlines()
     return body[0].strip() if body else ""
+
+
+def int_config(section, key, default, config):
+    value = _common.config_value(section, key, config)
+    try:
+        return int(value)
+    except ValueError:
+        return default
+
+
+def uc_size(text):
+    """Words, basic steps and alternate courses of a UC's course sections."""
+    parts = re.split(r"^##\s+", text, flags=re.M)
+    basic = [p for p in parts if p.lower().startswith("basic course")]
+    alts = [p for p in parts if p.lower().startswith("alternate course")]
+    words = sum(len(re.findall(r"\w+", p.split("\n", 1)[1] if "\n" in p else "")) for p in basic + alts)
+    steps = 0
+    if basic:
+        nums = [int(n) for n in re.findall(r"(?:^|\|)\s*(\d+)\.(?:\s|$|\|)", basic[0], re.M)]
+        steps = max(nums) if nums else 0
+    return {"words": words, "basic_steps": steps, "alternates": len(alts)}
+
+
+def course_keys(line):
+    """'basic / alt-C (C1) / alt-B' → ['basic', 'alt-C', 'alt-B']."""
+    m = re.search(r"courses?\s*:\s*(.*)", line or "", re.I)
+    if not m:
+        return ["?"]
+    rest = m.group(1)
+    while re.search(r"\([^()]*\)", rest):
+        rest = re.sub(r"\([^()]*\)", "", rest)
+    rest = rest.split(")", 1)[0]
+    keys = []
+    for part in re.split(r"[/,;]| and ", rest):
+        words = part.strip().split()
+        if not words:
+            continue
+        k = words[0].strip(".:")
+        if k.lower() == "basic":
+            k = "basic"
+        elif re.fullmatch(r"(?:alt-?)?([A-Z])\d*", k, re.I):
+            k = "alt-" + re.fullmatch(r"(?:alt-?)?([A-Z])\d*", k, re.I).group(1).upper()
+        elif re.fullmatch(r"N\d+|exception", k, re.I):
+            k = k.upper() if k[0] in "nN" else "exception"
+        else:
+            continue
+        if k not in keys:
+            keys.append(k)
+    return keys or ["?"]
+
+
+def scan_reports(root, prefix):
+    """[(report, gate, date, run, verdict, [UC IDs in scope])] in date/run order."""
+    d = os.path.join(root, "milestone-reports")
+    out = []
+    if not os.path.isdir(d):
+        return out
+    for name in os.listdir(d):
+        m = REPORT_RE.match(name)
+        if not m:
+            continue
+        text = read(os.path.join(d, name))
+        scope = re.search(r"Scope:?\**\s*(.*)", text)
+        scope_text = re.split(r"not in scope", scope.group(1), flags=re.I)[0] if scope else ""
+        rec = re.search(r"^##\s+Recommendation\s*$(.*?)(?:^##\s|\Z)", text, re.M | re.S)
+        rec_text = rec.group(1) if rec else ""
+        verdict = "NOT READY" if re.search(r"NOT\s+READY", rec_text) else ("READY" if "READY" in rec_text else "?")
+        kind = re.search(r"Run kind:?\**\s*(fix|improvement|user-change|first)", text, re.I)
+        out.append(("milestone-reports/" + name, "M" + m.group(1), m.group(2), int(m.group(3) or 1), verdict,
+                    ids_in(scope_text, prefix, "UC"), kind.group(1).lower() if kind else "?"))
+    return sorted(out, key=lambda r: (r[2], r[1], r[3]))
 
 
 def scan_artifacts(root, prefix):
@@ -171,7 +256,7 @@ def matrix_rows(root, prefix):
     return rows
 
 
-def build(root, prefix, only_ucs=None):
+def build(root, prefix, only_ucs=None, config=None):
     art = scan_artifacts(root, prefix)
     texts = {t: {i: read(p) for i, p in art[t].items()} for t in art}
 
@@ -196,11 +281,12 @@ def build(root, prefix, only_ucs=None):
         return own
 
     rb_own, sd_own = owners("RB"), owners("SD")
-    tc_uc, tc_type = {}, {}
+    tc_uc, tc_type, tc_course = {}, {}, {}
     for tc, text in texts["TC"].items():
         trace = section(text, "Traceability")
         line = re.search(r"Use Case[^:]*:\**\s*(.*)", trace)
         tc_uc[tc] = ids_in(line.group(1) if line else trace, prefix, "UC")
+        tc_course[tc] = course_keys(line.group(1) if line else "")
         tc_type[tc] = (first_line_after(text, "Type") or "").strip("`").lower()
     adr_ucs = {a: ids_in(t, prefix, "UC") for a, t in texts["ADR"].items()}
     nfr_dir = os.path.join(root, "nfr-annotations")
@@ -213,19 +299,30 @@ def build(root, prefix, only_ucs=None):
                 uc = norm(prefix, "UC", m.group(1))
                 uc_nfrs[uc] = sorted(set(nfr_rx.findall(read(os.path.join(nfr_dir, name)))))
 
+    reports = scan_reports(root, prefix)
+    max_runs = int_config("milestones", "max_revisions_per_artifact", 3, config)
+    max_words = int_config("use_cases", "max_course_words", 600, config)
+    sig_steps = int_config("use_cases", "split_signal_steps", 6, config)
+    sig_alts = int_config("use_cases", "split_signal_alternates", 4, config)
+    sizes = {uc: uc_size(t) for uc, t in texts["UC"].items()}
+
     chain = []
     for uc in sorted(texts["UC"]):
         if only_ucs and uc not in only_ucs:
             continue
         tcs = sorted(t for t, u in tc_uc.items() if uc in u)
-        types = {}
+        types, courses = {}, {}
         for t in tcs:
             types[tc_type.get(t) or "?"] = types.get(tc_type.get(t) or "?", 0) + 1
+            for c in tc_course.get(t, ["?"]):
+                courses[c] = courses.get(c, 0) + 1
+        runs = [{"report": r[0], "gate": r[1], "verdict": r[4], "kind": r[6]} for r in reports if uc in r[5]]
         chain.append({"uc": uc, "title": uc_title.get(uc, ""), "release": uc_release.get(uc, ""),
                       "reqs": uc_reqs.get(uc, []),
                       "rbs": sorted(r for r, o in rb_own.items() if uc in o),
                       "sds": sorted(s for s, o in sd_own.items() if uc in o),
                       "tcs": tcs, "tc_types": dict(sorted(types.items())),
+                      "tc_courses": dict(sorted(courses.items())), "size": sizes[uc], "gate_runs": runs,
                       "adrs": sorted(a for a, u in adr_ucs.items() if uc in u),
                       "nfrs": uc_nfrs.get(uc, [])})
 
@@ -241,6 +338,12 @@ def build(root, prefix, only_ucs=None):
             checks["uc_without_rb"].append(tag)
         if not any(uc in u for u in tc_uc.values()):
             checks["uc_without_tc"].append(tag)
+    for uc in sorted(texts["UC"]):
+        s = sizes[uc]
+        if s["words"] > max_words:
+            checks["uc_over_one_page"].append("%s: %d words (max %d)" % (uc, s["words"], max_words))
+        if s["basic_steps"] > sig_steps or s["alternates"] > sig_alts:
+            checks["uc_split_signal"].append("%s: %d basic steps, %d alternate courses" % (uc, s["basic_steps"], s["alternates"]))
     checks["rb_without_uc"] = sorted(r for r, o in rb_own.items() if not o)
     checks["sd_without_uc"] = sorted(s for s, o in sd_own.items() if not o)
     checks["tc_without_uc"] = sorted(t for t, u in tc_uc.items() if not u)
@@ -272,7 +375,7 @@ def build(root, prefix, only_ucs=None):
                 checks["tc_missing_test_file"].append("%s → %s" % (tc, f))
 
     counts = {k: len(v) for k, v in checks.items()}
-    return chain, checks, counts
+    return chain, checks, counts, max_runs
 
 
 def join(items):
@@ -281,13 +384,14 @@ def join(items):
 
 def render_matrix(chain, date):
     out = [BEGIN, "", "## UC chain (generated %s)" % date, "",
-           "| UC-ID | Title | Release | REQ-IDs | RB | SD | TCs | TC types | ADR-IDs | NFR-IDs |",
-           "|---|---|---|---|---|---|---|---|---|---|"]
+           "| UC-ID | Title | Release | REQ-IDs | RB | SD | TCs | TC types | TCs per course | ADR-IDs | NFR-IDs |",
+           "|---|---|---|---|---|---|---|---|---|---|---|"]
     for r in chain:
         types = ", ".join("%s %d" % kv for kv in r["tc_types"].items()) or "-"
-        out.append("| %s | %s | %s | %s | %s | %s | %d | %s | %s | %s |" % (
+        courses = ", ".join("%s %d" % kv for kv in r["tc_courses"].items()) or "-"
+        out.append("| %s | %s | %s | %s | %s | %s | %d | %s | %s | %s | %s |" % (
             r["uc"], r["title"] or "-", r["release"] or "-", join(r["reqs"]), join(r["rbs"]),
-            join(r["sds"]), len(r["tcs"]), types, join(r["adrs"]), join(r["nfrs"])))
+            join(r["sds"]), len(r["tcs"]), types, courses, join(r["adrs"]), join(r["nfrs"])))
     out += ["", END]
     return "\n".join(out)
 
@@ -342,16 +446,16 @@ def main(argv=None):
                 _common.die("not a UC ID: %s" % u)
             only.add(norm(prefix, "UC", m.group(1)))
     try:
-        chain, checks, counts = build(root, prefix, only)
+        chain, checks, counts, max_runs = build(root, prefix, only, config)
     except OSError as exc:
         _common.die("cannot read artifacts: %s" % exc)
 
-    findings = any(counts.values())
+    findings = any(v for k, v in counts.items() if k != "uc_split_signal")
     if args.write:
         splice(os.path.join(root, "traceability-matrix.md"), render_matrix(chain, date), "Traceability Matrix")
         splice(os.path.join(root, "orphan-report.md"), render_orphans(checks, counts, date), "Orphan Report")
     _common.emit({"prefix": prefix, "date": date, "status": "findings" if findings else "ok",
-                  "uc_chain": chain, "checks": checks, "counts": counts})
+                  "max_runs": max_runs, "uc_chain": chain, "checks": checks, "counts": counts})
     return _common.EXIT_GATE if (findings and args.strict) else _common.EXIT_OK
 
 

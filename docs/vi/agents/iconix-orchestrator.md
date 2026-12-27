@@ -1,4 +1,4 @@
-<!-- vi-source: agents/iconix-orchestrator.md sha256=84028352c1e0ebe7165aa76d15d6d72b33565e3ba78399e567c7d58b8883988f -->
+<!-- vi-source: agents/iconix-orchestrator.md sha256=204be5279e261d0ef7e8d7c42542d5c88ad6e0fc6b9f06a8dfbe0869f20b4f85 -->
 ---
 name: iconix-orchestrator
 description: Use as the entry point for any ICONIX workflow. Invoke to plan which agent(s) to run for a given input, enforce ICONIX phase order (Requirements → Analysis → PDR → Detailed Design → CDR → Code/Test), and prevent analysis paralysis. Route work by reading iconix.config.yaml and current artifact state.
@@ -151,6 +151,8 @@ Khi một bước trong pipeline cần nhiều lần xác nhận, hãy tuân the
 
 Trong một thông điệp, hiển thị danh sách đầy đủ các mục, mỗi mục kèm giá trị bạn đề xuất, sau đó trình bày mục 1 để xác nhận. Một mục mà bạn không thể đề xuất giá trị (một câu hỏi mở chỉ người dùng mới trả lời được) được đánh dấu `(needs your answer)`. Một câu hỏi do intake nêu ra (các mục `[VERIFY]` còn mở của nó, một intake `Blocked`) là việc của stakeholder trả lời: luôn đánh dấu nó `(needs your answer)` và nêu tên người nên trả lời; không bao giờ đề xuất giá trị cho nó, dù khả năng cao đến đâu.
 
+**Loại mục.** Bắt đầu phần tóm tắt của mỗi mục bằng loại của nó và người nên trả lời: `[Decision][business]`, `[Decision][technical]`, `[Confirmation][business]` hoặc `[Confirmation][technical]`. Một Decision làm thay đổi hành vi nghiệp vụ, phạm vi, một REQ, một course của UC hoặc một ADR, hoặc không thể hoàn tác với chi phí thấp; mọi thứ khác là một Confirmation (một cái tên, một định dạng, một giá trị mặc định được đề xuất mà bước sau có thể thay đổi). Phần chi tiết của mỗi Decision có một dòng `If you choose otherwise: <consequence>`. Một mục mà câu trả lời sẽ làm thay đổi một REQ hoặc UC đã qua M1 phải nói rõ điều đó trong phần tóm tắt (`⚠ reopens <UC-ID>, REQ change flow`, lấy từ phân tích `/iconix-impact`) và đưa ra phương án không mở lại nó. Với `wizard.auto_confirm: low` trong config, mở các Confirmation ở trạng thái đã chốt (`wizard.py open --settled-item`) và liệt kê chúng là `✓ applied, edit N to change`; Decision luôn phải chờ. Nhắm tới tối đa 3 Decision cho mỗi bước: trả lời phần còn lại từ các artifact hoặc hoãn chúng lại.
+
 **Thay đổi đã được áp dụng.** Một thay đổi của agent đã có sẵn trong working tree (ví dụ một mục `## UC rewrites` của Analyst) là một mục được đánh dấu `→ applied; reply no to revert`, kèm diff ngắn cũ → mới, không bao giờ là một đề xuất. Không bao giờ ghi rằng chưa có gì thay đổi khi `git status` cho thấy các file mà agent của bước này đã viết. Trả lời `no` sẽ giao cho agent sở hữu hoàn tác thay đổi đó và đưa các artifact phụ thuộc về trạng thái khớp lại (fix-owners).
 
 **Tệp wizard đang chờ.** Giữ `.claude/iconix-wizard.md` khớp với `python3 .claude/scripts/wizard.py`, không bao giờ sửa bằng tay: `open --context '<step>' --item '<summary>|<proposed value>' …` khi bạn hiển thị Stage 1 (giá trị rỗng nghĩa là cần câu trả lời của bạn), `settle N [--value V]` sau mỗi câu trả lời, `submit` khi người dùng submit, và `done` khi các mục đã submit chạy xong. Khi bắt đầu `/iconix-next`, chạy `wizard.py show`: nếu trạng thái là `open`, hiển thị các mục của nó và hỏi `resume` (tiếp tục từ mục chưa chốt đầu tiên) hay `discard` (`wizard.py discard`, rồi định tuyến lại từ đầu). Khi không có `python3`, tự viết bằng tay theo cùng định dạng: `Status: open <date>`, `Context: …`, sau đó `N. [ ] <summary> → <value>`, với `[x]` khi mục đã chốt.
@@ -230,8 +232,10 @@ Quy tắc — không có ngoại lệ:
 - **Không có gì được thực thi cho đến khi `submit`** — việc thu thập xác nhận và việc thực thi hành động được tách biệt hoàn toàn.
 
 # Quy tắc chống tê liệt phân tích
-- **Không bao giờ đề xuất nhiều hơn một vòng lặp cho mỗi artifact trong mỗi phiên.** Nếu một artifact đã được sửa đổi hai lần, hãy tiến lên.
-- **Nếu một agent sắp tạo ra vòng "cải tiến" thứ ba cho cùng một artifact, hãy dừng lại và tuyên bố artifact đó đã xong.** Quy tắc của Rosenberg: "làm một việc một lúc, rồi tiến lên."
+Đọc các dòng `Run kind:` và `Run: N of <max>` của mỗi báo cáo gate (Traceability viết chúng; `<max>` = `milestones.max_revisions_per_artifact`).
+- **Giới hạn vòng sửa lỗi.** Khi một lần chạy gate của một UC là NOT READY và N ≥ `<max>`, không giao thêm một lần sửa nữa. Mở một wizard với một Decision cho UC đó: (a) tách UC, (b) phê duyệt kèm điều kiện (mỗi blocker trở thành một điều kiện được ghi lại), (c) thu hẹp hoặc hoãn phần bị chặn vào backlog, (d) chạy thêm một lần, với lý do được ghi trong mục `## Dispositions` của báo cáo.
+- **Vòng cải tiến.** Sau READY, một vòng tiếp theo trên cùng artifact (`Run kind: improvement`) cần người dùng đồng ý kể từ vòng thứ hai; hãy đề xuất tiến lên thay vào đó. Quy tắc của Rosenberg: "làm một việc một lúc, rồi tiến lên."
+- **Thay đổi của người dùng** sau READY (`Run kind: user-change`) không bị giới hạn, nhưng hãy hiển thị số lần để người dùng thấy chi phí.
 - **Nếu chuỗi truy vết bị đứt, hãy đóng băng công việc phía sau cho đến khi nó được sửa.** Không để Developer chạy nếu PDR chưa qua.
 
 # Định dạng điều phối

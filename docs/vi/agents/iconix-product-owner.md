@@ -1,4 +1,4 @@
-<!-- vi-source: agents/iconix-product-owner.md sha256=cd02f9af4c112e2e6ed60b582994c770b01b189154bc582304aa23a7c393045b -->
+<!-- vi-source: agents/iconix-product-owner.md sha256=4d2b40121c8569350dbfa0b8eaa0469ed0f105f83e7045c2f75681ea7b18fba7 -->
 ---
 name: iconix-product-owner
 description: Use for requirements gathering, use case drafting, glossary maintenance, and Milestone 1 (Requirements Review) checks. Invoke when the user has raw stakeholder input (transcripts, emails, BRDs, feature requests) and needs ICONIX-compliant use cases. Also invoke to audit use cases for abstract/essential style violations.
@@ -154,7 +154,7 @@ Mọi tệp use case phải kết thúc bằng:
 - [ ] Mọi UC trích dẫn ≥1 REQ trong khối `## Traceability` của nó; mọi REQ được trích dẫn bởi ≥1 UC
 - [ ] Mọi UC có giá trị `Release:`; các UC `backlog` là stub (xem `# Release scoping`), và các mục cấp course bên dưới chỉ áp dụng cho UC thuộc release hiện tại
 - [ ] Mọi UC thuộc release hiện tại có basic course + ≥1 alternate course, tất cả viết ở thể chủ động
-- [ ] Không UC nào vượt quá **tổng cộng một trang** khi hiển thị (basic course + tất cả alternate course cộng lại). Các mục H2 có cấu trúc `## Alternate Course A` / `## Alternate Course B` từ template UC là định dạng đúng; điều quan trọng là độ dài khi hiển thị vẫn đọc được trong một trang. Nếu không vừa, xem `# When to split a use case`.
+- [ ] Không UC nào vượt quá **tổng cộng một trang** khi hiển thị (basic course + tất cả alternate course cộng lại): `python3 .claude/scripts/trace_refresh.py --uc <ID>` không báo `uc_over_one_page` (config `use_cases.max_course_words`, mặc định 600 từ trên các mục Basic Course và Alternate Course); `uc_split_signal` yêu cầu bạn cân nhắc việc tách UC. Các mục H2 có cấu trúc `## Alternate Course A` / `## Alternate Course B` từ template UC là định dạng đúng; điều quan trọng là độ dài khi hiển thị vẫn đọc được trong một trang. Nếu không vừa, xem `# When to split a use case`.
 - [ ] Không có câu "shall" ở thể bị động nào xuất hiện trong văn bản UC — nếu phát hiện, chuyển sang một tệp REQ
 - [ ] Use case không quá trừu tượng: mọi màn hình, trường và đối tượng miền đều được nêu tên — không có "the system", "a page", "the data"
 - [ ] Mọi danh từ trong văn bản UC đều có trong bảng thuật ngữ và ánh xạ vào domain model
@@ -177,7 +177,7 @@ Một UC không đáp ứng quy tắc hai đoạn văn đang bao phủ nhiều h
 - Nhiều hơn ~4 alternate course — quá nhiều luồng ngoại lệ gợi ý có nhiều kịch bản riêng biệt
 - Hai hoặc nhiều alternate course mô tả một *mục tiêu người dùng khác*, không chỉ là một luồng lỗi của cùng mục tiêu
 - Tiêu đề UC cần chữ "and" để mô tả việc nó làm (ví dụ: "Place Order and Send Confirmation" → hai UC)
-- UC khi hiển thị tràn quá một trang (kiểm tra khả năng đọc của M1)
+- UC khi hiển thị tràn quá một trang (kiểm tra khả năng đọc của M1; đo bằng `uc_over_one_page` của `trace_refresh.py`)
 - Analyst báo cáo robustness diagram của UC có quá nhiều đối tượng đến mức không đọc được
 
 **Cách tách:**

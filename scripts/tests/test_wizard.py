@@ -43,6 +43,16 @@ def test_full_cycle(tmp_path, capsys):
     assert text.startswith("Status: done 2026-12-27\nContext: M3 BS-UC-001\n1. [x] Read timeout → 1.5 s\n")
 
 
+def test_settled_items_count_as_answered(tmp_path, capsys):
+    b = base(tmp_path)
+    code, out = run(b + ["open", "--item", "[Decision][business] Scope|R1", "--settled-item", "[Confirmation][technical] Name|x"], capsys)
+    assert code == 0 and [it["settled"] for it in out["items"]] == [False, True]
+    code, out = run(b + ["submit"], capsys)
+    assert code == 1 and "not settled: 1" in out["error"]
+    run(b + ["settle", "1"], capsys)
+    assert run(b + ["submit"], capsys)[0] == 0
+
+
 def test_open_refuses_while_open(tmp_path, capsys):
     b = base(tmp_path)
     run(b + ["open", "--item", "A|1"], capsys)

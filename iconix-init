@@ -9,6 +9,8 @@
 #   iconix-init --force                  # overwrite existing agent files and templates
 #                                        # (an existing iconix.config.yaml is never overwritten)
 #   iconix-init --source <path|url>      # pull agents from a local path or git URL
+#   iconix-init --target DIR             # install into DIR (created if missing) instead of
+#                                        # the current directory; a bare DIR works too
 #
 # After install, open Claude Code in the project and run:
 #   /agents        (to list installed agents)
@@ -21,6 +23,7 @@ PREFIX=""
 LANGUAGE=""
 FORCE=false
 SOURCE=""
+TARGET=""
 DEFAULT_SOURCE_URL="https://github.com/your-org/iconix-claude-kit.git"
 
 usage() {
@@ -35,10 +38,23 @@ while [[ $# -gt 0 ]]; do
     --language) LANGUAGE="$2"; shift 2 ;;
     --force) FORCE=true; shift ;;
     --source) SOURCE="$2"; shift 2 ;;
+    --target) TARGET="$2"; shift 2 ;;
     -h|--help) usage ;;
-    *) echo "Unknown flag: $1" >&2; usage ;;
+    -*) echo "Unknown flag: $1" >&2; usage ;;
+    *)
+      if [[ -n "${TARGET}" ]]; then echo "Only one target directory: $1" >&2; exit 1; fi
+      TARGET="$1"; shift ;;
   esac
 done
+
+# Install into TARGET instead of the current directory. A relative --source path
+# is resolved first, against the directory the installer was started from.
+if [[ -n "${TARGET}" ]]; then
+  if [[ "${SCOPE}" == "global" ]]; then echo "--target and --global exclude each other" >&2; exit 1; fi
+  if [[ -n "${SOURCE}" && -d "${SOURCE}" ]]; then SOURCE="$(cd "${SOURCE}" && pwd)"; fi
+  mkdir -p "${TARGET}"
+  cd "${TARGET}"
+fi
 
 # Determine install target
 if [[ "$SCOPE" == "global" ]]; then

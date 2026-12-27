@@ -145,7 +145,20 @@ domain_test_families:
 milestones:
   require_traceability_pass: true
   require_rule_validation: true
-  max_revisions_per_artifact: 3   # anti-analysis-paralysis guardrail
+  max_revisions_per_artifact: 3   # anti-analysis-paralysis guardrail: gate runs per UC and gate; the 3rd NOT READY stops the fix loop and asks the user
+
+# Use case size (added v1.0.147), measured by trace_refresh.py on the Basic and
+# Alternate Course sections.
+use_cases:
+  max_course_words: 600         # above this a UC does not fit on one page: M1 finding, split it
+  split_signal_steps: 6         # more basic steps than this: consider a split (not a blocker)
+  split_signal_alternates: 4    # more alternate courses than this: consider a split (not a blocker)
+
+# Confirmation wizard (added v1.0.147)
+wizard:
+  auto_confirm: none            # none = every item waits for the user; low = Confirmations (low risk,
+                                # reversible) are applied at once and shown "✓ applied, edit N to change";
+                                # Decisions (business, scope, REQ, ADR) always wait
 
 # Concurrent-touch detection at M2 (added v0.9.6)
 # Surfaces class- and container-level conflicts between in-flight UCs

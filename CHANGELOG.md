@@ -5,6 +5,19 @@ All notable changes to the ICONIX Claude Kit.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.0.147] — 2026-12-27
+
+Package B from the BS trial: fewer and clearer wizard questions, a measurable anti-paralysis cap, a measured one-page check, data-driven TCs, a branch for reopening a merged UC, and an installer target directory.
+
+- **Wizard item kinds (5a–5d, 1d).** Each Orchestrator wizard item is `[Decision]` (business behaviour, scope, REQ, UC course, ADR, or costly to undo) or `[Confirmation]`, labelled `[business]` or `[technical]`. Each Decision says what happens if the user chooses otherwise; an item that would reopen a REQ or UC past M1 is marked `⚠ reopens <UC-ID>` and offers the option that does not. New config `wizard.auto_confirm: none | low` (default `none`): with `low`, Confirmations open already settled (`wizard.py open --settled-item`) and show "✓ applied, edit N to change"; Decisions always wait. Aim: at most 3 Decisions per step.
+- **Anti-paralysis cap made measurable (issue 35).** Traceability writes `Run kind:` (first, fix, improvement, user-change) and `Run: N of <max>` per UC in every gate report (new `<gate id="run-count">`, new template lines), counted from `trace_refresh.py` `gate_runs`. The Orchestrator stops the fix loop when a UC is NOT READY at the cap and asks: split, approve with conditions, narrow or defer, or one more run with a recorded reason; an improvement round after READY needs the user's yes from the second round. In the trial BS-UC-004 went through 14 gate runs with no warning.
+- **Measured one-page check (issue 29).** `trace_refresh.py` counts words, basic steps and alternate courses of each UC: `uc_over_one_page` (> `use_cases.max_course_words`, default 600) is an M1 blocker for the PO; `uc_split_signal` (> 6 steps or > 4 alternates) is a note. New config section `use_cases`.
+- **TC growth visible (issue 34).** `trace_refresh.py` reports TCs per course (`tc_courses`) and the matrix block shows them; the Tester merges variants of one rule into one data-driven TC, and more than 10 TCs on one course step is an M3 finding. On the BS data: BS-UC-001 has 95 TCs on the basic course.
+- **Reopening a merged UC (issue 26).** Git agent and branch conventions: `change/UC-<id>-<slug>` from the base branch, `-2`, `-3` for further reopens; the merged `feature/` branch is never reused. A Type 2 bug keeps `bugfix/T2-…`.
+- **Installer target directory (issue 39).** `iconix-init --target DIR` or a bare `DIR`; `iconix-init.ps1 -Target DIR`. The directory is created if missing; a relative `--source` is resolved first. The CLAUDE.md smoke-test command, which stopped with "Unknown flag", now works.
+- Theory audit: Ch3 two-paragraph rule (matrix row 10) stays ✅, now measured; the book's two-paragraph bound is tighter than the default 600 words, noted in the matrix. Other changes are kit process; no row changes status.
+- Sync: README (config keys, install option D), CLAUDE.md token table, milestone report template, Vietnamese copies of five agents, state machine page (Idle, M1 checklist, branch conventions, UC template; header v1.0.147). Tests: 141 pass (course parsing, UC size, gate runs, settled wizard items).
+
 ## [1.0.146] — 2026-12-27
 
 Package A from the BS trial: stability and cost. Scripts take over the bookkeeping the trial showed agents doing badly by hand.

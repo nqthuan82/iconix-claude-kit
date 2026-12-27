@@ -12,6 +12,7 @@
   .\iconix-init.ps1 -Global
   .\iconix-init.ps1 -Source C:\kits\iconix-kit -Force
   .\iconix-init.ps1 -Source https://github.com/your-org/iconix-claude-kit.git
+  .\iconix-init.ps1 -Source . -Prefix TEST -Target C:\Temp\smoke-test
 #>
 
 [CmdletBinding()]
@@ -20,11 +21,21 @@ param(
     [string]$Prefix = "",
     [string]$Language = "",
     [switch]$Force,
-    [string]$Source = ""
+    [string]$Source = "",
+    [string]$Target = ""
 )
 
 $ErrorActionPreference = "Stop"
 $DefaultSourceUrl = "https://github.com/your-org/iconix-claude-kit.git"
+
+# Install into -Target instead of the current directory. A relative -Source path
+# is resolved first, against the directory the installer was started from.
+if ($Target) {
+    if ($Global) { throw "-Target and -Global exclude each other" }
+    if ($Source -and (Test-Path $Source -PathType Container)) { $Source = (Resolve-Path $Source).Path }
+    New-Item -ItemType Directory -Force -Path $Target | Out-Null
+    Set-Location $Target
+}
 
 # Determine target
 if ($Global) {

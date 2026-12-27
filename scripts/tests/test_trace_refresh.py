@@ -86,6 +86,45 @@ def test_chain_and_checks(tmp_path, capsys, monkeypatch):
     assert c["tc_missing_test_file"] == ["PRJ-TC-002 → tests/missing.test.ts"]
 
 
+def test_course_keys():
+    ck = trace_refresh.course_keys
+    assert ck("PRJ-UC-001 (course: basic)") == ["basic"]
+    assert ck("PRJ-UC-001 (course: basic / alt-C (C1) / alt-B (NFR load, burst model))") == ["basic", "alt-C", "alt-B"]
+    assert ck("PRJ-UC-001 (courses: B2, C)") == ["alt-B", "alt-C"]
+    assert ck("PRJ-UC-001") == ["?"]
+
+
+def test_uc_size_and_page_checks(tmp_path, capsys, monkeypatch):
+    cfg = project(tmp_path)
+    put(tmp_path, "iconix.config.yaml", "project:\n  prefix: \"PRJ\"\nuse_cases:\n  max_course_words: 20\n  split_signal_steps: 2\n  split_signal_alternates: 4\n")
+    put(tmp_path, "use-cases/PRJ-UC-002-b.md",
+        "# PRJ-UC-002: View Cart\n\n## Basic Course\n\n| User Action | System Response |\n|---|---|\n"
+        "| 1. Customer clicks Cart. | 1. System shows the cart. |\n| 2. | 2. System totals it. |\n| 3. | 3. System shows the total. |\n\n"
+        "## Alternate Course A: Empty\n\nA1. The cart is empty: System shows a note.\n\n## Traceability\n- PRJ-REQ-002\n")
+    code, out = run(["--config", cfg], capsys, monkeypatch)
+    uc2 = [r for r in out["uc_chain"] if r["uc"] == "PRJ-UC-002"][0]
+    assert uc2["size"]["basic_steps"] == 3 and uc2["size"]["alternates"] == 1 and uc2["size"]["words"] > 20
+    assert out["checks"]["uc_over_one_page"][0].startswith("PRJ-UC-002:")
+    assert out["checks"]["uc_split_signal"] == ["PRJ-UC-002: 3 basic steps, 1 alternate courses"]
+
+
+def test_tc_courses_and_gate_runs(tmp_path, capsys, monkeypatch):
+    cfg = project(tmp_path)
+    put(tmp_path, "milestone-reports/M2-2026-12-25.md",
+        "# M2\n\n## Milestone\n- **Scope:** UCs: PRJ-UC-001. Not in scope: PRJ-UC-002\n\n## Recommendation\n\n**NOT READY**\n")
+    put(tmp_path, "milestone-reports/M2-2026-12-25-r2.md",
+        "# M2\n\n## Milestone\n- **Scope:** UCs: PRJ-UC-001, PRJ-UC-002\n- **Run kind:** fix\n\n## Recommendation\n\n**READY**\n")
+    put(tmp_path, "milestone-reports/notes.md", "ignored")
+    code, out = run(["--config", cfg], capsys, monkeypatch)
+    uc1, uc2 = out["uc_chain"][0], out["uc_chain"][1]
+    assert out["max_runs"] == 3
+    assert uc1["tc_courses"] == {"basic": 3}
+    assert [(r["report"], r["verdict"]) for r in uc1["gate_runs"]] == [
+        ("milestone-reports/M2-2026-12-25.md", "NOT READY"), ("milestone-reports/M2-2026-12-25-r2.md", "READY")]
+    assert [r["report"] for r in uc2["gate_runs"]] == ["milestone-reports/M2-2026-12-25-r2.md"]
+    assert [r["kind"] for r in uc1["gate_runs"]] == ["?", "fix"]
+
+
 def test_strict_exit(tmp_path, capsys, monkeypatch):
     cfg = project(tmp_path)
     code, _ = run(["--config", cfg, "--strict"], capsys, monkeypatch)

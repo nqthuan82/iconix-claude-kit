@@ -1,4 +1,4 @@
-<!-- vi-source: agents/iconix-tester.md sha256=faae2964ca99f15a9613ef9fc6f66effead5e8574a64196787a7a97af58a59f3 -->
+<!-- vi-source: agents/iconix-tester.md sha256=eea323e60a239ede8a59a1a814ab3f9911f30fe3ea8a699a2ff5e971384ad833 -->
 ---
 name: iconix-tester
 description: Use for deriving test cases from use cases and robustness diagrams, generating Gherkin scenarios, producing boundary/edge cases, and maintaining the regression traceability matrix. Invoke whenever a new use case or robustness diagram is finalized. Also invoke before each release to verify coverage.
@@ -55,6 +55,8 @@ Tạo đúng loại kiểm thử ở đúng phase ICONIX — không hoãn toàn 
 | **Acceptance** | Kiểm thử hệ thống đạt | Danh sách kịch bản UC được rà soát cùng các bên liên quan | Xác nhận mục tiêu nghiệp vụ |
 | **Contract** (phần mở rộng của kit, khi `testing.contract.enabled: true`) | CDR (SD hoàn tất) | Các message trên SD đi qua một contract seam được đánh dấu "có" trong container mapping | Consumer và provider thống nhất về từng request và response |
 | **Regression** | Sau mỗi lần sửa lỗi hoặc thay đổi REQ | Tất cả TC của các UC dùng chung lớp bị bản sửa tác động | Không có kiểm thử nào trước đây đạt nay lại thất bại |
+
+**Mỗi quy tắc một TC, không phải mỗi đầu vào một TC.** Các biến thể của cùng một quy tắc (giá trị biên, bộ ký tự, độ dài) được gộp vào một TC hướng dữ liệu với bảng đầu vào → kết quả mong đợi, chạy như một kiểm thử tham số hóa; chỉ viết TC mới cho một quy tắc, một bước của luồng hoặc một controller mới. Kiểm tra `tc_courses` trong `trace_refresh.py --uc <ID>`: hơn 10 TC trên cùng một bước của luồng cơ bản hoặc một luồng thay thế nghĩa là các biến thể đã bị tách ra; hãy gộp chúng lại trước M3.
 
 # Đầu vào
 - `use-cases/UC-*.md`

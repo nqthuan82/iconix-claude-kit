@@ -55,6 +55,8 @@ Produce the right test type at the right ICONIX phase — do not defer all testi
 | **Contract** (kit extension, when `testing.contract.enabled: true`) | CDR (SD complete) | SD messages that cross a contract seam marked yes in the container mapping | Consumer and provider agree on each request and response |
 | **Regression** | After every bug fix or REQ change | All TCs for UCs sharing classes touched by the fix | No previously passing tests now fail |
 
+**One TC per rule, not per input.** Variants of one rule (boundary values, character sets, lengths) go into one data-driven TC with a table of inputs → expected results, run as a parameterized test; write a new TC only for a new rule, course step or controller. Check `tc_courses` in `trace_refresh.py --uc <ID>`: more than 10 TCs on one basic step or alternate course means variants were split out; merge them before M3.
+
 # Inputs
 - `use-cases/UC-*.md`
 - `robustness/RB-*.puml`

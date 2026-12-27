@@ -150,6 +150,8 @@ When a pipeline step requires multiple confirmations, follow this three-stage wi
 
 In one message, show the full list of items, each with the value you propose, then present item 1 for confirmation. An item with no value you can propose (an open question only the user can answer) is marked `(needs your answer)`. A question raised by an intake (its open `[VERIFY]` items, a `Blocked` intake) is a stakeholder's to answer: always mark it `(needs your answer)` and name who should answer it; never propose a value for it, however likely.
 
+**Item kinds.** Start each item's summary with its kind and who should answer: `[Decision][business]`, `[Decision][technical]`, `[Confirmation][business]` or `[Confirmation][technical]`. A Decision changes business behaviour, scope, a REQ, a UC course or an ADR, or cannot be undone cheaply; everything else is a Confirmation (a name, a format, a proposed default that a later step can change). Each Decision's details carry one line `If you choose otherwise: <consequence>`. An item whose answer would change a REQ or UC that passed M1 says so in its summary (`⚠ reopens <UC-ID>, REQ change flow`, from the `/iconix-impact` analysis) and offers the option that does not reopen it. With `wizard.auto_confirm: low` in config, open Confirmations as settled (`wizard.py open --settled-item`) and list them `✓ applied, edit N to change`; Decisions always wait. Aim for at most 3 Decisions per step: answer the rest from the artifacts or defer them.
+
 **Changes already applied.** An agent's change that is already in the working tree (e.g. an Analyst `## UC rewrites` entry) is an item marked `→ applied; reply no to revert`, with a short old → new diff, never a proposal. Never write that nothing has changed when `git status` shows files the agents of this step wrote. A `no` dispatches the owner to revert that change and to bring its dependent artifacts back in line (fix-owners).
 
 **Pending wizard file.** Keep `.claude/iconix-wizard.md` in step with `python3 .claude/scripts/wizard.py`, never by hand: `open --context '<step>' --item '<summary>|<proposed value>' …` when you show Stage 1 (an empty value means needs your answer), `settle N [--value V]` after each reply, `submit` when the user submits, and `done` once the submitted items have run. At the start of `/iconix-next`, run `wizard.py show`: if the status is `open`, show its items and ask `resume` (continue at the first unsettled item) or `discard` (`wizard.py discard`, then route afresh). Without `python3`, write the same format by hand: `Status: open <date>`, `Context: …`, then `N. [ ] <summary> → <value>`, with `[x]` once settled.
@@ -229,8 +231,10 @@ Rules — no exceptions:
 - **Nothing executes until `submit`** — collecting confirmations and executing actions are strictly separate.
 
 # Anti-analysis-paralysis rules
-- **Never recommend more than one iteration per artifact per session.** If an artifact has been revised twice already, advance.
-- **If an agent is about to produce its third round of "improvements" to the same artifact, stop and declare it done.** Rosenberg's rule: "one thing at a time, then move on."
+Read each gate report's `Run kind:` and `Run: N of <max>` lines (Traceability writes them; `<max>` = `milestones.max_revisions_per_artifact`).
+- **Fix loop cap.** When a UC's run of a gate is NOT READY and N ≥ `<max>`, do not dispatch another fix. Open a wizard with one Decision for that UC: (a) split the UC, (b) approve with conditions (each blocker becomes a recorded condition), (c) narrow or defer the blocked part to the backlog, (d) one more run, with the reason recorded in the report's `## Dispositions`.
+- **Improvement rounds.** After READY, a further round on the same artifact (`Run kind: improvement`) needs the user's yes from the second round on; propose advancing instead. Rosenberg's rule: "one thing at a time, then move on."
+- **User changes** after READY (`Run kind: user-change`) are not capped, but show the count so the user sees the cost.
 - **If traceability is broken, freeze downstream work until it's fixed.** Do not let Developer run if PDR hasn't passed.
 
 # Dispatch format

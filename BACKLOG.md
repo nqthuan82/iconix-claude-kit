@@ -16,7 +16,7 @@ Status legend:
 ## BS trial improvement plan (packages A–F)
 
 **Status:** Proposed (2026-12-27). Order agreed with the user: A → B → C → D, with E alongside C; F (playbook lessons) after D. Start after the BS (bookstore-bs) trial finishes.
-**Origin:** hands-on BS trial, kit v1.0.137–v1.0.142. Issues 1–24 are fixed (v1.0.138–v1.0.142); issue 22 was dropped by the user (would make the kit too complex). Issues 25–38 below are open.
+**Origin:** hands-on BS trial, kit v1.0.137–v1.0.142. Issues 1–24 are fixed (v1.0.138–v1.0.142); issue 22 was dropped by the user (would make the kit too complex). Issues 25–39 below are open (25, 28, 30–32, 36, 37 done in v1.0.146; 26, 29, 34, 35, 39 in v1.0.147).
 
 ### Baseline (BS trial, measured 2026-12-27 from transcripts and reports)
 
@@ -50,6 +50,7 @@ Status legend:
 | 36 | Gate conditions are not carried into Phase 9: M3 condition C2 for BS-UC-001 (read timeout and Frontend backstop) was approved by the user, but Phase 9.1 ran without it and only Reviewer iteration 1 caught it (A-1). Fix: at the 9.1 dispatch the Orchestrator lists the open conditions of the UC's gate reports; Developer and Tester report each as done or handed back before 9.2; Reviewer checks the list | A |
 | 37 | TC status is not updated after the test code exists: 93 unit TC documents of BS-UC-001 still said "not implemented / pending" after Phase 9.1 (Reviewer T-1). Fix: the Developer sets a unit TC's status when its test body is written; `trace_refresh.py` (3a) reports TCs whose test file exists but whose status is still pending, and TCs marked done with no test file | A |
 | 38 | Load and performance tests have no venue: the Tester wrote BS-TC-247..249 (BS-NFR-001/004, 300 customers, p95 ≤ 2 s over HTTP) as Type `system`, but the config has no tool, command, environment or schedule for them, so they never ran and no gate blocks a release on them. Fix in package C, item 2f | C |
+| 39 | Installer target directory: CLAUDE.md shows `bash iconix-init --source . --prefix TEST --language typescript /tmp/smoke-test-project` (and `-Target` for PowerShell), but `iconix-init` takes no target argument and stops with "Unknown flag"; it always installs into the current directory. Fix: accept an optional target directory (`--target DIR` and a positional DIR in bash, `-Target` in PowerShell) or correct the docs | B |
 
 ### Package A — stability and cost
 
@@ -68,12 +69,14 @@ Methodology-neutral; no matrix status change expected.
 
 ### Package B — wizard
 
+**Status:** Implemented in v1.0.147 (1d, 5a–5d, issues 26, 29, 34, 35, 39). The "≤ 3 items to answer per step" target is measured on the next trial UC.
+
 - **1d** Impact preview: an item whose answer changes an approved REQ or UC says so ("⚠ reopens BS-UC-004, REQ change flow") and offers the option that does not reopen it. Owner: Orchestrator, using the `/iconix-impact` analysis.
 - **5a** Item kinds: `Decision` (business, scope, REQ, ADR; must be answered) vs `Confirmation` (proposed, low risk, reversible).
 - **5b** Config `wizard.auto_confirm: none|low`: with `low`, Confirmations are applied and shown as "✓ applied, `edit N` to change".
 - **5c** Label who should answer: `[business]` / `[technical]`.
 - **5d** Each Decision carries one line "if you choose otherwise".
-- Issues 26, 29, 34, 35.
+- Issues 26, 29, 34, 35, 39.
 - Target: ≤ 3 items to answer per step; no wrong decision caused by an auto-applied item.
 
 ### Package C — business correctness and end-to-end

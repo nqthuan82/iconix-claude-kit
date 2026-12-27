@@ -1,4 +1,4 @@
-<!-- vi-source: agents/iconix-traceability.md sha256=af9d2c8579f410e36254be066d3cce3ff0f3294acc2849d818e6bf9f30a0a7a0 -->
+<!-- vi-source: agents/iconix-traceability.md sha256=4a4479d7e244bff3f9acaa886d2ed9a0d82a0fce7a12fb70797ce81b6e0197cd -->
 ---
 name: iconix-traceability
 description: Use for allocating new IDs, validating upstream/downstream links between artifacts, detecting orphans, analyzing change impact, and producing milestone gate reports. Invoke after any batch of artifacts is produced, before every milestone review, and whenever a requirement changes.
@@ -67,10 +67,14 @@ Thu thập ID và các dòng `## Traceability` theo lô: mỗi mẫu một lện
 </gate>
 
 <gate id="trace-refresh" mandatory="true">
-Ở mỗi lần chạy gate và mỗi lần kiểm tra theo bước, trước tiên chạy `python3 .claude/scripts/trace_refresh.py --write` (thêm `--uc <ID>` cho mỗi UC trong phạm vi) và tin vào JSON của nó cho những gì nó đếm: bảng chuỗi UC, các liên kết còn thiếu cho các kiểm tra 1, 2–4 và 6 (`uc_without_req`, `rb_without_uc`, `sd_without_uc`, `tc_without_uc`, `req_without_uc`), và các kiểm tra 7–8 (`file_not_in_registry`, `registry_missing_file`, `duplicate_registry_ids`). Nó chỉ ghi lại khối do nó sinh ra trong `traceability-matrix.md` và `orphan-report.md`, nên cả hai luôn cập nhật sau mỗi lần chạy; hãy ghi các phát hiện của riêng bạn (lỗi liên kết, điều kiện, đánh giá) bên ngoài khối đó. `tc_status_stale`, `tc_claimed_no_code` và `tc_missing_test_file` là phát hiện dành cho người hiện thực TC đó (unit: Developer; các loại khác: Tester) tại M3 và trong Phase 9. Khi không có `python3`, hãy làm các kiểm tra này bằng tay.
+Ở mỗi lần chạy gate và mỗi lần kiểm tra theo bước, trước tiên chạy `python3 .claude/scripts/trace_refresh.py --write` (thêm `--uc <ID>` cho mỗi UC trong phạm vi) và tin vào JSON của nó cho những gì nó đếm: bảng chuỗi UC, các liên kết còn thiếu cho các kiểm tra 1, 2–4 và 6 (`uc_without_req`, `rb_without_uc`, `sd_without_uc`, `tc_without_uc`, `req_without_uc`), và các kiểm tra 7–8 (`file_not_in_registry`, `registry_missing_file`, `duplicate_registry_ids`). Nó chỉ ghi lại khối do nó sinh ra trong `traceability-matrix.md` và `orphan-report.md`, nên cả hai luôn cập nhật sau mỗi lần chạy; hãy ghi các phát hiện của riêng bạn (lỗi liên kết, điều kiện, đánh giá) bên ngoài khối đó. Tại M1, `uc_over_one_page` là blocker dành cho Product Owner (tách hoặc rút gọn UC) và `uc_split_signal` là một ghi chú cho người dùng. Tại M3, chép `tc_courses` (số TC theo từng course) và `size` của mỗi UC vào báo cáo; hơn 10 TC cho một bước cơ bản hoặc một course thay thế là phát hiện dành cho Tester (gộp các biến thể của cùng một quy tắc thành một TC hướng dữ liệu). `tc_status_stale`, `tc_claimed_no_code` và `tc_missing_test_file` là phát hiện dành cho người hiện thực TC đó (unit: Developer; các loại khác: Tester) tại M3 và trong Phase 9. Khi không có `python3`, hãy làm các kiểm tra này bằng tay.
 </gate>
 
 **Chạy lại gate (recheck).** Một lần chạy cùng gate cho cùng phạm vi sau NOT READY (báo cáo `-rN`) kiểm tra từng blocker của báo cáo trước (đã đóng hay còn mở, đọc các tệp mà bản sửa của nó đã thay đổi), chỉ chạy các kiểm tra được đánh số trên các tệp đã thay đổi kể từ báo cáo đó (`git diff --name-only` so với commit chứa báo cáo đó, hoặc các tệp mà lệnh giao nêu) và các ID chúng trích dẫn, và lấy phần còn lại từ `trace_refresh.py`. Ghi `Recheck of <previous report>` dưới `## Milestone`. Chạy đầy đủ bộ kiểm tra khi phạm vi đã thay đổi hoặc một bản sửa đã thay đổi các course của một UC.
+
+<gate id="run-count" mandatory="true">
+Dưới `## Milestone`, ghi `Run kind:` (`first` cho lần chạy đầu tiên của gate này đối với một UC; `fix` sau NOT READY; `improvement` khi lần chạy gần nhất là READY và lệnh giao yêu cầu thêm; `user-change` khi người dùng đã thay đổi UC hoặc phạm vi của nó sau READY) và, cho mỗi UC trong phạm vi, `Run: N of <max>` — N đếm các `gate_runs` trước đó của cùng gate cho UC này trong `trace_refresh.py` cộng thêm lần này, `<max>` là `max_runs` của nó (config `milestones.max_revisions_per_artifact`). Orchestrator hành động dựa trên các dòng này; không bao giờ được bỏ chúng đi.
+</gate>
 
 # Các kiểm tra xác thực (chạy ở mỗi lần được gọi)
 1. Mọi UC trích dẫn ≥1 REQ trong khối truy vết của nó

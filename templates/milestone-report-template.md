@@ -21,6 +21,8 @@
 - **Date:** `<YYYY-MM-DD>`
 - **Run by:** `iconix-traceability` agent
 - **Scope:** `<full project | UCs: <PREFIX>-UC-XXX, <PREFIX>-UC-YYY>` (always list the UC IDs)
+- **Run kind:** `first | fix | improvement | user-change`
+- **Run:** `<PREFIX>-UC-XXX: N of <max>` per UC in scope (`milestones.max_revisions_per_artifact`; counted from `trace_refresh.py` `gate_runs`)
 
 ## Upstream artifact health
 

@@ -79,6 +79,7 @@ On a phase-entry trigger (user starts M1 work, Reviewer triages a bug, etc.), su
 | Trigger | Branch |
 |---|---|
 | Starting work on UC-017 | `feature/UC-017-<slug>` |
+| Reopening UC-017 after it merged into the base branch (REQ change flow; a Type 2 bug keeps `bugfix/T2-…`) | `change/UC-017-<slug>` from the base branch; a further reopen adds `-2`, `-3`. Never reuse or reset the merged `feature/` branch |
 | Phase 1 for a batch of UCs (intake triage → M1) | `requirements/<release>-<slug>` (e.g. `requirements/R1-wishlist`) |
 | Cross-UC arch decision | `arch/<scope>` |
 | Reviewer triage → Type 1 | `bugfix/T1-<slug>` |
