@@ -13,6 +13,113 @@ Status legend:
 
 ---
 
+## BS trial improvement plan (packages A–F)
+
+**Status:** Proposed (2026-12-27). Order agreed with the user: A → B → C → D, with E alongside C; F (playbook lessons) after D. Start after the BS (bookstore-bs) trial finishes.
+**Origin:** hands-on BS trial, kit v1.0.137–v1.0.142. Issues 1–24 are fixed (v1.0.138–v1.0.142); issue 22 was dropped by the user (would make the kit too complex). Issues 25–33 below are open.
+
+### Baseline (BS trial, measured 2026-12-27 from transcripts and reports)
+
+| Measure | Value |
+|---|---|
+| First UC, full pass (BS-UC-004: M2 → M3 → Phase 9 → merge, incl. first ADRs and NFR catalog) | ~$99 |
+| Change to a finished UC (BS-UC-004 page field: M3 → Phase 9 → merge) | ~$40 |
+| Whole trial so far (3 main sessions, 120 sub-agents) | ~$224; main session (Opus) 28 % |
+| M2 READY on first run | 0 of 3 |
+| Gate runs per gate | 2–4 |
+| Blockers caught before code | ~18 |
+| Wizard items the user answered | ≥ 91 in ≥ 11 wizards |
+| Defects that escaped the gates to Phase 9 | cycle 1: 1 functional (config key), 2 design-sync, 2 missing ADRs; cycle 2: 0 drift |
+| Tester reads (one UC) | 112 reads of 49 files |
+
+### Open issues from the trial
+
+| # | Issue | Package |
+|---|---|---|
+| 25 | Gate does not always refresh `traceability-matrix.md` / `orphan-report.md` (low) | A |
+| 26 | No branch rule for reopening a UC already merged into the integration branch | B |
+| 27 | Parallel sessions: worktree, per-UC wizard file, ID allocation across branches | D |
+| 28 | Wizard file left `Status: open` after submit (low) | A |
+| 29 | One-page UC check guessed from character count; needs a measurable threshold | B |
+| 30 | Architect and Tester re-read files heavily; bulk-read rule only in Traceability | A |
+| 31 | `check_puml.py` reports no renderer while Traceability found the local PlantUML jar (low) | A |
+| 32 | Developer: add a pattern or abstraction only when the SD has a concrete problem (ADR, real variants, legacy), note why on the class model, never in the domain model (book Ch2 "Premature Patternization", Ch8 "don't overapply design patterns"); fix rule 8 whose text sits at the end of rule 9. SOLID as a full rule set: rejected (see below) | A |
+| 33 | Architect: a style used inside one container (e.g. Microkernel/plug-in in a modular monolith) must have its ADR cited in `## 0. Architecture style`; in-repo plug-ins also need a plug-in loading ADR (today only `dependency_sources` role contracts/plugin triggers it) | D |
+
+### Package A — stability and cost
+
+Methodology-neutral; no matrix status change expected.
+- **3a** `scripts/trace_refresh.py`: rebuild the matrix and orphan report from the registry and artifacts; Traceability calls it at every gate (issue 25).
+- **3b** `scripts/wizard.py open|settle|submit|done`: the Orchestrator never edits `.claude/iconix-wizard.md` by hand (issue 28).
+- **3c** One renderer lookup in `_common.py`: `tools.plantuml_jar` config → `PLANTUML_JAR` → local jar → `plantuml` on PATH; every agent uses `check_puml.py` (issue 31).
+- **4a** Bulk-read gate in Architect, Tester, Developer: read each file once, batch reads in one REPL script (issue 30).
+- **4c** Gate recheck mode: a re-run checks the previous blockers and the changed files only, not the full check set.
+- Issue 32 (Developer wording + rule 8 fix).
+- Target: first UC < $60, change < $25, reads per unique file < 1.5.
+
+### Package B — wizard
+
+- **1d** Impact preview: an item whose answer changes an approved REQ or UC says so ("⚠ reopens BS-UC-004, REQ change flow") and offers the option that does not reopen it. Owner: Orchestrator, using the `/iconix-impact` analysis.
+- **5a** Item kinds: `Decision` (business, scope, REQ, ADR; must be answered) vs `Confirmation` (proposed, low risk, reversible).
+- **5b** Config `wizard.auto_confirm: none|low`: with `low`, Confirmations are applied and shown as "✓ applied, `edit N` to change".
+- **5c** Label who should answer: `[business]` / `[technical]`.
+- **5d** Each Decision carries one line "if you choose otherwise".
+- Issues 26, 29.
+- Target: ≤ 3 items to answer per step; no wrong decision caused by an auto-applied item.
+
+### Package C — business correctness and end-to-end
+
+Methodology surface: needs the theory audit (Specification by Example is an extension beyond the book; cite the Ch3 and Ch12 rows).
+- **1a** PO: every business rule has ≥ 2 concrete examples (input → expected), ≥ 1 an edge case, confirmed by the user at M1; `## Examples` in `templates/req-template.md`.
+- **1b** Tester: each example becomes an acceptance TC with the same input and expected result, citing the example ID.
+- **1c** Traceability: BR without examples blocks M1; example without TC blocks M3.
+- **1e** PO: one-page business review per UC at M1 (no design terms), `templates/business-review-template.md`.
+- **2a** Config `testing.e2e` (off by default): `runner`, `start_command`, `base_url`, `on_fail: block|warn`; both installers and smoke tests.
+- **2b** Tester runs system/acceptance TCs against the running app when e2e is on.
+- **2c** Orchestrator: 9.4 merge needs e2e pass evidence in the cycle log.
+- **2d** Reviewer: every RB boundary has a production caller (not a test); else `[DRIFT]`, or `[INFO]` naming the UC that will wire it (BS I-1, HomePage).
+- **2e** Release smoke: run the whole e2e suite once on `RC/<release>` before the release merge.
+- **4b** Developer and Tester self-check against their M3 checks before handoff.
+- **4d** Spike limits: the ADR names the question, a time box and a cost cap.
+- Target: REQ changes after M2 halved; e2e pass before every merge; 0 unwired boundaries without an owner.
+
+### Package D — extension packs
+
+Each pack is off by default: config + template + owner agent + gate check; reference files loaded only when on.
+- **6a Security** (first, regulated iGaming): STRIDE-lite threat model for UCs crossing a trust boundary (Architect, M2); security TCs for authn/authz, input, data exposure (Tester, M3); OWASP Top 10 review (Reviewer).
+- **6b UX**: screen sketch per screen boundary (PlantUML Salt or markdown) tied to UC steps (Analyst, M1/M2). Completes the book's prototype/storyboard guidance (Ch3–4) rather than extending it.
+- **6c Data migration**: "data evolution" section in ADRs; migration up/down TCs and seed data (Architect, Tester, M3).
+- **6d Operations**: runbook per container, logs/metrics/alerts mapped to NFRs, release deploy checklist (Docs, Architect, release end).
+- Issues 27, 33.
+
+### Package E — kit regression evals (alongside C)
+
+- **3d** Freeze a small fixture project (BS UC-004 intake and state at M1/M2/M3) under `evals/`; `tools/run_eval.py` runs the kit twice per major release and compares gate verdicts and mandatory checks. Manual before release (~$20–30 a run), not in CI.
+
+### Package F — lessons from Anthropic's AI-native SDLC playbook (after D)
+
+**Source:** "The AI-native SDLC playbook" (Louis Claxton, claude.com/resources, 2026-08-21) and "The path to an AI-native SDLC" (2026-12-17). Compared with the kit on 2026-12-27; only Plan, Design and Build were read in full, the PDF not yet. Read the PDF before designing this package.
+**Summary of the comparison:** the playbook is strong on operations and governance (enforcing hooks, worktrees, evals, metrics, the Maintain loop) and gives no design method ("spec.md"); the kit is strong on the ICONIX analysis and design method and ID traceability. Items already covered elsewhere: worktree per parallel session → issue 27 (D); fresh-context verifier → Reviewer and Traceability (exists); regression evals → package E (start).
+
+- **F1 Hooks enforce key gates** (playbook: skills advise, hooks and permissions enforce). Candidates: block edits to artifacts of an approved gate unless a change flow is open; block `git commit` when `validate-traceability.sh` fails; block a Phase 9 merge without the cycle-log evidence. Installed by `iconix-init` into the project's `.claude/settings.json`. Relates to the "SDK-based architecture" entry below (soft enforcement only).
+- **F2 Continuous evals** grow package E from one fixture into 20–50 real tasks taken from trial defects (issues 1–33), run on every kit release; kit configuration tested like code.
+- **F3 Playbook metrics in `iconix-metrics`**: intent survival rate (intakes that reach a merged UC unchanged), first-pass rate per gate (BS baseline: M2 0 of 3), first-pass merge rate in Phase 9, cost per UC.
+- **F4 Risk tiers and autonomy levels** (exploration / routine / critical; crawl / walk / run): low-risk UCs run fewer gates and fewer confirmations; critical UCs (money, regulation) keep every gate. Merge with the "Lightweight mode" entry below rather than adding a second mechanism.
+- **F5 Maintain loop**: a production signal past an NFR threshold writes a new intake automatically (today `/iconix-bug` covers part of this by hand).
+- **F6 Approval trail**: every gate approval and merge commit names who asked, what the agent produced and who approved (playbook: "who asked for what, what the agent produced, and who approved it"); check the kit's commit and report conventions against it.
+
+### Validation after each package
+
+Run BS-UC-002 or BS-UC-003 (untouched) and compare with the baseline table above.
+
+### Rejected alternatives
+
+- **SOLID as a full rule set** (2026-12-27): the kit already covers its useful parts (SD-driven allocation, DI interfaces with a reason, package dependency rules and fitness functions, god-class check); the book does not name SOLID; a "apply SOLID" instruction makes agents add interfaces and speculative abstractions, against the UC-driven design and the traceability chain. Revisit only when a trial shows a concrete L or I violation, and then add one Reviewer line for it.
+- **Design pattern catalogue in the Developer prompt**: models already know GoF and PoEAA; a catalogue costs tokens without adding knowledge. Issue 32 adds only the over-application guard.
+- **Issue 22** (dropped by the user): would make the kit too complex; upgrade by the normal installer + `/iconix-upgrade` path.
+
+---
+
 ## Lightweight mode
 
 **Status:** Proposed (2026-05-16)

@@ -5,6 +5,14 @@ All notable changes to the ICONIX Claude Kit.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.0.143] — 2026-12-27
+
+Backlog records the improvement plan from the BS trial (documentation only, no agent, command, template or installer change).
+
+- **BACKLOG.md** new section "BS trial improvement plan (packages A–F)": baseline measured from the BS trial (first UC ~$99, a change ~$40, M2 first-pass 0 of 3, ≥ 91 wizard items, defects that escaped the gates), open issues 25–33 each assigned to a package, and packages A (stability and cost), B (wizard), C (business correctness and end-to-end), D (extension packs: security, UX, data migration, operations), E (kit regression evals) and F (lessons from Anthropic's AI-native SDLC playbook: enforcing hooks, continuous evals, playbook metrics, risk tiers, Maintain loop, approval trail). Order agreed: A → B → C → D → F, E alongside C.
+- **Rejected alternatives** recorded so they are not proposed again: SOLID as a full rule set, a design pattern catalogue in the Developer prompt, and BS trial issue 22.
+- **docs/iconix-state-machine.html** header set to v1.0.143 (page content unchanged).
+
 ## [1.0.142] — 2026-12-26
 
 UC rewrites after M1 are shown as applied; Traceability reads each file once (BS trial issues 23, 24).
