@@ -5,6 +5,15 @@ All notable changes to the ICONIX Claude Kit.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.0.145] — 2026-12-27
+
+Backlog adds BS trial issues 34 and 35 and a Code Mode A/B eval (documentation only).
+
+- **Issue 34 (package B):** the Tester wrote 148 TCs for BS-UC-001 ($15.3 for that step); merge variants of one rule into one data-driven TC and show TCs per UC step and alternate course in the M3 report.
+- **Issue 35 (package B):** the anti-paralysis cap is not measurable; gate reports get `Run: N of <max>` per UC and kind (blocker fix, improvement, user-requested change), counted by a script; at the 3rd NOT READY for one UC the Orchestrator asks the user to split, approve with conditions, narrow or defer, or run once more with a reason. BS evidence: M2 for BS-UC-004 ran 4 times on 2026-12-25 without a warning.
+- **Package E 3e:** Code Mode on/off A/B on the same fixture to see whether partial script outputs make agents miss updates of dependent artifacts.
+- **docs/iconix-state-machine.html** header set to v1.0.145 (page content unchanged).
+
 ## [1.0.144] — 2026-12-27
 
 Backlog package F rewritten after reading Anthropic's AI-Native SDLC Playbook PDF in full (documentation only).

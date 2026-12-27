@@ -45,6 +45,8 @@ Status legend:
 | 31 | `check_puml.py` reports no renderer while Traceability found the local PlantUML jar (low) | A |
 | 32 | Developer: add a pattern or abstraction only when the SD has a concrete problem (ADR, real variants, legacy), note why on the class model, never in the domain model (book Ch2 "Premature Patternization", Ch8 "don't overapply design patterns"); fix rule 8 whose text sits at the end of rule 9. SOLID as a full rule set: rejected (see below) | A |
 | 33 | Architect: a style used inside one container (e.g. Microkernel/plug-in in a modular monolith) must have its ADR cited in `## 0. Architecture style`; in-repo plug-ins also need a plug-in loading ADR (today only `dependency_sources` role contracts/plugin triggers it) | D |
+| 34 | Tester produced 148 TCs for BS-UC-001 Search Books (UC-004: 73, then 102); Tester cost $15.3 for that step. Merge variants of one rule into one data-driven TC (a table of inputs → expected); the M3 report shows TCs per UC step and alternate course so growth is visible | B |
+| 35 | Anti-paralysis cap is not measurable: no agent reads `milestones.max_revisions_per_artifact`, gate reports do not show the run number, and blocker fixes, improvement rounds and user-requested changes are counted as one. BS: M2 for BS-UC-004 ran 4 times on 2026-12-25 (r3 after a user-requested alternate course) with no warning. Fix: Traceability writes `Run: N of <max>` per UC and kind in each gate report (counted by a script); on the 3rd NOT READY for the same UC the Orchestrator stops fixing and asks: split the UC, approve with conditions, narrow or defer the blocked part, or one more run with a recorded reason; an improvement round after READY needs the user's yes from the 2nd round | B |
 
 ### Package A — stability and cost
 
@@ -64,7 +66,7 @@ Methodology-neutral; no matrix status change expected.
 - **5b** Config `wizard.auto_confirm: none|low`: with `low`, Confirmations are applied and shown as "✓ applied, `edit N` to change".
 - **5c** Label who should answer: `[business]` / `[technical]`.
 - **5d** Each Decision carries one line "if you choose otherwise".
-- Issues 26, 29.
+- Issues 26, 29, 34, 35.
 - Target: ≤ 3 items to answer per step; no wrong decision caused by an auto-applied item.
 
 ### Package C — business correctness and end-to-end
@@ -95,6 +97,7 @@ Each pack is off by default: config + template + owner agent + gate check; refer
 ### Package E — kit regression evals (alongside C)
 
 - **3d** Freeze a small fixture project (BS UC-004 intake and state at M1/M2/M3) under `evals/`; `tools/run_eval.py` runs the kit twice per major release and compares gate verdicts and mandatory checks. Manual before release (~$20–30 a run), not in CI.
+- **3e Code Mode A/B:** run the same fixture with Code Mode on and off (2 runs each, to M3, ~$80–120) and compare first-pass gate rate, missed updates of dependent artifacts (e.g. BS B1–B4: SD message, TC citation, stale counts), cost and reads per file. Question from the BS trial: do partial script outputs (preview, slice) make agents miss parts of long files? Code Mode was on for 128 of 130 BS sub-agents, so the trial has no control group.
 
 ### Package F — lessons from Anthropic's AI-native SDLC playbook (after D)
 
