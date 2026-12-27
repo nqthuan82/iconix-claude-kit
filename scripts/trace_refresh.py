@@ -25,7 +25,8 @@ Checks
                       config use_cases.max_course_words (default 600)
   uc_split_signal     more basic steps or alternate courses than
                       use_cases.split_signal_steps / split_signal_alternates
-                      (defaults 6 / 4): a prompt to consider a split, not a blocker
+                      (defaults 6 / 4)
+  Both are split signals, not blockers: split the UC or record a reason.
 
 Also reported per UC: TC counts per course (`tc_courses`, from each TC's
 "Use Case: … (course: …)" line), course size (`size`), and the gate runs that
@@ -39,7 +40,7 @@ Usage
     --write  replace the generated block in traceability-matrix.md and
              orphan-report.md (between the trace_refresh markers; inserted under
              the title when absent, file created when missing)
-    --strict exit 1 when any check other than uc_split_signal has findings
+    --strict exit 1 when any check other than the split signals has findings
 
 Output JSON
   {"prefix", "date", "status": "ok" | "findings",
@@ -81,6 +82,7 @@ CHECKS = ("req_without_uc", "uc_without_req", "uc_without_rb", "uc_without_tc", 
           "sd_without_uc", "tc_without_uc", "registry_missing_file", "file_not_in_registry",
           "duplicate_registry_ids", "tc_status_stale", "tc_claimed_no_code", "tc_missing_test_file",
           "uc_over_one_page", "uc_split_signal")
+SIGNALS = ("uc_over_one_page", "uc_split_signal")
 REPORT_RE = re.compile(r"^M([123])-(\d{4}-\d{2}-\d{2})(?:-r(\d+))?\.md$")
 
 
@@ -450,7 +452,7 @@ def main(argv=None):
     except OSError as exc:
         _common.die("cannot read artifacts: %s" % exc)
 
-    findings = any(v for k, v in counts.items() if k != "uc_split_signal")
+    findings = any(v for k, v in counts.items() if k not in SIGNALS)
     if args.write:
         splice(os.path.join(root, "traceability-matrix.md"), render_matrix(chain, date), "Traceability Matrix")
         splice(os.path.join(root, "orphan-report.md"), render_orphans(checks, counts, date), "Orphan Report")

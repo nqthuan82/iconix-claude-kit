@@ -5,6 +5,14 @@ All notable changes to the ICONIX Claude Kit.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.0.148] — 2026-12-27
+
+The measured one-page check is a split signal, not an M1 blocker.
+
+- v1.0.147 made `uc_over_one_page` (more than `use_cases.max_course_words`, default 600 words) an M1 blocker, while the Product Owner's `# When to split a use case` treats every sign (rows, alternates, a second goal, "and" in the title, one page, a crowded RB) as a signal to weigh. The word count only measures the "one page" signal; it now ranks with the others.
+- Traceability lists `uc_over_one_page` and `uc_split_signal` in the M1 report as notes; a UC with a signal needs a split or a one-line reason from the Product Owner in `## Dispositions` before the user approves. `trace_refresh.py --strict` ignores both signals.
+- Product Owner M1 checklist, config comments, README, matrix Ch3 row 10 note, Vietnamese copies of two agents, state machine page (M1 checklist, UC template; header v1.0.148).
+
 ## [1.0.147] — 2026-12-27
 
 Package B from the BS trial: fewer and clearer wizard questions, a measurable anti-paralysis cap, a measured one-page check, data-driven TCs, a branch for reopening a merged UC, and an installer target directory.

@@ -153,7 +153,7 @@ Every use case file must end with:
 - [ ] Every UC cites ≥1 REQ in its `## Traceability` block; every REQ is cited by ≥1 UC
 - [ ] Every UC has a `Release:` value; `backlog` UCs are stubs (see `# Release scoping`), and the course-level items below apply only to current-release UCs
 - [ ] Every current-release UC has basic course + ≥1 alternate course, all written in active voice
-- [ ] No UC exceeds **one page total** when rendered (basic course + all alternate courses combined): `python3 .claude/scripts/trace_refresh.py --uc <ID>` reports no `uc_over_one_page` (config `use_cases.max_course_words`, default 600 words over the Basic and Alternate Course sections); `uc_split_signal` asks you to weigh a split. The structured `## Alternate Course A` / `## Alternate Course B` H2 sections from the UC template are correct format; what matters is the rendered length stays readable on one page. If it doesn't fit, see `# When to split a use case`.
+- [ ] No UC exceeds **one page total** when rendered (basic course + all alternate courses combined): `python3 .claude/scripts/trace_refresh.py --uc <ID>` measures it (`uc_over_one_page`: more than `use_cases.max_course_words`, default 600 words over the Basic and Alternate Course sections). Like `uc_split_signal` (rows, alternates), it is a split signal, not a rule: for each UC with a signal, split it or give a one-line reason to keep it, which goes into the M1 report's `## Dispositions`. The structured `## Alternate Course A` / `## Alternate Course B` H2 sections from the UC template are correct format; what matters is the rendered length stays readable on one page. If it doesn't fit, see `# When to split a use case`.
 - [ ] No passive-voice "shall" statements appear inside UC text — if found, move to a REQ file
 - [ ] Use case is not too abstract: every screen, field, and domain object is named — no "the system", "a page", "the data"
 - [ ] Every noun in UC text exists in glossary and maps to the domain model
@@ -176,7 +176,7 @@ A UC that doesn't fit the two-paragraph rule is covering more than one user goal
 - More than ~4 alternate courses — too many exception paths suggest multiple distinct scenarios
 - Two or more alternate courses describe a *different user goal*, not just an error path of the same goal
 - The UC title requires "and" to describe what it does (e.g., "Place Order and Send Confirmation" → two UCs)
-- The rendered UC overflows one page (the M1 readability check; measured by `trace_refresh.py` `uc_over_one_page`)
+- The rendered UC overflows one page (the M1 readability check; measured as a word count by `trace_refresh.py` `uc_over_one_page`)
 - Analyst reports the robustness diagram for the UC has so many objects it becomes unreadable
 
 **How to split:**

@@ -59,7 +59,7 @@ agent, template, or command in the iconix-kit. Use it to audit coverage gaps.
 
 | # | Guideline | Status | Kit location |
 |---|---|---|---|
-| 10 | Two-paragraph rule — UC must fit in two paragraphs (basic + alternate courses) | ✅ | `iconix-product-owner.md` rule 3 + M1 checklist item 3; measured since v1.0.147 by `trace_refresh.py` (`uc_over_one_page`, config `use_cases.max_course_words`, default 600 words over the course sections; `uc_split_signal` for > 6 basic steps or > 4 alternates) |
+| 10 | Two-paragraph rule — UC must fit in two paragraphs (basic + alternate courses) | ✅ | `iconix-product-owner.md` rule 3 + M1 checklist item 3; measured since v1.0.147 by `trace_refresh.py` as split signals, not blockers since v1.0.148 (`uc_over_one_page`, config `use_cases.max_course_words`, default 600 words over the course sections; `uc_split_signal` for > 6 basic steps or > 4 alternates): split the UC or record a reason |
 | 9 | Organize use cases with actors and use case diagrams (packages) | ✅ | `iconix-product-owner.md` `# Use case packaging rules` + M1 checklist; one `use-case-packages/<package-slug>.puml` per package; template at `templates/use-case-diagram-template.puml` (added v0.9.0). Release scoping (`# Release scoping`, v1.0.117) follows the book's strategy for this rule: every candidate UC on the package diagram, narratives only for the current release (`project.current_release`), the rest as `<<backlog>>` stubs |
 | 8 | Write use cases in active voice | ✅ | `iconix-product-owner.md` — "active voice" stated |
 | 7 | Write use case using event/response flow (user action → system response) | ✅ | Two-column UC format (User Action / System Response) |
@@ -368,7 +368,7 @@ agent, template, or command in the iconix-kit. Use it to audit coverage gaps.
 
 ## Summary Coverage Matrix
 
-_Last reviewed: v1.0.147 (BS trial package B — Ch3 two-paragraph rule (row 10) stays ✅ and is now measured by `trace_refresh.py` against `use_cases.max_course_words` (default 600 words). The book's bound is tighter ("Each use case should fit comfortably into two paragraphs, including both the basic course and alternate courses … If your use case goes over two paragraphs, it probably needs" splitting, Ch3); the kit keeps its one-page reading of it and the default can be lowered per project. The anti-paralysis cap (Run: N of <max>), wizard item kinds, data-driven TCs and the `change/` branch are kit process or bookkeeping: no other row changes status. Previous: v1.0.146 — Ch9 #6 pattern bound.)_
+_Last reviewed: v1.0.148 (the measured one-page check is a split signal with a recorded reason, matching the PO's split signals; row 10 stays ✅). v1.0.147 (BS trial package B — Ch3 two-paragraph rule (row 10) stays ✅ and is now measured by `trace_refresh.py` against `use_cases.max_course_words` (default 600 words). The book's bound is tighter ("Each use case should fit comfortably into two paragraphs, including both the basic course and alternate courses … If your use case goes over two paragraphs, it probably needs" splitting, Ch3); the kit keeps its one-page reading of it and the default can be lowered per project. The anti-paralysis cap (Run: N of <max>), wizard item kinds, data-driven TCs and the `change/` branch are kit process or bookkeeping: no other row changes status. Previous: v1.0.146 — Ch9 #6 pattern bound.)_
 
 Coverage formula: (✅ × 1 + ⚠️ × 0.5) ÷ (✅ + ⚠️ + ❌) — 🚫 (out-of-scope) excluded from denominator
 

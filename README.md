@@ -163,7 +163,7 @@ Edit `iconix.config.yaml` at your project root:
 - `stack.language` + `stack.test_framework` — drives Developer & Tester output
 - `architecture.containers` — list of containers the Architect maps UCs to
 - `milestones.max_revisions_per_artifact` — anti-analysis-paralysis guardrail: gate runs per UC and gate (each report shows `Run: N of <max>`); at the cap with NOT READY the Orchestrator asks to split, approve with conditions, defer, or run once more
-- `use_cases.max_course_words` / `split_signal_steps` / `split_signal_alternates` — the measured one-page UC check (`trace_refresh.py`)
+- `use_cases.max_course_words` / `split_signal_steps` / `split_signal_alternates` — measured split signals (`trace_refresh.py`): each needs a split or a reason in the M1 report, never blocks M1 on its own
 - `wizard.auto_confirm` — `none` (default) or `low`: low-risk Confirmations are applied at once; Decisions always wait
 
 ### Multi-repo / microservices (v1.0.0+)

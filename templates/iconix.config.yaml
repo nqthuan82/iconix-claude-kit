@@ -150,9 +150,9 @@ milestones:
 # Use case size (added v1.0.147), measured by trace_refresh.py on the Basic and
 # Alternate Course sections.
 use_cases:
-  max_course_words: 600         # above this a UC does not fit on one page: M1 finding, split it
-  split_signal_steps: 6         # more basic steps than this: consider a split (not a blocker)
-  split_signal_alternates: 4    # more alternate courses than this: consider a split (not a blocker)
+  max_course_words: 600         # above this a UC does not fit on one page: split signal (split, or give a reason)
+  split_signal_steps: 6         # more basic steps than this: split signal
+  split_signal_alternates: 4    # more alternate courses than this: split signal
 
 # Confirmation wizard (added v1.0.147)
 wizard:
