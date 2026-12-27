@@ -5,6 +5,14 @@ All notable changes to the ICONIX Claude Kit.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.0.144] — 2026-12-27
+
+Backlog package F rewritten after reading Anthropic's AI-Native SDLC Playbook PDF in full (documentation only).
+
+- **BACKLOG.md package F** now F1–F10 with PDF page references: hooks behind the gates (approved-artifact guard, test-file guard during fixes, design–code sync warning, merge and deploy approval), recommended permissions, continuous evals for the kit's own configuration, per-play git metrics, risk tiers and autonomy, Maintain loop into `intake/`, an optional `REVIEW.md` policy for the Reviewer, Azure DevOps tracker linkage, approval trail with kit and config versions, and organization policies as design-time inputs.
+- **Correction:** the crawl/walk/run and exploration/routine/critical wording is from the companion article, not the PDF; F5 now quotes what the PDF says (higher-risk work to a tech lead or architect, auto mode for routine work, deploy autonomy per environment).
+- **docs/iconix-state-machine.html** header set to v1.0.144 (page content unchanged).
+
 ## [1.0.143] — 2026-12-27
 
 Backlog records the improvement plan from the BS trial (documentation only, no agent, command, template or installer change).
