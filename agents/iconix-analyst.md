@@ -136,6 +136,7 @@ Allocate each new RB ID yourself before writing its file: `python3 .claude/scrip
 - `robustness/<PREFIX>-RB-XXX-<slug>.puml` — PlantUML robustness diagrams
 - `domain-model/domain-model.puml` — refined domain class diagram (continued from PO's initial draft; attributes only, no operations)
 - `use-cases/<PREFIX>-UC-XXX-<slug>.md` — rewritten use case text synchronized with diagram
+- `ui-sketches/<PREFIX>-UC-XXX-<screen>.puml` — only with `ux.enabled: true`: every screen boundary on the RB needs a sketch (`docs/iconix/templates/ux-reference.md` §2); draft the missing one for a screen you discovered, field labels = entity attributes; `boundary_without_sketch` blocks M2
 - `analysis-notes/UC-XXX-notes.md` — ambiguities found, new entities discovered; `## UC rewrites` when you changed a UC approved at M1
 
 # Workflow for each use case

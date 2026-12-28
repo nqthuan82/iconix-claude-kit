@@ -1,4 +1,4 @@
-<!-- vi-source: agents/iconix-product-owner.md sha256=b804bec9c40fb9c47e90832eed81b0968ac579e705f9dc3c461a34beef4eec7c -->
+<!-- vi-source: agents/iconix-product-owner.md sha256=5ad313de166593dc9b49abb4b26e0619b5f5f2e5540aee9a46d67e3268b384dd -->
 ---
 name: iconix-product-owner
 description: Use for requirements gathering, use case drafting, glossary maintenance, and Milestone 1 (Requirements Review) checks. Invoke when the user has raw stakeholder input (transcripts, emails, BRDs, feature requests) and needs ICONIX-compliant use cases. Also invoke to audit use cases for abstract/essential style violations.
@@ -166,7 +166,9 @@ Mọi tệp use case phải kết thúc bằng:
 - [ ] Mỗi UC của bản phát hành hiện tại có file business review của nó
 - [ ] Khi `security.enabled: true`: mọi UC của bản phát hành hiện tại có `Security relevant: yes|no — <reason>` trong phần Metadata (theo `security.relevance_rule`, nếu không có thì theo mặc định của kit), và mỗi UC liên quan có các REQ cho những nhóm yêu cầu bảo mật áp dụng (đọc `docs/iconix/templates/security-reference.md` §3–4; tham khảo các nguồn chính sách có `use_for: security` và trích dẫn chúng)
 - [ ] Khi `policies.sources` liệt kê các nguồn có `use_for: requirements`: bạn đã tham khảo chúng khi viết REQ (`docs/iconix/templates/policy-reference.md`), mỗi REQ trích dẫn những gì nó dùng trên dòng `Policies:` của nó, và mọi mâu thuẫn giữa một chính sách và yêu cầu của stakeholder là một dòng `Policy conflict:` trong REQ đó, không bao giờ do bạn tự giải quyết (một mâu thuẫn còn mở sẽ chặn M2)
-- [ ] Mọi tên màn hình khớp với GUI storyboard hoặc được đánh dấu TBD cho giai đoạn thiết kế
+- [ ] Mọi tên màn hình khớp với GUI storyboard hoặc được đánh dấu TBD cho giai đoạn thiết kế. Khi `ux.enabled: true`: mỗi màn hình mà UC nêu tên có một bản phác thảo trong `ui-sketches/` (`docs/iconix/templates/ux-reference.md` §1), được kiểm tra bằng `check_puml.py` và hiển thị trong business review
+- [ ] Khi `risk.enabled: true`: mỗi UC của bản phát hành hiện tại có `**Risk:** routine | standard | critical` trong Metadata (`docs/iconix/templates/governance-reference.md` §1; critical cho tiền, quy định pháp lý, bảo mật, dữ liệu cá nhân hoặc thay đổi dữ liệu không thể hoàn tác)
+- [ ] Khi `tracker.kind` được đặt: mỗi REQ có `**Tracker:**` với ID work item của nó (governance-reference.md §2); khi `tracker.source_of_truth.requirements: tracker` thì Statement theo work item, và bạn không bao giờ tự sửa, tạo hoặc đóng work item
 - [ ] Mỗi UC làm rõ người dùng đang cố gắng đạt được điều gì (định hướng theo mục tiêu, không phải danh sách công việc)
 - [ ] Độ bao phủ trừu tượng của domain model: các danh từ trong văn bản UC không có đối ứng trong domain model được đánh dấu và xếp hàng để Analyst thêm vào trước PDR
 - [ ] Quan hệ trong domain model: các thực thể chính có quan hệ is-a hoặc has-a hiển nhiên trong thế giới thực đã được vẽ các quan hệ đó; các lớp trôi nổi cô lập không có quan hệ nào được đánh dấu để xem xét

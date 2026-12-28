@@ -287,6 +287,37 @@ operations:
   deploy:
     strategy: rolling         # rolling | blue-green | canary
 
+ux:
+  # UX pack (kit extension, added v1.0.157): low-fidelity UI sketches per screen
+  # (book Ch3 #6, Ch4 #3), accessibility checks. Off by default.
+  # See docs/iconix/templates/ux-reference.md.
+  enabled: false
+  format: salt                # salt (PlantUML Salt, checked by check_puml.py) | markdown
+  design_link: ""             # e.g. the Figma project; visual design stays with the designer
+  accessibility: none         # none | wcag-2.2-aa (Tester adds automated checks, e.g. axe, to the e2e run)
+
+risk:
+  # Risk tiers per UC (added v1.0.157): routine | standard | critical, set by the PO at M1.
+  # Decides how many confirmations the wizard asks and who approves gates.
+  # See docs/iconix/templates/governance-reference.md §1. Off by default.
+  enabled: false
+  critical_approver: ""       # role that co-approves gates of critical UCs, e.g. "Architect", "Tech lead"
+  routine_batch_confirm: true # routine UCs: confirmations answered with one reply
+
+tracker:
+  # Work-item tracker linkage (added v1.0.157). See governance-reference.md §2.
+  kind: none                  # none | azure-devops | github | jira
+  project: ""
+  url_template: ""            # e.g. https://dev.azure.com/org/project/_workitems/edit/{id}
+  source_of_truth:
+    requirements: repo        # repo | tracker — with tracker, a REQ follows its work item
+  write_back: false           # true: after a gate approval, offer to post the commit SHA to each work item
+
+review:
+  # Reviewer policy (added v1.0.157). See governance-reference.md §3.
+  policy_file: "REVIEW.md"    # optional project file: passes, Important vs Nit, nit cap, paths to skip
+  nit_cap: 5
+
 security:
   # Security pack (kit extension; docs/iconix/templates/security-reference.md). Off by default.
   enabled: false

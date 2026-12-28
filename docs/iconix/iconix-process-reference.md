@@ -63,14 +63,14 @@ agent, template, or command in the iconix-kit. Use it to audit coverage gaps.
 | 9 | Organize use cases with actors and use case diagrams (packages) | ✅ | `iconix-product-owner.md` `# Use case packaging rules` + M1 checklist; one `use-case-packages/<package-slug>.puml` per package; template at `templates/use-case-diagram-template.puml` (added v0.9.0). Release scoping (`# Release scoping`, v1.0.117) follows the book's strategy for this rule: every candidate UC on the package diagram, narratives only for the current release (`project.current_release`), the rest as `<<backlog>>` stubs |
 | 8 | Write use cases in active voice | ✅ | `iconix-product-owner.md` — "active voice" stated |
 | 7 | Write use case using event/response flow (user action → system response) | ✅ | Two-column UC format (User Action / System Response) |
-| 6 | Use UI storyboards and attach them to use cases | 🚫 | Out-of-scope — UI design tools (Figma, Balsamiq) are external; see README footnote |
+| 6 | Use UI storyboards and attach them to use cases | ⚠️ | Supported when `ux.enabled: true` (v1.0.157): PO draws a low-fidelity PlantUML Salt sketch per screen in `ui-sketches/`, attached to the UC steps (`ux-reference.md` §1); full visual design stays with the designer (`ux.design_link`). Off by default, hence ⚠️ |
 | 5 | Use case is a runtime behavior specification — drive design from it | ✅ | Full pipeline is UC-driven |
 | 4 | Write use case in context of the object model (reference domain classes by name) | ✅ | Product Owner rule: "reference domain objects by name" |
 | 3 | Write use cases using noun-verb-noun sentence structure | ✅ | `iconix-product-owner.md` rule 7 — explicit noun-verb-noun rule with rewrite instruction |
 | 2 | Reference domain classes by name | ✅ | Product Owner |
 | 1 | Reference boundary classes (screens) by name | ✅ | Product Owner and Analyst both enforce named screens |
 
-**Gap summary:** Two-paragraph rule (#10) closed in v0.6.0. UC package overview diagram (#9) closed in v0.9.0. UI storyboard guidance (#6) remains absent (out of kit scope).
+**Gap summary:** Two-paragraph rule (#10) closed in v0.6.0. UC package overview diagram (#9) closed in v0.9.0. UI storyboard guidance (#6) is covered by the opt-in UX pack since v1.0.157 (⚠️ while off by default).
 
 ---
 
@@ -104,7 +104,7 @@ agent, template, or command in the iconix-kit. Use it to audit coverage gaps.
 | 6 | Use cases organized into packages with at least one UC diagram per package | ✅ | `iconix-product-owner.md` `# Use case packaging rules`; M1 checklist enforces every UC belongs to one package; Traceability validates UC↔package overview links (added v0.9.0) |
 | 5 | Use cases written in context of the object model | ✅ | Product Owner rule |
 | 4 | Use cases written in context of the user interface (screens named) | ✅ | Product Owner + Analyst rule |
-| 3 | UCs supplemented with storyboard / screen mock-up / GUI prototype | 🚫 | Out-of-scope — see README footnote |
+| 3 | UCs supplemented with storyboard / screen mock-up / GUI prototype | ⚠️ | Supported when `ux.enabled: true` (v1.0.157): sketches are shown in the M1 business review; at M2 `boundary_without_sketch` checks every screen boundary on the RB has one. Off by default, hence ⚠️ |
 | 2 | Review with end users, stakeholders, marketing, and technical staff | 🚫 | Out-of-scope — kit produces artifacts for human review meetings but does not convene them; see README footnote |
 | 1 | Structure review using eight easy steps | ⚠️ | M1 checklist now has 8 items aligned to these steps; human review participation still not modeled |
 
@@ -368,7 +368,7 @@ agent, template, or command in the iconix-kit. Use it to audit coverage gaps.
 
 ## Summary Coverage Matrix
 
-_Last reviewed: v1.0.156 (backlog wave 3 — 6d operations pack (OpenTelemetry signals per NFR, observability TCs, runbooks, deploy checklist), F4 delivery-flow metrics, F6 Maintain loop into intake/: kit extensions after delivery and outside the book's scope; ICONIX artifacts and gates unchanged except the opt-in nfr_without_signal check at M2. No row changes status.) v1.0.154 (backlog wave 2 — F1 gate_guard hook enforces the existing rule that approved artifacts change only through the change flow (/iconix-impact) and keeps test ownership; 6c data migrations pack (ADR Data evolution, migration and rehearsal TCs) is a kit extension beyond the book. The hook allows edits while a gate run is NOT READY, so the book's iterative refinement of UC and robustness text before approval is untouched. No row changes status.) v1.0.153 (backlog wave 1 — F10 organization policies as inputs to REQs and ADRs, F9 gate-report provenance and the `Iconix-Kit:` commit trailer, F2 recommended permissions: kit process and tooling beyond the book; no row changes status.) v1.0.151 (package D 6a security pack — "Not considering security" stays ✅ and is extended by an opt-in pack; threat models, security TCs and scans are kit extensions. No row changes status.) v1.0.150 (package D, issues 27 and 33 — parallel sessions in worktrees with cross-branch ID allocation keep "IDs are never reused"; an ADR for a style used inside one container and for plug-in loading extends the Architect's ADR rules. Both are kit process, no row changes status.) v1.0.149 (package C — Ch13 #2 "Don't be afraid of examples when writing functional requirements" stays ✅ and is extended: rule examples confirmed at M1, each an acceptance TC; Ch12 #4 scenario-level acceptance testing stays ✅ and can run end to end against the release build; performance TCs, the release smoke, the boundary-wiring review check, self-checks before handoff and spike limits are kit extensions beyond the book. No row changes status.) v1.0.148 (the measured one-page check is a split signal with a recorded reason, matching the PO's split signals; row 10 stays ✅). v1.0.147 (BS trial package B — Ch3 two-paragraph rule (row 10) stays ✅ and is now measured by `trace_refresh.py` against `use_cases.max_course_words` (default 600 words). The book's bound is tighter ("Each use case should fit comfortably into two paragraphs, including both the basic course and alternate courses … If your use case goes over two paragraphs, it probably needs" splitting, Ch3); the kit keeps its one-page reading of it and the default can be lowered per project. The anti-paralysis cap (Run: N of <max>), wizard item kinds, data-driven TCs and the `change/` branch are kit process or bookkeeping: no other row changes status. Previous: v1.0.146 — Ch9 #6 pattern bound.)_
+_Last reviewed: v1.0.157 (backlog wave 4 — 6b UX pack: Ch3 #6 "Use UI storyboards and attach them to use cases" and Ch4 #3 "UCs supplemented with storyboard / screen mock-up / GUI prototype" move from 🚫 to ⚠️ by user decision (supported when ux.enabled, off by default); Ch3 coverage 100% → 95%, Ch4 94% → 89% because the rows now count in the denominator. F5 risk tiers, F7 review policy and F8 tracker linkage are kit process: no other row changes status.) v1.0.156 (backlog wave 3 — 6d operations pack (OpenTelemetry signals per NFR, observability TCs, runbooks, deploy checklist), F4 delivery-flow metrics, F6 Maintain loop into intake/: kit extensions after delivery and outside the book's scope; ICONIX artifacts and gates unchanged except the opt-in nfr_without_signal check at M2. No row changes status.) v1.0.154 (backlog wave 2 — F1 gate_guard hook enforces the existing rule that approved artifacts change only through the change flow (/iconix-impact) and keeps test ownership; 6c data migrations pack (ADR Data evolution, migration and rehearsal TCs) is a kit extension beyond the book. The hook allows edits while a gate run is NOT READY, so the book's iterative refinement of UC and robustness text before approval is untouched. No row changes status.) v1.0.153 (backlog wave 1 — F10 organization policies as inputs to REQs and ADRs, F9 gate-report provenance and the `Iconix-Kit:` commit trailer, F2 recommended permissions: kit process and tooling beyond the book; no row changes status.) v1.0.151 (package D 6a security pack — "Not considering security" stays ✅ and is extended by an opt-in pack; threat models, security TCs and scans are kit extensions. No row changes status.) v1.0.150 (package D, issues 27 and 33 — parallel sessions in worktrees with cross-branch ID allocation keep "IDs are never reused"; an ADR for a style used inside one container and for plug-in loading extends the Architect's ADR rules. Both are kit process, no row changes status.) v1.0.149 (package C — Ch13 #2 "Don't be afraid of examples when writing functional requirements" stays ✅ and is extended: rule examples confirmed at M1, each an acceptance TC; Ch12 #4 scenario-level acceptance testing stays ✅ and can run end to end against the release build; performance TCs, the release smoke, the boundary-wiring review check, self-checks before handoff and spike limits are kit extensions beyond the book. No row changes status.) v1.0.148 (the measured one-page check is a split signal with a recorded reason, matching the PO's split signals; row 10 stays ✅). v1.0.147 (BS trial package B — Ch3 two-paragraph rule (row 10) stays ✅ and is now measured by `trace_refresh.py` against `use_cases.max_course_words` (default 600 words). The book's bound is tighter ("Each use case should fit comfortably into two paragraphs, including both the basic course and alternate courses … If your use case goes over two paragraphs, it probably needs" splitting, Ch3); the kit keeps its one-page reading of it and the default can be lowered per project. The anti-paralysis cap (Run: N of <max>), wizard item kinds, data-driven TCs and the `change/` branch are kit process or bookkeeping: no other row changes status. Previous: v1.0.146 — Ch9 #6 pattern bound.)_
 
 Coverage formula: (✅ × 1 + ⚠️ × 0.5) ÷ (✅ + ⚠️ + ❌) — 🚫 (out-of-scope) excluded from denominator
 
@@ -376,8 +376,8 @@ Coverage formula: (✅ × 1 + ⚠️ × 0.5) ÷ (✅ + ⚠️ + ❌) — 🚫 (o
 |---|---|---|---|---|---|---|
 | 1 | ICONIX pipeline + milestones | 6 | 0 | 0 | 2 | **100%** |
 | 2 | Domain modeling | 10 | 0 | 0 | 0 | **100%** |
-| 3 | Use case modeling | 9 | 0 | 0 | 1 | **100%** |
-| 4 | Requirements Review (M1) | 7 | 1 | 0 | 2 | **94%** |
+| 3 | Use case modeling | 9 | 1 | 0 | 0 | **95%** |
+| 4 | Requirements Review (M1) | 7 | 2 | 0 | 1 | **89%** |
 | 5 | Robustness analysis (Top 10) | 10 | 0 | 0 | 0 | **100%** |
 | 6 | PDR (M2) | 8 | 1 | 0 | 1 | **94%** |
 | 7 | Technical architecture | 10 | 0 | 0 | 0 | **100%** |
@@ -389,7 +389,7 @@ Coverage formula: (✅ × 1 + ⚠️ × 0.5) ÷ (✅ + ⚠️ + ❌) — 🚫 (o
 | 13 | Requirements traceability | 9 | 0 | 0 | 1 | **100%** |
 
 **Notes on count corrections (v0.9.3 audit):**
-- Ch4: prior summary read `7|2|1` — actual is `7|1|2` (one ⚠️, two ❌). After 🚫 reclassification: `7|1|0|2` → 94%.
+- Ch4: prior summary read `7|2|1` — actual is `7|1|2` (one ⚠️, two ❌). After 🚫 reclassification: `7|1|0|2` → 94%. v1.0.157: row 3 (storyboards) 🚫 → ⚠️ → `7|2|0|1` → 89%; Ch3 row 6 likewise → `9|1|0|0` → 95%.
 - Ch7: prior summary read `7|1|2` — actual is `7|0|3` (no ⚠️, three ❌). Coverage corrects from 75% to 70%; remaining ❌ items (#10 hardware cost, #9 legacy default, #6 unproven tech) are genuine gaps, not out-of-scope. v1.0.136 closed all three → `10|0|0|0`, 100%.
 
 ---
@@ -468,7 +468,7 @@ Coverage formula: (✅ × 1 + ⚠️ × 0.5) ÷ (✅ + ⚠️ + ❌) — 🚫 (o
 
 | Item | Chapter(s) | Rationale |
 |---|---|---|
-| UI storyboards | Ch3 #6, Ch4 #3 | Requires a human designer; not an AI-agent deliverable |
+| UI storyboards (high-fidelity) | Ch3 #6, Ch4 #3 | Visual design needs a human designer; low-fidelity sketches are covered by the opt-in UX pack since v1.0.157 (rows now ⚠️) |
 | Stakeholder review meetings | Ch4 #2, Ch6 #4 | Human governance step; kit routes work but cannot convene people |
 | Persona analysis | Ch1 | Pre-project marketing work; out of kit scope |
 | Effort estimation | Ch13 #3 | UC-point estimation requires team calibration data |

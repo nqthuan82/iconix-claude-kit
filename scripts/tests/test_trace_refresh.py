@@ -248,3 +248,39 @@ def test_operations_checks(tmp_path, capsys, monkeypatch):
     assert out["checks"]["nfr_without_signal"] == ["PRJ-UC-001 PRJ-NFR-002"]
     assert out["checks"]["container_without_runbook"] == ["Frontend"]
     assert out["checks"]["uc_without_observability_tc"] == ["PRJ-UC-001"]  # unit/system TCs, none observability
+
+
+def test_pack_checks(tmp_path, capsys, monkeypatch):
+    cfg = project(tmp_path)
+    code, out = run(["--config", cfg], capsys, monkeypatch)
+    assert all(out["counts"][k] == 0 for k in trace_refresh.PACK_CHECKS)  # packs off
+    put(tmp_path, "iconix.config.yaml", 'project:\n  prefix: "PRJ"\nux:\n  enabled: true\nrisk:\n  enabled: true\n'
+        'tracker:\n  kind: azure-devops\n')
+    put(tmp_path, "robustness/PRJ-RB-001-a.puml", '@startuml\n\' PRJ-UC-001\nboundary "Search Page" as S\n'
+        'boundary "Catalog API" as A <<api>>\nboundary "Cart Page\\nViews/Cart.cshtml" as C\n@enduml\n')
+    put(tmp_path, "ui-sketches/PRJ-UC-001-search-page.puml", "@startuml\nsalt\n{\n [OK]\n}\n@enduml\n")
+    put(tmp_path, "ui-sketches/PRJ-UC-009-ghost.puml", "@startuml\nsalt\n{\n [OK]\n}\n@enduml\n")
+    put(tmp_path, "requirements/PRJ-REQ-001-a.md", "# PRJ-REQ-001: A\n\n- **Tracker:** none\n")
+    code, out = run(["--config", cfg], capsys, monkeypatch)
+    c = out["checks"]
+    assert c["boundary_without_sketch"] == ["PRJ-UC-001 Cart Page"]
+    assert c["sketch_without_uc"] == ["ui-sketches/PRJ-UC-009-ghost.puml"]
+    assert c["uc_without_risk"] == ["PRJ-UC-001"]  # PRJ-UC-002 is backlog
+    assert c["req_without_tracker"] == ["PRJ-REQ-001"]
+    put(tmp_path, "use-cases/PRJ-UC-001-a.md", "# PRJ-UC-001: Search Books\n\n**Release:** R1\n- **Risk:** critical\n\n"
+        "## Traceability\n- **Requirements:** PRJ-REQ-001\n- **Robustness diagram:** PRJ-RB-001\n")
+    put(tmp_path, "requirements/PRJ-REQ-001-a.md", "# PRJ-REQ-001: A\n\n- **Tracker:** AB#1234\n")
+    code, out = run(["--config", cfg], capsys, monkeypatch)
+    assert out["checks"]["uc_without_risk"] == [] and out["checks"]["req_without_tracker"] == []
+
+
+def test_runbook_check_is_advice(tmp_path, capsys, monkeypatch):
+    cfg = project(tmp_path)
+    put(tmp_path, "iconix.config.yaml", 'project:\n  prefix: "PRJ"\narchitecture:\n  containers:\n    - name: Api\n'
+        'operations:\n  enabled: true\n')
+    code, out = run(["--config", cfg], capsys, monkeypatch)
+    assert out["checks"]["container_without_runbook"] == ["Api"]
+    without = dict(out["counts"], container_without_runbook=0)
+    code2, out2 = run(["--config", cfg, "--strict"], capsys, monkeypatch)
+    # the runbook check alone never makes a gate fail: strict status follows the other checks
+    assert (out2["status"] == "findings") == any(v for k, v in without.items() if k not in trace_refresh.SIGNALS and v)

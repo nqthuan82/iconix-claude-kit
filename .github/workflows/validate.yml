@@ -295,7 +295,8 @@ jobs:
             #    nothing).
             decls=$(grep -cE '^[[:space:]]*(class|abstract|interface|enum|actor|usecase|boundary|entity|control|rectangle|package|database|note|state|participant|component|object|frame|cloud|node|artifact)[[:space:]]+' "$f" 2>/dev/null || echo 0)
             arrows=$(grep -cE '(\-+\>|\<\-+|\.\.\>|\<\.\.|\-\-\|\>|\-\->|\<\-\-|--o |--\* )' "$f" 2>/dev/null || echo 0)
-            content=$((decls + arrows))
+            salts=$(grep -cE '^[[:space:]]*salt[[:space:]]*$' "$f" 2>/dev/null || echo 0)
+            content=$((decls + arrows + salts))
             if [ "$content" -eq 0 ]; then
               echo "  CONTENT FAIL: file has no diagram declarations or arrows."
               echo "    Add at least one element (class/actor/usecase/...) or"
@@ -447,6 +448,9 @@ jobs:
           grep -q '^operations:' iconix.config.yaml || { echo "operations section missing"; exit 1; }
           test -f .claude/scripts/maintain_detect.py || { echo "maintain_detect.py missing"; exit 1; }
           for f in operations-reference.md runbook-template.md deploy-checklist-template.md; do test -f "docs/iconix/templates/$f" || { echo "$f missing"; exit 1; }; done
+          # v1.0.157: UX pack (6b), risk tiers (F5), review policy (F7), tracker (F8)
+          for f in ux-reference.md governance-reference.md ui-sketch-template.puml review-policy-template.md; do test -f "docs/iconix/templates/$f" || { echo "$f missing"; exit 1; }; done
+          for s in ux risk tracker review; do grep -q "^$s:" iconix.config.yaml || { echo "$s section missing"; exit 1; }; done
           echo '{"tool_name":"Bash","tool_input":{"command":"gh pr merge 1"}}' | CLAUDE_PROJECT_DIR="$PWD" python3 .claude/scripts/gate_guard.py | grep -q '"ask"' || { echo "gate_guard did not ask before a merge"; exit 1; }
           kv="$(grep -m1 -oE '^## \[[0-9.]+\]' "${GITHUB_WORKSPACE}/CHANGELOG.md" | tr -d '#[] ')"
           grep -q "^kit_version: \"${kv}\"" iconix.config.yaml || { echo "kit_version not stamped as ${kv}"; exit 1; }
@@ -519,6 +523,12 @@ jobs:
           Assert-File "docs\iconix\templates\deploy-checklist-template.md"
           Assert-File ".claude\scripts\maintain_detect.py"
           Assert-Content "iconix.config.yaml" '(?m)^operations:' "config lacks the operations section"
+          # v1.0.157: UX pack (6b), risk tiers (F5), review policy (F7), tracker (F8)
+          Assert-File "docs\iconix\templates\ux-reference.md"
+          Assert-File "docs\iconix\templates\governance-reference.md"
+          Assert-File "docs\iconix\templates\ui-sketch-template.puml"
+          Assert-File "docs\iconix\templates\review-policy-template.md"
+          Assert-Content "iconix.config.yaml" '(?m)^tracker:' "config lacks the tracker section"
           Assert-File "docs\iconix\templates\intake-brd-template.md"
           Assert-File "docs\iconix\templates\intake-email-template.md"
           Assert-File "docs\iconix\templates\intake-feature-request-template.md"

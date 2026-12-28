@@ -1,0 +1,26 @@
+@startuml
+' ============================================================
+' UI sketch: <PREFIX>-UC-XXX — <Screen name>
+' Low-fidelity wireframe (PlantUML Salt) for the UX pack (ux.enabled).
+' Save as ui-sketches/<PREFIX>-UC-XXX-<screen-slug>.puml, one per screen the
+' UC names; <screen-slug> is the RB boundary name in lower case with dashes.
+' Field labels use the domain model's attribute names.
+' Visual design (colours, fonts, layout polish) stays with the designer:
+' link it in ux.design_link, never redraw it here.
+' Traceability: <PREFIX>-UC-XXX steps 1, 2, 4 | boundary "<Screen name>" on <PREFIX>-RB-XXX
+' ============================================================
+salt
+{
+  <b>Screen name</b>
+  ==
+  Search | "title or author   "
+  [Search]
+  --
+  {#
+    Title | Author | Price
+    <title> | <author> | <price>
+  }
+  --
+  [Back] | [Add to cart]
+}
+@enduml

@@ -5,6 +5,21 @@ All notable changes to the ICONIX Claude Kit.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.0.157] — 2026-12-28
+
+Backlog wave 4: UX pack (6b), risk tiers (F5), review policy (F7), tracker linkage (F8). Plans in `BACKLOG.md`.
+
+- **6b — UX pack** (`ux`, off by default). New `docs/iconix/templates/ux-reference.md` and `templates/ui-sketch-template.puml` (PlantUML Salt). The PO draws one low-fidelity sketch per screen a UC names in `ui-sketches/` at M1 and shows it in the business review; at M2 every screen boundary on the RB needs a sketch (`boundary_without_sketch` blocks M2; `<<api>>`, `<<external>>`, `<<system>>` and `<<from_…>>` boundaries are exempt) and the Analyst drafts a missing one; `sketch_without_uc` is a PO finding. With `ux.accessibility: wcag-2.2-aa` the Tester adds automated accessibility scans (e.g. axe-core) to the e2e run. Reviewer check 12 flags a screen that departs from its sketch as `[DRIFT]`. Visual design stays with the designer (`ux.design_link`).
+  - `check_puml.py` and the CI content check accept Salt diagrams (`salt` line); `check_puml.py` scans `ui-sketches/` by default.
+  - Process reference (user decision): Ch3 #6 "Use UI storyboards and attach them to use cases" and Ch4 #3 "UCs supplemented with storyboard / screen mock-up / GUI prototype" move from 🚫 to ⚠️ (supported when enabled). Ch3 coverage 100% → 95%, Ch4 94% → 89%, because the two rows now count; README's "does not cover" row now points to the pack.
+- **F5 — risk tiers** (`risk`, off by default). `**Risk:** routine | standard | critical` in the UC Metadata, set by the PO at M1 (`uc_without_risk` blocks M1). Routine UCs may answer all `[Confirmation]` items with one reply; critical UCs (money, regulation, security, personal data, irreversible data changes) are never batched and need the `risk.critical_approver` role in `## Dispositions` on every gate. Tiers never remove artifacts or gates: the Lightweight mode proposal stays separate.
+- **F8 — tracker linkage** (`tracker`, `kind: none` by default). REQs carry `**Tracker:**` (`req_without_tracker` blocks M1); `source_of_truth.requirements: tracker` (e.g. Azure DevOps) makes the work item the record and tracker changes arrive as CHANGE intakes; `write_back: true` lets the Git agent offer, after a gate approval, to post the commit SHA and artifact paths to each work item. Nothing is posted, created or closed without the user's yes.
+- **F7 — review policy.** The Reviewer follows an optional `REVIEW.md` (`review.policy_file`, template `review-policy-template.md`): passes, Important vs Nit, nit cap (`review.nit_cap`), skipped paths. A finding seen in an earlier review adds `Proposed CLAUDE.md line:` for the user; the Reviewer never edits CLAUDE.md and never reviews a change it wrote.
+- New `docs/iconix/templates/governance-reference.md` for F5, F7 and F8.
+- **Fix (v1.0.156):** `container_without_runbook` counted as a finding at every gate although it should only block the release merge; it is now advice in `trace_refresh.py`.
+- Tests: `test_pack_checks`, `test_runbook_check_is_advice`; smoke tests assert the new references, templates and config sections.
+- Docs: README (config, layout, "does not cover" table), CLAUDE.md (reference list, token table), state machine page (sketch and review-policy templates; config, REQ and UC strings, EN and VI), Vietnamese copies of seven agents, process reference rows and summary.
+
 ## [1.0.156] — 2026-12-28
 
 Backlog wave 3: operations pack (6d) with an OpenTelemetry baseline, delivery-flow metrics (F4), and the Maintain loop into `intake/` (F6). Plans and the OpenTelemetry decision in `BACKLOG.md`.

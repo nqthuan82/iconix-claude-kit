@@ -38,13 +38,13 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import _common  # noqa: E402
 
-DEFAULT_FOLDERS = ("robustness", "sequence", "domain-model", "class-model", "use-case-packages")
+DEFAULT_FOLDERS = ("robustness", "sequence", "domain-model", "class-model", "use-case-packages", "ui-sketches")
 
 # Same rule as the validate-plantuml job in the kit's CI workflow.
 _DECL_RE = re.compile(
     r"^[ \t]*(class|abstract|interface|enum|actor|usecase|boundary|entity|control|"
     r"rectangle|package|database|note|state|participant|component|object|frame|"
-    r"cloud|node|artifact)[ \t]+",
+    r"cloud|node|artifact)[ \t]+|^[ \t]*salt[ \t]*$",
     re.M,
 )
 _ARROW_RE = re.compile(r"(-+>|<-+|\.\.>|<\.\.|--\|>|--o |--\* )")

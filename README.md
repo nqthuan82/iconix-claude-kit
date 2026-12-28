@@ -111,7 +111,9 @@ docs/
         ├── security-reference.md                    # security pack: baseline (STRIDE, OWASP ASVS, Top 10), checks → PO, Architect, Tester, Reviewer (v1.0.151+)
         ├── policy-reference.md                      # organization policy sources: consulting, citing, conflicts → PO, Architect, packs, Traceability (v1.0.153+)
         ├── data-migration-reference.md              # data migrations pack: roles, expand/contract, large tables, migration TCs, checks → Architect, Developer, Tester, Reviewer (v1.0.154+)
-        └── operations-reference.md                  # operations pack: OpenTelemetry baseline, signals per NFR, observability TCs, runbooks, deploy checklist, Maintain loop (v1.0.156+)
+        ├── operations-reference.md                  # operations pack: OpenTelemetry baseline, signals per NFR, observability TCs, runbooks, deploy checklist, Maintain loop (v1.0.156+)
+        ├── ux-reference.md                          # UX pack: sketches per screen, RB check, accessibility, review → PO, Analyst, Tester, Reviewer (v1.0.157+)
+        └── governance-reference.md                  # risk tiers, tracker linkage, review policy → PO, Orchestrator, Git, Reviewer (v1.0.157+)
 ```
 
 ## Install into a project
@@ -180,6 +182,10 @@ Edit `iconix.config.yaml` at your project root:
 - `hooks` — on by default: the `gate_guard` PreToolUse hook blocks edits to approved artifacts (UC and RB after M2, SD after M3, Accepted ADRs) outside a change flow (`/iconix-impact`, report `**Status:** open`), a Developer sub-agent editing a Tester-owned test, and `git commit` while `validate-traceability.sh` fails; it asks before a merge into `git.default_branch` and before each `deploy_commands` entry. Every block names its reason and the route to approval; `hooks.enabled: false` turns it off. It runs with Python (python3, python or py) through Git Bash on Windows
 - `data_migrations` — off by default; database schema and data changes (not the `iconix-migration*` agents): Architect ADR `## Data evolution` with a Volume block for large tables and `data-evolution/<release>.md`, Developer migrations named with the UC ID and separate backfill jobs, Tester `migration` and `rehearsal` TCs in a container DB; see `docs/iconix/templates/data-migration-reference.md`
 - `operations` — off by default; OpenTelemetry baseline (golden signals, a span per controller, W3C trace context across containers, `trace_id` in logs, no personal data in telemetry): Architect adds `## Operational signals` per NFR (`nfr_without_signal` blocks M2), Developer instruments, Tester writes `observability` TCs against an OTel Collector in containers, Docs writes a runbook per container and a deploy checklist per release (`container_without_runbook` blocks the release merge), `maintain_detect.py` turns signal samples into `signal` intakes for the PO; see `docs/iconix/templates/operations-reference.md`
+- `ux` — off by default; low-fidelity UI sketches (PlantUML Salt) per screen in `ui-sketches/`, drawn by the PO at M1 and checked against RB boundaries at M2 (`boundary_without_sketch`); `accessibility: wcag-2.2-aa` adds automated scans to the e2e run; see `docs/iconix/templates/ux-reference.md`
+- `risk` — off by default; `**Risk:** routine | standard | critical` per UC, set by the PO at M1: routine UCs answer confirmations with one reply, critical UCs need the `critical_approver` role on every gate; see `docs/iconix/templates/governance-reference.md` §1
+- `tracker` — `kind: none` by default; with `azure-devops`, `github` or `jira`, every REQ carries its work-item ID (`req_without_tracker` blocks M1), `source_of_truth.requirements: tracker` makes the work item the record, `write_back: true` lets the Git agent offer to post commit SHAs (never without your yes); see governance-reference.md §2
+- `review` — optional `REVIEW.md` (template `review-policy-template.md`) for the Reviewer: passes, Important vs Nit, nit cap, skipped paths; recurring findings propose a CLAUDE.md line; see governance-reference.md §3
 - `security` — off by default; kit baseline from public standards (STRIDE, OWASP ASVS level 1, OWASP Top 10, CWE Top 25); organization policy is consulted from `policies.sources` (`use_for: security`), never built into the kit; threat models at M2, security TCs at M3, scans at merge and release; see `docs/iconix/templates/security-reference.md`
 
 ### Multi-repo / microservices (v1.0.0+)
@@ -316,6 +322,10 @@ docs/iconix/
     ├── operations-reference.md
     ├── runbook-template.md
     ├── deploy-checklist-template.md
+    ├── ux-reference.md
+    ├── governance-reference.md
+    ├── ui-sketch-template.puml
+    ├── review-policy-template.md
     ├── ids-registry-template.md
     ├── intake-transcript-template.md
     ├── intake-brd-template.md
@@ -413,6 +423,8 @@ Audit trail and tracking
                               <release>-deploy-checklist.md (operations pack)
   operations/      [user]     bands.json — Maintain-loop detection bands (operations pack)
   docs/ops/        [agent]    runbook-<container>.md (operations pack; operations.runbook_dir)
+  ui-sketches/     [agent]    <PREFIX>-UC-XXX-<screen>.puml (UX pack; PO at M1, Analyst at M2)
+  REVIEW.md        [user]     optional review policy for the Reviewer (from review-policy-template.md)
 
 Traceability (root level — accessible by all agents without path resolution)
   ids.registry.md  [agent]
@@ -1098,7 +1110,7 @@ These gaps are by design — they require human judgment, physical meetings, or 
 
 | Gap | Why it's out of scope | Recommended practice |
 |---|---|---|
-| **UI storyboards / screen mock-ups** | Wireframing requires a design tool; Claude Code cannot render or validate UI prototypes | Use Figma, Balsamiq, or hand-drawn sketches; attach images to UC files as references |
+| **UI storyboards / screen mock-ups** | Full visual design needs a design tool; Claude Code cannot render or validate high-fidelity prototypes | Since v1.0.157 the opt-in UX pack (`ux.enabled`) covers low-fidelity sketches: PlantUML Salt wireframes per screen in `ui-sketches/`, checked against the RB boundaries; link the designer's Figma or Balsamiq work in `ux.design_link` |
 | **Stakeholder review meetings** | Requirements Review (M1) and PDR (M2) should include customers, end users, and marketing — the kit only produces the artifacts for those meetings | Run the meeting with human participants; use the kit's milestone report as the agenda |
 | **Persona analysis** | Persona creation requires primary user research; no agent currently models this | Define personas externally and reference them in `iconix.config.yaml` or a `personas/` folder |
 | **Effort estimation** | ICONIX recommends estimating from UC scenarios, not functional requirements — this requires team velocity data the kit cannot access | Count controllers per RB as a proxy for complexity; map to story points manually |

@@ -1,4 +1,4 @@
-<!-- vi-source: agents/iconix-analyst.md sha256=15f31f577ac1d32c66ac9fb1197dfb8bd7846318d62fde93a48a6ff3fde26b31 -->
+<!-- vi-source: agents/iconix-analyst.md sha256=2b504e2e8b517f46b68fb01928868da4c45d5f6f55ea91bd6af6bc1f69f38dde -->
 ---
 name: iconix-analyst
 description: Use for robustness analysis, domain model updates, use case disambiguation, and Preliminary Design Review (PDR) prep. Invoke after use cases exist and before sequence diagramming. Also invoke when use case text is ambiguous or when the domain model needs updating.
@@ -137,6 +137,7 @@ Tự cấp phát mỗi ID RB mới trước khi ghi file của nó: `python3 .cl
 - `robustness/<PREFIX>-RB-XXX-<slug>.puml` — các robustness diagram PlantUML
 - `domain-model/domain-model.puml` — sơ đồ lớp miền đã tinh chỉnh (tiếp nối bản nháp ban đầu của PO; chỉ có thuộc tính, không có thao tác)
 - `use-cases/<PREFIX>-UC-XXX-<slug>.md` — văn bản use case được viết lại, đồng bộ với sơ đồ
+- `ui-sketches/<PREFIX>-UC-XXX-<screen>.puml` — chỉ khi `ux.enabled: true`: mọi boundary màn hình trên RB đều cần một bản phác thảo (`docs/iconix/templates/ux-reference.md` §2); hãy soạn bản còn thiếu cho màn hình bạn mới phát hiện, nhãn trường = thuộc tính của entity; `boundary_without_sketch` chặn M2
 - `analysis-notes/UC-XXX-notes.md` — các điểm mơ hồ phát hiện được, các entity mới được khám phá; mục `## UC rewrites` khi bạn đã sửa một UC đã duyệt ở M1
 
 # Quy trình cho mỗi use case

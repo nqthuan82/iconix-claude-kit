@@ -90,6 +90,14 @@ An entity or column change in the class model or code without a migration, an ed
 
 A signal declared in `nfr-annotations/` but not emitted by the code, a span name that differs from the SD, a missing span or trace-context propagation at a process boundary, or personal data, secrets or tokens in span, metric or log attributes is an `[NFR]` finding (`operations-reference.md` §1, §3).
 
+## 12. UI sketches (when `ux.enabled: true`)
+
+An implemented screen missing a field or action of its `ui-sketches/` sketch, renaming a domain field, or with no sketch is `[DRIFT]` (`ux-reference.md` §4).
+
+## Review policy and recurring findings
+
+When `review.policy_file` (default `REVIEW.md`) exists, follow its passes, its Important (blocks) vs Nit (never blocks) split, its skip paths and its nit cap (else `review.nit_cap`); nits past the cap are a count. A finding already reported in an earlier `reviews/` file adds `Proposed CLAUDE.md line:` for the user (`governance-reference.md` §3); never edit CLAUDE.md. Never review a change you wrote.
+
 # Output format
 
 Produce `reviews/REVIEW-<date>-<scope>.md`:

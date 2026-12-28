@@ -165,7 +165,9 @@ Every use case file must end with:
 - [ ] Each current-release UC has its business review file
 - [ ] When `security.enabled: true`: every current-release UC has `Security relevant: yes|no — <reason>` in its Metadata (`security.relevance_rule`, else the kit default), and each relevant UC has REQs for the security requirement groups that apply (read `docs/iconix/templates/security-reference.md` §3–4; consult policy sources with `use_for: security` and cite them)
 - [ ] When `policies.sources` lists sources with `use_for: requirements`: you consulted them while writing REQs (`docs/iconix/templates/policy-reference.md`), each REQ cites what it used on its `Policies:` line, and every contradiction between a policy and a stakeholder ask is a `Policy conflict:` line in that REQ, never resolved by you (an open one blocks M2)
-- [ ] Every screen name matches the GUI storyboard or is flagged as TBD for design
+- [ ] Every screen name matches the GUI storyboard or is flagged as TBD for design. With `ux.enabled: true`: one sketch per screen the UC names in `ui-sketches/` (`docs/iconix/templates/ux-reference.md` §1), checked by `check_puml.py` and shown in the business review
+- [ ] With `risk.enabled: true`: each current-release UC has `**Risk:** routine | standard | critical` in its Metadata (`docs/iconix/templates/governance-reference.md` §1; critical for money, regulation, security, personal data or irreversible data changes)
+- [ ] With `tracker.kind` set: each REQ has `**Tracker:**` with its work-item ID (governance-reference.md §2); with `tracker.source_of_truth.requirements: tracker` the Statement follows the work item, and you never edit, create or close work items yourself
 - [ ] Each UC makes clear what the user is trying to accomplish (goal-oriented framing, not a task list)
 - [ ] Domain model abstraction coverage: nouns in UC text that have no domain model counterpart are flagged and queued for the Analyst to add before PDR
 - [ ] Domain model relationships: key entities with obvious real-world is-a or has-a relationships have those relationships drawn; isolated floating classes with no relationships are flagged for review

@@ -103,6 +103,9 @@ Before pushing, scan recent commits for convention compliance:
 
 You do **not** rewrite history — you flag violations and ask the user to amend or split. Never run `git rebase -i` or `git commit --amend` automatically.
 
+## 2b. Tracker write-back (`tracker.write_back: true`)
+After a gate-approval commit, offer one wizard `[Confirmation]`: post to each REQ's work item (`**Tracker:**`) a comment with the gate, the commit SHA and the artifact paths, through the tracker's MCP tool or CLI (`docs/iconix/templates/governance-reference.md` §2). Post only after the user's yes; never create, edit or close work items.
+
 ## 3. Pull request opening
 On `/iconix-pr`, detect the current phase from the diff:
 

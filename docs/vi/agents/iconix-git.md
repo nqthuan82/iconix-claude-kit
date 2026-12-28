@@ -1,4 +1,4 @@
-<!-- vi-source: agents/iconix-git.md sha256=f9c06a8aaff32f503d8da3dc9334821096209669914849c6845b82c9ec291ea3 -->
+<!-- vi-source: agents/iconix-git.md sha256=bcee333285ccc0ce96726d8f94de0cc261095cde8847df8c552588ad075b5e56 -->
 ---
 name: iconix-git
 description: Use to create properly-named branches, open phase-appropriate PRs, validate commit messages, and post Reviewer findings as PR comments. Provider-agnostic — reads `git.provider` from `iconix.config.yaml` (github / azure-devops / generic). Never modifies ICONIX artifacts.
@@ -103,6 +103,9 @@ Trước khi push, quét các commit gần đây để kiểm tra việc tuân t
 - Các dòng trailer (ví dụ `Co-Authored-By:`) giữ đúng như dispatch đưa ra, hoặc không có nếu dispatch không đưa; không bao giờ đổi tên model. Thêm `Iconix-Kit: <kit_version from iconix.config.yaml>` làm trailer cuối cùng của mọi commit bạn tạo, để phân biệt commit tạo qua kit với commit làm bằng tay. Ngày lấy từ `date +%F`, không bao giờ lấy từ trí nhớ.
 
 Bạn **không** viết lại lịch sử — bạn gắn cờ các vi phạm và yêu cầu người dùng amend hoặc tách commit. Không bao giờ tự động chạy `git rebase -i` hoặc `git commit --amend`.
+
+## 2b. Ghi ngược về tracker (`tracker.write_back: true`)
+Sau một commit phê duyệt gate, đưa ra một wizard `[Confirmation]`: đăng lên work item của từng REQ (`**Tracker:**`) một comment ghi gate, SHA của commit và đường dẫn các artifact, qua MCP tool hoặc CLI của tracker (`docs/iconix/templates/governance-reference.md` §2). Chỉ đăng sau khi người dùng đồng ý; không bao giờ tạo, sửa hoặc đóng work item.
 
 ## 3. Mở pull request
 Khi chạy `/iconix-pr`, xác định phase hiện tại từ diff:

@@ -127,8 +127,8 @@ Current budget status (chars/4 estimate, refresh when files change materially):
 | `iconix-migration-structural.md` | ~6,449 | ✅ (one code-walking workflow since v1.0.131) |
 | `iconix-migration-infra.md` | ~7,727 | ✅ (Steps 0–4 detection moved to `migration_preflight.py` + fallback reference in v1.0.82) |
 | `iconix-migration.md` (router) | ~1,438 | ✅ |
-| `iconix-traceability.md` | ~7,600 | ✅ |
-| All other agents | ≤ ~8,250 each (largest: `iconix-tester.md` ~8,250, `iconix-orchestrator.md` ~8,190, `iconix-architect.md` ~8,190) | ✅ |
+| `iconix-traceability.md` | ~7,670 | ✅ |
+| All other agents | ≤ ~8,320 each (largest: `iconix-tester.md` ~8,320, `iconix-orchestrator.md` ~8,280, `iconix-architect.md` ~8,190) | ✅ |
 
 Reference files extracted (loaded on-demand by the cited agent):
 - `docs/iconix/templates/migration-schema-detection-reference.md` — semantic Phase 5c
@@ -141,6 +141,8 @@ Reference files extracted (loaded on-demand by the cited agent):
 - `docs/iconix/templates/nfr-characteristics-reference.md` — Architect `# Architecture characteristics`: goals → characteristics, composite split, implicit cues, statistics, fitness functions
 - `docs/iconix/templates/e2e-performance-reference.md` — Tester `# E2E and performance tests` and the Orchestrator release gate: container environment, e2e runs, release smoke, load tests
 - `docs/iconix/templates/security-reference.md` — security pack (`security.enabled`): baseline, relevance rule, threat model, security TCs, review check 9, tool evidence
+- `docs/iconix/templates/ux-reference.md` — UX pack (`ux.enabled`): sketches per screen, RB boundary check, accessibility, review
+- `docs/iconix/templates/governance-reference.md` — risk tiers (`risk.enabled`), tracker linkage (`tracker.kind`), review policy (`REVIEW.md`)
 - `docs/iconix/templates/operations-reference.md` — operations pack (`operations.enabled`): OpenTelemetry baseline, signals per NFR, instrumentation, observability TCs, runbooks and deploy checklist, Maintain loop
 - `docs/iconix/templates/data-migration-reference.md` — data migrations pack (`data_migrations.enabled`): roles, expand/contract, large tables and backfill, migration and rehearsal TCs, checks
 - `docs/iconix/templates/policy-reference.md` — organization policy sources (`policies.sources`): who consults which `use_for`, citing, `Policy conflict:` lines, gate-report sections

@@ -618,6 +618,68 @@ def operations_checks(root, prefix, chain, config):
     return out
 
 
+# ── UX sketches (6b), risk tiers (F5), tracker IDs (F8) ────────────────────────
+PACK_CHECKS = ("boundary_without_sketch", "sketch_without_uc", "uc_without_risk", "req_without_tracker")
+RISK_LEVELS = ("routine", "standard", "critical")
+
+
+def slug(text):
+    return re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-")
+
+
+def files_for(root, folder, ident):
+    base = os.path.join(root, folder)
+    if not os.path.isdir(base):
+        return []
+    return sorted(os.path.join(base, n) for n in os.listdir(base) if n.startswith(ident + "-") or n.startswith(ident + "."))
+
+
+def metadata(text, field):
+    m = re.search(r"\*\*%s:\*\*\s*`?([^`\n<]*)" % re.escape(field), text)
+    return m.group(1).strip() if m else ""
+
+
+def pack_checks(root, prefix, chain, config):
+    out = {k: [] for k in PACK_CHECKS}
+    if not config:
+        return out
+    on = lambda sec, key="enabled": _common.config_value(sec, key, config).lower() == "true"
+    if on("ux"):
+        sk_dir = os.path.join(root, "ui-sketches")
+        sketches = sorted(os.listdir(sk_dir)) if os.path.isdir(sk_dir) else []
+        known = {row["uc"] for row in chain}
+        for name in sketches:
+            m = id_re(prefix, "UC").search(name)
+            if not m or norm(prefix, "UC", m.group(1)) not in known:
+                out["sketch_without_uc"].append("ui-sketches/" + name)
+        for row in chain:
+            have = [n[len(row["uc"]) + 1:].rsplit(".", 1)[0] for n in sketches if n.startswith(row["uc"] + "-")]
+            for rb in row.get("rbs", []):
+                for path in files_for(root, "robustness", rb):
+                    for line in read(path).splitlines():
+                        b = re.match(r'^\s*boundary\s+"([^"]+)"', line)
+                        if not b or re.search(r"<<\s*(api|external|system|from_)", line, re.I):
+                            continue
+                        name = slug(b.group(1).split("\\n")[0])
+                        if name and name not in have:
+                            out["boundary_without_sketch"].append("%s %s" % (row["uc"], b.group(1).split("\\n")[0]))
+    if on("risk"):
+        for row in chain:
+            if row.get("release") == "backlog":
+                continue
+            texts = [read(p) for p in files_for(root, "use-cases", row["uc"])]
+            if not any(metadata(t, "Risk").lower() in RISK_LEVELS for t in texts):
+                out["uc_without_risk"].append(row["uc"])
+    kind = _common.config_value("tracker", "kind", config).lower()
+    if kind and kind != "none":
+        reqs = {r for row in chain for r in row.get("reqs", [])}
+        for req in sorted(reqs):
+            texts = [read(p) for p in files_for(root, "requirements", req)]
+            if texts and not any(metadata(t, "Tracker") not in ("", "none", "-") for t in texts):
+                out["req_without_tracker"].append(req)
+    return out
+
+
 # ── Provenance and policy citations (F9, F10) ────────────────────────────────
 def _git(root, *args):
     try:
@@ -757,9 +819,10 @@ def main(argv=None):
 
     dm = data_migration_checks(root, prefix, chain, config)
     dm.update(operations_checks(root, prefix, chain, config))
+    dm.update(pack_checks(root, prefix, chain, config))
     checks.update(dm)
     counts.update({k: len(v) for k, v in dm.items()})
-    advice = SIGNALS + (EXAMPLE_CHECKS if _common.config_value("requirements", "rule_examples", config) == "optional" else ())
+    advice = SIGNALS + ("container_without_runbook",) + (EXAMPLE_CHECKS if _common.config_value("requirements", "rule_examples", config) == "optional" else ())
     advice += SECURITY_CHECKS if _common.config_value("security", "on_fail", config) == "warn" else ()
     findings = any(v for k, v in counts.items() if k not in advice)
     if args.write:
