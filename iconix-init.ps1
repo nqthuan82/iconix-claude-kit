@@ -133,7 +133,7 @@ try {
             "intake","requirements","use-cases","use-case-packages","robustness","domain-model",
             "class-model","sequence","container-mapping","nfr-annotations",
             "adrs","test-cases","features","milestone-reports",
-            "metrics","phase9-cycles","upgrades",
+            "metrics","phase9-cycles","upgrades","reviews",
             "docs\architecture","docs\iconix","docs\iconix\templates"
         )
         foreach ($f in $folders) { New-Item -ItemType Directory -Force -Path $f | Out-Null }

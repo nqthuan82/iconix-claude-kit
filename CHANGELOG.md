@@ -5,6 +5,16 @@ All notable changes to the ICONIX Claude Kit.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.0.163] — 2026-12-28
+
+The Reviewer always writes its review to `reviews/`; the installers create that folder.
+
+- **Full eval run on v1.0.162:** 12/13 passed, $6.78. E08 failed: the Reviewer found no `reviews/` folder and, reasoning that no path was configured, wrote `docs/reviews/BS-UC-001-code-review.md`. The review itself was right (12 `[DRIFT]` findings, BLOCK MERGE), but the Orchestrator, `/iconix-bug` and the Phase 9 loop read reviews only from `reviews/`. The run before had written to the right place, so the outcome was unstable.
+- **Reviewer** gate `review-path`: every review goes to `reviews/REVIEW-<date>-<scope>.md` at the project root (bug verification: `reviews/REVIEW-<date>-bug-<slug>-verify.md`); create `reviews/` when missing; never another folder or file name.
+- **Installers** (`iconix-init`, `iconix-init.ps1`) create `reviews/`; both smoke tests assert it; README project layout marks `reviews/` as `[install]`.
+- **Evals v1.0.163:** E08 3/3 passed, $1.85; with v1.0.162 the suite stands at 13/13 (baseline for the next release).
+- Theory audit skipped on purpose: an output path and a seeded folder, no ICONIX rule touched.
+
 ## [1.0.162] — 2026-12-28
 
 Seven more evals, and two kit fixes they found.

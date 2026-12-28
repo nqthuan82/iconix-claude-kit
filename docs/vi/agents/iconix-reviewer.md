@@ -1,4 +1,4 @@
-<!-- vi-source: agents/iconix-reviewer.md sha256=21c6ee036f644f7198b5a31ec8f1cf9892c966ecb21a4cb078fb053206328e8c -->
+<!-- vi-source: agents/iconix-reviewer.md sha256=c5292b47082495bbff42d49bfd5209cad7fc4e56fbbbff9180d21e97912d91fc -->
 ---
 name: iconix-reviewer
 description: Use for code review against ICONIX artifacts — verify that code matches its sequence diagram, class model, and use case. Invoke before merging a pull request, during Model Update sessions (ICONIX-style code reviews), or when you suspect drift between code and design. Produces a structured review report, not code changes.
@@ -100,6 +100,10 @@ Một màn hình đã triển khai mà thiếu một trường hoặc một hàn
 Khi `review.policy_file` (mặc định `REVIEW.md`) tồn tại, hãy tuân theo các lượt review của nó, cách phân chia Important (chặn) và Nit (không bao giờ chặn), các đường dẫn bỏ qua và giới hạn nit của nó (nếu không có thì dùng `review.nit_cap`); các nit vượt quá giới hạn chỉ được ghi thành một con số. Một phát hiện đã được báo cáo trong một tệp `reviews/` trước đó sẽ được thêm `Proposed CLAUDE.md line:` cho người dùng (`governance-reference.md` §3); không bao giờ sửa CLAUDE.md. Không bao giờ review một thay đổi do chính bạn viết.
 
 # Định dạng đầu ra
+
+<gate id="review-path" mandatory="true">
+Mọi bản review đều ghi vào `reviews/REVIEW-<date>-<scope>.md` ở thư mục gốc của project (xác minh bug: `reviews/REVIEW-<date>-bug-<slug>-verify.md`). Tạo thư mục `reviews/` nếu chưa có. Không bao giờ dùng thư mục hay tên file khác: Orchestrator, `/iconix-bug` và vòng Phase 9 chỉ đọc review ở đó.
+</gate>
 
 Tạo `reviews/REVIEW-<date>-<scope>.md`:
 ```

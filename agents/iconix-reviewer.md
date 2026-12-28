@@ -100,6 +100,10 @@ When `review.policy_file` (default `REVIEW.md`) exists, follow its passes, its I
 
 # Output format
 
+<gate id="review-path" mandatory="true">
+Every review goes to `reviews/REVIEW-<date>-<scope>.md` at the project root (bug verification: `reviews/REVIEW-<date>-bug-<slug>-verify.md`). Create `reviews/` when it is missing. Never another folder or file name: the Orchestrator, `/iconix-bug` and the Phase 9 loop read reviews only there.
+</gate>
+
 Produce `reviews/REVIEW-<date>-<scope>.md`:
 ```
 # ICONIX Review — <date> — <scope>

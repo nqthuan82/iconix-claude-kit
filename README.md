@@ -408,7 +408,7 @@ Phase 9 — Implementation
   tests/AcceptanceTests/ [agent] BDD acceptance step definitions (multi-repo; meta.acceptance_tests_dir)
 
 Audit trail and tracking
-  reviews/         [agent]    REVIEW-<date>-<scope>.md, review-checklist.md
+  reviews/         [install]  REVIEW-<date>-<scope>.md, review-checklist.md
   change-impact/   [agent]    CI-<date>.md (REQ change), CT-<date>.md (concurrent-touch)
   bug-reports/     [agent]    BUG-<date>-<slug>.md
   milestone-reports/ [install] M1-<date>.md, M2-<date>.md, M3-<date>.md

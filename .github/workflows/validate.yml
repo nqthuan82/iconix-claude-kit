@@ -400,6 +400,7 @@ jobs:
           grep -q 'kit_version:' iconix.config.yaml || { echo "kit_version field missing in iconix.config.yaml"; exit 1; }
           test -f docs/iconix/templates/upgrade-report-template.md || { echo "upgrade-report-template.md missing"; exit 1; }
           test -d upgrades || { echo "upgrades/ folder missing"; exit 1; }
+          test -d reviews || { echo "reviews/ folder missing"; exit 1; }
           # v0.9.10: initial domain model template (forcing-function fix)
           test -f docs/iconix/templates/domain-model-initial-template.puml || { echo "domain-model-initial-template.puml missing"; exit 1; }
           # v0.9.14: Architect templates (forcing-function fix — M2A-#1)
@@ -507,6 +508,8 @@ jobs:
           if (Select-String -Path "iconix.config.yaml" -Pattern "knowledge_graph:" -Quiet) { Write-Error "knowledge_graph section should be gone"; exit 1 }
 
           Assert-File "docs\iconix\templates\intake-transcript-template.md"
+          # v1.0.163: reviews/ seeded so the Reviewer never falls back to another path
+          Assert-Dir  "reviews"
           # v1.0.153: shared policy reference (F10) + recommended permissions (F2)
           Assert-File "docs\iconix\templates\policy-reference.md"
           Assert-File ".claude\settings.json"
