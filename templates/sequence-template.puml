@@ -27,6 +27,9 @@
 '        `..>` is a syntax error in a sequence diagram)
 '
 ' Group label format: "Step N - [UC step description]"
+' Operations pack (operations.enabled): on each controller's first message add
+'   note right of Ctrl : span <ControllerName>
+' and label a message that crosses a container with [traceparent].
 ' Alternate courses: append #Pink to the group header line
 ' ============================================================
 

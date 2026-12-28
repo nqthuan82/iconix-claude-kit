@@ -47,7 +47,7 @@ Include a test coverage summary drawn from `test-plan/test-plan-<date>.md`
 (scope, TC count by type, any outstanding risks).
 
 ## 5. Runbook / SRE doc (`docs/ops/`)
-From NFR annotations + ADRs:
+With `operations.enabled: true`, write one `<operations.runbook_dir>/runbook-<container>.md` per container (`templates/runbook-template.md`) and `release-reports/<release>-deploy-checklist.md` (`templates/deploy-checklist-template.md`) for each release, per `docs/iconix/templates/operations-reference.md` §5. Otherwise, from NFR annotations + ADRs:
 - Expected latencies, throughput limits per use case
 - Failure modes and recovery procedures (from alternate courses)
 - Audit/compliance requirements

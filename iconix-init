@@ -224,6 +224,9 @@ if [[ "${SCOPE}" == "project" ]]; then
   cp "${WORKDIR}/docs/iconix/templates/policy-reference.md" "docs/iconix/templates/" 2>/dev/null || true
   cp "${WORKDIR}/docs/iconix/templates/data-migration-reference.md" "docs/iconix/templates/" 2>/dev/null || true
   cp "${WORKDIR}/templates/data-evolution-template.md" "docs/iconix/templates/" 2>/dev/null || true
+  cp "${WORKDIR}/docs/iconix/templates/operations-reference.md" "docs/iconix/templates/" 2>/dev/null || true
+  cp "${WORKDIR}/templates/runbook-template.md" "docs/iconix/templates/" 2>/dev/null || true
+  cp "${WORKDIR}/templates/deploy-checklist-template.md" "docs/iconix/templates/" 2>/dev/null || true
   cp "${WORKDIR}/templates/test-plan-template.md"     "docs/iconix/templates/" 2>/dev/null || true
   cp "${WORKDIR}/templates/change-impact-template.md" "docs/iconix/templates/" 2>/dev/null || true
   cp "${WORKDIR}/templates/intake-transcript-template.md"            "docs/iconix/templates/" 2>/dev/null || true

@@ -140,6 +140,21 @@
         "nfr_with_covering_adr_pct":    { "type": "number", "minimum": 0, "maximum": 1 }
       }
     },
+    "flow": {
+      "type": ["object", "null"],
+      "description": "Delivery flow measures from git and artifacts (Step 3c, v1.0.156+). Each value is null when its sample is missing.",
+      "properties": {
+        "intake_survival_pct":        { "type": ["number", "null"], "minimum": 0, "maximum": 1 },
+        "rework_after_build_commits": { "type": ["integer", "null"], "minimum": 0 },
+        "gate_first_pass_pct":        { "type": ["number", "null"], "minimum": 0, "maximum": 1 },
+        "phase9_one_iteration_pct":   { "type": ["number", "null"], "minimum": 0, "maximum": 1 },
+        "ci_first_pass_pct":          { "type": ["number", "null"], "minimum": 0, "maximum": 1 },
+        "defects_before_merge":       { "type": ["integer", "null"], "minimum": 0 },
+        "defects_escaped":            { "type": ["integer", "null"], "minimum": 0 },
+        "days_bug_to_regression_tc":  { "type": ["number", "null"], "minimum": 0 },
+        "cost_per_uc":                { "type": ["number", "null"], "minimum": 0 }
+      }
+    },
     "phase9": {
       "type": ["object", "null"],
       "description": "Phase 9 loop statistics (v0.9.8+). Present only when phase9.enabled: true and phase9-cycles/ exists. Null when phase9 is disabled or no cycle files exist.",

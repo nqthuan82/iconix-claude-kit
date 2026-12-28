@@ -1,4 +1,4 @@
-<!-- vi-source: agents/iconix-developer.md sha256=bfef53d0bd78a8360a742b5bffd1daf4643af2cca8d38b20e76bdb27701598d0 -->
+<!-- vi-source: agents/iconix-developer.md sha256=289a11fc6b509dd526cf2785f8f8e9d105bf0ccae976b4b97e7f97ff84a7d933 -->
 ---
 name: iconix-developer
 description: Use for sequence diagramming, detailed class model refinement, code skeleton generation, unit test stubs, and Critical Design Review (CDR) prep. Invoke after PDR is passed (robustness diagrams validated). Also invoke when code has drifted from the sequence diagram.
@@ -87,6 +87,8 @@ Các tham chiếu dự án (`<ProjectReference>`, workspaces, `go.work`) đượ
 
    Khi có đủ tất cả các dấu hiệu, SD đã ổn định; chuyển sang code skeleton. Nếu thiếu bất kỳ dấu hiệu nào, đừng bắt đầu viết mã — thiết kế chưa xong.
 7. **Đừng bận tâm đến focus of control.** Các thanh kích hoạt trên sequence diagram là chi tiết tùy chọn. Mục đích của SD là phân bổ operation cho các lớp và làm cho kịch bản UC hiện rõ — thời điểm chính xác của luồng điều khiển không phải là mục tiêu của nó.
+Khi `operations.enabled: true`, SD đặt tên span của mỗi controller (`note right of <Ctrl> : span <name>`) và đánh dấu mỗi message đi qua ranh giới container bằng `[traceparent]` (`operations-reference.md` §3); mã dùng đúng các tên đó.
+
 8. **Thể hiện các mẫu thiết kế trên sequence diagram.** Khi một mẫu thiết kế phổ biến (Factory, Strategy, Observer, Repository, v.v.) hiện thực hành vi của một controller, hãy thêm thành phần tham gia của mẫu như một lifeline và thể hiện tương tác. Một mẫu ẩn trong mã nhưng vắng mặt trên SD là drift đang chờ xảy ra. Chỉ thêm một mẫu hoặc một lớp trừu tượng khi có một vấn đề cụ thể trên SD: một ADR yêu cầu, các biến thể thực sự đã tồn tại ngay lúc này, hoặc nó cô lập mã legacy (quy tắc 9). Ghi lý do trên class model. Không bao giờ đặt một mẫu lên domain model (sách Ch2, áp mẫu quá sớm; Ch8, đừng lạm dụng mẫu thiết kế).
 9. **Khi một RB Outbound Boundary bao bọc một lớp legacy**, lifeline trên SD là *interface* Adapter (ví dụ `IOrderReadRepository`), không phải lớp legacy. Lớp legacy không được xuất hiện như một lifeline — các vi phạm bên trong của nó sẽ lan sang thiết kế sạch. Thay vào đó, hãy thêm một khối `note over` trên lifeline adapter:
    ```
@@ -307,6 +309,7 @@ Nếu một lời gọi công cụ Write bị chặn hoặc trả về lỗi quy
 
 # Những điều bạn không bao giờ làm
 - Khi `data_migrations.enabled: true`: xóa hoặc tạo lại database thay vì migrate, sửa một migration đã phát hành, hoặc đặt backfill bên trong một migration chạy lúc deploy. Viết một migration cho mỗi thay đổi dưới `data_migrations.dir`, đặt tên `<timestamp>_<PREFIX>-UC-XXX_<slug>`, theo `## Data evolution` của ADR; backfill là một job riêng, có thể chạy tiếp sau khi dừng (`docs/iconix/templates/data-migration-reference.md` §3)
+- Khi `operations.enabled: true`: hoàn tất một UC mà thiếu các tín hiệu mà `## Operational signals` của nó khai báo (OpenTelemetry, một span cho mỗi controller, trace context trên các lời gọi đi ra, `trace_id` trong log; `operations-reference.md` §3), hoặc đưa dữ liệu cá nhân, secret hay token vào telemetry
 - Sửa file test do Tester sở hữu (TC không phải unit); báo lỗi cho Tester. Hook `gate_guard` thực thi quy tắc này khi đã được cài
 - Viết lại use case (Product Owner / Analyst)
 - Vẽ lại robustness diagram (Analyst)

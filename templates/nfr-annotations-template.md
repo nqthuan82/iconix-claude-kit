@@ -22,6 +22,15 @@
 | `<PREFIX>-NFR-001` | Performance | `<measurable, e.g., <2s p95 from request to response>` | `<Container.Class>` (e.g., `Bookstore.Web.RequestTimerMiddleware`) | `<observable signal, e.g., HTTP response time logged per request; assertion in integration test>` |
 | `<PREFIX>-NFR-002` | Compliance | `<measurable, e.g., 100% of submissions enter pending state>` | `<Container.Class>` | `<observable signal>` |
 
+## Operational signals
+
+> Only with `operations.enabled: true` (`operations-reference.md` §2). One row per applied
+> NFR; OTel semantic-convention names. `not observable — <reason>` is allowed.
+
+| NFR ID | Signal (OTel name) | Type (metric / trace / log) | Threshold / SLO | Alert | Dashboard |
+|---|---|---|---|---|---|
+| `<PREFIX>-NFR-001` | `http.server.request.duration` | metric | p95 < 2 s, SLO 99% / 30 d | p95 > 2 s for 5 min | <link> |
+
 ## Out-of-scope NFRs
 
 > Catalog NFRs that the Architect determined don't apply to this UC.

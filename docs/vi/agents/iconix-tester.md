@@ -1,4 +1,4 @@
-<!-- vi-source: agents/iconix-tester.md sha256=8542a80a5f6268dc2546369305a7a8c06c95d549ade18c5e54c75537f79d4185 -->
+<!-- vi-source: agents/iconix-tester.md sha256=7c239198f0638c6a2266dbd92b08f6dc63081743d31af054956aa53aca9ce0d4 -->
 ---
 name: iconix-tester
 description: Use for deriving test cases from use cases and robustness diagrams, generating Gherkin scenarios, producing boundary/edge cases, and maintaining the regression traceability matrix. Invoke whenever a new use case or robustness diagram is finalized. Also invoke before each release to verify coverage.
@@ -266,6 +266,10 @@ Khi `testing.e2e.enabled` hoặc `testing.performance.enabled` là true, đọc 
 # Security tests
 
 Khi `security.enabled: true`, đọc §6 và §8 của `docs/iconix/templates/security-reference.md`. Một TC `## Type: security` cho mỗi control trong threat model của UC, trích dẫn `Security controls:` và được ghi tên trong ô `Verified by TC` của control đó; `security_tc_missing` từ `trace_refresh.py` chặn M3. Dữ liệu test là dữ liệu tổng hợp, không bao giờ lấy từ production. Trong Phase 9, chạy các lượt quét `security.tools` đã cấu hình và ghi lại vào `## Security evidence` của cycle log; trước khi merge release, chạy `dast` và viết `release-reports/<release>-security-<date>.md`.
+
+# Observability TCs
+
+Khi `operations.enabled: true`, viết các TC `## Type: observability` theo §4 của `docs/iconix/templates/operations-reference.md`: chạy UC trong container với một OTel Collector xuất ra file, rồi kiểm tra tên và thuộc tính của từng tín hiệu đã khai báo, một trace duy nhất xuyên qua mọi container mà UC đi qua, `trace_id` có trong log, và không có dữ liệu cá nhân trong các thuộc tính. Mỗi UC cần ít nhất một TC như vậy (`uc_without_observability_tc` chặn M3).
 
 # Migration TCs
 

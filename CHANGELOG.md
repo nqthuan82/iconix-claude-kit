@@ -5,6 +5,20 @@ All notable changes to the ICONIX Claude Kit.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.0.156] — 2026-12-28
+
+Backlog wave 3: operations pack (6d) with an OpenTelemetry baseline, delivery-flow metrics (F4), and the Maintain loop into `intake/` (F6). Plans and the OpenTelemetry decision in `BACKLOG.md`.
+
+- **6d — operations pack** (`operations`, off by default). New `docs/iconix/templates/operations-reference.md`: OpenTelemetry baseline (OTLP to a collector, backend chosen in an ADR, golden signals, semantic-convention names, a span per controller, W3C trace context across every process boundary, structured logs with `trace_id`, no personal data in telemetry, health endpoints), signals per NFR, instrumentation, observability TCs, release records, Maintain loop. New templates `runbook-template.md` and `deploy-checklist-template.md`; NFR annotations gain `## Operational signals`; TC types gain `observability`.
+  - Architect: telemetry ADR, health endpoints and trace context in the container mapping, a signal row per applied NFR. Developer: instrument with OTel, never put personal data in telemetry. Tester: `observability` TCs against an OTel Collector in containers. Reviewer check 11. Docs: a runbook per container and a deploy checklist per release. Orchestrator: both before the release merge; handover recorded by the wizard when `operations.handover_role` is set.
+  - `trace_refresh.py`: `nfr_without_signal` (blocks M2), `uc_without_observability_tc` (a UC with test cases but no `observability` TC; blocks M3) and `container_without_runbook` (blocks the release merge only).
+  - Spans on the SD: with the pack on, the Developer marks each controller's span on the sequence diagram (`note right of <Ctrl> : span <name>`) and each message that crosses a container with `[traceparent]`; the code and the Reviewer use those names (sequence template comment, reference §3, Reviewer check 11).
+- **F6 — Maintain loop.** New `scripts/maintain_detect.py`: signal samples (exported from the backend; the script never calls it) and bands in `operations/bands.json` (JSON rather than the backlog's YAML: stdlib only) → findings by rolling baseline and Western Electric rules 1–4 plus hard limits; `--write-intake` writes `intake/<date>-signal-<signal>.md`. The PO triages signal intakes: fix now (`/iconix-bug`), schedule, or dismiss (tune the band).
+  - Not done: a scheduled run of `maintain_detect.py`; recorded in the backlog as F6b (options and open points).
+- **F4 — delivery-flow metrics.** Metrics Step 3c: intake survival, rework after build start, first-pass rates (gates, Phase 9, CI), defects before merge vs escaped, days from bug to regression TC, cost per UC when `metrics/cost-*.json` exists; small samples flagged. `metrics-schema.json` gains an optional `flow` object.
+- Tests: `test_maintain_detect.py` (rules, limits, intake file), `test_operations_checks`; smoke tests assert the new reference, templates, script and `operations:` section.
+- Docs: README (config, layout), CLAUDE.md (reference list, scripts venue, token table), state machine page (runbook and deploy checklist templates under Implementation; NFR annotation and config strings, EN and VI), Vietnamese copies of nine agents, process-reference "Last reviewed" (no row changes status).
+
 ## [1.0.155] — 2026-12-28
 
 Fix for v1.0.154 (CI failed on Windows).

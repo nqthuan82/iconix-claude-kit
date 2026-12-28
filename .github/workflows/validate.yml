@@ -443,6 +443,10 @@ jobs:
           test -f docs/iconix/templates/data-evolution-template.md || { echo "data-evolution-template.md missing"; exit 1; }
           grep -q '^hooks:' iconix.config.yaml || { echo "hooks section missing"; exit 1; }
           grep -q '^data_migrations:' iconix.config.yaml || { echo "data_migrations section missing"; exit 1; }
+          # v1.0.156: operations pack (6d) + Maintain loop (F6)
+          grep -q '^operations:' iconix.config.yaml || { echo "operations section missing"; exit 1; }
+          test -f .claude/scripts/maintain_detect.py || { echo "maintain_detect.py missing"; exit 1; }
+          for f in operations-reference.md runbook-template.md deploy-checklist-template.md; do test -f "docs/iconix/templates/$f" || { echo "$f missing"; exit 1; }; done
           echo '{"tool_name":"Bash","tool_input":{"command":"gh pr merge 1"}}' | CLAUDE_PROJECT_DIR="$PWD" python3 .claude/scripts/gate_guard.py | grep -q '"ask"' || { echo "gate_guard did not ask before a merge"; exit 1; }
           kv="$(grep -m1 -oE '^## \[[0-9.]+\]' "${GITHUB_WORKSPACE}/CHANGELOG.md" | tr -d '#[] ')"
           grep -q "^kit_version: \"${kv}\"" iconix.config.yaml || { echo "kit_version not stamped as ${kv}"; exit 1; }
@@ -509,6 +513,12 @@ jobs:
           Assert-Content ".claude\settings.json" 'gate_guard\.py' "settings.json lacks the gate_guard hook"
           Assert-File "docs\iconix\templates\data-migration-reference.md"
           Assert-File "docs\iconix\templates\data-evolution-template.md"
+          # v1.0.156: operations pack (6d) + Maintain loop (F6)
+          Assert-File "docs\iconix\templates\operations-reference.md"
+          Assert-File "docs\iconix\templates\runbook-template.md"
+          Assert-File "docs\iconix\templates\deploy-checklist-template.md"
+          Assert-File ".claude\scripts\maintain_detect.py"
+          Assert-Content "iconix.config.yaml" '(?m)^operations:' "config lacks the operations section"
           Assert-File "docs\iconix\templates\intake-brd-template.md"
           Assert-File "docs\iconix\templates\intake-email-template.md"
           Assert-File "docs\iconix\templates\intake-feature-request-template.md"

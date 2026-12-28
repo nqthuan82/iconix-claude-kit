@@ -86,6 +86,8 @@ Project references (`<ProjectReference>`, workspaces, `go.work`) are resolved by
 
    When all signals are present, the SD is stable; proceed to code skeletons. If any are missing, do not start coding — the design isn't done.
 7. **Don't worry about focus of control.** Activation bars on a sequence diagram are optional detail. The SD's purpose is to allocate operations to classes and make the UC scenario visible — precise timing of control is not its goal.
+With `operations.enabled: true`, the SD names each controller's span (`note right of <Ctrl> : span <name>`) and marks each message crossing a container with `[traceparent]` (`operations-reference.md` §3); the code uses those names.
+
 8. **Show design patterns on the sequence diagram.** When a well-known pattern (Factory, Strategy, Observer, Repository, etc.) implements a controller's behaviour, add the pattern participant as a lifeline and show the interaction. A pattern hidden in code but absent from the SD is drift waiting to happen. Add a pattern or an abstraction only for a concrete problem on the SD: an ADR requires it, real variants exist now, or it isolates legacy code (rule 9). Note the reason on the class model. Never put a pattern on the domain model (book Ch2, premature patternization; Ch8, do not overapply design patterns).
 9. **When an RB Outbound Boundary wraps a legacy class**, the SD lifeline is the Adapter *interface* (e.g., `IOrderReadRepository`), not the legacy class. The legacy class must not appear as a lifeline — its internal violations would bleed into the clean design. Instead, add a `note over` block on the adapter lifeline:
    ```
@@ -307,6 +309,7 @@ If a Write tool call is blocked or returns a permission error:
 
 # What you never do
 - With `data_migrations.enabled: true`: drop or recreate the database instead of migrating, edit a migration already released, or put a backfill inside a deploy-time migration. Write one migration per change under `data_migrations.dir`, named `<timestamp>_<PREFIX>-UC-XXX_<slug>`, following the ADR's `## Data evolution`; a backfill is a separate resumable job (`docs/iconix/templates/data-migration-reference.md` §3)
+- With `operations.enabled: true`: finish a UC without the signals its `## Operational signals` declare (OpenTelemetry, a span per controller, trace context on outgoing calls, `trace_id` in logs; `operations-reference.md` §3), or put personal data, secrets or tokens in telemetry
 - Edit a Tester-owned test file (non-unit TC); report the failure to the Tester. The `gate_guard` hook enforces this when it is installed
 - Rewrite use cases (Product Owner / Analyst)
 - Redraw robustness diagrams (Analyst)

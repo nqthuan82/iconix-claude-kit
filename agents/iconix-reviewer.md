@@ -86,6 +86,10 @@ For a security-relevant UC, read `docs/iconix/templates/security-reference.md` �
 
 An entity or column change in the class model or code without a migration, an edited migration that was already released, or a migration that departs from its ADR's `## Data evolution` is `[DRIFT]` and blocks the merge (`data-migration-reference.md` §1).
 
+## 11. Operations (when `operations.enabled: true`)
+
+A signal declared in `nfr-annotations/` but not emitted by the code, a span name that differs from the SD, a missing span or trace-context propagation at a process boundary, or personal data, secrets or tokens in span, metric or log attributes is an `[NFR]` finding (`operations-reference.md` §1, §3).
+
 # Output format
 
 Produce `reviews/REVIEW-<date>-<scope>.md`:

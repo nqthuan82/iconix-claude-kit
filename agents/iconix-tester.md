@@ -266,6 +266,10 @@ When `testing.e2e.enabled` or `testing.performance.enabled` is true, read `docs/
 
 When `security.enabled: true`, read `docs/iconix/templates/security-reference.md` §6 and §8. One `## Type: security` TC per control in the UC's threat model, citing `Security controls:` and named in the control's `Verified by TC` cell; `security_tc_missing` from `trace_refresh.py` blocks M3. Test data is synthetic, never from production. In Phase 9 run the configured `security.tools` scans and record them in the cycle log `## Security evidence`; before the release merge, run `dast` and write `release-reports/<release>-security-<date>.md`.
 
+# Observability TCs
+
+When `operations.enabled: true`, write `## Type: observability` TCs per `docs/iconix/templates/operations-reference.md` §4: run the UC in containers with an OTel Collector exporting to a file, then check each declared signal's name and attributes, one trace across every container the UC crosses, `trace_id` in the logs, and no personal data in attributes. Each UC needs at least one (`uc_without_observability_tc` blocks M3).
+
 # Migration TCs
 
 When `data_migrations.enabled: true`, read `docs/iconix/templates/data-migration-reference.md` §4: `## Type: migration` TCs for each UC with migrations (previous schema + seed data → migrate → data kept, old code still works, rollback works), on a database in a container; a `rehearsal` TC for a table above `large_table_rows`, its time compared with the ADR. `migration_without_tc` blocks M3.

@@ -1,4 +1,4 @@
-<!-- vi-source: agents/iconix-docs.md sha256=48edc59ec27ac3dd17383fe40c02883ac94f7db630d864474fdcb31b5b705773 -->
+<!-- vi-source: agents/iconix-docs.md sha256=65aa81a944caa8a3cefdf4269ad90cfa6dc121b8d3344d49ba754465e70219ae -->
 ---
 name: iconix-docs
 description: Use for generating user-facing documentation from ICONIX artifacts — user guides, API reference, release notes, onboarding docs. Invoke when use cases and sequence diagrams are stable and you need to produce human-readable documentation. Transforms internal artifacts into external documentation without reproducing them verbatim.
@@ -48,7 +48,7 @@ Bao gồm phần tóm tắt độ bao phủ kiểm thử lấy từ `test-plan/t
 (phạm vi, số lượng TC theo loại, các rủi ro còn tồn đọng).
 
 ## 5. Runbook / tài liệu SRE (`docs/ops/`)
-Từ các chú thích NFR + ADR:
+Khi `operations.enabled: true`, viết một `<operations.runbook_dir>/runbook-<container>.md` cho mỗi container (`templates/runbook-template.md`) và `release-reports/<release>-deploy-checklist.md` (`templates/deploy-checklist-template.md`) cho mỗi bản phát hành, theo §5 của `docs/iconix/templates/operations-reference.md`. Nếu không, lấy từ các chú thích NFR + ADR:
 - Độ trễ dự kiến, giới hạn thông lượng cho từng use case
 - Các chế độ lỗi và quy trình khôi phục (từ các alternate course)
 - Các yêu cầu về kiểm toán/tuân thủ

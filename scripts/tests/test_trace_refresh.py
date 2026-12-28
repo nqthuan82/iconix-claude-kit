@@ -232,3 +232,19 @@ def test_data_migration_checks(tmp_path, capsys, monkeypatch):
     put(tmp_path, "test-cases/PRJ-TC-003-c.md", "# PRJ-TC-003\n\n## Type\nmigration\n\n## Traceability\n- **Use Case:** PRJ-UC-001 (course: basic)\n")
     code, out = run(["--config", cfg], capsys, monkeypatch)
     assert out["checks"]["migration_without_tc"] == [] and out["checks"]["migration_without_adr"] == []
+
+
+def test_operations_checks(tmp_path, capsys, monkeypatch):
+    cfg = project(tmp_path)
+    code, out = run(["--config", cfg], capsys, monkeypatch)
+    assert all(out["counts"][k] == 0 for k in trace_refresh.OPS_CHECKS)  # pack off
+    put(tmp_path, "iconix.config.yaml", 'project:\n  prefix: "PRJ"\narchitecture:\n  containers:\n'
+        '    - name: "WebAPI"   # api\n      stack: x\n    - name: Frontend\noperations:\n  enabled: true\n')
+    put(tmp_path, "nfr-annotations/PRJ-UC-001-nfr.md",
+        "# NFR\n\n## Applied NFRs\n\n| NFR ID | Category |\n|---|---|\n| `PRJ-NFR-001` | Perf |\n| `PRJ-NFR-002` | Avail |\n\n"
+        "## Operational signals\n\n| NFR ID | Signal |\n|---|---|\n| `PRJ-NFR-001` | http.server.request.duration |\n")
+    put(tmp_path, "docs/ops/runbook-WebAPI.md", "# Runbook\n")
+    code, out = run(["--config", cfg], capsys, monkeypatch)
+    assert out["checks"]["nfr_without_signal"] == ["PRJ-UC-001 PRJ-NFR-002"]
+    assert out["checks"]["container_without_runbook"] == ["Frontend"]
+    assert out["checks"]["uc_without_observability_tc"] == ["PRJ-UC-001"]  # unit/system TCs, none observability

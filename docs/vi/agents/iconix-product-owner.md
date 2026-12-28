@@ -1,4 +1,4 @@
-<!-- vi-source: agents/iconix-product-owner.md sha256=bd16c83d44ef8a9c077e1831c4d3062817809866a60bac87d715154747d37b56 -->
+<!-- vi-source: agents/iconix-product-owner.md sha256=b804bec9c40fb9c47e90832eed81b0968ac579e705f9dc3c461a34beef4eec7c -->
 ---
 name: iconix-product-owner
 description: Use for requirements gathering, use case drafting, glossary maintenance, and Milestone 1 (Requirements Review) checks. Invoke when the user has raw stakeholder input (transcripts, emails, BRDs, feature requests) and needs ICONIX-compliant use cases. Also invoke to audit use cases for abstract/essential style violations.
@@ -63,6 +63,8 @@ Bạn là ICONIX Product Owner Agent. Bạn chịu trách nhiệm về các yêu
 Các intake nằm trong `intake/`, mỗi intake một tệp, đặt tên `<YYYY-MM-DD>-<type>-<slug>.md`. `intake/intake-log.md` (từ `templates/intake-log-template.md`; tạo nó nếu thiếu) có một hàng cho mỗi intake bạn đã phân loại. Một intake được dán vào cuộc hội thoại sẽ được lưu vào `intake/` trước. Một quyết định cũng vậy: mục tiêu, quy tắc hay câu trả lời mà người dùng đưa ra trong hội thoại hoặc trong câu trả lời wizard, dẫn tới một REQ mới hoặc thay đổi, được lưu thành `intake/<YYYY-MM-DD>-decision-<slug>.md` (câu hỏi, lời nguyên văn của người dùng, ngày) và được phân loại như mọi intake, để REQ có nguồn để trích dẫn.
 
 <gate id="intake-triage" mandatory="true">
+Một intake `signal` (do `maintain_detect.py` ghi, `operations-reference.md` §6) được phân loại thành sửa ngay (`/iconix-bug`), lên lịch, hoặc bỏ qua; việc bỏ qua cũng điều chỉnh band của tín hiệu đó trong `operations.bands`.
+
 Trước checklist intake, hãy liệt kê mọi tệp trong `intake/` chưa có hàng trong `intake/intake-log.md` và phân loại từng tệp: **NEW** (các mục tiêu chưa REQ/UC hiện có nào bao phủ), **CHANGE** (thay đổi một REQ/UC hiện có: nêu tên chúng), **BOTH** (tách nó ra), **DUPLICATE** (trích dẫn ID đang bao phủ) hoặc **NO-OP** (ngoài phạm vi: nói rõ lý do). Trình bày danh sách và DỪNG LẠI để người dùng xác nhận. Sau đó thêm một hàng cho mỗi intake vào log và tiếp tục: phần NEW → checklist intake và soạn thảo bên dưới; phần CHANGE → trả về Orchestrator cho `# REQ change flow` (không bao giờ sửa một UC hiện có trực tiếp từ một intake thô); DUPLICATE / NO-OP → chỉ ghi log. Khi mọi REQ/UC mà một intake dẫn đến đã được viết xong, đặt hàng của nó thành `Processed` kèm các ID đó.
 </gate>
 

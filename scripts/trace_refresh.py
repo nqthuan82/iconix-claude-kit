@@ -561,6 +561,63 @@ def data_migration_checks(root, prefix, chain, config):
     return out
 
 
+# ── Operations (6d) ────────────────────────────────────────────────────────────
+OPS_CHECKS = ("nfr_without_signal", "uc_without_observability_tc", "container_without_runbook")
+
+
+def config_containers(config):
+    """Names under architecture.containers (stdlib YAML scan)."""
+    names, inside = [], False
+    with open(config, encoding="utf-8-sig") as fh:
+        for raw in fh:
+            line = raw.rstrip("\n")
+            if not line.strip() or line.lstrip().startswith("#"):
+                continue
+            indent = len(line) - len(line.lstrip())
+            if re.match(r"^  containers\s*:", line):
+                inside = True
+                continue
+            if inside and indent <= 2:
+                inside = False
+            m = re.match(r'^    -\s+name:\s*["\']?([^"\'#]+?)["\']?\s*(#.*)?$', line) if inside else None
+            if m:
+                names.append(m.group(1).strip())
+    return names
+
+
+def operations_checks(root, prefix, chain, config):
+    out = {k: [] for k in OPS_CHECKS}
+    if not config or _common.config_value("operations", "enabled", config).lower() != "true":
+        return out
+    nfr_re = re.compile(r"(%s-NFR-\d+)" % re.escape(prefix)) if prefix else re.compile(r"([A-Z]+-NFR-\d+)")
+
+    def first_cell(line):
+        return line.split("|")[1] if line.startswith("|") and line.count("|") > 2 else ""
+
+    for row in chain:
+        path = os.path.join(root, "nfr-annotations", "%s-nfr.md" % row["uc"])
+        if not os.path.isfile(path):
+            continue
+        text = read(path)
+        applied = text.split("## Applied NFRs", 1)[-1].split("\n## ", 1)[0]
+        signals = text.split("## Operational signals", 1)[1].split("\n## ", 1)[0] if "## Operational signals" in text else ""
+        have = {m.group(1) for line in signals.splitlines() for m in [nfr_re.search(first_cell(line))] if m}
+        for line in applied.splitlines():
+            cell = first_cell(line)
+            m = nfr_re.search(cell)
+            if m and "<" not in cell and m.group(1) not in have:
+                out["nfr_without_signal"].append("%s %s" % (row["uc"], m.group(1)))
+    for row in chain:
+        types = [t.lower() for t in row.get("tc_types", {})]
+        if types and "observability" not in types:
+            out["uc_without_observability_tc"].append(row["uc"])
+    run_dir = os.path.join(root, _common.config_value("operations", "runbook_dir", config) or "docs/ops")
+    for name in config_containers(config):
+        if not os.path.isfile(os.path.join(run_dir, "runbook-%s.md" % name)):
+            out["container_without_runbook"].append(name)
+    return out
+
+
 # ── Provenance and policy citations (F9, F10) ────────────────────────────────
 def _git(root, *args):
     try:
@@ -699,6 +756,7 @@ def main(argv=None):
         _common.die("cannot read artifacts: %s" % exc)
 
     dm = data_migration_checks(root, prefix, chain, config)
+    dm.update(operations_checks(root, prefix, chain, config))
     checks.update(dm)
     counts.update({k: len(v) for k, v in dm.items()})
     advice = SIGNALS + (EXAMPLE_CHECKS if _common.config_value("requirements", "rule_examples", config) == "optional" else ())

@@ -1,4 +1,4 @@
-<!-- vi-source: agents/iconix-reviewer.md sha256=7478c53245e68835c9a60bf3648af956ed9ab88148f0dac593f8c1455710f09f -->
+<!-- vi-source: agents/iconix-reviewer.md sha256=b08a7c876582d8854159bafa459316d04de9e1680a2ad3a6cd04470c1efea5a0 -->
 ---
 name: iconix-reviewer
 description: Use for code review against ICONIX artifacts — verify that code matches its sequence diagram, class model, and use case. Invoke before merging a pull request, during Model Update sessions (ICONIX-style code reviews), or when you suspect drift between code and design. Produces a structured review report, not code changes.
@@ -86,6 +86,10 @@ Với một UC liên quan đến bảo mật, hãy đọc `docs/iconix/templates
 ## 10. Data migration (khi `data_migrations.enabled: true`)
 
 Một thay đổi entity hoặc cột trong class model hoặc code mà không có migration, một migration đã phát hành nhưng bị sửa lại, hoặc một migration lệch khỏi `## Data evolution` trong ADR của nó đều là `[DRIFT]` và chặn merge (`data-migration-reference.md` §1).
+
+## 11. Operations (khi `operations.enabled: true`)
+
+Một tín hiệu được khai báo trong `nfr-annotations/` nhưng code không phát ra, một tên span khác với tên trong SD, một span bị thiếu hoặc thiếu việc truyền trace context tại một ranh giới tiến trình, hoặc dữ liệu cá nhân, secret hay token nằm trong thuộc tính của span, metric hoặc log đều là một phát hiện `[NFR]` (`operations-reference.md` §1, §3).
 
 # Định dạng đầu ra
 

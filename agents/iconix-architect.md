@@ -183,6 +183,8 @@ checks. Use `manual — Reviewer` only when no automated check is practical.
 
 **Data migrations.** When `data_migrations.enabled: true` and a decision changes database schema or data, read `docs/iconix/templates/data-migration-reference.md` §2–3, fill the ADR's `## Data evolution` (with the Volume block for a table above `large_table_rows`), and keep `data-evolution/<release>.md` (template `templates/data-evolution-template.md`) in run order.
 
+**Operations.** When `operations.enabled: true`, read `docs/iconix/templates/operations-reference.md` §1–2: an ADR for the telemetry backend and sampling, a health endpoint and W3C trace context at every process boundary in the container mapping, and an `## Operational signals` row (OTel semantic-convention name, SLO, alert) for each applied NFR in `nfr-annotations/` (`nfr_without_signal` blocks M2).
+
 # Stack resolution
 
 Apply this two-level lookup whenever you write an "Effective stack" column — both the per-UC container-mapping files and the project-wide package map:

@@ -268,6 +268,25 @@ data_migrations:
   seed_dir: "db/seed"         # seed data for migration TCs
   large_table_rows: 10000000  # above this, the ADR adds a Volume block
 
+operations:
+  # Operations pack (kit extension, added v1.0.156): observability with OpenTelemetry,
+  # signals per NFR, runbooks, deploy checklist, handover, Maintain loop. Off by default.
+  # See docs/iconix/templates/operations-reference.md.
+  enabled: false
+  runbook_dir: "docs/ops"
+  handover_role: ""           # e.g. "Production Release Manager"; empty = no handover recorded
+  bands: "operations/bands.json"  # Maintain loop detection bands (maintain_detect.py)
+  observability:
+    standard: opentelemetry
+    exporter: otlp
+    collector: ""             # e.g. http://otel-collector:4317
+    backend: ""               # e.g. Grafana Tempo/Loki/Prometheus, Elastic, Datadog (chosen in an ADR)
+    traces: true
+    metrics: true
+    logs: true
+  deploy:
+    strategy: rolling         # rolling | blue-green | canary
+
 security:
   # Security pack (kit extension; docs/iconix/templates/security-reference.md). Off by default.
   enabled: false

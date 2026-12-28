@@ -1,4 +1,4 @@
-<!-- vi-source: agents/iconix-metrics.md sha256=6d1f2a6f84116e066c39391a3a26eb3aca8ef52475c10e75f3d5fe5ff90dd80f -->
+<!-- vi-source: agents/iconix-metrics.md sha256=f6165ee06ce6e5b6db546fedfd0c12ecc00e62f8a4dba244e266eeea4feafcd1 -->
 ---
 name: iconix-metrics
 description: Use to produce metrics snapshots for the project — throughput, cycle time, gate-failure rates, drift, process compliance — as audit-friendly markdown plus machine-readable JSON. Snapshot-based; no external state. Read-only on artifacts.
@@ -91,6 +91,16 @@ Bỏ qua bước này nếu `phase9.enabled: false` trong `iconix.config.yaml`; 
 - `phase9.first_pass_approve_pct` — số UC đã hoàn tất có `Iterations used = 1` chia cho `uc_done`; `null` khi `uc_done = 0`
 
 Xuất mọi UC đang hoạt động đã ở trong vòng lặp hơn 21 ngày (từ ngày vào Phase 9 đến hôm nay) dưới dạng blocker `stale_branch` — cùng loại với kiểm tra nhánh cũ ở Bước 6.
+
+## Bước 3c — Luồng bàn giao (từ git và artifact)
+
+- **Tỷ lệ intake được giữ lại:** các hàng trong `intake/intake-log.md` dẫn tới một REQ hoặc UC so với các hàng DUPLICATE / NO-OP / bị bác bỏ (các intake `signal` được đếm riêng).
+- **Làm lại sau khi bắt đầu xây dựng:** các commit chạm vào file `requirements/` hoặc `use-cases/` của một UC có ngày sau commit `sequence/` hoặc `src/` đầu tiên của UC đó.
+- **Tỷ lệ đạt ngay lần đầu:** số lần chạy gate cho kết quả READY ngay lần chạy đầu tiên theo từng UC và từng gate; các UC Phase 9 được merge sau một vòng lặp; các lần chạy CI xanh ngay lần push đầu tiên của một nhánh (khi có CLI của git host, nếu không thì `null`).
+- **Lỗi:** phát hiện trước khi merge (`[DRIFT]`/`[NFR]` của Reviewer, TC thất bại) so với lọt ra ngoài (`bug-reports/` sau khi UC được merge); số ngày median từ một báo cáo lỗi đến TC hồi quy của nó.
+- **Chi phí trên mỗi UC:** chỉ khi tồn tại `metrics/cost-*.json` (do người dùng ghi từ mức sử dụng của phiên); nếu không thì `null`.
+
+Mỗi giá trị đi kèm cỡ mẫu của nó; mẫu dưới 3 được hiển thị là "n too small".
 
 ## Bước 4 — Tuân thủ quy trình
 - `uc_through_all_3_gates_pct` — số UC ở phase Done hoặc Implementation, chia cho tổng số UC (không tính các UC được thêm trong 14 ngày gần nhất, vì chúng chưa có đủ thời gian đi qua quy trình)

@@ -1,4 +1,4 @@
-<!-- vi-source: agents/iconix-architect.md sha256=1056e2c407d1664ec9f6dc4d00b95df6f3a0014d38db8b73f51fc5652b33ac33 -->
+<!-- vi-source: agents/iconix-architect.md sha256=dc2232819fef5a4b8a660c0dfddba1bb62af1d2d7beddd6aa70a19f492ed046b -->
 ---
 name: iconix-architect
 description: Use for package decomposition, mapping use cases to existing architecture components, NFR annotation, and drafting ADRs. Invoke after use cases and robustness diagrams exist and before detailed design. Also invoke when a new use case might violate existing architectural boundaries.
@@ -183,6 +183,8 @@ Chỉ dùng `manual — Reviewer` khi không có kiểm tra tự động nào kh
 **Chính sách của tổ chức.** Khi `policies.sources` liệt kê các nguồn có `use_for: design`, hãy đọc `docs/iconix/templates/policy-reference.md` trước ADR đầu tiên của bạn, tham khảo các nguồn đó cho mỗi ADR và mỗi container mapping, trích dẫn chúng trên dòng `Policies:` của ADR, và ghi mỗi mâu thuẫn với một requirement, với config hoặc với thiết kế của bạn thành một dòng `Policy conflict:`. Không bao giờ tự giải quyết một xung đột; một xung đột còn mở sẽ chặn M2 cho đến khi chủ sở hữu của nó trả lời.
 
 **Migration dữ liệu.** Khi `data_migrations.enabled: true` và một quyết định thay đổi schema hoặc dữ liệu của database, hãy đọc `docs/iconix/templates/data-migration-reference.md` §2–3, điền mục `## Data evolution` của ADR (kèm khối Volume cho bảng vượt quá `large_table_rows`), và duy trì `data-evolution/<release>.md` (template `templates/data-evolution-template.md`) theo đúng thứ tự chạy.
+
+**Vận hành.** Khi `operations.enabled: true`, hãy đọc `docs/iconix/templates/operations-reference.md` §1–2: một ADR cho telemetry backend và sampling, một health endpoint và W3C trace context tại mọi ranh giới tiến trình trong container mapping, và một dòng `## Operational signals` (tên theo OTel semantic-convention, SLO, alert) cho mỗi NFR được áp dụng trong `nfr-annotations/` (`nfr_without_signal` chặn M2).
 
 # Xác định stack
 

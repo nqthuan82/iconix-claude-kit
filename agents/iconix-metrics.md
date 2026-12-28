@@ -91,6 +91,16 @@ Read all `phase9-cycles/UC-*-cycle.md` files.
 
 Emit any active UC that has been in the loop for more than 21 days (Phase 9 entry date to today) as a `stale_branch` blocker — same kind as the stale-branch check in Step 6.
 
+## Step 3c — Delivery flow (from git and artifacts)
+
+- **Intake survival:** rows in `intake/intake-log.md` that led to a REQ or UC vs. DUPLICATE / NO-OP / dismissed (`signal` intakes counted separately).
+- **Rework after build start:** commits touching a UC's `requirements/` or `use-cases/` files dated after that UC's first `sequence/` or `src/` commit.
+- **First-pass rates:** gate runs READY on the first run per UC and gate; Phase 9 UCs merged after one iteration; CI runs green on the first push of a branch (when the git host CLI is available, else `null`).
+- **Defects:** found before merge (Reviewer `[DRIFT]`/`[NFR]`, failing TCs) vs. escaped (`bug-reports/` after the UC's merge); median days from a bug report to its regression TC.
+- **Cost per UC:** only when `metrics/cost-*.json` exists (written by the user from session usage); else `null`.
+
+Each value carries its sample size; a sample under 3 is shown as "n too small".
+
 ## Step 4 — Process compliance
 - `uc_through_all_3_gates_pct` — count of UCs in phase Done or Implementation, divided by total UCs (excluding UCs added in the last 14 days, which haven't had time to flow through)
 - `trace_comment_coverage_pct` — invoke `.ci/validate-traceability.sh --full-scan`, parse the output for "OK (N files checked)" and "MISSING_TRACE" lines. Coverage = (N - missing) / N. When running from the meta-project, `ARTIFACT_ROOT` defaults to `.` (no env var needed). Note: the script checks that source files under `src/` and `tests/` carry a `Traceability:` comment citing valid artifact IDs; it does NOT validate artifact-to-artifact chains (REQ → UC → RB — those are covered by the orphan report). In multi-repo mode, `--full-scan` covers only tracked files in the meta-project's `src/` and `tests/`; service-repo source-file coverage is checked by each service repo's own CI using `ICONIX_CONFIG_PATH` (see `templates/git-integration/generic/validate-traceability.sh`).

@@ -110,7 +110,8 @@ docs/
         ├── e2e-performance-reference.md             # container environment, e2e runs, release smoke, load tests → Tester, Orchestrator release gate (v1.0.149+)
         ├── security-reference.md                    # security pack: baseline (STRIDE, OWASP ASVS, Top 10), checks → PO, Architect, Tester, Reviewer (v1.0.151+)
         ├── policy-reference.md                      # organization policy sources: consulting, citing, conflicts → PO, Architect, packs, Traceability (v1.0.153+)
-        └── data-migration-reference.md              # data migrations pack: roles, expand/contract, large tables, migration TCs, checks → Architect, Developer, Tester, Reviewer (v1.0.154+)
+        ├── data-migration-reference.md              # data migrations pack: roles, expand/contract, large tables, migration TCs, checks → Architect, Developer, Tester, Reviewer (v1.0.154+)
+        └── operations-reference.md                  # operations pack: OpenTelemetry baseline, signals per NFR, observability TCs, runbooks, deploy checklist, Maintain loop (v1.0.156+)
 ```
 
 ## Install into a project
@@ -178,6 +179,7 @@ Edit `iconix.config.yaml` at your project root:
 - `policies.sources` — organization policies (file, URL or an MCP connector) the agents consult, read-only and never copied into the repo: the Product Owner for REQs (`use_for: requirements`), the Architect for ADRs (`design`), the packs for their steps; each artifact cites what it used on a `Policies:` line, a contradiction becomes a `Policy conflict:` line that blocks M2 until its owner answers; see `docs/iconix/templates/policy-reference.md`
 - `hooks` — on by default: the `gate_guard` PreToolUse hook blocks edits to approved artifacts (UC and RB after M2, SD after M3, Accepted ADRs) outside a change flow (`/iconix-impact`, report `**Status:** open`), a Developer sub-agent editing a Tester-owned test, and `git commit` while `validate-traceability.sh` fails; it asks before a merge into `git.default_branch` and before each `deploy_commands` entry. Every block names its reason and the route to approval; `hooks.enabled: false` turns it off. It runs with Python (python3, python or py) through Git Bash on Windows
 - `data_migrations` — off by default; database schema and data changes (not the `iconix-migration*` agents): Architect ADR `## Data evolution` with a Volume block for large tables and `data-evolution/<release>.md`, Developer migrations named with the UC ID and separate backfill jobs, Tester `migration` and `rehearsal` TCs in a container DB; see `docs/iconix/templates/data-migration-reference.md`
+- `operations` — off by default; OpenTelemetry baseline (golden signals, a span per controller, W3C trace context across containers, `trace_id` in logs, no personal data in telemetry): Architect adds `## Operational signals` per NFR (`nfr_without_signal` blocks M2), Developer instruments, Tester writes `observability` TCs against an OTel Collector in containers, Docs writes a runbook per container and a deploy checklist per release (`container_without_runbook` blocks the release merge), `maintain_detect.py` turns signal samples into `signal` intakes for the PO; see `docs/iconix/templates/operations-reference.md`
 - `security` — off by default; kit baseline from public standards (STRIDE, OWASP ASVS level 1, OWASP Top 10, CWE Top 25); organization policy is consulted from `policies.sources` (`use_for: security`), never built into the kit; threat models at M2, security TCs at M3, scans at merge and release; see `docs/iconix/templates/security-reference.md`
 
 ### Multi-repo / microservices (v1.0.0+)
@@ -253,6 +255,7 @@ After `iconix-init` the project gains two layers: **kit machinery** (agents, com
     ├── ids.py                       ID allocation (highest+1 per type, never reuse)
     ├── trace_refresh.py             mechanical UC chain + orphan/registry/TC-status checks, gate-report provenance and policy citations; rewrites the generated block of traceability-matrix.md and orphan-report.md
     ├── settings_merge.py            adds the kit's recommended permissions and the gate_guard hook to .claude/settings.json (additive; run by iconix-init)
+    ├── maintain_detect.py           Maintain loop: signal samples + bands (Western Electric rules) → findings, optional signal intakes
     ├── gate_guard.py                PreToolUse hook: guardrails behind the gates (approved artifacts, Tester-owned tests, commit validation, merge/deploy ask)
     ├── wizard.py                    keeps .claude/iconix-wizard.md in step (open, settle, submit, done, discard)
     ├── migration_params.py          normalize --scope / --max-uc / --entry-point
@@ -310,6 +313,9 @@ docs/iconix/
     ├── policy-reference.md
     ├── data-migration-reference.md
     ├── data-evolution-template.md
+    ├── operations-reference.md
+    ├── runbook-template.md
+    ├── deploy-checklist-template.md
     ├── ids-registry-template.md
     ├── intake-transcript-template.md
     ├── intake-brd-template.md
@@ -355,6 +361,7 @@ Directories marked **[install]** are created empty by `iconix-init`. Directories
 ```
 Phase 1 — Requirements (M1)
   intake/          [install]  <YYYY-MM-DD>-<type>-<slug>.md (raw intakes you add)
+                              <date>-signal-<signal>.md written by maintain_detect.py (operations pack)
                               intake-log.md ← one row per triaged intake (Product Owner)
   requirements/    [install]  <PREFIX>-REQ-XXX.md
   use-cases/       [install]  <PREFIX>-UC-XXX-<slug>.md
@@ -403,6 +410,9 @@ Audit trail and tracking
   threat-models/   [agent]    <PREFIX>-UC-XXX-threats.md (security.enabled)
   perf-reports/    [agent]    <TC-ID>-<date>.md performance results
   release-reports/ [agent]    <release>-smoke-<date>.md (release smoke, testing.e2e)
+                              <release>-deploy-checklist.md (operations pack)
+  operations/      [user]     bands.json — Maintain-loop detection bands (operations pack)
+  docs/ops/        [agent]    runbook-<container>.md (operations pack; operations.runbook_dir)
 
 Traceability (root level — accessible by all agents without path resolution)
   ids.registry.md  [agent]
