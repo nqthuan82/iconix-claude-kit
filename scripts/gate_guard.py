@@ -26,6 +26,7 @@ Exit codes: always 0 (the decision is in the JSON); a crash is a non-blocking ho
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 
@@ -150,12 +151,27 @@ def tester_owned(root, rel):
     return False
 
 
+def find_bash():
+    """Git for Windows' bash on Windows (System32 bash.exe is the WSL launcher); else bash on PATH."""
+    if os.name == "nt":
+        git = shutil.which("git")
+        if git:
+            base = os.path.dirname(os.path.dirname(os.path.realpath(git)))
+            for cand in (os.path.join(base, "bin", "bash.exe"), os.path.join(base, "usr", "bin", "bash.exe")):
+                if os.path.isfile(cand):
+                    return cand
+        found = shutil.which("bash")
+        return found if found and "system32" not in found.lower() else None
+    return shutil.which("bash")
+
+
 def check_bash(root, cmd, config):
     if flag(config, "commit_validation") and re.search(r"(^|[;&|]\s*)git\s+(-C\s+\S+\s+)?commit\b", cmd):
         script = os.path.join(root, ".ci", "validate-traceability.sh")
-        if os.path.isfile(script):
+        bash = find_bash()
+        if os.path.isfile(script) and bash:
             try:
-                res = subprocess.run(["bash", ".ci/validate-traceability.sh"], cwd=root, stdin=subprocess.DEVNULL,
+                res = subprocess.run([bash, ".ci/validate-traceability.sh"], cwd=root, stdin=subprocess.DEVNULL,
                                      capture_output=True, text=True, timeout=120)
             except (OSError, subprocess.SubprocessError):
                 res = None

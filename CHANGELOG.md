@@ -5,6 +5,12 @@ All notable changes to the ICONIX Claude Kit.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.0.155] — 2026-12-28
+
+Fix for v1.0.154 (CI failed on Windows).
+
+- `gate_guard.py` runs `validate-traceability.sh` with Git for Windows' bash (found next to `git`), not whatever `bash` is first on PATH. On Windows that can be `System32\bash.exe`, the WSL launcher: without a Linux distribution it fails, so the hook blocked every commit with an unreadable reason. When no usable bash is found, the commit check is skipped instead of blocking.
+
 ## [1.0.154] — 2026-12-28
 
 Backlog wave 2: hooks behind the gates (F1) and the data migrations pack (6c). Plans and decisions in `BACKLOG.md` (package F F1, package D 6c).
