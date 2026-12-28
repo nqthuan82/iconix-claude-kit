@@ -23,6 +23,8 @@
 # Usage:
 #   validate-traceability.sh [--full-scan] [<base-ref>] [<head-ref>]
 #
+#   ICONIX_INCLUDE_STAGED=1  (diff mode) also check the files staged for the next commit;
+#                     the kit's commit hook (gate_guard.py) sets it and passes the integration branch.
 #   --full-scan       Scan all files under src/ and tests/: tracked, plus untracked files
 #                     not ignored by .gitignore (git ls-files --cached --others --exclude-standard),
 #                     not just files changed since <base-ref>. Use this for metrics
@@ -108,6 +110,11 @@ else
     exit 2
   fi
   CHANGED_FILES="$(git diff --name-only --diff-filter=AM "${BASE_REF}...${HEAD_REF}" -- 'src/**' 'tests/**' 2>/dev/null || true)"
+  # ICONIX_INCLUDE_STAGED=1 (set by the kit's commit hook): also check the files staged for the commit.
+  if [[ "${ICONIX_INCLUDE_STAGED:-}" == "1" ]]; then
+    STAGED="$(git diff --cached --name-only --diff-filter=AM -- 'src/**' 'tests/**' 2>/dev/null || true)"
+    CHANGED_FILES="$(printf '%s\n%s\n' "${CHANGED_FILES}" "${STAGED}" | sed '/^$/d' | sort -u)"
+  fi
   if [[ -z "${CHANGED_FILES}" ]]; then
     echo "validate-traceability: no source or test files changed against ${BASE_REF}; skipping."
     exit 0

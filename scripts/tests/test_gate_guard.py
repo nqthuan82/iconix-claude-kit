@@ -106,3 +106,19 @@ def test_commit_blocked_when_validator_fails(tmp_path, capsys, monkeypatch):
     assert out["permissionDecision"] == "deny" and "no Traceability comment" in out["permissionDecisionReason"]
     put(tmp_path, ".ci/validate-traceability.sh", "exit 0\n")
     assert run(tmp_path, {"tool_name": "Bash", "tool_input": {"command": "git commit -m x"}}, capsys, monkeypatch) is None
+
+
+def test_commit_check_uses_integration_branch_and_staged_files(tmp_path, capsys, monkeypatch):
+    import subprocess
+    project(tmp_path, hooks="")
+    cfg = tmp_path / "iconix.config.yaml"
+    cfg.write_text('project:\n  prefix: "PRJ"\n  current_release: "R1"\ngit:\n  default_branch: "master"\n'
+                   '  integration_branch: "RC/{release}"\n', encoding="utf-8")
+    put(tmp_path, ".ci/validate-traceability.sh", 'echo "args=$* staged=$ICONIX_INCLUDE_STAGED" > .ci/called.txt; exit 0\n')
+    git = ["git", "-c", "user.name=t", "-c", "user.email=t@example.invalid"]
+    for c in (["git", "init", "-q", "-b", "RC/R1"], ["git", "add", "-A"], git + ["commit", "-q", "-m", "x"]):
+        subprocess.run(c, cwd=tmp_path, capture_output=True, stdin=subprocess.DEVNULL)
+    if not gate_guard.find_bash():
+        return
+    assert run(tmp_path, {"tool_name": "Bash", "tool_input": {"command": "git commit -m y"}}, capsys, monkeypatch) is None
+    assert (tmp_path / ".ci" / "called.txt").read_text().strip() == "args=RC/R1 staged=1"

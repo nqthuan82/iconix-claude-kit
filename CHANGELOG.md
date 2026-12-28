@@ -5,6 +5,15 @@ All notable changes to the ICONIX Claude Kit.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.0.165] — 2026-12-29
+
+The commit hook checks against the integration branch and the staged files (found in the BS trial: the upgrade commit on `RC/R1` was blocked with `base ref 'origin/main' not found`).
+
+- **`gate_guard.py`**: the base ref comes from `git.integration_branch` (`{release}` filled in from `project.current_release`), else `git.default_branch`, else `main`; `origin/<branch>` when fetched, else the local branch. With no base branch at all the hook runs `--full-scan` instead of blocking. Before, it ran the validator with no base, so it always used `origin/main` and blocked every commit in a repo without that ref.
+- **`validate-traceability.sh`**: `ICONIX_INCLUDE_STAGED=1` (set by the hook only) also checks the files staged for the commit. Manual and CI runs are unchanged.
+- **Test** with `integration_branch: "RC/{release}"` and a repo without `origin`.
+- Theory audit skipped on purpose: hook and validator plumbing, no ICONIX rule touched. Evals not rerun (no agent, command or template change; the fixture projects commit on `main`). Backlog: an eval case for a repo without `origin`.
+
 ## [1.0.164] — 2026-12-29
 
 The traceability validator accepts REQ files with a slug and reads only real IDs (found in the BS trial: `/iconix-trace-check --full-scan` reported 11 violations, 7 of them false).

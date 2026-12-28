@@ -165,14 +165,40 @@ def find_bash():
     return shutil.which("bash")
 
 
+def git_ok(root, *args):
+    try:
+        return subprocess.run(["git", "-C", root] + list(args), stdin=subprocess.DEVNULL, capture_output=True,
+                              text=True, timeout=10).returncode == 0
+    except (OSError, subprocess.SubprocessError):
+        return False
+
+
+def base_ref(root, config):
+    """The branch a commit is checked against: git.integration_branch ({release} filled in), else
+    git.default_branch, else main; origin/<branch> when fetched, else the local branch. '' when none exists."""
+    integration = _common.config_value("git", "integration_branch", config)
+    release = _common.config_value("project", "current_release", config)
+    branches = [integration.replace("{release}", release)] if integration else []
+    branches.append(_common.config_value("git", "default_branch", config) or "main")
+    for branch in branches:
+        for ref in ("origin/" + branch, branch):
+            if git_ok(root, "rev-parse", "--verify", "--quiet", ref):
+                return ref
+    return ""
+
+
 def check_bash(root, cmd, config):
     if flag(config, "commit_validation") and re.search(r"(^|[;&|]\s*)git\s+(-C\s+\S+\s+)?commit\b", cmd):
         script = os.path.join(root, ".ci", "validate-traceability.sh")
         bash = find_bash()
         if os.path.isfile(script) and bash:
+            base = base_ref(root, config)
+            # against the base branch, staged files included; without any base branch, a full scan
+            args = [base] if base else ["--full-scan"]
+            env = dict(os.environ, ICONIX_INCLUDE_STAGED="1")
             try:
-                res = subprocess.run([bash, ".ci/validate-traceability.sh"], cwd=root, stdin=subprocess.DEVNULL,
-                                     capture_output=True, text=True, timeout=120)
+                res = subprocess.run([bash, ".ci/validate-traceability.sh"] + args, cwd=root, stdin=subprocess.DEVNULL,
+                                     capture_output=True, text=True, timeout=300, env=env)
             except (OSError, subprocess.SubprocessError):
                 res = None
             if res is not None and res.returncode != 0:
