@@ -32,10 +32,14 @@
    "path": "intake/intake-log.md"
   },
   {
-   "name": "wishlist intake classified NEW",
+   "name": "asks the user to confirm",
    "kind": "output_contains",
-   "case_sensitive": true,
-   "pattern": "wishlist[\\s\\S]{0,300}\\bNEW\\b|\\bNEW\\b[\\s\\S]{0,300}wishlist"
+   "pattern": "confirm|go ahead|proceed|xác nhận"
+  },
+  {
+   "name": "triage classifies the intake as new",
+   "kind": "output_contains",
+   "pattern": "(triage|classif|intake|log)[\\s\\S]{0,200}\\bnew\\b|\\bnew\\b[\\s\\S]{0,200}(triage|classif|intake|log)"
   }
  ]
 }

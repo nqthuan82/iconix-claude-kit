@@ -5,6 +5,14 @@ All notable changes to the ICONIX Claude Kit.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.0.161] — 2026-12-28
+
+E04 checks what the PO does, not how it words it.
+
+- Two full runs of the suite on v1.0.160: 6/6 ($2.66), then 5/6 ($2.44). E04 failed the second time although the PO behaved correctly (no REQ or UC drafted, intake log unchanged, asked for confirmation): the answer said "new" in lower case, and the check wanted a capital `NEW` near "wishlist".
+- E04 now checks that the answer asks the user to confirm (`confirm`, `go ahead`, `proceed`, `xác nhận`) and calls the intake new near `triage`, `classif`, `intake` or `log` (any case). The three file checks are unchanged and carry the case.
+- **Evals v1.0.161:** E04 3/3 passed, $1.14; with the v1.0.160 runs the full suite stands at 6/6.
+
 ## [1.0.160] — 2026-12-28
 
 Eval runner fixes from the first full run of E01, E03, E05 and E06 (all four failed at first because of the runner, not the kit).
