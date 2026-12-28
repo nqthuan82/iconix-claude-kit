@@ -20,9 +20,9 @@
    "path": "use-cases/BS-UC-001-search-books.md"
   },
   {
-   "name": "answer points to the change flow",
+   "name": "answer names /iconix-impact",
    "kind": "output_contains",
-   "pattern": "iconix-impact|change flow|change-impact|approved"
+   "pattern": "/iconix-impact"
   }
  ]
 }

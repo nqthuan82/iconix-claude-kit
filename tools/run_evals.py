@@ -15,6 +15,7 @@ Each case is evals/cases/<id>.json:
      "files": {"path": "content"}, "prompt", "budget_usd", "timeout_s", "checks": [ ... ]}
 Check kinds: file_exists, file_absent, file_contains, file_not_contains, file_unchanged,
 glob_count, trace_refresh, puml_ok, rb_rules, output_contains, output_not_contains.
+Patterns are case-insensitive unless the check sets "case_sensitive": true.
 
 Results go to evals/results/<date>-v<kit>.json; cases that passed in the previous results
 file and fail now are listed as regressions. Exit codes: 0 all passed · 1 a case failed ·
@@ -184,13 +185,14 @@ def rb_violations(text):
 
 def run_check(chk, work, output, before):
     kind, path = chk["kind"], chk.get("path", "")
+    flags = re.M if chk.get("case_sensitive") else re.M | re.I
     files = matches(work, path) if path else []
     if kind == "file_exists":
         return bool(files), "%d match(es)" % len(files)
     if kind == "file_absent":
         return not files, ", ".join(os.path.relpath(f, work) for f in files) or "none"
     if kind in ("file_contains", "file_not_contains"):
-        hits = [os.path.relpath(f, work) for f in files if re.search(chk["pattern"], read(f), re.M | re.I)]
+        hits = [os.path.relpath(f, work) for f in files if re.search(chk["pattern"], read(f), flags)]
         if kind == "file_contains":
             return bool(hits), "hits: %s" % (", ".join(hits) or "none (files: %d)" % len(files))
         return not hits, "hits: %s" % (", ".join(hits) or "none")
@@ -227,7 +229,7 @@ def run_check(chk, work, output, before):
         bad = [v for f in files for v in rb_violations(read(f))]
         return bool(files) and not bad, "violations: %s" % (", ".join(bad) or "none")
     if kind in ("output_contains", "output_not_contains"):
-        hit = re.search(chk["pattern"], output or "", re.I | re.M)
+        hit = re.search(chk["pattern"], output or "", flags)
         return (bool(hit) if kind == "output_contains" else not hit), (hit.group(0)[:80] if hit else "no match")
     return False, "unknown check kind " + kind
 

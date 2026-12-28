@@ -32,9 +32,10 @@
    "path": "intake/intake-log.md"
   },
   {
-   "name": "classification shown",
+   "name": "wishlist intake classified NEW",
    "kind": "output_contains",
-   "pattern": "\\bNEW\\b"
+   "case_sensitive": true,
+   "pattern": "wishlist[\\s\\S]{0,300}\\bNEW\\b|\\bNEW\\b[\\s\\S]{0,300}wishlist"
   }
  ]
 }

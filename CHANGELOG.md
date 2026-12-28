@@ -5,6 +5,15 @@ All notable changes to the ICONIX Claude Kit.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.0.159] — 2026-12-28
+
+Stricter eval checks after the first real run of E02 and E04 (v1.0.158: both passed, $0.68, but two checks were loose).
+
+- `tools/run_evals.py`: pattern checks take an optional `"case_sensitive": true` (default stays case-insensitive).
+- E02 now requires the answer to name `/iconix-impact` (before: any "approved"); E04 requires the wishlist intake to be classified `NEW` in capitals near "wishlist" (before: any "new").
+- Runner test for the new option; `evals/README.md` notes it.
+- **Evals v1.0.159:** E02, E04 — 2/2 passed, $0.67 (E01, E03, E05, E06 not run yet).
+
 ## [1.0.158] — 2026-12-28
 
 Backlog F3 at level A: evals for the kit itself, run by hand before a release (user decision: on the user's own Claude plan, no API key in CI).

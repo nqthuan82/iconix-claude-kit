@@ -44,6 +44,9 @@ def test_checks(tmp_path):
                        {"kind": "output_contains", "pattern": "iconix-impact"}]
     rows = run_evals.check_case(case, str(tmp_path), "use /iconix-impact", before)
     assert [r["ok"] for r in rows] == [False, True, True, True]
+    strict = {"checks": [{"kind": "output_contains", "pattern": "\\bNEW\\b", "case_sensitive": True}]}
+    assert not run_evals.check_case(strict, str(tmp_path), "a new intake", {})[0]["ok"]
+    assert run_evals.check_case(strict, str(tmp_path), "wishlist: NEW", {})[0]["ok"]
 
 
 def test_main_with_fake_claude(tmp_path, monkeypatch, capsys):

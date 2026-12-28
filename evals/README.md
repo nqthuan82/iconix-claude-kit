@@ -43,6 +43,6 @@ Every defect found in a trial or a real project becomes a case (playbook p. 35).
  "checks": [{"name": "...", "kind": "file_contains", "path": "glob", "pattern": "regex"}]}
 ```
 
-Check kinds: `file_exists`, `file_absent`, `file_contains`, `file_not_contains`, `file_unchanged` (vs. before the run), `glob_count` (`min`/`max`, `relative` to before), `trace_refresh` (`check` name, `max`), `puml_ok`, `rb_rules`, `output_contains`, `output_not_contains` (on Claude's final answer). Prefer checks on files over checks on the answer text; keep the prompt to what a user would type.
+Check kinds: `file_exists`, `file_absent`, `file_contains`, `file_not_contains`, `file_unchanged` (vs. before the run), `glob_count` (`min`/`max`, `relative` to before), `trace_refresh` (`check` name, `max`), `puml_ok`, `rb_rules`, `output_contains`, `output_not_contains` (on Claude's final answer). Patterns are case-insensitive unless the check sets `"case_sensitive": true`. Prefer checks on files over checks on the answer text; keep the prompt to what a user would type.
 
 The fixture `fixtures/bookstore/` is a project after M1 of BS-UC-001: two REQs, two UCs (UC-002 has no alternate course on purpose), the domain model, a business rule, the intake log and an approved M1 report.
