@@ -10,6 +10,7 @@ Proposed | Accepted | Deprecated | Superseded by ADR-YYY
 
 - **Approval needed:** <none | role or person who must accept — e.g., Security Officer, owning team of <system>>
 - **Decided by / date:** <name or role, YYYY-MM-DD — filled when Accepted>
+- **Policies:** <`<code> <title> v<version> §<section>` for each organization policy consulted (`policies.sources`, `use_for: design`), or "none"; a contradiction goes on its own `- **Policy conflict:**` line (`policy-reference.md` §3)>
 
 ## Context
 <What problem or constraint forces this decision? Reference upstream IDs.

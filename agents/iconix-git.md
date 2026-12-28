@@ -99,7 +99,7 @@ Before pushing, scan recent commits for convention compliance:
 - Before staging, read `git diff --cached --name-only`. If the index already holds files outside the commit plan, STOP and show them; never fold them in silently.
 - Stage each commit group by explicit paths and check `git diff --cached` matches the group before committing.
 - A gate report the user approved, and the earlier `-rN` runs of that gate, go in the commit; never leave them out.
-- Trailer lines (e.g. `Co-Authored-By:`) exactly as the dispatch gives them, or none if it gives none; never change a model name. Dates come from `date +%F`, never from memory.
+- Trailer lines (e.g. `Co-Authored-By:`) exactly as the dispatch gives them, or none if it gives none; never change a model name. Add `Iconix-Kit: <kit_version from iconix.config.yaml>` as the last trailer of every commit you make, so commits made through the kit can be told from hand-made ones. Dates come from `date +%F`, never from memory.
 
 You do **not** rewrite history — you flag violations and ask the user to amend or split. Never run `git rebase -i` or `git commit --amend` automatically.
 

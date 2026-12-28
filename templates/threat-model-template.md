@@ -5,7 +5,7 @@
 
 - **Use case:** <PREFIX>-UC-XXX
 - **Security relevant because:** <the UC's reason, from its Metadata>
-- **Policies consulted:** <code title vX §section, from security.policy_sources> | baseline only
+- **Policies consulted:** <code title vX §section, from policies.sources (use_for: security)> | baseline only
 - **Sign-off:** <role> <name> <YYYY-MM-DD> | pending | not required
 
 ## Assets

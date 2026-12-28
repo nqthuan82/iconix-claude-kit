@@ -108,7 +108,8 @@ docs/
         ├── architecture-style-reference.md          # style choice method, partitioning, styles, costs of distribution → Architect decision rule 9 (v1.0.136+)
         ├── nfr-characteristics-reference.md         # goals → characteristics, composite split, implicit cues, statistics, fitness functions → Architect (v1.0.137+)
         ├── e2e-performance-reference.md             # container environment, e2e runs, release smoke, load tests → Tester, Orchestrator release gate (v1.0.149+)
-        └── security-reference.md                    # security pack: baseline (STRIDE, OWASP ASVS, Top 10), policy sources, checks → PO, Architect, Tester, Reviewer (v1.0.151+)
+        ├── security-reference.md                    # security pack: baseline (STRIDE, OWASP ASVS, Top 10), checks → PO, Architect, Tester, Reviewer (v1.0.151+)
+        └── policy-reference.md                      # organization policy sources: consulting, citing, conflicts → PO, Architect, packs, Traceability (v1.0.153+)
 ```
 
 ## Install into a project
@@ -137,6 +138,8 @@ docs/
   still per-project via `iconix.config.yaml`.
 
 When both scopes define the same agent, project scope wins (Claude Code behavior).
+
+At project scope the installer also adds the kit's recommended permissions to `.claude/settings.json` (`settings_merge.py`, additive: your own rules are kept, a re-run adds only what is missing). Allow rules cover the kit's safe inner loop: the `.claude/scripts/` helpers, the traceability validator, read-only git, the PlantUML check and the build and test commands of `stack.language`. Deny rules keep `.env`, `.env.*`, `*.pem`, `*.key` and `*.pfx` out of reach; the `.env.*` rule also hides `.env.example`. Claude Code applies the allow rules only after each teammate trusts the folder; deny rules apply at once. Sub-agents inherit these rules. Without Python the installer prints the command to run later.
 
 ## Required tooling
 
@@ -171,7 +174,8 @@ Edit `iconix.config.yaml` at your project root:
 - `wizard.auto_confirm` — `none` (default) or `low`: low-risk Confirmations are applied at once; Decisions always wait
 - `requirements.rule_examples` — `required` (default): every business rule has ≥ 2 confirmed examples (one edge case) before M1, each with an acceptance TC before M3
 - `testing.e2e` / `testing.performance` — off by default; e2e runs against the release build and load tests, both in containers (podman, else docker) by default; see `docs/iconix/templates/e2e-performance-reference.md`
-- `security` — off by default; kit baseline from public standards (STRIDE, OWASP ASVS level 1, OWASP Top 10, CWE Top 25); organization policy is consulted from `security.policy_sources` (file, URL or an MCP connector), never built into the kit; threat models at M2, security TCs at M3, scans at merge and release; see `docs/iconix/templates/security-reference.md`
+- `policies.sources` — organization policies (file, URL or an MCP connector) the agents consult, read-only and never copied into the repo: the Product Owner for REQs (`use_for: requirements`), the Architect for ADRs (`design`), the packs for their steps; each artifact cites what it used on a `Policies:` line, a contradiction becomes a `Policy conflict:` line that blocks M2 until its owner answers; see `docs/iconix/templates/policy-reference.md`
+- `security` — off by default; kit baseline from public standards (STRIDE, OWASP ASVS level 1, OWASP Top 10, CWE Top 25); organization policy is consulted from `policies.sources` (`use_for: security`), never built into the kit; threat models at M2, security TCs at M3, scans at merge and release; see `docs/iconix/templates/security-reference.md`
 
 ### Multi-repo / microservices (v1.0.0+)
 
@@ -207,6 +211,7 @@ After `iconix-init` the project gains two layers: **kit machinery** (agents, com
 
 ```
 .claude/
+├── settings.json                    ← recommended permissions (kit inner loop allowed, secrets denied), merged additively (v1.0.153+)
 ├── agents/                          ← 16 agent definitions
 │   ├── iconix-orchestrator.md
 │   ├── iconix-product-owner.md
@@ -243,7 +248,8 @@ After `iconix-init` the project gains two layers: **kit machinery** (agents, com
     ├── checkpoint.py                migration checkpoint read/write/update/validate
     ├── check_puml.py                PlantUML syntax + content check (Traceability check #19; a plantuml.jar with Java — config diagrams.plantuml_jar, PLANTUML_JAR, tools/, ~/.claude/tools/ or the VS Code extension — or plantuml on PATH)
     ├── ids.py                       ID allocation (highest+1 per type, never reuse)
-    ├── trace_refresh.py             mechanical UC chain + orphan/registry/TC-status checks; rewrites the generated block of traceability-matrix.md and orphan-report.md
+    ├── trace_refresh.py             mechanical UC chain + orphan/registry/TC-status checks, gate-report provenance and policy citations; rewrites the generated block of traceability-matrix.md and orphan-report.md
+    ├── settings_merge.py            adds the kit's recommended permissions to .claude/settings.json (additive; run by iconix-init)
     ├── wizard.py                    keeps .claude/iconix-wizard.md in step (open, settle, submit, done, discard)
     ├── migration_params.py          normalize --scope / --max-uc / --entry-point
     ├── router.py                    migration routing (checkpoint Cases A–E)
@@ -297,6 +303,7 @@ docs/iconix/
     ├── nfr-characteristics-reference.md
     ├── e2e-performance-reference.md
     ├── security-reference.md
+    ├── policy-reference.md
     ├── ids-registry-template.md
     ├── intake-transcript-template.md
     ├── intake-brd-template.md

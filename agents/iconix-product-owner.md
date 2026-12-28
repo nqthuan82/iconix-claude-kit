@@ -161,7 +161,8 @@ Every use case file must end with:
 - [ ] `docs/business-rules.md` exists (even if placeholder); every rule has a `BR-NNN` ID and a category; no NFR rules mixed in
 - [ ] With `requirements.rule_examples: required` (default): every rule a current-release UC cites has ≥ 2 examples, one marked `(edge)`, each `confirmed <date>` by the user (`trace_refresh.py` reports no `br_without_examples` or `example_unconfirmed` for them)
 - [ ] Each current-release UC has its business review file
-- [ ] When `security.enabled: true`: every current-release UC has `Security relevant: yes|no — <reason>` in its Metadata (`security.relevance_rule`, else the kit default), and each relevant UC has REQs for the security requirement groups that apply (read `docs/iconix/templates/security-reference.md` §2–4; consult `security.policy_sources` with `use_for: requirements` and cite them)
+- [ ] When `security.enabled: true`: every current-release UC has `Security relevant: yes|no — <reason>` in its Metadata (`security.relevance_rule`, else the kit default), and each relevant UC has REQs for the security requirement groups that apply (read `docs/iconix/templates/security-reference.md` §3–4; consult policy sources with `use_for: security` and cite them)
+- [ ] When `policies.sources` lists sources with `use_for: requirements`: you consulted them while writing REQs (`docs/iconix/templates/policy-reference.md`), each REQ cites what it used on its `Policies:` line, and every contradiction between a policy and a stakeholder ask is a `Policy conflict:` line in that REQ, never resolved by you (an open one blocks M2)
 - [ ] Every screen name matches the GUI storyboard or is flagged as TBD for design
 - [ ] Each UC makes clear what the user is trying to accomplish (goal-oriented framing, not a task list)
 - [ ] Domain model abstraction coverage: nouns in UC text that have no domain model counterpart are flagged and queued for the Analyst to add before PDR

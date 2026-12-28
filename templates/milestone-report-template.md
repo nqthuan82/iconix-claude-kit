@@ -24,6 +24,16 @@
 - **Run kind:** `first | fix | improvement | user-change`
 - **Run:** `<PREFIX>-UC-XXX: N of <max>` per UC in scope (`milestones.max_revisions_per_artifact`; counted from `trace_refresh.py` `gate_runs`)
 
+## Provenance
+
+> From `trace_refresh.py` `provenance`: what was in force when this gate ran.
+> Agent-made commits carry an `Iconix-Kit:` trailer (Git agent).
+
+- **Kit version:** `<kit_version>` | installed agents: `<n>`, fingerprint `<12 hex>`
+- **Config:** `iconix.config.yaml` at commit `<sha>` | uncommitted changes: `<yes/no>`
+- **Branch / HEAD:** `<branch>` @ `<sha>`
+- **Policy sources configured:** `<n>` (`policies.sources`)
+
 ## Upstream artifact health
 
 > The Traceability agent populates this from current artifact state. Every
@@ -84,6 +94,23 @@
 > - LOW informational: `<count>`
 >
 > Unresolved HIGH conflicts → `NOT READY`.
+
+## Policies consulted
+
+> Each organization policy cited by an artifact in scope (`Policies:` lines in
+> REQs and ADRs, `Policies consulted` in threat models), from `trace_refresh.py`
+> `policy.citations`. `none configured` when `policy_sources` is 0.
+
+- `<code> <title> v<version> §<section>` — cited by `<artifact IDs>` | none configured | none cited
+
+## Policy conflicts
+
+> One row per `Policy conflict:` line in an artifact in scope (`policy.conflicts`).
+> Open at M2 or later → blocker; at M1 listed only (`policy-reference.md` §3).
+
+| Artifact | Source and owner | Conflict | Status |
+|---|---|---|---|
+| (none) | | | open \| closed by Dispositions row <date> |
 
 ## Blockers
 

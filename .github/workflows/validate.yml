@@ -429,6 +429,13 @@ jobs:
           # v1.0.115: intake folder + intake log template
           test -d intake || { echo "intake/ folder missing"; exit 1; }
           test -f docs/iconix/templates/intake-log-template.md || { echo "intake-log-template.md missing"; exit 1; }
+          # v1.0.153: shared policy reference (F10) + recommended permissions (F2)
+          test -f docs/iconix/templates/policy-reference.md || { echo "policy-reference.md missing"; exit 1; }
+          test -f .claude/settings.json || { echo ".claude/settings.json missing"; exit 1; }
+          grep -qF 'Bash(python3 .claude/scripts/*)' .claude/settings.json || { echo "settings.json lacks the scripts allow rule"; exit 1; }
+          grep -qF 'Bash(pytest *)' .claude/settings.json || { echo "settings.json lacks the python test rule"; exit 1; }
+          grep -qF 'Read(./.env)' .claude/settings.json || { echo "settings.json lacks the .env deny rule"; exit 1; }
+          grep -q '^policies:' iconix.config.yaml || { echo "policies section missing"; exit 1; }
           kv="$(grep -m1 -oE '^## \[[0-9.]+\]' "${GITHUB_WORKSPACE}/CHANGELOG.md" | tr -d '#[] ')"
           grep -q "^kit_version: \"${kv}\"" iconix.config.yaml || { echo "kit_version not stamped as ${kv}"; exit 1; }
           grep -qxF '.claude/scripts/__pycache__/' .gitignore || { echo ".gitignore missing __pycache__ entry"; exit 1; }
@@ -484,6 +491,12 @@ jobs:
           if (Select-String -Path "iconix.config.yaml" -Pattern "knowledge_graph:" -Quiet) { Write-Error "knowledge_graph section should be gone"; exit 1 }
 
           Assert-File "docs\iconix\templates\intake-transcript-template.md"
+          # v1.0.153: shared policy reference (F10) + recommended permissions (F2)
+          Assert-File "docs\iconix\templates\policy-reference.md"
+          Assert-File ".claude\settings.json"
+          Assert-Content ".claude\settings.json" 'Bash\(python3 \.claude/scripts/\*\)' "settings.json lacks the scripts allow rule"
+          Assert-Content ".claude\settings.json" 'Bash\(pytest \*\)' "settings.json lacks the python test rule"
+          Assert-Content ".claude\settings.json" 'Read\(\./\.env\)' "settings.json lacks the .env deny rule"
           Assert-File "docs\iconix\templates\intake-brd-template.md"
           Assert-File "docs\iconix\templates\intake-email-template.md"
           Assert-File "docs\iconix\templates\intake-feature-request-template.md"

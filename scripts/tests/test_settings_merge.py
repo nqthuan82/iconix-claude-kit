@@ -1,0 +1,54 @@
+"""Tests for settings_merge.py — recommended permissions, additive merge (backlog F2)."""
+
+import json
+
+import pytest
+
+import settings_merge
+
+
+def run(argv, capsys):
+    code = settings_merge.main(argv)
+    return code, json.loads(capsys.readouterr().out)
+
+
+def test_creates_settings_with_language_rules(tmp_path, capsys):
+    s = tmp_path / ".claude" / "settings.json"
+    code, out = run(["--settings", str(s), "--language", "csharp"], capsys)
+    data = json.loads(s.read_text(encoding="utf-8"))
+    assert code == 0 and out["created"] is True
+    assert data["$schema"].endswith("claude-code-settings.json")
+    assert "Bash(python3 .claude/scripts/*)" in data["permissions"]["allow"]
+    assert "Bash(dotnet test *)" in data["permissions"]["allow"]
+    assert "Read(./.env)" in data["permissions"]["deny"]
+
+
+def test_merge_is_additive_and_idempotent(tmp_path, capsys):
+    s = tmp_path / "settings.json"
+    s.write_text(json.dumps({"env": {"X": "1"}, "permissions": {"allow": ["Bash(make *)"], "deny": ["Read(./.env)"]},
+                             "hooks": {}}), encoding="utf-8")
+    code, out = run(["--settings", str(s), "--language", "go"], capsys)
+    data = json.loads(s.read_text(encoding="utf-8"))
+    assert data["env"] == {"X": "1"} and data["hooks"] == {}
+    assert data["permissions"]["allow"][0] == "Bash(make *)" and "Bash(go test *)" in data["permissions"]["allow"]
+    assert data["permissions"]["deny"].count("Read(./.env)") == 1 and "Read(./.env)" not in out["added_deny"]
+    before = s.read_text(encoding="utf-8")
+    code, out = run(["--settings", str(s), "--language", "go"], capsys)
+    assert out["added_allow"] == [] and out["added_deny"] == [] and s.read_text(encoding="utf-8") == before
+
+
+def test_language_from_config_and_dry_run(tmp_path, capsys, monkeypatch):
+    monkeypatch.delenv("ICONIX_CONFIG_PATH", raising=False)
+    cfg = tmp_path / "iconix.config.yaml"
+    cfg.write_text('stack:\n  language: "python"   # x\n', encoding="utf-8")
+    s = tmp_path / "settings.json"
+    code, out = run(["--settings", str(s), "--config", str(cfg), "--dry-run"], capsys)
+    assert out["language"] == "python" and "Bash(pytest *)" in out["added_allow"] and not s.exists()
+
+
+def test_invalid_json_left_untouched(tmp_path, capsys):
+    s = tmp_path / "settings.json"
+    s.write_text("{ not json", encoding="utf-8")
+    with pytest.raises(SystemExit) as exc:
+        settings_merge.main(["--settings", str(s), "--language", "go"])
+    assert exc.value.code == 2 and s.read_text(encoding="utf-8") == "{ not json"

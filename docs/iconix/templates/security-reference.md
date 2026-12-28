@@ -1,31 +1,20 @@
 # Security reference (kit baseline + organization policy)
 
-Loaded on demand when `security.enabled: true` in `iconix.config.yaml`, by the Product Owner (M1), Architect (M2), Tester (M3 and Phase 9), Reviewer (Phase 9) and Traceability (gates). The kit baseline uses public standards only. Organization policy is never written into the kit: a project lists it in `security.policy_sources`, and the agents consult it.
+Loaded on demand when `security.enabled: true` in `iconix.config.yaml`, by the Product Owner (M1), Architect (M2), Tester (M3 and Phase 9), Reviewer (Phase 9) and Traceability (gates). The kit baseline uses public standards only. Organization policy is never written into the kit: a project lists it in `policies.sources` (`use_for: security`), and the agents consult it as `policy-reference.md` says.
 
 ## 1. Layers and precedence
 
 | Layer | Where | What |
 |---|---|---|
 | Kit baseline | this file | STRIDE threat model; OWASP ASVS chapters as the requirement checklist at `security.asvs_level` (1 by default); OWASP Top 10 and CWE Top 25 for code review; optional `security.extra_standards` (e.g. `pci-dss` for card data, `gdpr` for personal data) |
-| Organization policy | `security.policy_sources` in the project config | Policies, directives and processes of the organization, read from a file, a URL or an MCP connector |
+| Organization policy | `policies.sources` with `use_for: security` | Policies, directives and processes of the organization, read from a file, a URL or an MCP connector |
 | Project | `iconix.config.yaml` `security:` | Switches, relevance rule, sign-off role, tool commands |
 
-Where the baseline and a policy differ, apply the stricter one and say which. Where a policy contradicts itself or the project, do not resolve it: write the conflict in the gate report under `## Policy conflicts` with the source's code and owner, and the user takes it to that owner. Policy sources are read-only.
+Where the baseline and a policy differ, apply the stricter one and say which. How to consult and cite sources, and how to record a conflict (`Policy conflict:` line, gate report `## Policy conflicts`), is in `docs/iconix/templates/policy-reference.md`; read it once before your first security step.
 
 ## 2. Consulting policy sources
 
-Each entry of `security.policy_sources`:
-```yaml
-- kind: file | url | mcp
-  path: docs/policies/secure-development.md   # kind: file
-  url: https://...                             # kind: url
-  server: "<MCP server name>"                  # kind: mcp
-  refs: [<document codes or ids>]              # what to read
-  use_for: [requirements, threat_model, review, testing, release]
-```
-- Read only the sources whose `use_for` matches your step. For `mcp`, search the server for each ref and read it; if the connector is not available in the session, say so in your report and continue on the baseline (never invent policy text).
-- Cite each source you used as `<code> <title> v<version> §<section>` in the artifact (threat model `Policies consulted`, REQ `Source`, review finding). Quote at most one sentence; do not copy policy text into the repo.
-- The gate report lists the sources consulted and their versions under `## Policies consulted`.
+As in `policy-reference.md` §2–3, for the sources with `use_for: security`. The gate report lists them under `## Policies consulted`.
 
 ## 3. When a UC is security relevant (M1)
 

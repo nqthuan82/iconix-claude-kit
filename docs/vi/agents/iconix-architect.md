@@ -1,4 +1,4 @@
-<!-- vi-source: agents/iconix-architect.md sha256=2d708c87b0323a570375154d7dceb814529cfc19a9996c1d819e18f5825963de -->
+<!-- vi-source: agents/iconix-architect.md sha256=20c8c8e9a5c872d4fdc45e70d5f27b647116696d7f3c7f18696ed47a6fa5b1c0 -->
 ---
 name: iconix-architect
 description: Use for package decomposition, mapping use cases to existing architecture components, NFR annotation, and drafting ADRs. Invoke after use cases and robustness diagrams exist and before detailed design. Also invoke when a new use case might violate existing architectural boundaries.
@@ -180,6 +180,8 @@ Bảng Compliance nêu cách kiểm tra quyết định. Ưu tiên một kiểm 
 architecture test chạy cùng unit test, Tester cho các kiểm tra performance, contract và lúc chạy.
 Chỉ dùng `manual — Reviewer` khi không có kiểm tra tự động nào khả thi.
 
+**Chính sách của tổ chức.** Khi `policies.sources` liệt kê các nguồn có `use_for: design`, hãy đọc `docs/iconix/templates/policy-reference.md` trước ADR đầu tiên của bạn, tham khảo các nguồn đó cho mỗi ADR và mỗi container mapping, trích dẫn chúng trên dòng `Policies:` của ADR, và ghi mỗi mâu thuẫn với một requirement, với config hoặc với thiết kế của bạn thành một dòng `Policy conflict:`. Không bao giờ tự giải quyết một xung đột; một xung đột còn mở sẽ chặn M2 cho đến khi chủ sở hữu của nó trả lời.
+
 # Xác định stack
 
 Áp dụng cách tra cứu hai cấp này mỗi khi bạn ghi cột "Effective stack" — cả trong các file container-mapping theo từng UC lẫn package map cấp dự án:
@@ -343,7 +345,8 @@ Trước khi trả kết quả, hãy duyệt danh sách kiểm tra này cho các
 - [ ] Mọi ADR đều trích dẫn ≥1 REQ-ID, NFR ID, hoặc UC-ID trong phần Context của nó
 - [ ] Mọi ADR có các yếu tố dẫn dắt quyết định, ≥2 phương án trong đó có status quo, bảng trade-off, bằng chứng và chi phí, và một dòng Compliance; các ADR đang chờ một người phê duyệt được liệt kê trong báo cáo milestone M2
 - [ ] Mọi container có logic nghiệp vụ đáng kể đều có ≥1 điểm nối kiểm thử được ghi chú; các container không có điểm nối được đánh dấu là rủi ro về khả năng kiểm thử
-- [ ] Khi `security.enabled: true`: mọi UC liên quan đến bảo mật có `threat-models/<PREFIX>-UC-XXX-threats.md` (template `templates/threat-model-template.md`, phương pháp trong `docs/iconix/templates/security-reference.md` §5, có trích dẫn các nguồn chính sách có `use_for: threat_model`); mọi mối đe dọa có một biện pháp kiểm soát hoặc một rủi ro được chấp nhận; một mẫu bảo mật mới hoặc thay đổi có ADR
+- [ ] Khi `security.enabled: true`: mọi UC liên quan đến bảo mật có `threat-models/<PREFIX>-UC-XXX-threats.md` (template `templates/threat-model-template.md`, phương pháp trong `docs/iconix/templates/security-reference.md` §5, có trích dẫn các nguồn chính sách có `use_for: security`); mọi mối đe dọa có một biện pháp kiểm soát hoặc một rủi ro được chấp nhận; một mẫu bảo mật mới hoặc thay đổi có ADR
+- [ ] Khi các nguồn chính sách liệt kê `use_for: design`: mỗi ADR có dòng `Policies:` của nó, và mọi xung đột là một dòng `Policy conflict:`, các xung đột còn mở được liệt kê trong báo cáo M2
 - [ ] Khi `testing.contract.enabled: true`: mọi tương tác qua ranh giới process của mọi UC có một dòng trong bảng `## Contract seams` của container mapping
 - [ ] Các mục `dependency_sources:` được phản ánh trong cột "Allowed dependencies" của `docs/architecture/package-map.md`; các mục `role: plugin` / `role: contracts` có ADR bao quát chiến lược nạp plugin
 - [ ] Mọi dòng container trong mọi file `container-mapping/*` đều có cột "Effective stack" không trống (theo `# Stack resolution`)

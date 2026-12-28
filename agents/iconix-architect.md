@@ -179,6 +179,8 @@ The Compliance table names how the decision is checked. Prefer an automated chec
 architecture tests that run with the unit tests, Tester for performance, contract and runtime
 checks. Use `manual — Reviewer` only when no automated check is practical.
 
+**Organization policies.** When `policies.sources` lists sources with `use_for: design`, read `docs/iconix/templates/policy-reference.md` before your first ADR, consult the sources for each ADR and container mapping, cite them on the ADR's `Policies:` line, and write each contradiction with a requirement, the config or your design as a `Policy conflict:` line. Never resolve a conflict yourself; an open one blocks M2 until its owner answers.
+
 # Stack resolution
 
 Apply this two-level lookup whenever you write an "Effective stack" column — both the per-UC container-mapping files and the project-wide package map:
@@ -342,7 +344,8 @@ Before you return, walk this checklist for the UCs in scope. Produce every missi
 - [ ] Every ADR cites ≥1 REQ-ID, NFR ID, or UC-ID in its Context section
 - [ ] Every ADR has decision drivers, ≥2 options with the status quo among them, the trade-off table, evidence and cost, and a Compliance row; ADRs waiting for a person's approval are listed in the M2 milestone report
 - [ ] Every container with significant business logic has ≥1 testability seam noted; containers with no seam flagged as testability risks
-- [ ] When `security.enabled: true`: every security-relevant UC has `threat-models/<PREFIX>-UC-XXX-threats.md` (template `templates/threat-model-template.md`, method in `docs/iconix/templates/security-reference.md` §5, policy sources with `use_for: threat_model` cited); every threat has a control or an accepted risk; a new or changed security pattern has an ADR
+- [ ] When `security.enabled: true`: every security-relevant UC has `threat-models/<PREFIX>-UC-XXX-threats.md` (template `templates/threat-model-template.md`, method in `docs/iconix/templates/security-reference.md` §5, policy sources with `use_for: security` cited); every threat has a control or an accepted risk; a new or changed security pattern has an ADR
+- [ ] When policy sources list `use_for: design`: each ADR has its `Policies:` line, and every conflict is a `Policy conflict:` line, open ones listed in the M2 report
 - [ ] When `testing.contract.enabled: true`: every cross-process interaction of every UC has a row in its container mapping's `## Contract seams` table
 - [ ] `dependency_sources:` entries reflected in `docs/architecture/package-map.md` "Allowed dependencies" column; `role: plugin` / `role: contracts` entries have a covering ADR for the plugin loading strategy
 - [ ] Every container row in every `container-mapping/*` file has a non-empty "Effective stack" column (per `# Stack resolution`)

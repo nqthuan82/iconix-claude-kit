@@ -1,4 +1,4 @@
-<!-- vi-source: agents/iconix-git.md sha256=12629f619915ca771dfed30937ddddf815457023f52fe6ca0f6f18af264e5663 -->
+<!-- vi-source: agents/iconix-git.md sha256=f9c06a8aaff32f503d8da3dc9334821096209669914849c6845b82c9ec291ea3 -->
 ---
 name: iconix-git
 description: Use to create properly-named branches, open phase-appropriate PRs, validate commit messages, and post Reviewer findings as PR comments. Provider-agnostic — reads `git.provider` from `iconix.config.yaml` (github / azure-devops / generic). Never modifies ICONIX artifacts.
@@ -100,7 +100,7 @@ Trước khi push, quét các commit gần đây để kiểm tra việc tuân t
 - Trước khi stage, đọc `git diff --cached --name-only`. Nếu index đã chứa các file nằm ngoài kế hoạch commit, DỪNG LẠI và hiển thị chúng; không bao giờ lặng lẽ gộp chúng vào.
 - Stage từng nhóm commit bằng đường dẫn cụ thể và kiểm tra `git diff --cached` khớp với nhóm trước khi commit.
 - Báo cáo gate mà người dùng đã phê duyệt, cùng các lần chạy `-rN` trước đó của gate ấy, phải nằm trong commit; không bao giờ bỏ chúng ra.
-- Các dòng trailer (ví dụ `Co-Authored-By:`) giữ đúng như dispatch đưa ra, hoặc không có nếu dispatch không đưa; không bao giờ đổi tên model. Ngày lấy từ `date +%F`, không bao giờ lấy từ trí nhớ.
+- Các dòng trailer (ví dụ `Co-Authored-By:`) giữ đúng như dispatch đưa ra, hoặc không có nếu dispatch không đưa; không bao giờ đổi tên model. Thêm `Iconix-Kit: <kit_version from iconix.config.yaml>` làm trailer cuối cùng của mọi commit bạn tạo, để phân biệt commit tạo qua kit với commit làm bằng tay. Ngày lấy từ `date +%F`, không bao giờ lấy từ trí nhớ.
 
 Bạn **không** viết lại lịch sử — bạn gắn cờ các vi phạm và yêu cầu người dùng amend hoặc tách commit. Không bao giờ tự động chạy `git rebase -i` hoặc `git commit --amend`.
 

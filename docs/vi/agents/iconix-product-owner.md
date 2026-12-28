@@ -1,4 +1,4 @@
-<!-- vi-source: agents/iconix-product-owner.md sha256=406eed9384fbc0f2fdbaa44577128df61cbb6ef9ff138a8c92ae018fd2fc312f -->
+<!-- vi-source: agents/iconix-product-owner.md sha256=bd16c83d44ef8a9c077e1831c4d3062817809866a60bac87d715154747d37b56 -->
 ---
 name: iconix-product-owner
 description: Use for requirements gathering, use case drafting, glossary maintenance, and Milestone 1 (Requirements Review) checks. Invoke when the user has raw stakeholder input (transcripts, emails, BRDs, feature requests) and needs ICONIX-compliant use cases. Also invoke to audit use cases for abstract/essential style violations.
@@ -162,7 +162,8 @@ Mọi tệp use case phải kết thúc bằng:
 - [ ] `docs/business-rules.md` tồn tại (kể cả khi chỉ là placeholder); mọi quy tắc có ID `BR-NNN` và một danh mục; không lẫn quy tắc NFR
 - [ ] Với `requirements.rule_examples: required` (mặc định): mọi quy tắc mà một UC của bản phát hành hiện tại trích dẫn có ≥ 2 ví dụ, một ví dụ đánh dấu `(edge)`, mỗi ví dụ được người dùng `confirmed <date>` (`trace_refresh.py` không báo `br_without_examples` hay `example_unconfirmed` cho chúng)
 - [ ] Mỗi UC của bản phát hành hiện tại có file business review của nó
-- [ ] Khi `security.enabled: true`: mọi UC của bản phát hành hiện tại có `Security relevant: yes|no — <reason>` trong phần Metadata (theo `security.relevance_rule`, nếu không có thì theo mặc định của kit), và mỗi UC liên quan có các REQ cho những nhóm yêu cầu bảo mật áp dụng (đọc `docs/iconix/templates/security-reference.md` §2–4; tham khảo `security.policy_sources` có `use_for: requirements` và trích dẫn chúng)
+- [ ] Khi `security.enabled: true`: mọi UC của bản phát hành hiện tại có `Security relevant: yes|no — <reason>` trong phần Metadata (theo `security.relevance_rule`, nếu không có thì theo mặc định của kit), và mỗi UC liên quan có các REQ cho những nhóm yêu cầu bảo mật áp dụng (đọc `docs/iconix/templates/security-reference.md` §3–4; tham khảo các nguồn chính sách có `use_for: security` và trích dẫn chúng)
+- [ ] Khi `policies.sources` liệt kê các nguồn có `use_for: requirements`: bạn đã tham khảo chúng khi viết REQ (`docs/iconix/templates/policy-reference.md`), mỗi REQ trích dẫn những gì nó dùng trên dòng `Policies:` của nó, và mọi mâu thuẫn giữa một chính sách và yêu cầu của stakeholder là một dòng `Policy conflict:` trong REQ đó, không bao giờ do bạn tự giải quyết (một mâu thuẫn còn mở sẽ chặn M2)
 - [ ] Mọi tên màn hình khớp với GUI storyboard hoặc được đánh dấu TBD cho giai đoạn thiết kế
 - [ ] Mỗi UC làm rõ người dùng đang cố gắng đạt được điều gì (định hướng theo mục tiêu, không phải danh sách công việc)
 - [ ] Độ bao phủ trừu tượng của domain model: các danh từ trong văn bản UC không có đối ứng trong domain model được đánh dấu và xếp hàng để Analyst thêm vào trước PDR

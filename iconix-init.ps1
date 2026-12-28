@@ -162,6 +162,7 @@ try {
         Copy-Item (Join-Path $WorkDir "templates\business-review-template.md") "docs\iconix\templates\" -Force -ErrorAction SilentlyContinue
         Copy-Item (Join-Path $WorkDir "templates\threat-model-template.md") "docs\iconix\templates\" -Force -ErrorAction SilentlyContinue
         Copy-Item (Join-Path $WorkDir "docs\iconix\templates\security-reference.md") "docs\iconix\templates\" -Force -ErrorAction SilentlyContinue
+        Copy-Item (Join-Path $WorkDir "docs\iconix\templates\policy-reference.md") "docs\iconix\templates\" -Force -ErrorAction SilentlyContinue
         Copy-Item (Join-Path $WorkDir "templates\test-plan-template.md")     "docs\iconix\templates\" -Force -ErrorAction SilentlyContinue
         Copy-Item (Join-Path $WorkDir "templates\change-impact-template.md") "docs\iconix\templates\" -Force -ErrorAction SilentlyContinue
         Copy-Item (Join-Path $WorkDir "templates\intake-transcript-template.md")      "docs\iconix\templates\" -Force -ErrorAction SilentlyContinue
@@ -272,6 +273,22 @@ try {
     } else {
         Write-Host "  [warn] Python not found on PATH -- .claude/scripts/ helpers will fall back"
         Write-Host "         to in-prompt logic. Install Python 3.10+ to enable them."
+    }
+
+    # Recommended permissions (backlog F2): additive merge into .claude\settings.json;
+    # existing rules are kept, never removed.
+    if (-not $Global) {
+        if ($py) {
+            $mergeOk = $false
+            try {
+                & $py.Source (Join-Path $ScriptsDir "settings_merge.py") --settings ".claude\settings.json" --config $ConfigFile | Out-Null
+                $mergeOk = ($LASTEXITCODE -eq 0)
+            } catch { $mergeOk = $false }
+            if ($mergeOk) { Write-Host "  .claude\settings.json: kit permissions added (allow + deny; existing rules kept)" }
+            else { Write-Host "  [warn] .claude\settings.json not updated; add the kit permissions by hand" }
+        } else {
+            Write-Host "  [warn] Python not found -- kit permissions not added; later run: python .claude\scripts\settings_merge.py"
+        }
     }
 
     Write-Host ""

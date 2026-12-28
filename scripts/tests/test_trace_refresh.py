@@ -192,3 +192,26 @@ def test_security_checks(tmp_path, capsys, monkeypatch):
     put(tmp_path, "test-cases/PRJ-TC-004-d.md", "# PRJ-TC-004\n\n## Type\nsecurity\n\n## Traceability\n- **Use Case:** PRJ-UC-001\n- **Security controls:** PRJ-UC-001 C2\n")
     code, out = run(["--config", cfg], capsys, monkeypatch)
     assert out["checks"]["security_tc_missing"] == []
+
+
+def test_provenance_and_policy(tmp_path, capsys, monkeypatch):
+    cfg = project(tmp_path)
+    put(tmp_path, "iconix.config.yaml",
+        'kit_version: "1.0.153"\nproject:\n  prefix: "PRJ"\npolicies:\n  sources:\n    - kind: mcp\n      server: "OCDS"\n'
+        '      refs: ["DEL-DIR-007"]\n      use_for: [requirements, design]\n    - kind: file\n      path: p.md\n'
+        'security:\n  enabled: false\n  policy_sources:\n    - kind: url\n      url: https://x\n')
+    put(tmp_path, ".claude/agents/a.md", "---\nname: a\n---\n")
+    put(tmp_path, "requirements/PRJ-REQ-001-a.md",
+        "# PRJ-REQ-001: A\n\n## Traceability\n- **Policies:** DEL-DIR-007 Delivery v1.2 §3; OPS-DIR-006 Ops v1.3 §2\n"
+        "- **Policy conflict:** DEL-DIR-007 §3 (owner: Delivery Lead) — ask wants X, policy says Y\n")
+    put(tmp_path, "adrs/PRJ-ADR-001-a.md", "# PRJ-ADR-001\n- **Policies:** DEL-DIR-007 Delivery v1.2 §3\n- **Policy conflict:** <placeholder>\n")
+    put(tmp_path, "requirements/PRJ-REQ-002-b.md", "# PRJ-REQ-002: B\n- **Policies:** none\n")
+    code, out = run(["--config", cfg], capsys, monkeypatch)
+    p = out["provenance"]
+    assert p["kit_version"] == "1.0.153" and p["agents"] == 1 and len(p["agents_fingerprint"]) == 12
+    assert p["policy_sources"] == 2  # security.policy_sources is not a source place
+    cites = {c["source"]: c["cited_by"] for c in out["policy"]["citations"]}
+    assert cites["DEL-DIR-007 Delivery v1.2 §3"] == ["PRJ-ADR-001", "PRJ-REQ-001"]
+    assert "OPS-DIR-006 Ops v1.3 §2" in cites and len(cites) == 2
+    assert out["policy"]["conflicts"] == [{"artifact": "PRJ-REQ-001",
+                                           "text": "DEL-DIR-007 §3 (owner: Delivery Lead) — ask wants X, policy says Y"}]

@@ -176,6 +176,18 @@ if [[ "${SCOPE}" == "project" ]]; then
     fi
   done
 
+  # Recommended permissions (backlog F2): additive merge into .claude/settings.json;
+  # existing rules are kept, never removed.
+  if command -v python3 >/dev/null 2>&1; then
+    if python3 "${SCRIPTS_DIR}/settings_merge.py" --settings ".claude/settings.json" --config "${CONFIG_FILE}" >/dev/null; then
+      echo "  .claude/settings.json: kit permissions added (allow + deny; existing rules kept)"
+    else
+      echo "  ⚠ .claude/settings.json not updated (see the error above); add the kit permissions by hand"
+    fi
+  else
+    echo "  ⚠ python3 not found — kit permissions not added; later run: python3 .claude/scripts/settings_merge.py"
+  fi
+
   # Seed folder structure
   mkdir -p \
     intake requirements use-cases use-case-packages robustness domain-model \
@@ -209,6 +221,7 @@ if [[ "${SCOPE}" == "project" ]]; then
   cp "${WORKDIR}/templates/business-review-template.md" "docs/iconix/templates/" 2>/dev/null || true
   cp "${WORKDIR}/templates/threat-model-template.md" "docs/iconix/templates/" 2>/dev/null || true
   cp "${WORKDIR}/docs/iconix/templates/security-reference.md" "docs/iconix/templates/" 2>/dev/null || true
+  cp "${WORKDIR}/docs/iconix/templates/policy-reference.md" "docs/iconix/templates/" 2>/dev/null || true
   cp "${WORKDIR}/templates/test-plan-template.md"     "docs/iconix/templates/" 2>/dev/null || true
   cp "${WORKDIR}/templates/change-impact-template.md" "docs/iconix/templates/" 2>/dev/null || true
   cp "${WORKDIR}/templates/intake-transcript-template.md"            "docs/iconix/templates/" 2>/dev/null || true

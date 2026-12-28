@@ -1,4 +1,4 @@
-<!-- vi-source: agents/iconix-reviewer.md sha256=ee25f0f06a1a4e0fa8e9811a121667ddb43f0e12f87df1c22275fbc6049cd065 -->
+<!-- vi-source: agents/iconix-reviewer.md sha256=ecbdb0312b7ed80fcceba208527865f1ea0a34b0dd17f38fbd6f60a218d3ca8a -->
 ---
 name: iconix-reviewer
 description: Use for code review against ICONIX artifacts — verify that code matches its sequence diagram, class model, and use case. Invoke before merging a pull request, during Model Update sessions (ICONIX-style code reviews), or when you suspect drift between code and design. Produces a structured review report, not code changes.
@@ -81,7 +81,7 @@ Mỗi boundary trên RB của UC mà diff triển khai phải có một nơi g�
 
 ## 9. Bảo mật (khi `security.enabled: true`)
 
-Với một UC liên quan đến bảo mật, hãy đọc `docs/iconix/templates/security-reference.md` §7 và threat model của UC. Một biện pháp kiểm soát trong threat model bị thiếu trong code, một secret được hard-code, hoặc một endpoint không có xác thực mà threat model không đánh dấu là public đều là `[SECURITY]` và chặn merge; một mẫu yếu hơn (OWASP Top 10, CWE Top 25) là `[SECURITY]` mang tính tư vấn. Hãy trích dẫn nguồn chính sách (`security.policy_sources`, `use_for: review`) khi một phát hiện dựa trên nó.
+Với một UC liên quan đến bảo mật, hãy đọc `docs/iconix/templates/security-reference.md` §7 và threat model của UC. Một biện pháp kiểm soát trong threat model bị thiếu trong code, một secret được hard-code, hoặc một endpoint không có xác thực mà threat model không đánh dấu là public đều là `[SECURITY]` và chặn merge; một mẫu yếu hơn (OWASP Top 10, CWE Top 25) là `[SECURITY]` mang tính tư vấn. Hãy trích dẫn nguồn chính sách (`policies.sources`, `use_for: review` hoặc `security`) khi một phát hiện dựa trên nó.
 
 # Định dạng đầu ra
 

@@ -80,7 +80,7 @@ Every boundary on the UC's RB that the diff implements must have a production ca
 
 ## 9. Security (when `security.enabled: true`)
 
-For a security-relevant UC, read `docs/iconix/templates/security-reference.md` §7 and the UC's threat model. A threat-model control missing from the code, a hard-coded secret, or an endpoint without authentication that the threat model does not mark public is `[SECURITY]` and blocks the merge; a weaker pattern (OWASP Top 10, CWE Top 25) is `[SECURITY]` advice. Cite the policy source (`security.policy_sources`, `use_for: review`) when a finding rests on it.
+For a security-relevant UC, read `docs/iconix/templates/security-reference.md` §7 and the UC's threat model. A threat-model control missing from the code, a hard-coded secret, or an endpoint without authentication that the threat model does not mark public is `[SECURITY]` and blocks the merge; a weaker pattern (OWASP Top 10, CWE Top 25) is `[SECURITY]` advice. Cite the policy source (`policies.sources`, `use_for: review` or `security`) when a finding rests on it.
 
 # Output format
 

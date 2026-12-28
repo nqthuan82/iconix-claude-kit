@@ -62,15 +62,22 @@ Output JSON
    "max_runs": n,
    "uc_chain": [{"uc", "title", "release", "reqs", "rbs", "sds", "tcs",
                  "tc_types", "tc_courses", "size", "gate_runs", "adrs", "nfrs"}],
-   "checks": {<name>: [items]}, "counts": {<name>: n}}
+   "checks": {<name>: [items]}, "counts": {<name>: n},
+   "provenance": {"kit_version", "config_commit", "config_uncommitted", "branch", "head",
+                  "agents", "agents_fingerprint", "policy_sources"},
+   "policy": {"citations": [{"source", "cited_by"}], "conflicts": [{"artifact", "text"}]}}
+  provenance and policy feed the gate report's ## Provenance, ## Policies consulted and
+  ## Policy conflicts; they never count as findings.
 
 Exit codes: 0 ok · 1 findings with --strict · 2 IO / parse error.
 """
 
 import argparse
 import datetime
+import hashlib
 import os
 import re
+import subprocess
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -519,6 +526,99 @@ def render_orphans(checks, counts, date):
     return "\n".join(out)
 
 
+# ── Provenance and policy citations (F9, F10) ────────────────────────────────
+def _git(root, *args):
+    try:
+        res = subprocess.run(["git", "-C", root] + list(args), capture_output=True, text=True, timeout=30)
+    except (OSError, subprocess.SubprocessError):
+        return ""
+    return res.stdout.strip() if res.returncode == 0 else ""
+
+
+def policy_sources(config):
+    """Count list items under policies.sources (stdlib YAML scan)."""
+    counts = {"policies.sources": 0}
+    if not config or not os.path.isfile(config):
+        return counts
+    section, key = "", ""
+    with open(config, encoding="utf-8-sig") as fh:
+        for raw in fh:
+            line = raw.rstrip("\n")
+            if not line.strip() or line.lstrip().startswith("#"):
+                continue
+            if not line.startswith((" ", "\t")):
+                section, key = line.split(":", 1)[0].strip(), ""
+                continue
+            m = re.match(r"^  ([A-Za-z_]+)\s*:", line)
+            if m:
+                key = m.group(1)
+                continue
+            if re.match(r"^\s+-\s", line) and len(line) - len(line.lstrip()) <= 4:
+                name = section + "." + key
+                if name in counts:
+                    counts[name] += 1
+    return counts
+
+
+def provenance(root, config):
+    """What was in force when the gate ran: kit version, config commit, branch, agents fingerprint."""
+    kit = ""
+    if config and os.path.isfile(config):
+        with open(config, encoding="utf-8-sig") as fh:
+            m = re.search(r'^kit_version:\s*["\']?([^"\'\s#]+)', fh.read(), re.M)
+        kit = m.group(1) if m else ""
+    cfg_rel = os.path.relpath(config, root).replace(os.sep, "/") if config else ""
+    agents_dir = os.path.join(root, ".claude", "agents")
+    digest, n = hashlib.sha256(), 0
+    if os.path.isdir(agents_dir):
+        for name in sorted(os.listdir(agents_dir)):
+            if name.endswith(".md"):
+                with open(os.path.join(agents_dir, name), "rb") as fh:
+                    digest.update(name.encode("utf-8") + b"\0" + fh.read().replace(b"\r\n", b"\n") + b"\0")
+                n += 1
+    sources = policy_sources(config)
+    return {"kit_version": kit,
+            "config_commit": _git(root, "log", "-1", "--format=%h", "--", cfg_rel) if cfg_rel else "",
+            "config_uncommitted": bool(_git(root, "status", "--porcelain", "--", cfg_rel)) if cfg_rel else False,
+            "branch": _git(root, "branch", "--show-current"), "head": _git(root, "rev-parse", "--short", "HEAD"),
+            "agents": n, "agents_fingerprint": digest.hexdigest()[:12] if n else "",
+            "policy_sources": sources["policies.sources"]}
+
+
+POLICY_DIRS = ("requirements", "adrs", "threat-models", "container-mapping", "use-cases")
+CITE_RE = re.compile(r"\*\*Policies(?: consulted)?:\*\*\s*(.+)$")
+CONFLICT_RE = re.compile(r"\*\*Policy conflict:\*\*\s*(.+)$")
+
+
+def policy_lines(root, prefix):
+    """Policies: citations and Policy conflict: lines in REQs, ADRs, threat models, mappings, UCs."""
+    citations, conflicts = {}, []
+    for d in POLICY_DIRS:
+        base = os.path.join(root, d)
+        if not os.path.isdir(base):
+            continue
+        for name in sorted(os.listdir(base)):
+            if not name.endswith(".md"):
+                continue
+            art = os.path.splitext(name)[0]
+            m = re.match(r"(%s-[A-Z]+-\d{3,})" % re.escape(prefix), art) if prefix else None
+            art = m.group(1) if m else art
+            with open(os.path.join(base, name), encoding="utf-8", errors="replace") as fh:
+                for line in fh:
+                    c = CITE_RE.search(line)
+                    if c:
+                        text = c.group(1).strip()
+                        if text.lower().strip(" .") not in ("none", "baseline only", "") and not text.startswith("<"):
+                            for cite in [p.strip() for p in re.split(r";|\s\|\s", text) if p.strip()]:
+                                citations.setdefault(cite, [])
+                                if art not in citations[cite]:
+                                    citations[cite].append(art)
+                    k = CONFLICT_RE.search(line)
+                    if k and not k.group(1).strip().startswith("<"):
+                        conflicts.append({"artifact": art, "text": k.group(1).strip()})
+    return {"citations": [{"source": s, "cited_by": sorted(a)} for s, a in sorted(citations.items())], "conflicts": conflicts}
+
+
 def splice(path, block, title):
     text = read(path) if os.path.isfile(path) else "# %s\n" % title
     if BEGIN.split(" (")[0] in text and END in text:
@@ -569,7 +669,8 @@ def main(argv=None):
         splice(os.path.join(root, "traceability-matrix.md"), render_matrix(chain, date), "Traceability Matrix")
         splice(os.path.join(root, "orphan-report.md"), render_orphans(checks, counts, date), "Orphan Report")
     _common.emit({"prefix": prefix, "date": date, "status": "findings" if findings else "ok",
-                  "max_runs": max_runs, "uc_chain": chain, "checks": checks, "counts": counts})
+                  "max_runs": max_runs, "uc_chain": chain, "checks": checks, "counts": counts,
+                  "provenance": provenance(root, config), "policy": policy_lines(root, prefix)})
     return _common.EXIT_GATE if (findings and args.strict) else _common.EXIT_OK
 
 
