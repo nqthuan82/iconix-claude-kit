@@ -122,6 +122,7 @@ Allocate each new SD ID yourself before writing its file: `python3 .claude/scrip
    ```
    // Traceability: UC-XXX | RB-XXX | SD-XXX
    ```
+   List every ID in full (`TC-116, TC-117`), never a range such as `TC-116..125`: the CI validator checks each listed ID.
 6. Emit unit test stubs:
    - `Test_UC_XXX_BasicCourse`
    - `Test_UC_XXX_AlternateCourse_<name>` (one per alt course)

@@ -1,4 +1,4 @@
-<!-- vi-source: agents/iconix-developer.md sha256=289a11fc6b509dd526cf2785f8f8e9d105bf0ccae976b4b97e7f97ff84a7d933 -->
+<!-- vi-source: agents/iconix-developer.md sha256=9da5b35daab23e18935d0d4690f7c07a3350ab61540804d7ca8efa27b01b9d69 -->
 ---
 name: iconix-developer
 description: Use for sequence diagramming, detailed class model refinement, code skeleton generation, unit test stubs, and Critical Design Review (CDR) prep. Invoke after PDR is passed (robustness diagrams validated). Also invoke when code has drifted from the sequence diagram.
@@ -122,6 +122,7 @@ Tự cấp phát mỗi SD ID mới trước khi ghi tệp của nó: `python3 .c
    ```
    // Traceability: UC-XXX | RB-XXX | SD-XXX
    ```
+   Liệt kê đầy đủ từng ID (`TC-116, TC-117`), không bao giờ viết khoảng như `TC-116..125`: validator của CI kiểm tra từng ID được liệt kê.
 6. Xuất unit test stub:
    - `Test_UC_XXX_BasicCourse`
    - `Test_UC_XXX_AlternateCourse_<name>` (mỗi alternate course một test)

@@ -316,7 +316,7 @@
  "ED.e04.html": "<p>The user has confirmed the branch name and the branch has been created (or checked out again if it exists from a previous session). One UC: <code>feature/UC-XXX-&lt;slug&gt;</code>, used for all later phases. A multi-UC batch: <code>requirements/&lt;release&gt;-&lt;slug&gt;</code>, used up to the end of M1.</p>",
  "ED.e05.html": "<p>The Product Owner's first step: classify the intake.</p>",
  "ED.e45.html": "<p>The user has confirmed the classification table; each intake has a row in <code>intake/intake-log.md</code>. NEW intakes (and the new part of BOTH intakes) go on to DraftREQs.</p>",
- "ED.e06.html": "<p>The <code>requirements/REQ-XXX.md</code> files are written. Per the book's Ch2 #3, the PO draws the domain model <b>before</b> writing the UC flows.</p>",
+ "ED.e06.html": "<p>The <code>requirements/REQ-XXX-&lt;slug&gt;.md</code> files are written. Per the book's Ch2 #3, the PO draws the domain model <b>before</b> writing the UC flows.</p>",
  "ED.e07.html": "<p>The initial domain model exists: real-world entities, attributes only, obvious is-a / has-a relationships, and it covers every candidate UC. Next the PO lists the candidate UCs so the user can choose the release (Ch2 #3: the domain model still comes before the use cases).</p>",
  "ED.e46.html": "<p>The user has chosen which UCs belong to the current release. The PO writes those UCs in full; the remaining UCs become <code>Release: backlog</code> stub files.</p>",
  "ED.e08.html": "<p>The two-column UC flows (basic + alternate) are written and the UCs are organised into packages.</p>",

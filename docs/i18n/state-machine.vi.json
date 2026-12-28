@@ -1268,8 +1268,8 @@
   "text": "<p>Người dùng đã xác nhận bảng phân loại; mỗi intake có một dòng trong <code>intake/intake-log.md</code>. Các intake NEW (và phần mới của intake BOTH) đi tiếp vào DraftREQs.</p>"
  },
  "ED.e06.html": {
-  "src": "f4915dc36e50",
-  "text": "<p>Các file <code>requirements/REQ-XXX.md</code> đã viết. Theo sách Ch2 #3, PO vẽ domain model <b>trước</b> khi viết luồng UC.</p>"
+  "src": "517bbbe7752b",
+  "text": "<p>Các file <code>requirements/REQ-XXX-&lt;slug&gt;.md</code> đã viết. Theo sách Ch2 #3, PO vẽ domain model <b>trước</b> khi viết luồng UC.</p>"
  },
  "ED.e07.html": {
   "src": "4acf05fb4ff8",

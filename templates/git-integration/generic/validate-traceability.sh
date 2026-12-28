@@ -69,10 +69,11 @@ PREFIX=""
 if [[ -f "${ARTIFACT_ROOT}/iconix.config.yaml" ]]; then
   PREFIX="$(grep -E '^\s*prefix:' "${ARTIFACT_ROOT}/iconix.config.yaml" | head -1 | sed -E 's/.*prefix:\s*"?([^"]*)"?.*/\1/' || echo "")"
 fi
-# Numbered IDs, plus CLS which is named after the class: <PREFIX>-CLS-<ClassName>
-ID_RE='[A-Z][A-Z0-9]*-((REQ|UC|RB|SD|TC|ADR)-[0-9]+|CLS-[A-Z][A-Za-z0-9]*)'
+# Numbered IDs (three or more digits), plus CLS which is named after the class: <PREFIX>-CLS-<ClassName>.
+# An ID must not run on into a letter or digit, so a placeholder such as BS-TC-1xx is not read as BS-TC-1.
+ID_RE='[A-Z][A-Z0-9]*-((REQ|UC|RB|SD|TC|ADR)-[0-9]{3,}|CLS-[A-Z][A-Za-z0-9]*)'
 if [[ -n "${PREFIX}" ]]; then
-  ID_RE="${PREFIX}-((REQ|UC|RB|SD|TC|ADR)-[0-9]+|CLS-[A-Z][A-Za-z0-9]*)"
+  ID_RE="${PREFIX}-((REQ|UC|RB|SD|TC|ADR)-[0-9]{3,}|CLS-[A-Z][A-Za-z0-9]*)"
 fi
 
 violations=0
@@ -135,15 +136,16 @@ while IFS= read -r f; do
   fi
 
   # ── Check 2: cited IDs exist as artifacts ─────────────────────────────
-  cited_ids="$(head -n 30 "$f" | grep -oE "${ID_RE}" | sort -u || true)"
+  cited_ids="$(head -n 30 "$f" | grep -oE "(${ID_RE})([^A-Za-z0-9]|$)" | sed -E 's/[^A-Za-z0-9]$//' | sort -u || true)"
   while IFS= read -r id; do
     [[ -z "$id" ]] && continue
     # Strip prefix to get TYPE-NNN
     type_id="$(echo "$id" | sed -E "s/^[A-Z][A-Z0-9]*-//")"
     type="$(echo "$type_id" | cut -d'-' -f1)"
 
+    alt_pattern=""
     case "$type" in
-      REQ) folder="requirements" ; pattern="${id}.md" ;;
+      REQ) folder="requirements" ; pattern="${id}-*.md" ; alt_pattern="${id}.md" ;;  # with or without a slug
       UC)  folder="use-cases"    ; pattern="${id}-*.md" ;;
       RB)  folder="robustness"   ; pattern="${id}-*.puml" ;;
       SD)  folder="sequence"     ; pattern="${id}-*.puml" ;;
@@ -163,7 +165,7 @@ while IFS= read -r f; do
 
     if [[ -d "${ARTIFACT_ROOT}/${folder}" ]]; then
       # shellcheck disable=SC2086
-      matches="$(find "${ARTIFACT_ROOT}/${folder}" -maxdepth 2 -name "${pattern}" 2>/dev/null | head -1)"
+      matches="$(find "${ARTIFACT_ROOT}/${folder}" -maxdepth 2 \( -name "${pattern}" -o -name "${alt_pattern:-${pattern}}" \) 2>/dev/null | head -1)"
       if [[ -z "$matches" ]]; then
         echo "BROKEN_TRACE: ${f} cites ${id} but no artifact found at ${ARTIFACT_ROOT}/${folder}/${pattern}" >&2
         violations=$((violations + 1))

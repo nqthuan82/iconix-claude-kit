@@ -373,7 +373,7 @@ Phase 1 — Requirements (M1)
   intake/          [install]  <YYYY-MM-DD>-<type>-<slug>.md (raw intakes you add)
                               <date>-signal-<signal>.md written by maintain_detect.py (operations pack)
                               intake-log.md ← one row per triaged intake (Product Owner)
-  requirements/    [install]  <PREFIX>-REQ-XXX.md
+  requirements/    [install]  <PREFIX>-REQ-XXX-<slug>.md
   use-cases/       [install]  <PREFIX>-UC-XXX-<slug>.md
   use-case-packages/ [install] <package-slug>.puml
 
@@ -566,7 +566,7 @@ New/changed REQ-XXX
 
 **Step 2 — Product Owner updates requirements and affected UCs**
 
-- Creates `REQ-XXX.md` for the new requirement
+- Creates `REQ-XXX-<slug>.md` for the new requirement
 - Revises each affected UC's two-column flow
 - Updates `## Traceability` block in each UC to cite the new REQ
 

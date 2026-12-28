@@ -5,6 +5,17 @@ All notable changes to the ICONIX Claude Kit.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.0.164] — 2026-12-29
+
+The traceability validator accepts REQ files with a slug and reads only real IDs (found in the BS trial: `/iconix-trace-check --full-scan` reported 11 violations, 7 of them false).
+
+- **`validate-traceability.sh`**: a cited REQ resolves to `requirements/<ID>-<slug>.md` or `requirements/<ID>.md` (before: only the name without a slug, while the PO writes slugged files like every other artifact). IDs need three or more digits and must not run on into a letter or digit, so a placeholder such as `# BS-TC-1xx` in a comment is no longer read as `BS-TC-1`.
+- **Test** `scripts/tests/test_validate_traceability.py` runs the script on a scratch repo; it fails on the old script.
+- **REQ naming** is `<PREFIX>-REQ-XXX-<slug>.md` everywhere: Product Owner, README, BRD intake template, matrix path, state machine page (`ED.e06`).
+- **Developer**: list traceability IDs in full (`TC-116, TC-117`), never as a range (`TC-116..125`): the validator checks each listed ID.
+- On BS the full scan now reports only the 4 EF-generated migration files, which belong in the project's `.traceignore`.
+- Theory audit skipped on purpose: a validator and a file-name convention, no ICONIX rule touched. Evals not rerun (one path and one sentence in two agents).
+
 ## [1.0.163] — 2026-12-28
 
 The Reviewer always writes its review to `reviews/`; the installers create that folder.

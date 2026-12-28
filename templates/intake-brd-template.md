@@ -29,7 +29,7 @@
 `<Per process: narrative or flow describing the to-be flow. Reference screens by name where known.>`
 
 ## 7. Functional requirements
-<!-- One row = one REQ-XXX.md file. Active voice, observable behaviour, no technology names. -->
+<!-- One row = one REQ-XXX-<slug>.md file. Active voice, observable behaviour, no technology names. -->
 | ID | Requirement | Source | Priority |
 |---|---|---|---|
 | FR-001 | The system shall `<observable behaviour, no tech>`. | `<stakeholder / section ref>` | P0 \| P1 \| P2 |
