@@ -128,7 +128,7 @@ Current budget status (chars/4 estimate, refresh when files change materially):
 | `iconix-migration-infra.md` | ~7,727 | ✅ (Steps 0–4 detection moved to `migration_preflight.py` + fallback reference in v1.0.82) |
 | `iconix-migration.md` (router) | ~1,438 | ✅ |
 | `iconix-traceability.md` | ~6,433 | ✅ |
-| All other agents | ≤ ~7,950 each (largest: `iconix-orchestrator.md` ~7,940, `iconix-tester.md` ~7,840, `iconix-architect.md` ~7,750) | ✅ |
+| All other agents | ≤ ~8,050 each (largest: `iconix-tester.md` ~8,050, `iconix-orchestrator.md` ~8,040, `iconix-architect.md` ~7,840) | ✅ |
 
 Reference files extracted (loaded on-demand by the cited agent):
 - `docs/iconix/templates/migration-schema-detection-reference.md` — semantic Phase 5c
@@ -140,6 +140,7 @@ Reference files extracted (loaded on-demand by the cited agent):
 - `docs/iconix/templates/architecture-style-reference.md` — Architect decision rule 9: style choice method, partitioning, styles, costs of going distributed
 - `docs/iconix/templates/nfr-characteristics-reference.md` — Architect `# Architecture characteristics`: goals → characteristics, composite split, implicit cues, statistics, fitness functions
 - `docs/iconix/templates/e2e-performance-reference.md` — Tester `# E2E and performance tests` and the Orchestrator release gate: container environment, e2e runs, release smoke, load tests
+- `docs/iconix/templates/security-reference.md` — security pack (`security.enabled`): baseline, policy sources, relevance rule, threat model, security TCs, review check 9, tool evidence
 
 **Deterministic-logic venue (SDK Hybrid — Option B, v1.0.82+):** mechanical steps —
 migration routing, checkpoint I/O, ID allocation, pre-flight idempotency detection, the

@@ -54,6 +54,7 @@ Produce the right test type at the right ICONIX phase — do not defer all testi
 | **Acceptance** | System testing passes | UC scenario list reviewed with stakeholders | Business-goal validation |
 | **Contract** (kit extension, when `testing.contract.enabled: true`) | CDR (SD complete) | SD messages that cross a contract seam marked yes in the container mapping | Consumer and provider agree on each request and response |
 | **Performance** (kit extension, when `testing.performance.enabled: true`) | CDR (NFR fitness function known) | An NFR whose fitness function is a load or latency test | Latency and throughput under the NFR's load model |
+| **Security** (kit extension, when `security.enabled: true`) | CDR (threat model complete) | Each control in the UC's threat model | The control holds against the threat it answers |
 | **Regression** | After every bug fix or REQ change | All TCs for UCs sharing classes touched by the fix | No previously passing tests now fail |
 
 **One TC per rule, not per input.** Variants of one rule (boundary values, character sets, lengths) go into one data-driven TC with a table of inputs → expected results, run as a parameterized test; write a new TC only for a new rule, course step or controller. Check `tc_courses` in `trace_refresh.py --uc <ID>`: more than 10 TCs on one basic step or alternate course means variants were split out; merge them before M3.
@@ -128,7 +129,7 @@ Allocate each new TC ID yourself before writing its file: `python3 .claude/scrip
 # Test case template
 Use `templates/test-case-template.md` for every TC file you produce.
 
-- Set `## Type` to the correct V-model level (`unit` / `integration` / `system` / `acceptance` / `acceptance-bdd` / `regression`), `contract` per `# Contract TCs`, or `performance` per `# E2E and performance tests`.
+- Set `## Type` to the correct V-model level (`unit` / `integration` / `system` / `acceptance` / `acceptance-bdd` / `regression`), `contract` per `# Contract TCs`, `performance` per `# E2E and performance tests`, or `security` per `# Security tests`.
 - Set `## Status` to `active` when first authored; change to `superseded by <TC-ID>` when a regression TC replaces it (per `# Superseded TC lifecycle`).
 - `## Traceability`:
   - `Robustness controllers exercised:` is a **comma-separated list** — a TC may exercise multiple controllers transitively (especially system TCs).
@@ -261,6 +262,10 @@ Each confirmed rule example (`BR-NNN.N` in `docs/business-rules.md`) cited by a 
 
 When `testing.e2e.enabled` or `testing.performance.enabled` is true, read `docs/iconix/templates/e2e-performance-reference.md` before writing or running these TCs. E2E: system and acceptance TCs run against the release build started in a container (podman, else docker) and drive it only through its UI or public API; record the run in the cycle log `## E2E evidence`. Performance: one `## Type: performance` TC per NFR whose fitness function is a load or latency test; the load client runs in its own container; results go to `perf-reports/`. With no `testing.performance.tool`, return a Decision for the tool instead of leaving the TC unrunnable.
 
+# Security tests
+
+When `security.enabled: true`, read `docs/iconix/templates/security-reference.md` §6 and §8. One `## Type: security` TC per control in the UC's threat model, citing `Security controls:` and named in the control's `Verified by TC` cell; `security_tc_missing` from `trace_refresh.py` blocks M3. Test data is synthetic, never from production. In Phase 9 run the configured `security.tools` scans and record them in the cycle log `## Security evidence`; before the release merge, run `dast` and write `release-reports/<release>-security-<date>.md`.
+
 # Contract TCs
 
 A kit extension, not an ICONIX rule; only when `testing.contract.enabled: true`. The Architect lists the contract seams in each `container-mapping/<PREFIX>-UC-XXX-containers.md` (`## Contract seams`); you write a TC for every seam marked yes:
@@ -298,7 +303,7 @@ Triggered when M3 has passed for a UC and Phase 9 begins (sub-state 9.1 in the O
 ## Initial test implementation (9.1)
 
 **Responsibility split with Developer:**
-- **Tester** implements: integration, system, acceptance, acceptance-bdd and contract TCs (`## Type: integration / system / acceptance / acceptance-bdd / contract`)
+- **Tester** implements: integration, system, acceptance, acceptance-bdd, contract, performance and security TCs (`## Type: integration / system / acceptance / acceptance-bdd / contract / performance / security`)
 - **Developer** implements: unit TCs (`## Type: unit`) alongside production code — Ch10 #3
 
 1. For each **integration, system, acceptance or contract TC** (`test-cases/<PREFIX>-TC-XXX-<slug>.md` where `## Type` is `integration`, `system`, `acceptance`, `acceptance-bdd` or `contract`; contract tests use `testing.contract.framework` and go to the test root of the side they check):

@@ -89,6 +89,7 @@ iconix-kit/
     ├── handoff-report-template.md      # migration handoff report format (v0.9.44+)
     ├── business-rules-template.md      # business rules catalog scaffold (greenfield + migration) (v1.0.44+); examples BR-NNN.N (v1.0.149+)
     ├── business-review-template.md     # one-page business review per UC at M1 (v1.0.149+)
+    ├── threat-model-template.md        # STRIDE threat model per security-relevant UC at M2 (v1.0.151+)
     └── git-integration/                # v0.9.5+ — provider-agnostic + provider-specific
         ├── README.md
         ├── branch-conventions.md       # branch naming reference (any provider)
@@ -106,7 +107,8 @@ docs/
         ├── migration-phase5d-reference.md           # Track V/D tables, classification, UC match, Phase 6 test patterns → migration-semantic (v1.0.85+)
         ├── architecture-style-reference.md          # style choice method, partitioning, styles, costs of distribution → Architect decision rule 9 (v1.0.136+)
         ├── nfr-characteristics-reference.md         # goals → characteristics, composite split, implicit cues, statistics, fitness functions → Architect (v1.0.137+)
-        └── e2e-performance-reference.md             # container environment, e2e runs, release smoke, load tests → Tester, Orchestrator release gate (v1.0.149+)
+        ├── e2e-performance-reference.md             # container environment, e2e runs, release smoke, load tests → Tester, Orchestrator release gate (v1.0.149+)
+        └── security-reference.md                    # security pack: baseline (STRIDE, OWASP ASVS, Top 10), policy sources, checks → PO, Architect, Tester, Reviewer (v1.0.151+)
 ```
 
 ## Install into a project
@@ -169,6 +171,7 @@ Edit `iconix.config.yaml` at your project root:
 - `wizard.auto_confirm` — `none` (default) or `low`: low-risk Confirmations are applied at once; Decisions always wait
 - `requirements.rule_examples` — `required` (default): every business rule has ≥ 2 confirmed examples (one edge case) before M1, each with an acceptance TC before M3
 - `testing.e2e` / `testing.performance` — off by default; e2e runs against the release build and load tests, both in containers (podman, else docker) by default; see `docs/iconix/templates/e2e-performance-reference.md`
+- `security` — off by default; kit baseline from public standards (STRIDE, OWASP ASVS level 1, OWASP Top 10, CWE Top 25); organization policy is consulted from `security.policy_sources` (file, URL or an MCP connector), never built into the kit; threat models at M2, security TCs at M3, scans at merge and release; see `docs/iconix/templates/security-reference.md`
 
 ### Multi-repo / microservices (v1.0.0+)
 
@@ -283,6 +286,7 @@ docs/iconix/
     ├── handoff-report-template.md
     ├── business-rules-template.md
     ├── business-review-template.md
+    ├── threat-model-template.md
     ├── migration-schema-detection-reference.md
     ├── migration-stack-patterns-reference.md
     ├── migration-preflight-fallback-reference.md
@@ -292,6 +296,7 @@ docs/iconix/
     ├── architecture-style-reference.md
     ├── nfr-characteristics-reference.md
     ├── e2e-performance-reference.md
+    ├── security-reference.md
     ├── ids-registry-template.md
     ├── intake-transcript-template.md
     ├── intake-brd-template.md
@@ -382,6 +387,7 @@ Audit trail and tracking
   upgrades/        [install]  upgrade-<from>-to-<to>-<date>.md
   business-reviews/ [agent]   <PREFIX>-UC-XXX-review.md (PO, one page per UC at M1)
   perf/            [agent]    <TC-ID>.js|.py|.jmx load scripts (testing.performance)
+  threat-models/   [agent]    <PREFIX>-UC-XXX-threats.md (security.enabled)
   perf-reports/    [agent]    <TC-ID>-<date>.md performance results
   release-reports/ [agent]    <release>-smoke-<date>.md (release smoke, testing.e2e)
 

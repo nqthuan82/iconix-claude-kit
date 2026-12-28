@@ -5,6 +5,19 @@ All notable changes to the ICONIX Claude Kit.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.0.151] — 2026-12-28
+
+Package D, pack 6a: an opt-in security pack. The kit ships a baseline built on public standards; an organization's own policy is consulted from sources configured per project, never written into the kit. Plan and user decisions in `BACKLOG.md` (6a).
+
+- **Config `security`** (off by default): `baseline: owasp-asvs`, `asvs_level: 1`, `extra_standards` (e.g. pci-dss, gdpr), `relevance_rule`, `signoff_role`, `privacy_role`, `policy_sources` (file, url or mcp connector, with `refs` and `use_for`), `tools` (sast, secrets_scan, dependency_scan, dast), `on_fail`.
+- **New `docs/iconix/templates/security-reference.md`** (loaded only when on): precedence (stricter of baseline and policy wins; conflicts go to the policy owner, sources are read-only), how to consult and cite policy sources, the default relevance rule (adds or changes a security control or the access model; personal data alone brings in the privacy role), six security requirement groups and the ASVS level-1 chapters, STRIDE threat-model method, security TCs, review check and tool evidence.
+- **New `templates/threat-model-template.md`**: assets, trust boundaries, threats (STRIDE → control or accepted risk), controls with the TC that verifies each, sign-off line (the kit records a sign-off, never signs).
+- **Agents.** PO (M1): every current-release UC states `Security relevant: yes|no — reason`; relevant UCs get security REQs. Architect (M2): threat model per relevant UC, ADR for a new security pattern. Tester: TC type `security`, one per control, synthetic test data, scans recorded in the cycle log `## Security evidence`, DAST before the release merge. Reviewer: check 9 Security and the `[SECURITY]` tag. Traceability: blockers per gate, `## Policies consulted` and `## Policy conflicts` in the report. Orchestrator: security evidence at 9.4, threat-model and release sign-off asked in the wizard.
+- **`trace_refresh.py`**: `uc_security_unclassified` (M1), `threat_model_missing`, `threat_without_control`, `security_signoff_missing` (M2), `security_tc_missing` (M3); advice only with `security.on_fail: warn`; empty when the pack is off.
+- Templates: UC Metadata `Security relevant`, TC type `security` and `Security controls`, cycle log `## Security evidence`.
+- Theory audit: Ch7 #7 "Not considering security" stays ✅, extended by an opt-in kit pack; no row changes status ("Last reviewed" v1.0.151).
+- Sync: both installers copy the two new files and both CI smoke tests assert them; README (layout, config); CLAUDE.md (reference list, token table); state machine page (TC, cycle log, M1 checklist, new threat-model template; header v1.0.151); Vietnamese copies of six agents. Tests: `test_security_checks` (144 pass).
+
 ## [1.0.150] — 2026-12-28
 
 Package D, issues 27 and 33 from the BS trial. The extension packs 6a–6d stay in the backlog.

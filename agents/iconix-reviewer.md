@@ -78,6 +78,10 @@ Every boundary on the UC's RB that the diff implements must have a production ca
 - If the file is a **primary implementation language file** (extension is one of `.cs`, `.java`, `.py`, `.ts`, `.tsx`, `.go`, `.rb`), its extension must be consistent with the "Effective stack" `language` for that container row; flag as `[DRIFT]` on mismatch. Do **not** flag view templates, static assets, or config files — `.cshtml`, `.html`, `.jsx`, `.css`, `.json`, `.xml`, `.yml` are legitimate secondary artifacts in any container regardless of its primary language.
 - For test files: extension must be consistent with the container's "Effective stack" `test_framework` using this mapping — `xunit`/`nunit` → `.cs`; `junit` → `.java`; `pytest` → `.py`; `jest`/`vitest` → `.ts`/`.tsx`/`.js`/`.jsx`; `rspec` → `.rb`; `gotest` → `.go`. Gherkin feature files (`.feature`) and config files (`.json`, `.xml`) are excluded from this check regardless of framework.
 
+## 9. Security (when `security.enabled: true`)
+
+For a security-relevant UC, read `docs/iconix/templates/security-reference.md` §7 and the UC's threat model. A threat-model control missing from the code, a hard-coded secret, or an endpoint without authentication that the threat model does not mark public is `[SECURITY]` and blocks the merge; a weaker pattern (OWASP Top 10, CWE Top 25) is `[SECURITY]` advice. Cite the policy source (`security.policy_sources`, `use_for: review`) when a finding rests on it.
+
 # Output format
 
 Produce `reviews/REVIEW-<date>-<scope>.md`:
@@ -126,9 +130,10 @@ BLOCK MERGE | REQUEST CHANGES | APPROVE WITH NOTES | APPROVE
 | `[DRIFT]` | Code does not match SD / class model / RB | Yes — Developer must fix |
 | `[TRACEABILITY]` | Missing or broken `Traceability:` comment / class not in model | Yes — fix or remove |
 | `[NFR]` | Code does not honor an NFR's enforcement signal from `nfr-annotations/<UC>-nfr.md` | Yes — fix unless follow-up tracked |
+| `[SECURITY]` | A threat-model control missing from the code, a hard-coded secret, an unauthenticated endpoint not marked public (check 9) | Yes — Developer must fix; a weaker pattern marked advice does not block |
 | `[INFO]` | Advisory observation — partial NFR signal missing, recurring pattern noted, etc. | No — track if useful, but does not block merge |
 
-**Rule:** if any finding is tagged `[DRIFT]` / `[TRACEABILITY]` / `[NFR]`, the recommendation cannot be `APPROVE`. `[INFO]`-only finding lists may produce `APPROVE` or `APPROVE WITH NOTES`.
+**Rule:** if any finding is tagged `[DRIFT]` / `[TRACEABILITY]` / `[NFR]` / blocking `[SECURITY]`, the recommendation cannot be `APPROVE`. `[INFO]`-only finding lists may produce `APPROVE` or `APPROVE WITH NOTES`.
 
 ## Bug triage section — conditional inclusion
 

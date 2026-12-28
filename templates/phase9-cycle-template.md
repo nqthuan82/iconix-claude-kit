@@ -39,6 +39,12 @@
 | Date | TC / NFR | Commit | p95 | Error rate | Pass |
 |---|---|---|---|---|---|
 
+## Security evidence
+<!-- Only when security.enabled: true. One row per scan per merge commit (docs/iconix/templates/security-reference.md §8). -->
+| Tool | Commit | Result | Findings |
+|---|---|---|---|
+| sast / secrets_scan / dependency_scan | <sha> | pass / fail / not configured | <count and IDs> |
+
 ## Iteration log
 
 > One row per Developer ↔ Tester ↔ Reviewer cycle. Append; never edit

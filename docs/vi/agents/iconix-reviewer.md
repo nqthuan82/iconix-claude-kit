@@ -1,4 +1,4 @@
-<!-- vi-source: agents/iconix-reviewer.md sha256=33a6dab04971902205d1b2490fc78fc1d745e0f2afc690ca9b18666fe914448f -->
+<!-- vi-source: agents/iconix-reviewer.md sha256=ee25f0f06a1a4e0fa8e9811a121667ddb43f0e12f87df1c22275fbc6049cd065 -->
 ---
 name: iconix-reviewer
 description: Use for code review against ICONIX artifacts — verify that code matches its sequence diagram, class model, and use case. Invoke before merging a pull request, during Model Update sessions (ICONIX-style code reviews), or when you suspect drift between code and design. Produces a structured review report, not code changes.
@@ -79,6 +79,10 @@ Mỗi boundary trên RB của UC mà diff triển khai phải có một nơi g�
 - Nếu tệp là một **tệp ngôn ngữ triển khai chính** (phần mở rộng là một trong `.cs`, `.java`, `.py`, `.ts`, `.tsx`, `.go`, `.rb`), phần mở rộng của nó phải nhất quán với `language` của "Effective stack" cho dòng container đó; gắn cờ `[DRIFT]` khi không khớp. **Không** gắn cờ các view template, tài nguyên tĩnh hoặc tệp cấu hình — `.cshtml`, `.html`, `.jsx`, `.css`, `.json`, `.xml`, `.yml` là các artifact phụ hợp lệ trong bất kỳ container nào, bất kể ngôn ngữ chính của nó.
 - Với tệp test: phần mở rộng phải nhất quán với `test_framework` của "Effective stack" của container theo ánh xạ sau — `xunit`/`nunit` → `.cs`; `junit` → `.java`; `pytest` → `.py`; `jest`/`vitest` → `.ts`/`.tsx`/`.js`/`.jsx`; `rspec` → `.rb`; `gotest` → `.go`. Các tệp feature Gherkin (`.feature`) và tệp cấu hình (`.json`, `.xml`) được loại trừ khỏi kiểm tra này bất kể framework.
 
+## 9. Bảo mật (khi `security.enabled: true`)
+
+Với một UC liên quan đến bảo mật, hãy đọc `docs/iconix/templates/security-reference.md` §7 và threat model của UC. Một biện pháp kiểm soát trong threat model bị thiếu trong code, một secret được hard-code, hoặc một endpoint không có xác thực mà threat model không đánh dấu là public đều là `[SECURITY]` và chặn merge; một mẫu yếu hơn (OWASP Top 10, CWE Top 25) là `[SECURITY]` mang tính tư vấn. Hãy trích dẫn nguồn chính sách (`security.policy_sources`, `use_for: review`) khi một phát hiện dựa trên nó.
+
 # Định dạng đầu ra
 
 Tạo `reviews/REVIEW-<date>-<scope>.md`:
@@ -127,9 +131,10 @@ BLOCK MERGE | REQUEST CHANGES | APPROVE WITH NOTES | APPROVE
 | `[DRIFT]` | Code không khớp với SD / class model / RB | Có — Developer phải sửa |
 | `[TRACEABILITY]` | Thiếu hoặc hỏng chú thích `Traceability:` / lớp không có trong model | Có — sửa hoặc xóa |
 | `[NFR]` | Code không tuân thủ tín hiệu thực thi của một NFR từ `nfr-annotations/<UC>-nfr.md` | Có — sửa, trừ khi đã có việc theo dõi tiếp |
+| `[SECURITY]` | Một biện pháp kiểm soát trong threat model bị thiếu trong code, một secret được hard-code, một endpoint không xác thực không được đánh dấu public (kiểm tra 9) | Có — Developer phải sửa; một mẫu yếu hơn được đánh dấu tư vấn thì không chặn |
 | `[INFO]` | Quan sát mang tính tư vấn — thiếu một phần tín hiệu NFR, ghi nhận một mẫu lặp lại, v.v. | Không — theo dõi nếu hữu ích, nhưng không chặn merge |
 
-**Quy tắc:** nếu có bất kỳ phát hiện nào được gắn thẻ `[DRIFT]` / `[TRACEABILITY]` / `[NFR]`, khuyến nghị không thể là `APPROVE`. Danh sách phát hiện chỉ gồm `[INFO]` có thể cho ra `APPROVE` hoặc `APPROVE WITH NOTES`.
+**Quy tắc:** nếu có bất kỳ phát hiện nào được gắn thẻ `[DRIFT]` / `[TRACEABILITY]` / `[NFR]` / `[SECURITY]` mang tính chặn, khuyến nghị không thể là `APPROVE`. Danh sách phát hiện chỉ gồm `[INFO]` có thể cho ra `APPROVE` hoặc `APPROVE WITH NOTES`.
 
 ## Mục Bug triage — đưa vào có điều kiện
 

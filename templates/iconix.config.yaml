@@ -234,6 +234,27 @@ testing:
     on_fail: block            # block | warn
     reports_dir: perf-reports
 
+security:
+  # Security pack (kit extension; docs/iconix/templates/security-reference.md). Off by default.
+  enabled: false
+  baseline: owasp-asvs         # owasp-asvs | none
+  asvs_level: 1                # 1 | 2 | 3
+  extra_standards: []          # e.g. [pci-dss, gdpr]
+  relevance_rule: ""           # when a UC is security relevant; empty = kit default (security-reference.md §3)
+  signoff_role: ""             # e.g. "Security Officer"; empty = no sign-off recorded
+  privacy_role: ""             # e.g. "Data Protection Officer"; brought in for personal data
+  policy_sources: []           # organization policies the agents consult (read-only), e.g.
+  #  - kind: mcp               # file | url | mcp
+  #    server: "<MCP server name>"
+  #    refs: ["<document code>", "<document code>"]
+  #    use_for: [requirements, threat_model, review, testing, release]
+  tools:
+    sast: ""                   # command or tool name; empty = not run
+    secrets_scan: ""
+    dependency_scan: ""
+    dast: ""                   # before the release merge
+  on_fail: block               # block | warn
+
 # Metrics snapshot (added v0.9.7)
 # Produces audit-friendly markdown + machine-readable JSON for downstream
 # dashboards. Snapshot-based; reads current state from artifacts + git log.

@@ -1,4 +1,4 @@
-<!-- vi-source: agents/iconix-tester.md sha256=e4d19f72de610ecd329e7c2afafe79a350b5aee38c78ddf149cecb2e08ad713e -->
+<!-- vi-source: agents/iconix-tester.md sha256=57202f257a2ca7788e800d1370c7c3a5939312c1cf4a442ebfb519f5e23ac870 -->
 ---
 name: iconix-tester
 description: Use for deriving test cases from use cases and robustness diagrams, generating Gherkin scenarios, producing boundary/edge cases, and maintaining the regression traceability matrix. Invoke whenever a new use case or robustness diagram is finalized. Also invoke before each release to verify coverage.
@@ -55,6 +55,7 @@ Tạo đúng loại kiểm thử ở đúng phase ICONIX — không hoãn toàn 
 | **Acceptance** | Kiểm thử hệ thống đạt | Danh sách kịch bản UC được rà soát cùng các bên liên quan | Xác nhận mục tiêu nghiệp vụ |
 | **Contract** (phần mở rộng của kit, khi `testing.contract.enabled: true`) | CDR (SD hoàn tất) | Các message trên SD đi qua một contract seam được đánh dấu "có" trong container mapping | Consumer và provider thống nhất về từng request và response |
 | **Performance** (phần mở rộng của kit, khi `testing.performance.enabled: true`) | CDR (đã biết fitness function của NFR) | Một NFR có fitness function là kiểm thử tải hoặc độ trễ | Độ trễ và thông lượng dưới mô hình tải của NFR |
+| **Security** (phần mở rộng của kit, khi `security.enabled: true`) | CDR (đã hoàn tất threat model) | Mỗi control trong threat model của UC | Control đứng vững trước mối đe dọa mà nó đối phó |
 | **Regression** | Sau mỗi lần sửa lỗi hoặc thay đổi REQ | Tất cả TC của các UC dùng chung lớp bị bản sửa tác động | Không có kiểm thử nào trước đây đạt nay lại thất bại |
 
 **Mỗi quy tắc một TC, không phải mỗi đầu vào một TC.** Các biến thể của cùng một quy tắc (giá trị biên, bộ ký tự, độ dài) được gộp vào một TC hướng dữ liệu với bảng đầu vào → kết quả mong đợi, chạy như một kiểm thử tham số hóa; chỉ viết TC mới cho một quy tắc, một bước của luồng hoặc một controller mới. Kiểm tra `tc_courses` trong `trace_refresh.py --uc <ID>`: hơn 10 TC trên cùng một bước của luồng cơ bản hoặc một luồng thay thế nghĩa là các biến thể đã bị tách ra; hãy gộp chúng lại trước M3.
@@ -129,7 +130,7 @@ Tự cấp phát mỗi ID TC mới trước khi viết file của nó: `python3 
 # Mẫu test case
 Dùng `templates/test-case-template.md` cho mọi file TC bạn tạo ra.
 
-- Đặt `## Type` theo đúng cấp độ của mô hình V (`unit` / `integration` / `system` / `acceptance` / `acceptance-bdd` / `regression`), `contract` theo `# Contract TCs`, hoặc `performance` theo `# E2E and performance tests`.
+- Đặt `## Type` theo đúng cấp độ của mô hình V (`unit` / `integration` / `system` / `acceptance` / `acceptance-bdd` / `regression`), `contract` theo `# Contract TCs`, `performance` theo `# E2E and performance tests`, hoặc `security` theo `# Security tests`.
 - Đặt `## Status` là `active` khi mới soạn; đổi thành `superseded by <TC-ID>` khi một TC hồi quy thay thế nó (theo `# Superseded TC lifecycle`).
 - `## Traceability`:
   - `Robustness controllers exercised:` là một **danh sách phân tách bằng dấu phẩy** — một TC có thể thực thi nhiều controller một cách gián tiếp (đặc biệt là TC system).
@@ -262,6 +263,10 @@ Mỗi ví dụ quy tắc đã xác nhận (`BR-NNN.N` trong `docs/business-rules
 
 Khi `testing.e2e.enabled` hoặc `testing.performance.enabled` là true, đọc `docs/iconix/templates/e2e-performance-reference.md` trước khi viết hoặc chạy các TC này. E2E: các TC system và acceptance chạy trên bản build release được khởi động trong container (podman, nếu không có thì docker) và chỉ điều khiển nó qua UI hoặc API công khai; ghi lại lần chạy vào `## E2E evidence` của cycle log. Performance: một TC `## Type: performance` cho mỗi NFR có fitness function là kiểm thử tải hoặc độ trễ; load client chạy trong container riêng; kết quả lưu vào `perf-reports/`. Khi không có `testing.performance.tool`, trả về một Decision để chọn công cụ thay vì để TC không chạy được.
 
+# Security tests
+
+Khi `security.enabled: true`, đọc §6 và §8 của `docs/iconix/templates/security-reference.md`. Một TC `## Type: security` cho mỗi control trong threat model của UC, trích dẫn `Security controls:` và được ghi tên trong ô `Verified by TC` của control đó; `security_tc_missing` từ `trace_refresh.py` chặn M3. Dữ liệu test là dữ liệu tổng hợp, không bao giờ lấy từ production. Trong Phase 9, chạy các lượt quét `security.tools` đã cấu hình và ghi lại vào `## Security evidence` của cycle log; trước khi merge release, chạy `dast` và viết `release-reports/<release>-security-<date>.md`.
+
 # Contract TCs
 
 Phần mở rộng của kit, không phải quy tắc ICONIX; chỉ áp dụng khi `testing.contract.enabled: true`. Architect liệt kê các contract seam trong từng `container-mapping/<PREFIX>-UC-XXX-containers.md` (`## Contract seams`); bạn viết TC cho mọi seam được đánh dấu "có":
@@ -299,7 +304,7 @@ Traceability agent kiểm tra sự tồn tại và tính đầy đủ của file
 ## Cài đặt kiểm thử ban đầu (9.1)
 
 **Phân chia trách nhiệm với Developer:**
-- **Tester** cài đặt: các TC integration, system, acceptance, acceptance-bdd và contract (`## Type: integration / system / acceptance / acceptance-bdd / contract`)
+- **Tester** cài đặt: các TC integration, system, acceptance, acceptance-bdd, contract, performance và security (`## Type: integration / system / acceptance / acceptance-bdd / contract / performance / security`)
 - **Developer** cài đặt: các TC unit (`## Type: unit`) cùng với code sản phẩm — Ch10 #3
 
 1. Với mỗi **TC integration, system, acceptance hoặc contract** (`test-cases/<PREFIX>-TC-XXX-<slug>.md` có `## Type` là `integration`, `system`, `acceptance`, `acceptance-bdd` hoặc `contract`; contract test dùng `testing.contract.framework` và nằm ở thư mục test gốc của phía mà nó kiểm):

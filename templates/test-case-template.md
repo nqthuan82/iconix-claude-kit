@@ -1,7 +1,7 @@
 # TC-XXX: `<Test Case Title>`
 
 ## Type
-unit | integration | system | acceptance | acceptance-bdd | regression | contract | performance
+unit | integration | system | acceptance | acceptance-bdd | regression | contract | performance | security
 
 > **acceptance-bdd** — use for stakeholder-signed acceptance TCs that
 > use Gherkin Given/When/Then format, even when the project's default
@@ -33,6 +33,7 @@ active | superseded by TC-XXX | retired
 - **Use Case:** UC-XXX (course: basic | alt-A | alt-B | ...)
 - **Business rule examples:** BR-NNN.N, … (acceptance TCs derived from rule examples; omit otherwise)
 - **NFR:** NFR-XXX (performance TCs only)
+- **Security controls:** <PREFIX>-UC-XXX C1, C2 (security TCs only: the threat-model controls this TC verifies)
 - **Robustness controllers exercised:** RB-XXX: `<Controller1>`, `<Controller2>`, ...
   <!-- Plural — one TC may exercise multiple controllers transitively
        (especially system TCs). Required for unit / system / integration TCs;

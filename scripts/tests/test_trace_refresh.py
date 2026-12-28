@@ -168,3 +168,27 @@ def test_write_keeps_text_outside_block(tmp_path, capsys, monkeypatch):
     assert "| L1 | kept |" in orphan and orphan.startswith("# Orphan Report\n")
     matrix = (tmp_path / "traceability-matrix.md").read_text(encoding="utf-8")
     assert matrix.startswith("# Traceability Matrix\n") and "| PRJ-UC-001 | Search Books | R1 |" in matrix
+
+
+def test_security_checks(tmp_path, capsys, monkeypatch):
+    cfg = project(tmp_path)
+    code, out = run(["--config", cfg], capsys, monkeypatch)
+    assert all(out["counts"][k] == 0 for k in trace_refresh.SECURITY_CHECKS)  # pack off
+    put(tmp_path, "iconix.config.yaml", 'project:\n  prefix: "PRJ"\nsecurity:\n  enabled: true\n  signoff_role: "Security Officer"\n')
+    code, out = run(["--config", cfg], capsys, monkeypatch)
+    assert out["checks"]["uc_security_unclassified"] == ["PRJ-UC-001"]  # backlog UC-002 skipped
+    put(tmp_path, "use-cases/PRJ-UC-001-a.md",
+        "# PRJ-UC-001: Login\n\n**Release:** R1\n- **Security relevant:** yes — adds authentication\n\n## Traceability\n- **Requirements:** PRJ-REQ-001\n")
+    code, out = run(["--config", cfg], capsys, monkeypatch)
+    assert out["checks"]["threat_model_missing"] == ["PRJ-UC-001"]
+    put(tmp_path, "threat-models/PRJ-UC-001-threats.md",
+        "# PRJ-UC-001 Threat model\n\n- **Sign-off:** pending\n\n## Threats\n| ID | STRIDE | Threat | Control | Status |\n|---|---|---|---|---|\n"
+        "| T1 | Spoofing | guess password | C1 | mitigated |\n| T2 | Denial of service | flood | | |\n| T3 | Repudiation | deny | | accepted by PO 2026-12-28: low value |\n\n"
+        "## Controls\n| ID | Control | Where | Verified by TC |\n|---|---|---|---|\n| C1 | lockout | AuthService | PRJ-TC-003 |\n| C2 | audit | Log | |\n")
+    code, out = run(["--config", cfg], capsys, monkeypatch)
+    c = out["checks"]
+    assert c["threat_model_missing"] == [] and c["threat_without_control"] == ["PRJ-UC-001 T2"]
+    assert c["security_signoff_missing"] == ["PRJ-UC-001"] and c["security_tc_missing"] == ["PRJ-UC-001 C2"]
+    put(tmp_path, "test-cases/PRJ-TC-004-d.md", "# PRJ-TC-004\n\n## Type\nsecurity\n\n## Traceability\n- **Use Case:** PRJ-UC-001\n- **Security controls:** PRJ-UC-001 C2\n")
+    code, out = run(["--config", cfg], capsys, monkeypatch)
+    assert out["checks"]["security_tc_missing"] == []

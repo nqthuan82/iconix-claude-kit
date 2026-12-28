@@ -33,6 +33,15 @@ Checks
   example_unconfirmed example line without "confirmed <date>"
   example_without_tc  example ID that no test case cites
   With config requirements.rule_examples: optional the three are advice only.
+  With security.enabled: true (security-reference.md):
+  uc_security_unclassified  current-release UC without a "Security relevant:" line
+  threat_model_missing      relevant UC without threat-models/<UC>-threats.md
+  threat_without_control    threat row with no control that is not "accepted"
+  security_signoff_missing  security.signoff_role set and the Sign-off line is
+                            pending or a placeholder
+  security_tc_missing       control row whose "Verified by TC" names no existing
+                            TC (a TC may also cite it: "Security controls: <UC> C1")
+  With security.on_fail: warn the five are advice only.
 
 Also reported per UC: TC counts per course (`tc_courses`, from each TC's
 "Use Case: … (course: …)" line), course size (`size`), and the gate runs that
@@ -88,10 +97,12 @@ SIGNALS = ("uc_over_one_page", "uc_split_signal")
 EXAMPLE_CHECKS = ("br_without_examples", "example_unconfirmed", "example_without_tc")
 BR_RE = re.compile(r"^\s*-\s*\*\*(BR-\d{3})\*\*", re.M)
 EX_RE = re.compile(r"^\s*-\s*\*\*(BR-\d{3})\.(\d+)\*\*(.*)$", re.M)
+SECURITY_CHECKS = ("uc_security_unclassified", "threat_model_missing", "threat_without_control",
+                   "security_signoff_missing", "security_tc_missing")
 CHECKS = ("req_without_uc", "uc_without_req", "uc_without_rb", "uc_without_tc", "rb_without_uc",
           "sd_without_uc", "tc_without_uc", "registry_missing_file", "file_not_in_registry",
           "duplicate_registry_ids", "tc_status_stale", "tc_claimed_no_code", "tc_missing_test_file",
-          "uc_over_one_page", "uc_split_signal") + EXAMPLE_CHECKS
+          "uc_over_one_page", "uc_split_signal") + EXAMPLE_CHECKS + SECURITY_CHECKS
 REPORT_RE = re.compile(r"^M([123])-(\d{4}-\d{2}-\d{2})(?:-r(\d+))?\.md$")
 
 
@@ -288,6 +299,66 @@ def matrix_rows(root, prefix):
     return rows
 
 
+def table_rows(body, id_pattern):
+    """Cells of markdown table rows whose first cell matches id_pattern."""
+    rows = []
+    for line in body.splitlines():
+        if not line.strip().startswith("|"):
+            continue
+        cells = [c.strip() for c in line.strip().strip("|").split("|")]
+        if cells and re.fullmatch(id_pattern, cells[0]):
+            rows.append(cells)
+    return rows
+
+
+def scan_security(root, prefix, uc_texts, uc_release, tc_texts, config):
+    """Security pack checks; empty lists when security.enabled is not true."""
+    out = {name: [] for name in SECURITY_CHECKS}
+    if _common.config_value("security", "enabled", config).lower() != "true":
+        return out
+    signoff_role = _common.config_value("security", "signoff_role", config)
+    tm_dir = os.path.join(root, "threat-models")
+    tm_files = os.listdir(tm_dir) if os.path.isdir(tm_dir) else []
+    tc_ids = set(tc_texts)
+    cites = {}
+    for tc, text in tc_texts.items():
+        m = re.search(r"Security controls[^:]*:\**\s*(.*)", text)
+        if m:
+            for um in re.finditer(r"(\S*UC-\d{3,})\s+((?:C\d+[ ,]*)+)", m.group(1)):
+                for c in re.findall(r"C\d+", um.group(2)):
+                    cites.setdefault((um.group(1).split("-UC-")[-1], c), []).append(tc)
+    for uc in sorted(uc_texts):
+        if uc_release.get(uc, "").lower() == "backlog":
+            continue
+        m = re.search(r"Security relevant\*{0,2}\s*:\*{0,2}\s*(yes|no)\b", uc_texts[uc], re.I)
+        if not m:
+            out["uc_security_unclassified"].append(uc)
+            continue
+        if m.group(1).lower() != "yes":
+            continue
+        name = next((f for f in sorted(tm_files) if f.startswith(uc + "-") or f.startswith(uc + ".")), None)
+        if not name:
+            out["threat_model_missing"].append(uc)
+            continue
+        text = read(os.path.join(tm_dir, name))
+        for cells in table_rows(section(text, "Threats"), r"T\d+"):
+            control = cells[3] if len(cells) > 3 else ""
+            status = cells[4] if len(cells) > 4 else ""
+            if not re.search(r"C\d+", control) and not status.lower().startswith("accepted"):
+                out["threat_without_control"].append("%s %s" % (uc, cells[0]))
+        if signoff_role:
+            so = re.search(r"Sign-off\*{0,2}\s*:\*{0,2}\s*(.*)", text)
+            value = so.group(1).strip() if so else ""
+            if not value or "pending" in value.lower() or "<" in value:
+                out["security_signoff_missing"].append(uc)
+        num = uc.split("-UC-")[-1]
+        for cells in table_rows(section(text, "Controls"), r"C\d+"):
+            named = set(ids_in(cells[3] if len(cells) > 3 else "", prefix, "TC")) & tc_ids
+            if not named and not cites.get((num, cells[0])):
+                out["security_tc_missing"].append("%s %s" % (uc, cells[0]))
+    return out
+
+
 def build(root, prefix, only_ucs=None, config=None):
     art = scan_artifacts(root, prefix)
     texts = {t: {i: read(p) for i, p in art[t].items()} for t in art}
@@ -384,6 +455,7 @@ def build(root, prefix, only_ucs=None, config=None):
                 br, len(exs), "edge case present" if any(examples[e]["edge"] for e in exs) else "no edge case"))
     checks["example_unconfirmed"] = sorted(e for e, v in examples.items() if not v["confirmed"])
     checks["example_without_tc"] = sorted(e for e in examples if e not in cited)
+    checks.update(scan_security(root, prefix, texts["UC"], uc_release, texts["TC"], config))
     checks["rb_without_uc"] = sorted(r for r, o in rb_own.items() if not o)
     checks["sd_without_uc"] = sorted(s for s, o in sd_own.items() if not o)
     checks["tc_without_uc"] = sorted(t for t, u in tc_uc.items() if not u)
@@ -491,6 +563,7 @@ def main(argv=None):
         _common.die("cannot read artifacts: %s" % exc)
 
     advice = SIGNALS + (EXAMPLE_CHECKS if _common.config_value("requirements", "rule_examples", config) == "optional" else ())
+    advice += SECURITY_CHECKS if _common.config_value("security", "on_fail", config) == "warn" else ()
     findings = any(v for k, v in counts.items() if k not in advice)
     if args.write:
         splice(os.path.join(root, "traceability-matrix.md"), render_matrix(chain, date), "Traceability Matrix")

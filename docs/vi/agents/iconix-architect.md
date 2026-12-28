@@ -1,4 +1,4 @@
-<!-- vi-source: agents/iconix-architect.md sha256=240f7946e71551f706e1168c0909a61b421a372295097d1acfa888491cf01eff -->
+<!-- vi-source: agents/iconix-architect.md sha256=2d708c87b0323a570375154d7dceb814529cfc19a9996c1d819e18f5825963de -->
 ---
 name: iconix-architect
 description: Use for package decomposition, mapping use cases to existing architecture components, NFR annotation, and drafting ADRs. Invoke after use cases and robustness diagrams exist and before detailed design. Also invoke when a new use case might violate existing architectural boundaries.
@@ -343,6 +343,7 @@ Trước khi trả kết quả, hãy duyệt danh sách kiểm tra này cho các
 - [ ] Mọi ADR đều trích dẫn ≥1 REQ-ID, NFR ID, hoặc UC-ID trong phần Context của nó
 - [ ] Mọi ADR có các yếu tố dẫn dắt quyết định, ≥2 phương án trong đó có status quo, bảng trade-off, bằng chứng và chi phí, và một dòng Compliance; các ADR đang chờ một người phê duyệt được liệt kê trong báo cáo milestone M2
 - [ ] Mọi container có logic nghiệp vụ đáng kể đều có ≥1 điểm nối kiểm thử được ghi chú; các container không có điểm nối được đánh dấu là rủi ro về khả năng kiểm thử
+- [ ] Khi `security.enabled: true`: mọi UC liên quan đến bảo mật có `threat-models/<PREFIX>-UC-XXX-threats.md` (template `templates/threat-model-template.md`, phương pháp trong `docs/iconix/templates/security-reference.md` §5, có trích dẫn các nguồn chính sách có `use_for: threat_model`); mọi mối đe dọa có một biện pháp kiểm soát hoặc một rủi ro được chấp nhận; một mẫu bảo mật mới hoặc thay đổi có ADR
 - [ ] Khi `testing.contract.enabled: true`: mọi tương tác qua ranh giới process của mọi UC có một dòng trong bảng `## Contract seams` của container mapping
 - [ ] Các mục `dependency_sources:` được phản ánh trong cột "Allowed dependencies" của `docs/architecture/package-map.md`; các mục `role: plugin` / `role: contracts` có ADR bao quát chiến lược nạp plugin
 - [ ] Mọi dòng container trong mọi file `container-mapping/*` đều có cột "Effective stack" không trống (theo `# Stack resolution`)
