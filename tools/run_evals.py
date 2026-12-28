@@ -37,7 +37,11 @@ import tempfile
 KIT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 EVALS = os.path.join(KIT, "evals")
 DEFAULT_TOOLS = ["Read", "Write", "Edit", "Glob", "Grep", "Agent",
-                 "Bash(python3 *)", "Bash(python *)", "Bash(py *)", "Bash(git *)", "Bash(bash .ci/*)"]
+                 "Bash(python3 *)", "Bash(python *)", "Bash(py *)", "Bash(git *)", "Bash(bash .ci/*)",
+                 # read-only or harmless shell commands agents use to look around (the work dir is a temp copy)
+                 "Bash(cd *)", "Bash(ls *)", "Bash(ls)", "Bash(cat *)", "Bash(head *)", "Bash(tail *)", "Bash(grep *)",
+                 "Bash(find *)", "Bash(wc *)", "Bash(sort *)", "Bash(diff *)", "Bash(test *)", "Bash(echo *)",
+                 "Bash(mkdir *)", "Bash(pwd)", "Bash(date *)", "Bash(date)"]
 NOUNS = {"actor", "boundary", "entity"}
 
 
@@ -157,7 +161,9 @@ def run_claude(case, work, args):
         return {"result": res.stdout[-2000:], "error": "no JSON output (exit %s)" % res.returncode,
                 "cost_usd": None, "turns": None}
     return {"result": data.get("result", ""), "error": "error" if data.get("is_error") else "",
-            "cost_usd": data.get("total_cost_usd"), "turns": data.get("num_turns")}
+            "cost_usd": data.get("total_cost_usd"), "turns": data.get("num_turns"),
+            "denials": [d.get("tool_name", "?") + ": " + json.dumps(d.get("tool_input", {}))[:200]
+                        for d in data.get("permission_denials", []) or []]}
 
 
 # ── checks ─────────────────────────────────────────────────────────────────────
@@ -289,7 +295,8 @@ def main(argv=None):
     results = []
     for cid in ids:
         case = load_case(cid)
-        work = os.path.join(tempfile.mkdtemp(prefix="iconix-eval-%s-" % cid), "project")
+        # realpath: Windows can hand out 8.3 short names (THUAN~1.QUA) that Claude Code treats as outside the project
+        work = os.path.join(os.path.realpath(tempfile.mkdtemp(prefix="iconix-eval-%s-" % cid)), "project")
         try:
             prepare(case, work, install=not args.no_install)
             before = snapshot(work, case["checks"])
@@ -301,6 +308,7 @@ def main(argv=None):
         passed = all(r["ok"] for r in rows) and not run["error"]
         results.append({"id": cid, "title": case["title"], "passed": passed, "error": run["error"],
                         "cost_usd": run["cost_usd"], "turns": run["turns"], "checks": rows,
+                        "answer": (run["result"] or "")[-4000:], "denials": run.get("denials", []),
                         "workdir": work if args.keep else None})
         print("%s %s  %s  $%s" % ("PASS" if passed else "FAIL", cid, case["title"], run["cost_usd"]))
         for r in rows:

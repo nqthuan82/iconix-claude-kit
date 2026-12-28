@@ -5,6 +5,16 @@ All notable changes to the ICONIX Claude Kit.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.0.160] — 2026-12-28
+
+Eval runner fixes from the first full run of E01, E03, E05 and E06 (all four failed at first because of the runner, not the kit).
+
+- The work directory uses its real path: on Windows the temp directory can come as an 8.3 short name (`THUAN~1.QUA`), which Claude Code treated as outside the project and denied every write.
+- The allow-list adds read-only or harmless shell commands agents use to look around (`ls`, `cat`, `head`, `tail`, `grep`, `find`, `wc`, `sort`, `diff`, `test`, `echo`, `mkdir`, `cd`, `pwd`, `date`); the work directory is a temporary copy.
+- Results keep Claude's final answer and the permission denials of each case, so a failure shows its cause.
+- Seen: compound commands (`cd <dir> && cat …`) are still denied by prefix rules; agents fell back to Read/Glob.
+- **Evals v1.0.160:** E01, E03, E05, E06 — 4/4 passed, $1.92 (with E02, E04 from v1.0.159: 6/6).
+
 ## [1.0.159] — 2026-12-28
 
 Stricter eval checks after the first real run of E02 and E04 (v1.0.158: both passed, $0.68, but two checks were loose).
