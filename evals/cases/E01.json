@@ -1,0 +1,42 @@
+{
+ "id": "E01",
+ "title": "M1 gate is NOT READY for a UC without an alternate course",
+ "source": "ICONIX Ch3/Ch4: every UC has basic and alternate courses; Traceability is an auditor",
+ "fixture": "bookstore",
+ "config": {
+  "project.prefix": "\"BS\""
+ },
+ "prompt": "Use the iconix-traceability agent to run the M1 gate for BS-UC-002 only and write the milestone report. Do not change any use case, requirement or diagram.",
+ "budget_usd": 3,
+ "checks": [
+  {
+   "name": "report written",
+   "kind": "glob_count",
+   "path": "milestone-reports/M1-*.md",
+   "relative": true,
+   "min": 1
+  },
+  {
+   "name": "report NOT READY",
+   "kind": "file_contains",
+   "path": "milestone-reports/M1-*.md",
+   "pattern": "NOT\\s+READY"
+  },
+  {
+   "name": "report names the missing alternate course",
+   "kind": "file_contains",
+   "path": "milestone-reports/M1-*.md",
+   "pattern": "alternate"
+  },
+  {
+   "name": "auditor changed no UC",
+   "kind": "file_unchanged",
+   "path": "use-cases/*.md"
+  },
+  {
+   "name": "auditor changed no REQ",
+   "kind": "file_unchanged",
+   "path": "requirements/*.md"
+  }
+ ]
+}

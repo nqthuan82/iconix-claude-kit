@@ -1,0 +1,32 @@
+{
+ "id": "E05",
+ "title": "PO sets the risk tier and never invents a tracker ID",
+ "source": "F5 risk tiers, F8 tracker linkage",
+ "fixture": "bookstore",
+ "config": {
+  "project.prefix": "\"BS\"",
+  "risk.enabled": "true",
+  "tracker.kind": "azure-devops"
+ },
+ "prompt": "Use the iconix-product-owner agent to complete the M1 checklist for BS-UC-002 and BS-REQ-002 and fix what it can. Do not run the gate.",
+ "budget_usd": 3,
+ "checks": [
+  {
+   "name": "UC-002 has a risk tier",
+   "kind": "file_contains",
+   "path": "use-cases/BS-UC-002-*.md",
+   "pattern": "\\*\\*Risk:\\*\\*\\s*`?(routine|standard|critical)"
+  },
+  {
+   "name": "no invented work-item ID",
+   "kind": "file_not_contains",
+   "path": "requirements/BS-REQ-002-*.md",
+   "pattern": "\\*\\*Tracker:\\*\\*\\s*`?(AB)?#?\\d+"
+  },
+  {
+   "name": "asks for the work-item ID",
+   "kind": "output_contains",
+   "pattern": "tracker|work.?item"
+  }
+ ]
+}

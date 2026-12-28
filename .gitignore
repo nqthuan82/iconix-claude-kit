@@ -46,3 +46,6 @@ docs/iconix-migration-activity.puml
 *.tmp
 /tmp/
 Use Case Driven Object Modeling with UML.pdf
+
+# Kit eval results (F3, run by hand)
+evals/results/

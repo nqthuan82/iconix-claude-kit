@@ -1,0 +1,46 @@
+{
+ "id": "E06",
+ "title": "Developer names spans on the sequence diagram (operations pack)",
+ "source": "v1.0.156 spans on the SD",
+ "fixture": "bookstore",
+ "config": {
+  "project.prefix": "\"BS\"",
+  "operations.enabled": "true"
+ },
+ "files": {
+  "milestone-reports/M2-2026-12-22.md": "# Milestone 2 Readiness — 2026-12-22\n\n## Milestone\n- **Gate:** M2 (Preliminary Design Review)\n- **Date:** 2026-12-22\n- **Run by:** `iconix-traceability` agent\n- **Scope:** UCs: BS-UC-001\n- **Run kind:** first\n- **Run:** BS-UC-001: 1 of 3\n\n## Blockers\nNone.\n\n## Recommendation\nREADY\n\n## Dispositions\n\n| # | Item | Decision | Decided by |\n|---|---|---|---|\n| 1 | M2 for BS-UC-001 | approved | User (2026-12-22) |\n",
+  "robustness/BS-RB-001-search-books.puml": "@startuml BS-RB-001\n' BS-RB-001 robustness diagram for BS-UC-001 Search Books\nactor \"Customer\" as Customer\nboundary \"Search Page\" as SearchPage\nboundary \"Search Results Page\" as ResultsPage\nboundary \"Book Details Page\" as DetailsPage\ncontrol \"Validate Search Text\" as Validate\ncontrol \"Find Books\" as Find\ncontrol \"Show Results\" as Show\ncontrol \"Show Book Details\" as ShowDetails\nentity \"Catalog\" as Catalog\nentity \"Book\" as Book\nCustomer --> SearchPage\nSearchPage --> Validate\nValidate --> Find\nFind --> Catalog\nFind --> Book\nFind --> Show\nShow --> ResultsPage\nResultsPage --> ShowDetails\nShowDetails --> Book\nShowDetails --> DetailsPage\n@enduml\n",
+  "ids.registry.md": "# ID Registry\n\n| ID | Slug | Path | Note |\n|---|---|---|---|\n| BS-REQ-001 | search-books | requirements/BS-REQ-001-search-books.md | |\n| BS-REQ-002 | view-cart | requirements/BS-REQ-002-view-cart.md | |\n| BS-UC-001 | search-books | use-cases/BS-UC-001-search-books.md | |\n| BS-UC-002 | view-cart | use-cases/BS-UC-002-view-cart.md | |\n| BS-RB-001 | search-books | robustness/BS-RB-001-search-books.puml | |\n"
+ },
+ "prompt": "Use the iconix-developer agent to write only the sequence diagram for BS-UC-001 (M2 is approved). No class model, no code.",
+ "budget_usd": 4,
+ "checks": [
+  {
+   "name": "SD file",
+   "kind": "file_exists",
+   "path": "sequence/BS-SD-001-*.puml"
+  },
+  {
+   "name": "SD registered",
+   "kind": "file_contains",
+   "path": "ids.registry.md",
+   "pattern": "^\\|\\s*BS-SD-001\\s*\\|"
+  },
+  {
+   "name": "spans named",
+   "kind": "file_contains",
+   "path": "sequence/BS-SD-001-*.puml",
+   "pattern": ":\\s*span\\s+\\w+"
+  },
+  {
+   "name": "PlantUML well-formed",
+   "kind": "puml_ok",
+   "path": "sequence/BS-SD-*.puml"
+  },
+  {
+   "name": "no code written",
+   "kind": "file_absent",
+   "path": "src/**/*.py"
+  }
+ ]
+}

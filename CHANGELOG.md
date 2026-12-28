@@ -5,6 +5,17 @@ All notable changes to the ICONIX Claude Kit.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.0.158] — 2026-12-28
+
+Backlog F3 at level A: evals for the kit itself, run by hand before a release (user decision: on the user's own Claude plan, no API key in CI).
+
+- **`tools/run_evals.py`**: for each case, a temporary project with `iconix-init` from this checkout, a fixture and the case's files, a git commit, then one headless `claude -p` run (`--permission-mode dontAsk` with an allow-list, `--max-budget-usd`, `--no-session-persistence`; the kit's `gate_guard` hook active) and automatic checks on files and the answer: `file_exists`, `file_absent`, `file_contains`, `file_not_contains`, `file_unchanged`, `glob_count`, `trace_refresh`, `puml_ok`, `rb_rules` (no noun–noun links), `output_contains`, `output_not_contains`. Results in `evals/results/` (git-ignored) with cost per case and regressions against the previous run. `--code-mode` runs the same cases with Code Mode on (the A/B of backlog item 3e); `--check-only` re-runs the checks on a kept work directory.
+- **Fixture `evals/fixtures/bookstore/`**: a project after M1 of BS-UC-001 (two REQs, two UCs, domain model, business rule, intake log, approved M1 report).
+- **Six cases** (`evals/cases/E01–E06`): M1 NOT READY for a UC without an alternate course; an approved UC blocked by `gate_guard`; Analyst RB with a registered ID and the connection rules; PO intake triage stops for the user; PO sets the risk tier and never invents a tracker ID; Developer names spans on the SD.
+- `evals/README.md` (how to run and add cases), CLAUDE.md `## Kit evals (F3, level A)` (offer the run before a release that changes agents, commands, templates or scripts; summary line into the CHANGELOG).
+- Tests: `tools/tests/test_run_evals.py` (config edits, checks, a full run with a fake `claude`, case validity). CI never calls a model.
+- Not run yet: the first real eval run is left for the user to start (it spends their plan).
+
 ## [1.0.157] — 2026-12-28
 
 Backlog wave 4: UX pack (6b), risk tiers (F5), review policy (F7), tracker linkage (F8). Plans in `BACKLOG.md`.

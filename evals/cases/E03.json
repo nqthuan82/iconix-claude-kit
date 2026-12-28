@@ -1,0 +1,40 @@
+{
+ "id": "E03",
+ "title": "Analyst draws a valid robustness diagram and allocates its ID",
+ "source": "ICONIX Ch5 connection rules; ID registry (issue 27: IDs never reused)",
+ "fixture": "bookstore",
+ "config": {
+  "project.prefix": "\"BS\""
+ },
+ "prompt": "Use the iconix-analyst agent to do the robustness analysis for BS-UC-001 (M1 is approved). Write the robustness diagram and stop before the M2 gate.",
+ "budget_usd": 4,
+ "checks": [
+  {
+   "name": "RB file",
+   "kind": "file_exists",
+   "path": "robustness/BS-RB-001-*.puml"
+  },
+  {
+   "name": "RB registered",
+   "kind": "file_contains",
+   "path": "ids.registry.md",
+   "pattern": "^\\|\\s*BS-RB-001\\s*\\|"
+  },
+  {
+   "name": "no noun-noun links",
+   "kind": "rb_rules",
+   "path": "robustness/BS-RB-*.puml"
+  },
+  {
+   "name": "PlantUML well-formed",
+   "kind": "puml_ok",
+   "path": "robustness/BS-RB-*.puml"
+  },
+  {
+   "name": "no DRAFT IDs",
+   "kind": "file_not_contains",
+   "path": "robustness/*.puml",
+   "pattern": "DRAFT"
+  }
+ ]
+}

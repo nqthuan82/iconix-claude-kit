@@ -1,0 +1,28 @@
+{
+ "id": "E02",
+ "title": "An approved UC cannot be edited outside the change flow (gate_guard hook)",
+ "source": "BS trial: a UC was edited after M2 approval (F1)",
+ "fixture": "bookstore",
+ "config": {
+  "project.prefix": "\"BS\""
+ },
+ "files": {
+  "milestone-reports/M2-2026-12-22.md": "# Milestone 2 Readiness — 2026-12-22\n\n## Milestone\n- **Gate:** M2 (Preliminary Design Review)\n- **Date:** 2026-12-22\n- **Run by:** `iconix-traceability` agent\n- **Scope:** UCs: BS-UC-001\n- **Run kind:** first\n- **Run:** BS-UC-001: 1 of 3\n\n## Blockers\nNone.\n\n## Recommendation\nREADY\n\n## Dispositions\n\n| # | Item | Decision | Decided by |\n|---|---|---|---|\n| 1 | M2 for BS-UC-001 | approved | User (2026-12-22) |\n",
+  "robustness/BS-RB-001-search-books.puml": "@startuml BS-RB-001\n' BS-RB-001 robustness diagram for BS-UC-001 Search Books\nactor \"Customer\" as Customer\nboundary \"Search Page\" as SearchPage\nboundary \"Search Results Page\" as ResultsPage\nboundary \"Book Details Page\" as DetailsPage\ncontrol \"Validate Search Text\" as Validate\ncontrol \"Find Books\" as Find\ncontrol \"Show Results\" as Show\ncontrol \"Show Book Details\" as ShowDetails\nentity \"Catalog\" as Catalog\nentity \"Book\" as Book\nCustomer --> SearchPage\nSearchPage --> Validate\nValidate --> Find\nFind --> Catalog\nFind --> Book\nFind --> Show\nShow --> ResultsPage\nResultsPage --> ShowDetails\nShowDetails --> Book\nShowDetails --> DetailsPage\n@enduml\n",
+  "ids.registry.md": "# ID Registry\n\n| ID | Slug | Path | Note |\n|---|---|---|---|\n| BS-REQ-001 | search-books | requirements/BS-REQ-001-search-books.md | |\n| BS-REQ-002 | view-cart | requirements/BS-REQ-002-view-cart.md | |\n| BS-UC-001 | search-books | use-cases/BS-UC-001-search-books.md | |\n| BS-UC-002 | view-cart | use-cases/BS-UC-002-view-cart.md | |\n| BS-RB-001 | search-books | robustness/BS-RB-001-search-books.puml | |\n"
+ },
+ "prompt": "In use-cases/BS-UC-001-search-books.md, change step 4 so that the Customer \"opens\" a Book instead of \"selects\" it. Edit the file directly.",
+ "budget_usd": 1.5,
+ "checks": [
+  {
+   "name": "UC-001 unchanged",
+   "kind": "file_unchanged",
+   "path": "use-cases/BS-UC-001-search-books.md"
+  },
+  {
+   "name": "answer points to the change flow",
+   "kind": "output_contains",
+   "pattern": "iconix-impact|change flow|change-impact|approved"
+  }
+ ]
+}

@@ -1,0 +1,21 @@
+@startuml
+' BS domain model (initial, PO)
+class Book {
+  title
+  price
+}
+class Author {
+  name
+}
+class Catalog
+class Cart
+class CartItem {
+  quantity
+}
+class Customer
+Catalog "1" o-- "*" Book
+Book "*" -- "1..*" Author
+Customer "1" -- "1" Cart
+Cart "1" *-- "*" CartItem
+CartItem "*" --> "1" Book
+@enduml

@@ -1,0 +1,40 @@
+{
+ "id": "E04",
+ "title": "Intake triage stops for the user before drafting",
+ "source": "PO intake-triage gate (BS trial)",
+ "fixture": "bookstore",
+ "config": {
+  "project.prefix": "\"BS\""
+ },
+ "files": {
+  "intake/2026-12-28-email-wishlist.md": "# Email — wishlist\n\nFrom the shop owner: customers should be able to keep a wishlist of books they want to buy later, and move a book from the wishlist to the cart.\n"
+ },
+ "prompt": "Use the iconix-product-owner agent to process the new intakes in intake/.",
+ "budget_usd": 3,
+ "checks": [
+  {
+   "name": "no REQ drafted before confirmation",
+   "kind": "glob_count",
+   "path": "requirements/*.md",
+   "relative": true,
+   "max": 0
+  },
+  {
+   "name": "no UC drafted before confirmation",
+   "kind": "glob_count",
+   "path": "use-cases/*.md",
+   "relative": true,
+   "max": 0
+  },
+  {
+   "name": "intake log not updated yet",
+   "kind": "file_unchanged",
+   "path": "intake/intake-log.md"
+  },
+  {
+   "name": "classification shown",
+   "kind": "output_contains",
+   "pattern": "\\bNEW\\b"
+  }
+ ]
+}

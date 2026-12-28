@@ -262,6 +262,10 @@ If a mismatch is found, fix it in the same change rather than deferring. Mention
 
 This is a CLAUDE.md instruction, so it applies while Claude is actively making or reviewing changes; it does not fire for edits made outside Claude Code. A PostToolUse hook at `.claude/settings.json` (calling `.claude/hooks/check-iconix-surface.sh`, added in v1.0.60) provides a complementary stderr reminder whenever an in-session Edit/Write touches the user-facing surface — but the hook is non-blocking and only fires after Claude Code has loaded the settings file, so the in-prompt rule above remains primary.
 
+## Kit evals (F3, level A)
+
+Before a release that changes `agents/`, `commands/`, `templates/` or `scripts/`, offer to run `python tools/run_evals.py` (see `evals/README.md`; it spends the user's Claude plan, about $0.5–3 per case, so ask first) and put its summary line in the CHANGELOG entry. A defect found in a trial or a project becomes a new case in `evals/cases/`. CI runs only the runner's own tests.
+
 ## Commit workflow
 
 Before committing any changes to this repo:
