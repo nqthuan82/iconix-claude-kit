@@ -5,6 +5,14 @@ All notable changes to the ICONIX Claude Kit.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.0.152] — 2026-12-28
+
+Backlog only (documentation): detailed plans and user decisions for packs 6b–6d and package F, and the agreed order of work.
+
+- **Package D:** 6b UX (sketches, WCAG; matrix Ch3 #6 and Ch4 #3 move to ⚠️ when it ships), 6c data migrations (Architect decides the strategy in an ADR with a Volume block, Developer writes migration and a separate resumable backfill job, Tester rehearses; a constant default needs no backfill, a computed column may avoid it; production runs belong to the release manager), 6d operations (golden signals, NFR → signal, runbook, deploy checklist, handover). Shared `policies.sources` (F10) for all packs.
+- **Package F decisions (2026-12-28):** F1 hooks block by default and are installed by the installer; F3 at level A (run by hand before each release, no API key in CI); F8 Azure DevOps as the requirements source of truth.
+- **Order agreed:** evaluate the kit on one BS UC; then F10, F9, F2; F1, 6c; 6d, F4, F6; 6b, F7, F5, F8; F3.
+
 ## [1.0.151] — 2026-12-28
 
 Package D, pack 6a: an opt-in security pack. The kit ships a baseline built on public standards; an organization's own policy is consulted from sources configured per project, never written into the kit. Plan and user decisions in `BACKLOG.md` (6a).
