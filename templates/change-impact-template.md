@@ -1,5 +1,7 @@
 # Change Impact Report — CI-<date>
 
+- **Status:** open  <!-- open while the change flow runs; the Orchestrator sets `closed <date>` after the affected gates are re-run and approved. While open, the gate_guard hook lets the affected approved artifacts change. -->
+
 ## Trigger
 - **Changed artifact:** REQ-XXX | UC-XXX
 - **Change summary:** <one sentence describing what changed>

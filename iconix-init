@@ -180,7 +180,7 @@ if [[ "${SCOPE}" == "project" ]]; then
   # existing rules are kept, never removed.
   if command -v python3 >/dev/null 2>&1; then
     if python3 "${SCRIPTS_DIR}/settings_merge.py" --settings ".claude/settings.json" --config "${CONFIG_FILE}" >/dev/null; then
-      echo "  .claude/settings.json: kit permissions added (allow + deny; existing rules kept)"
+      echo "  .claude/settings.json: kit permissions and the gate_guard hook added (existing rules kept)"
     else
       echo "  ⚠ .claude/settings.json not updated (see the error above); add the kit permissions by hand"
     fi
@@ -222,6 +222,8 @@ if [[ "${SCOPE}" == "project" ]]; then
   cp "${WORKDIR}/templates/threat-model-template.md" "docs/iconix/templates/" 2>/dev/null || true
   cp "${WORKDIR}/docs/iconix/templates/security-reference.md" "docs/iconix/templates/" 2>/dev/null || true
   cp "${WORKDIR}/docs/iconix/templates/policy-reference.md" "docs/iconix/templates/" 2>/dev/null || true
+  cp "${WORKDIR}/docs/iconix/templates/data-migration-reference.md" "docs/iconix/templates/" 2>/dev/null || true
+  cp "${WORKDIR}/templates/data-evolution-template.md" "docs/iconix/templates/" 2>/dev/null || true
   cp "${WORKDIR}/templates/test-plan-template.md"     "docs/iconix/templates/" 2>/dev/null || true
   cp "${WORKDIR}/templates/change-impact-template.md" "docs/iconix/templates/" 2>/dev/null || true
   cp "${WORKDIR}/templates/intake-transcript-template.md"            "docs/iconix/templates/" 2>/dev/null || true

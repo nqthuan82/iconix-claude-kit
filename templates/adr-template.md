@@ -98,6 +98,17 @@ it gives up, e.g., "latency (NFR-004) over simplicity (NFR-009) because …">.
 |---|---|---|---|
 | <e.g., Domain never references Infrastructure> | <architecture test (ArchUnit / NetArchTest / dependency-cruiser) \| performance test \| contract test \| monitor \| manual — Reviewer> | <Developer \| Tester \| Reviewer> | <CI on every PR \| nightly \| production \| at review> |
 
+## Data evolution
+> Only when the decision changes database schema or data
+> (`data_migrations.enabled: true`; `data-migration-reference.md`). Delete otherwise.
+- **Change:** <tables and columns added, changed, removed>
+- **Compatibility:** <how the previous and the new code version both work on the schema>
+- **Steps:** expand → backfill → switch reads → contract (<which release each>)
+- **Backfill:** <none (constant default or computed column) | separate resumable job, batch size, checkpoint>
+- **Rollback:** <forward-fix | down script>; restore point before the run
+- **Downtime:** <none | expected>
+- **Volume** (above `large_table_rows`): <estimated rows, locks, online DDL, rehearsal plan and measured time, verification>
+
 ## Traceability
 - **Drives:** UC-XXX, UC-YYY
 - **Related ADRs:** ADR-ZZZ

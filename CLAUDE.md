@@ -127,8 +127,8 @@ Current budget status (chars/4 estimate, refresh when files change materially):
 | `iconix-migration-structural.md` | ~6,449 | ✅ (one code-walking workflow since v1.0.131) |
 | `iconix-migration-infra.md` | ~7,727 | ✅ (Steps 0–4 detection moved to `migration_preflight.py` + fallback reference in v1.0.82) |
 | `iconix-migration.md` (router) | ~1,438 | ✅ |
-| `iconix-traceability.md` | ~7,520 | ✅ |
-| All other agents | ≤ ~8,050 each (largest: `iconix-tester.md` ~8,050, `iconix-orchestrator.md` ~8,040, `iconix-architect.md` ~7,990) | ✅ |
+| `iconix-traceability.md` | ~7,560 | ✅ |
+| All other agents | ≤ ~8,150 each (largest: `iconix-tester.md` ~8,150, `iconix-orchestrator.md` ~8,120, `iconix-architect.md` ~8,080) | ✅ |
 
 Reference files extracted (loaded on-demand by the cited agent):
 - `docs/iconix/templates/migration-schema-detection-reference.md` — semantic Phase 5c
@@ -141,11 +141,12 @@ Reference files extracted (loaded on-demand by the cited agent):
 - `docs/iconix/templates/nfr-characteristics-reference.md` — Architect `# Architecture characteristics`: goals → characteristics, composite split, implicit cues, statistics, fitness functions
 - `docs/iconix/templates/e2e-performance-reference.md` — Tester `# E2E and performance tests` and the Orchestrator release gate: container environment, e2e runs, release smoke, load tests
 - `docs/iconix/templates/security-reference.md` — security pack (`security.enabled`): baseline, relevance rule, threat model, security TCs, review check 9, tool evidence
+- `docs/iconix/templates/data-migration-reference.md` — data migrations pack (`data_migrations.enabled`): roles, expand/contract, large tables and backfill, migration and rehearsal TCs, checks
 - `docs/iconix/templates/policy-reference.md` — organization policy sources (`policies.sources`): who consults which `use_for`, citing, `Policy conflict:` lines, gate-report sections
 
 **Deterministic-logic venue (SDK Hybrid — Option B, v1.0.82+):** mechanical steps —
 migration routing, checkpoint I/O, ID allocation, pre-flight idempotency detection, the
-already-promoted scan, DRAFT promotion, the PlantUML syntax check (`check_puml.py`), the mechanical traceability refresh with gate-report provenance (`trace_refresh.py`), the pending-wizard file (`wizard.py`) and the installer's permission merge (`settings_merge.py`) — live in `.claude/scripts/*.py` (stdlib-only,
+already-promoted scan, DRAFT promotion, the PlantUML syntax check (`check_puml.py`), the mechanical traceability refresh with gate-report provenance (`trace_refresh.py`), the pending-wizard file (`wizard.py`) the installer's permission and hook merge (`settings_merge.py`) and the gate guardrail hook (`gate_guard.py`) — live in `.claude/scripts/*.py` (stdlib-only,
 invoked via the Bash tool). The affected agents (`iconix-migration`, `-infra`,
 `-semantic`, `iconix-traceability`) carry a `<gate>` telling them to **trust the script's
 JSON** and fall back to in-prompt logic / an on-demand fallback reference only when

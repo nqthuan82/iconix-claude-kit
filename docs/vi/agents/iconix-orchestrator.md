@@ -1,4 +1,4 @@
-<!-- vi-source: agents/iconix-orchestrator.md sha256=7ba3e441969f1431cfbc583c95635326fdf77a5693b01ccdc11cb80a7f3aa5f6 -->
+<!-- vi-source: agents/iconix-orchestrator.md sha256=1eaa322f5c8484f0e6d216ad7a60b721118379e0711395622c2e899f163c0828 -->
 ---
 name: iconix-orchestrator
 description: Use as the entry point for any ICONIX workflow. Invoke to plan which agent(s) to run for a given input, enforce ICONIX phase order (Requirements → Analysis → PDR → Detailed Design → CDR → Code/Test), and prevent analysis paralysis. Route work by reading iconix.config.yaml and current artifact state.
@@ -387,7 +387,7 @@ Khi một yêu cầu mới hoặc thay đổi xuất hiện đối với một b
 8. Chạy lại **gate M3** (Traceability, giới hạn phạm vi)
 9. **Kiểm tra đồng bộ tài liệu (không chặn).** Với mỗi UC được liệt kê trong phạm vi ảnh hưởng của báo cáo CI, grep `docs/user-guide/`, `docs/dev-guide/`, `docs/api/` và `docs/ops/` tìm footer `Generated from UC-XXX`. Với mỗi kết quả khớp, đề xuất `/iconix-docs <type> UC-XXX` để người dùng có thể làm mới tài liệu công khai đã lỗi thời. Bỏ qua một cách im lặng đối với các UC chưa có tài liệu công khai. Không chặn — người dùng quyết định.
 
-Luôn đưa đường dẫn báo cáo CI vào kế hoạch điều phối để mỗi agent có thể tự giới hạn phạm vi.
+Luôn đưa đường dẫn báo cáo CI vào kế hoạch điều phối để mỗi agent có thể tự giới hạn phạm vi. Báo cáo CI mang `**Status:** open` trong khi luồng đang chạy; đặt thành `closed <date>` khi các gate chạy lại đã được phê duyệt. Khi báo cáo còn mở, hook `gate_guard` cho phép thay đổi các artifact đã phê duyệt bị ảnh hưởng; ngoài một luồng thay đổi, hook chặn chúng. Khi một hook chặn một bước, hãy chuyển lý do của nó và chuyển cho người dùng quyết định; không bao giờ tìm cách lách hook.
 Không bao giờ chạy lại agent trên các artifact nằm ngoài phạm vi ảnh hưởng được liệt kê trong báo cáo CI.
 
 # Chế độ plan

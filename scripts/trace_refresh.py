@@ -526,10 +526,46 @@ def render_orphans(checks, counts, date):
     return "\n".join(out)
 
 
+# ── Data migrations (6c) ───────────────────────────────────────────────────────
+DATA_CHECKS = ("migration_without_uc", "migration_without_tc", "migration_without_adr")
+
+
+def data_migration_checks(root, prefix, chain, config):
+    """Migration files without a UC ID, and UCs with migrations but no migration TC or Data evolution ADR."""
+    out = {k: [] for k in DATA_CHECKS}
+    if _common.config_value("data_migrations", "enabled", config).lower() != "true":
+        return out
+    base = os.path.join(root, _common.config_value("data_migrations", "dir", config) or "db/migrations")
+    by_uc = {}
+    for dirpath, _, names in os.walk(base):
+        for name in sorted(names):
+            rel = os.path.relpath(os.path.join(dirpath, name), root).replace(os.sep, "/")
+            m = re.search(r"UC-?(\d{3,})", name, re.I)
+            if not m:
+                out["migration_without_uc"].append(rel)
+            else:
+                by_uc.setdefault(norm(prefix, "UC", m.group(1)), []).append(rel)
+    adr_dir = os.path.join(root, "adrs")
+    for row in chain:
+        if row["uc"] not in by_uc:
+            continue
+        if not any(t.lower() in ("migration", "rehearsal") for t in row.get("tc_types", {})):
+            out["migration_without_tc"].append(row["uc"])
+        evolved = False
+        for adr in row.get("adrs", []):
+            for name in (os.listdir(adr_dir) if os.path.isdir(adr_dir) else []):
+                if name.startswith(adr) and "## Data evolution" in read(os.path.join(adr_dir, name)):
+                    evolved = True
+        if not evolved:
+            out["migration_without_adr"].append(row["uc"])
+    return out
+
+
 # ── Provenance and policy citations (F9, F10) ────────────────────────────────
 def _git(root, *args):
     try:
-        res = subprocess.run(["git", "-C", root] + list(args), capture_output=True, text=True, timeout=30)
+        res = subprocess.run(["git", "-C", root] + list(args), stdin=subprocess.DEVNULL, capture_output=True,
+                             text=True, timeout=30)
     except (OSError, subprocess.SubprocessError):
         return ""
     return res.stdout.strip() if res.returncode == 0 else ""
@@ -662,6 +698,9 @@ def main(argv=None):
     except OSError as exc:
         _common.die("cannot read artifacts: %s" % exc)
 
+    dm = data_migration_checks(root, prefix, chain, config)
+    checks.update(dm)
+    counts.update({k: len(v) for k, v in dm.items()})
     advice = SIGNALS + (EXAMPLE_CHECKS if _common.config_value("requirements", "rule_examples", config) == "optional" else ())
     advice += SECURITY_CHECKS if _common.config_value("security", "on_fail", config) == "warn" else ()
     findings = any(v for k, v in counts.items() if k not in advice)

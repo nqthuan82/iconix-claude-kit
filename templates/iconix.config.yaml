@@ -245,6 +245,29 @@ policies:
   #    owner: "<role that answers conflicts>"
   #    use_for: [requirements, design, security, data, operations, ux, testing, review, release]
 
+hooks:
+  # Guardrails behind the gates (kit extension, added v1.0.154): a PreToolUse hook
+  # (.claude/scripts/gate_guard.py) that iconix-init registers in .claude/settings.json.
+  # Blocks by default; every block names its reason and the route to approval.
+  enabled: true
+  approved_artifacts: true    # UC and RB after M2, SD after M3, Accepted ADRs: change through /iconix-impact
+  tester_tests: true          # a Developer sub-agent never edits a Tester-owned test file
+  commit_validation: true     # git commit blocked while .ci/validate-traceability.sh fails
+  merge_ask: true             # ask a person before a merge into git.default_branch
+  deploy_commands: []         # e.g. ["helm upgrade", "kubectl apply"]: ask a person before each
+
+data_migrations:
+  # Data migrations (kit extension, added v1.0.154): database schema and data changes.
+  # Not the iconix-migration* agents, which reverse-engineer existing code.
+  # Off by default. See docs/iconix/templates/data-migration-reference.md.
+  enabled: false
+  tool: ""                    # e.g. EF Core, Flyway, Liquibase, Alembic
+  dir: "db/migrations"        # one migration per file, UC ID in the file name
+  strategy: expand-contract
+  rollback: forward-fix       # down | forward-fix
+  seed_dir: "db/seed"         # seed data for migration TCs
+  large_table_rows: 10000000  # above this, the ADR adds a Volume block
+
 security:
   # Security pack (kit extension; docs/iconix/templates/security-reference.md). Off by default.
   enabled: false

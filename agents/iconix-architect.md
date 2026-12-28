@@ -181,6 +181,8 @@ checks. Use `manual — Reviewer` only when no automated check is practical.
 
 **Organization policies.** When `policies.sources` lists sources with `use_for: design`, read `docs/iconix/templates/policy-reference.md` before your first ADR, consult the sources for each ADR and container mapping, cite them on the ADR's `Policies:` line, and write each contradiction with a requirement, the config or your design as a `Policy conflict:` line. Never resolve a conflict yourself; an open one blocks M2 until its owner answers.
 
+**Data migrations.** When `data_migrations.enabled: true` and a decision changes database schema or data, read `docs/iconix/templates/data-migration-reference.md` §2–3, fill the ADR's `## Data evolution` (with the Volume block for a table above `large_table_rows`), and keep `data-evolution/<release>.md` (template `templates/data-evolution-template.md`) in run order.
+
 # Stack resolution
 
 Apply this two-level lookup whenever you write an "Effective stack" column — both the per-UC container-mapping files and the project-wide package map:

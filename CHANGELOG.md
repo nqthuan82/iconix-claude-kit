@@ -5,6 +5,23 @@ All notable changes to the ICONIX Claude Kit.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.0.154] — 2026-12-28
+
+Backlog wave 2: hooks behind the gates (F1) and the data migrations pack (6c). Plans and decisions in `BACKLOG.md` (package F F1, package D 6c).
+
+- **F1 — `gate_guard.py` PreToolUse hook**, registered in `.claude/settings.json` by `settings_merge.py` (both installers), blocking by default; every deny or ask names the reason and the route to approval. Config `hooks:` (`enabled`, `approved_artifacts`, `tester_tests`, `commit_validation`, `merge_ask`, `deploy_commands`); `hooks.enabled: false` turns it off and stops the installer adding it.
+  - Approved artifacts: `use-cases/` and `robustness/` after the user approved M2, `sequence/` after M3 (open again while the UC's Phase 9 cycle has no merge commit), `adrs/` with Status Accepted (supersede instead). Editable while a change-impact report citing the UC or ADR has `**Status:** open` (new field in the change-impact template; the Orchestrator closes it after the re-run gates are approved), or while the UC's next gate run is NOT READY.
+  - Tester-owned tests: a sub-agent whose hook input carries `agent_type: iconix-developer` cannot edit a test file the test matrix gives to a non-unit TC. Best effort: skipped when Claude Code does not send `agent_type`.
+  - `git commit` is denied while `.ci/validate-traceability.sh` fails (last lines of its output in the reason); `git merge` on `git.default_branch`, `gh pr merge`, `az repos pr update … --status completed` and each `hooks.deploy_commands` entry ask a person first.
+  - The hook command finds python3, python or py and runs under Git Bash on Windows; without Python it does nothing. Not verified yet: whether Claude Code runs PreToolUse hooks for commands issued inside the REPL (Code Mode).
+  - Left out: the design–code sync warning at commit (Phase 9 commits change `src/` alone by design; the Reviewer's drift checks cover it).
+- **6c — data migrations pack** (`data_migrations`, off by default; "data migration" is database schema and data, not the `iconix-migration*` agents). New `docs/iconix/templates/data-migration-reference.md` (roles, expand → backfill → switch → contract, forward-fix or down, large tables: metadata-only defaults, computed columns, online DDL, resumable batched backfill as a separate job, shadow tables, verification; migration and rehearsal TCs) and `templates/data-evolution-template.md` (`data-evolution/<release>.md`, run order handed to the person who runs production). ADR template gains `## Data evolution` with a Volume block; TC types gain `migration` and `rehearsal`.
+  - Architect fills Data evolution and keeps the release plan; Developer writes one migration per change named with the UC ID, never drops the database or edits a released migration, backfills as separate jobs; Tester writes migration and rehearsal TCs on a container database; Reviewer check 10 flags an entity change without a migration or an edited released migration as `[DRIFT]`.
+  - `trace_refresh.py` checks `migration_without_uc`, `migration_without_tc`, `migration_without_adr`; Traceability makes them block M3 and the 9.4 merge.
+- Fix: `trace_refresh.py` and `gate_guard.py` run git and bash with `stdin=DEVNULL` (on Windows an inherited invalid stdin handle made them fail now and then).
+- Tests: `test_gate_guard.py` (7 tests), hook merge in `test_settings_merge.py`, `test_data_migration_checks`; installer smoke tests assert the hook in `settings.json`, the new reference and template, the `hooks:` and `data_migrations:` sections, and (bash) that the hook asks before `gh pr merge`.
+- Docs: README (config notes, layout), CLAUDE.md (reference list, scripts venue, token table), state machine page (new template `data-evolution-template.md` in the catalogue under Preliminary design and Architect; config and ADR strings, EN and VI), Vietnamese copies of Architect, Developer, Tester, Reviewer, Traceability and Orchestrator, process-reference "Last reviewed" (no row changes status).
+
 ## [1.0.153] — 2026-12-28
 
 Backlog wave 1 (package F foundation): organization policies as inputs at design time (F10), an approval trail with versions in each gate report (F9), and recommended permissions installed by `iconix-init` (F2). Plans and decisions in `BACKLOG.md` (package F, package D "Shared policy mechanism").

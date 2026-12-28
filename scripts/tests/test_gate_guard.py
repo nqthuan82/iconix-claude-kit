@@ -1,0 +1,108 @@
+"""Tests for gate_guard.py — PreToolUse guardrails behind the gates (backlog F1)."""
+
+import io
+import json
+
+import gate_guard
+
+M2 = ("# Milestone M2\n\n## Milestone\n- **Scope:** UCs: PRJ-UC-001\n\n## Recommendation\n\n**READY**\n\n"
+      "## Dispositions\n\n| Date | Blocker | Decision | Decided by |\n|---|---|---|---|\n"
+      "| 2026-12-28 | Gate M2 | Approved by user | User (\"approve\") |\n")
+
+
+def put(root, rel, text):
+    p = root / rel
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_bytes(text.encode("utf-8"))
+
+
+def project(tmp_path, hooks=""):
+    put(tmp_path, "iconix.config.yaml", 'project:\n  prefix: "PRJ"\ngit:\n  default_branch: "main"\n' + hooks)
+    put(tmp_path, "use-cases/PRJ-UC-001-a.md", "# PRJ-UC-001\n")
+    put(tmp_path, "robustness/PRJ-RB-001-a.puml", "@startuml\n' PRJ-UC-001\n@enduml\n")
+    put(tmp_path, "sequence/PRJ-SD-001-a.puml", "@startuml\n' PRJ-UC-001\n@enduml\n")
+    put(tmp_path, "adrs/PRJ-ADR-001-a.md", "# PRJ-ADR-001\n\n## Status\nAccepted by PO, 2026-12-28\n")
+    put(tmp_path, "adrs/PRJ-ADR-002-b.md", "# PRJ-ADR-002\n\n## Status\nProposed\n")
+    return tmp_path
+
+
+def run(tmp_path, payload, capsys, monkeypatch):
+    monkeypatch.setenv("CLAUDE_PROJECT_DIR", str(tmp_path))
+    monkeypatch.delenv("ICONIX_CONFIG_PATH", raising=False)
+    monkeypatch.setattr("sys.stdin", io.StringIO(json.dumps(payload)))
+    assert gate_guard.main() == 0
+    out = capsys.readouterr().out.strip()
+    return json.loads(out)["hookSpecificOutput"] if out else None
+
+
+def edit(tmp_path, rel, agent=None):
+    d = {"tool_name": "Edit", "tool_input": {"file_path": str(tmp_path / rel)}}
+    if agent:
+        d["agent_type"] = agent
+    return d
+
+
+def test_unapproved_artifacts_are_free(tmp_path, capsys, monkeypatch):
+    project(tmp_path)
+    assert run(tmp_path, edit(tmp_path, "use-cases/PRJ-UC-001-a.md"), capsys, monkeypatch) is None
+    assert run(tmp_path, edit(tmp_path, "adrs/PRJ-ADR-002-b.md"), capsys, monkeypatch) is None
+
+
+def test_approved_m2_locks_uc_and_rb_until_change_flow(tmp_path, capsys, monkeypatch):
+    project(tmp_path)
+    put(tmp_path, "milestone-reports/M2-2026-12-28.md", M2)
+    for rel in ("use-cases/PRJ-UC-001-a.md", "robustness/PRJ-RB-001-a.puml"):
+        out = run(tmp_path, edit(tmp_path, rel), capsys, monkeypatch)
+        assert out["permissionDecision"] == "deny" and "/iconix-impact" in out["permissionDecisionReason"]
+    assert run(tmp_path, edit(tmp_path, "sequence/PRJ-SD-001-a.puml"), capsys, monkeypatch) is None  # M3 not approved
+    put(tmp_path, "change-impact/CI-2026-12-29.md", "# CI\n- **Status:** open\n- PRJ-UC-001\n")
+    assert run(tmp_path, edit(tmp_path, "use-cases/PRJ-UC-001-a.md"), capsys, monkeypatch) is None
+
+
+def test_m3_not_ready_reopens_and_phase9_cycle(tmp_path, capsys, monkeypatch):
+    project(tmp_path)
+    put(tmp_path, "milestone-reports/M2-2026-12-28.md", M2)
+    put(tmp_path, "milestone-reports/M3-2026-12-29.md", "## Milestone\n- **Scope:** UCs: PRJ-UC-001\n\n## Recommendation\n\n**NOT READY**\n")
+    assert run(tmp_path, edit(tmp_path, "robustness/PRJ-RB-001-a.puml"), capsys, monkeypatch) is None
+    put(tmp_path, "milestone-reports/M3-2026-12-30.md", M2.replace("M2", "M3"))
+    assert run(tmp_path, edit(tmp_path, "sequence/PRJ-SD-001-a.puml"), capsys, monkeypatch)["permissionDecision"] == "deny"
+    put(tmp_path, "phase9-cycles/UC-001-cycle.md", "## Exit\n- **Implementation merge commit:** <SHA, date>\n")
+    assert run(tmp_path, edit(tmp_path, "sequence/PRJ-SD-001-a.puml"), capsys, monkeypatch) is None
+    put(tmp_path, "phase9-cycles/UC-001-cycle.md", "## Exit\n- **Implementation merge commit:** abc1234, 2026-12-31\n")
+    assert run(tmp_path, edit(tmp_path, "sequence/PRJ-SD-001-a.puml"), capsys, monkeypatch)["permissionDecision"] == "deny"
+
+
+def test_accepted_adr_and_disable(tmp_path, capsys, monkeypatch):
+    project(tmp_path)
+    out = run(tmp_path, edit(tmp_path, "adrs/PRJ-ADR-001-a.md"), capsys, monkeypatch)
+    assert out["permissionDecision"] == "deny" and "supersedes" in out["permissionDecisionReason"]
+    project(tmp_path, "hooks:\n  enabled: false\n")
+    assert run(tmp_path, edit(tmp_path, "adrs/PRJ-ADR-001-a.md"), capsys, monkeypatch) is None
+
+
+def test_tester_owned_tests(tmp_path, capsys, monkeypatch):
+    project(tmp_path)
+    put(tmp_path, "test-matrix.md", "| TC | Type | Test file(s) | Status |\n|---|---|---|---|\n"
+        "| PRJ-TC-001 | unit | `tests/u.py` | Pass |\n| PRJ-TC-002 | system | `tests/s.py` | Pass |\n")
+    out = run(tmp_path, edit(tmp_path, "tests/s.py", "iconix-developer"), capsys, monkeypatch)
+    assert out["permissionDecision"] == "deny"
+    assert run(tmp_path, edit(tmp_path, "tests/u.py", "iconix-developer"), capsys, monkeypatch) is None
+    assert run(tmp_path, edit(tmp_path, "tests/s.py", "iconix-tester"), capsys, monkeypatch) is None
+    assert run(tmp_path, edit(tmp_path, "tests/s.py"), capsys, monkeypatch) is None
+
+
+def test_bash_merge_and_deploy_ask(tmp_path, capsys, monkeypatch):
+    project(tmp_path, 'hooks:\n  deploy_commands: ["helm upgrade", "kubectl apply"]\n')
+    bash = lambda c: {"tool_name": "Bash", "tool_input": {"command": c}}
+    assert run(tmp_path, bash("gh pr merge 12 --squash"), capsys, monkeypatch)["permissionDecision"] == "ask"
+    assert run(tmp_path, bash("helm upgrade app ./chart"), capsys, monkeypatch)["permissionDecision"] == "ask"
+    assert run(tmp_path, bash("git status"), capsys, monkeypatch) is None
+
+
+def test_commit_blocked_when_validator_fails(tmp_path, capsys, monkeypatch):
+    project(tmp_path)
+    put(tmp_path, ".ci/validate-traceability.sh", "echo 'FAIL: x.cs has no Traceability comment'; exit 1\n")
+    out = run(tmp_path, {"tool_name": "Bash", "tool_input": {"command": "git add -A && git commit -m x"}}, capsys, monkeypatch)
+    assert out["permissionDecision"] == "deny" and "no Traceability comment" in out["permissionDecisionReason"]
+    put(tmp_path, ".ci/validate-traceability.sh", "exit 0\n")
+    assert run(tmp_path, {"tool_name": "Bash", "tool_input": {"command": "git commit -m x"}}, capsys, monkeypatch) is None

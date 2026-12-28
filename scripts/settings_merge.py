@@ -13,8 +13,11 @@ Usage
 
     --language  stack for the build/test rules; default stack.language from the config
 
+It also registers the gate_guard.py PreToolUse hook (backlog F1) unless hooks.enabled is
+false in the config, --no-hooks is given, or a hook already calls gate_guard.py.
+
 Output JSON
-    {"settings", "created", "language", "added_allow": [...], "added_deny": [...]}
+    {"settings", "created", "language", "added_allow": [...], "added_deny": [...], "added_hook": bool}
 
 Exit codes: 0 ok · 2 IO error or settings.json that is not valid JSON (left untouched).
 """
@@ -56,6 +59,11 @@ LANGUAGE_ALLOW = {
 }
 LANGUAGE_ALLOW["javascript"] = LANGUAGE_ALLOW["typescript"]
 
+HOOK_COMMAND = ('for p in python3 python py; do "$p" -c "" 2>/dev/null && '
+                'exec "$p" "${CLAUDE_PROJECT_DIR}/.claude/scripts/gate_guard.py"; done; exit 0')
+HOOK_ENTRY = {"matcher": "Edit|Write|MultiEdit|NotebookEdit|Bash",
+              "hooks": [{"type": "command", "command": HOOK_COMMAND, "shell": "bash", "timeout": 150}]}
+
 DENY = [
     "Read(./.env)",
     "Read(./.env.*)",
@@ -80,15 +88,33 @@ def merge(settings, language):
     return added
 
 
+def merge_hooks(settings):
+    """Add the gate_guard PreToolUse hook unless a hook already calls gate_guard.py."""
+    hooks = settings.setdefault("hooks", {})
+    if not isinstance(hooks, dict):
+        raise ValueError("hooks is not an object")
+    pre = hooks.setdefault("PreToolUse", [])
+    if not isinstance(pre, list):
+        raise ValueError("hooks.PreToolUse is not a list")
+    if any("gate_guard.py" in h.get("command", "") for e in pre if isinstance(e, dict)
+           for h in e.get("hooks", []) if isinstance(h, dict)):
+        return False
+    pre.append(json.loads(json.dumps(HOOK_ENTRY)))
+    return True
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description="Add the kit's recommended permissions to .claude/settings.json.")
     parser.add_argument("--settings", default=os.path.join(".claude", "settings.json"))
     parser.add_argument("--language")
     parser.add_argument("--config")
     parser.add_argument("--dry-run", action="store_true")
+    parser.add_argument("--no-hooks", action="store_true", help="skip the gate_guard hook")
     args = parser.parse_args(argv)
 
-    language = (args.language or _common.config_value("stack", "language", args.config or _common.find_config())).lower()
+    config = args.config or _common.find_config()
+    language = (args.language or _common.config_value("stack", "language", config)).lower()
+    want_hooks = not args.no_hooks and _common.config_value("hooks", "enabled", config).lower() != "false"
     created = not os.path.isfile(args.settings)
     settings = {"$schema": SCHEMA}
     if not created:
@@ -101,9 +127,10 @@ def main(argv=None):
             _common.die("%s is not a JSON object (left untouched)" % args.settings)
     try:
         added = merge(settings, language)
+        added["hook"] = merge_hooks(settings) if want_hooks else False
     except ValueError as exc:
         _common.die("%s: %s (left untouched)" % (args.settings, exc))
-    if not args.dry_run and (created or added["allow"] or added["deny"]):
+    if not args.dry_run and (created or added["allow"] or added["deny"] or added["hook"]):
         parent = os.path.dirname(args.settings)
         if parent:
             os.makedirs(parent, exist_ok=True)
@@ -111,7 +138,7 @@ def main(argv=None):
             json.dump(settings, fh, indent=2, ensure_ascii=False)
             fh.write("\n")
     _common.emit({"settings": args.settings, "created": created, "language": language,
-                  "added_allow": added["allow"], "added_deny": added["deny"]})
+                  "added_allow": added["allow"], "added_deny": added["deny"], "added_hook": added["hook"]})
     return _common.EXIT_OK
 
 

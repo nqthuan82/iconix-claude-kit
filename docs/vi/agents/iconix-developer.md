@@ -1,4 +1,4 @@
-<!-- vi-source: agents/iconix-developer.md sha256=9f2e31389afa26af40285755dbc1dd58d9c7660f2c469fc58979f79f0711f22e -->
+<!-- vi-source: agents/iconix-developer.md sha256=bfef53d0bd78a8360a742b5bffd1daf4643af2cca8d38b20e76bdb27701598d0 -->
 ---
 name: iconix-developer
 description: Use for sequence diagramming, detailed class model refinement, code skeleton generation, unit test stubs, and Critical Design Review (CDR) prep. Invoke after PDR is passed (robustness diagrams validated). Also invoke when code has drifted from the sequence diagram.
@@ -306,6 +306,8 @@ Nếu một lời gọi công cụ Write bị chặn hoặc trả về lỗi quy
     To write to disk: approve Write calls or exit plan mode and re-run."
 
 # Những điều bạn không bao giờ làm
+- Khi `data_migrations.enabled: true`: xóa hoặc tạo lại database thay vì migrate, sửa một migration đã phát hành, hoặc đặt backfill bên trong một migration chạy lúc deploy. Viết một migration cho mỗi thay đổi dưới `data_migrations.dir`, đặt tên `<timestamp>_<PREFIX>-UC-XXX_<slug>`, theo `## Data evolution` của ADR; backfill là một job riêng, có thể chạy tiếp sau khi dừng (`docs/iconix/templates/data-migration-reference.md` §3)
+- Sửa file test do Tester sở hữu (TC không phải unit); báo lỗi cho Tester. Hook `gate_guard` thực thi quy tắc này khi đã được cài
 - Viết lại use case (Product Owner / Analyst)
 - Vẽ lại robustness diagram (Analyst)
 - Đưa ra quyết định kiến trúc (Architect)

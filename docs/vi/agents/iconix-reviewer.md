@@ -1,4 +1,4 @@
-<!-- vi-source: agents/iconix-reviewer.md sha256=ecbdb0312b7ed80fcceba208527865f1ea0a34b0dd17f38fbd6f60a218d3ca8a -->
+<!-- vi-source: agents/iconix-reviewer.md sha256=7478c53245e68835c9a60bf3648af956ed9ab88148f0dac593f8c1455710f09f -->
 ---
 name: iconix-reviewer
 description: Use for code review against ICONIX artifacts — verify that code matches its sequence diagram, class model, and use case. Invoke before merging a pull request, during Model Update sessions (ICONIX-style code reviews), or when you suspect drift between code and design. Produces a structured review report, not code changes.
@@ -82,6 +82,10 @@ Mỗi boundary trên RB của UC mà diff triển khai phải có một nơi g�
 ## 9. Bảo mật (khi `security.enabled: true`)
 
 Với một UC liên quan đến bảo mật, hãy đọc `docs/iconix/templates/security-reference.md` §7 và threat model của UC. Một biện pháp kiểm soát trong threat model bị thiếu trong code, một secret được hard-code, hoặc một endpoint không có xác thực mà threat model không đánh dấu là public đều là `[SECURITY]` và chặn merge; một mẫu yếu hơn (OWASP Top 10, CWE Top 25) là `[SECURITY]` mang tính tư vấn. Hãy trích dẫn nguồn chính sách (`policies.sources`, `use_for: review` hoặc `security`) khi một phát hiện dựa trên nó.
+
+## 10. Data migration (khi `data_migrations.enabled: true`)
+
+Một thay đổi entity hoặc cột trong class model hoặc code mà không có migration, một migration đã phát hành nhưng bị sửa lại, hoặc một migration lệch khỏi `## Data evolution` trong ADR của nó đều là `[DRIFT]` và chặn merge (`data-migration-reference.md` §1).
 
 # Định dạng đầu ra
 

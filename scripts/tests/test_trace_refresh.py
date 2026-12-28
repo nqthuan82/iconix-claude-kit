@@ -215,3 +215,20 @@ def test_provenance_and_policy(tmp_path, capsys, monkeypatch):
     assert "OPS-DIR-006 Ops v1.3 §2" in cites and len(cites) == 2
     assert out["policy"]["conflicts"] == [{"artifact": "PRJ-REQ-001",
                                            "text": "DEL-DIR-007 §3 (owner: Delivery Lead) — ask wants X, policy says Y"}]
+
+
+def test_data_migration_checks(tmp_path, capsys, monkeypatch):
+    cfg = project(tmp_path)
+    code, out = run(["--config", cfg], capsys, monkeypatch)
+    assert all(out["counts"][k] == 0 for k in trace_refresh.DATA_CHECKS)  # pack off
+    put(tmp_path, "iconix.config.yaml", 'project:\n  prefix: "PRJ"\ndata_migrations:\n  enabled: true\n  dir: "db/migrations"\n')
+    put(tmp_path, "db/migrations/20261228_PRJ-UC-001_add_rating.sql", "ALTER TABLE x ADD y int;\n")
+    put(tmp_path, "db/migrations/20261228_misc.sql", "--\n")
+    code, out = run(["--config", cfg], capsys, monkeypatch)
+    c = out["checks"]
+    assert c["migration_without_uc"] == ["db/migrations/20261228_misc.sql"]
+    assert c["migration_without_tc"] == ["PRJ-UC-001"] and c["migration_without_adr"] == ["PRJ-UC-001"]
+    put(tmp_path, "adrs/PRJ-ADR-001-a.md", "# PRJ-ADR-001\nAffected use cases: PRJ-UC-001\n\n## Data evolution\n- add column\n")
+    put(tmp_path, "test-cases/PRJ-TC-003-c.md", "# PRJ-TC-003\n\n## Type\nmigration\n\n## Traceability\n- **Use Case:** PRJ-UC-001 (course: basic)\n")
+    code, out = run(["--config", cfg], capsys, monkeypatch)
+    assert out["checks"]["migration_without_tc"] == [] and out["checks"]["migration_without_adr"] == []

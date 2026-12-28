@@ -1,7 +1,7 @@
 # TC-XXX: `<Test Case Title>`
 
 ## Type
-unit | integration | system | acceptance | acceptance-bdd | regression | contract | performance | security
+unit | integration | system | acceptance | acceptance-bdd | regression | contract | performance | security | migration | rehearsal
 
 > **acceptance-bdd** — use for stakeholder-signed acceptance TCs that
 > use Gherkin Given/When/Then format, even when the project's default

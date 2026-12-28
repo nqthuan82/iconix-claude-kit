@@ -165,7 +165,7 @@ Each pack is off by default: config + template + owner agent + gate check; refer
 - F8: Azure DevOps is the source of truth for requirements; REQ/UC carry the work item ID, the work item carries the artifact commit SHA; write-back through the azure-devops MCP only when enabled.
 - F10: shared `policies.sources` (see package D).
 
-**Status:** wave 1 (F10, F9, F2) done in v1.0.153; wave 0 (BS evaluation) not run yet, by the user's choice.
+**Status:** wave 1 (F10, F9, F2) done in v1.0.153; wave 2 (F1, 6c) done in v1.0.154 — F1's design–code sync warning at commit was left out (Phase 9 commits change `src/` alone by design; the Reviewer's drift checks cover it), and 6c's `entity_change_without_data_evolution` became `migration_without_adr` (entity changes without a migration are a Reviewer `[DRIFT]` finding); wave 0 (BS evaluation) not run yet, by the user's choice.
 
 **Order agreed (2026-12-28):** 0) evaluate the kit on one BS UC; 1) foundation F10, F9, F2; 2) F1 hooks, 6c; 3) 6d, F4, F6 (F6 needs 6d signals); 4) 6b, F7, F5, F8; 5) F3 with package E. Each wave ends with one BS UC run compared with the baseline.
 

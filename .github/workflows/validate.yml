@@ -436,6 +436,14 @@ jobs:
           grep -qF 'Bash(pytest *)' .claude/settings.json || { echo "settings.json lacks the python test rule"; exit 1; }
           grep -qF 'Read(./.env)' .claude/settings.json || { echo "settings.json lacks the .env deny rule"; exit 1; }
           grep -q '^policies:' iconix.config.yaml || { echo "policies section missing"; exit 1; }
+          # v1.0.154: gate_guard hook (F1) + data migrations pack (6c)
+          grep -qF 'gate_guard.py' .claude/settings.json || { echo "settings.json lacks the gate_guard hook"; exit 1; }
+          test -f .claude/scripts/gate_guard.py || { echo "gate_guard.py missing"; exit 1; }
+          test -f docs/iconix/templates/data-migration-reference.md || { echo "data-migration-reference.md missing"; exit 1; }
+          test -f docs/iconix/templates/data-evolution-template.md || { echo "data-evolution-template.md missing"; exit 1; }
+          grep -q '^hooks:' iconix.config.yaml || { echo "hooks section missing"; exit 1; }
+          grep -q '^data_migrations:' iconix.config.yaml || { echo "data_migrations section missing"; exit 1; }
+          echo '{"tool_name":"Bash","tool_input":{"command":"gh pr merge 1"}}' | CLAUDE_PROJECT_DIR="$PWD" python3 .claude/scripts/gate_guard.py | grep -q '"ask"' || { echo "gate_guard did not ask before a merge"; exit 1; }
           kv="$(grep -m1 -oE '^## \[[0-9.]+\]' "${GITHUB_WORKSPACE}/CHANGELOG.md" | tr -d '#[] ')"
           grep -q "^kit_version: \"${kv}\"" iconix.config.yaml || { echo "kit_version not stamped as ${kv}"; exit 1; }
           grep -qxF '.claude/scripts/__pycache__/' .gitignore || { echo ".gitignore missing __pycache__ entry"; exit 1; }
@@ -497,6 +505,10 @@ jobs:
           Assert-Content ".claude\settings.json" 'Bash\(python3 \.claude/scripts/\*\)' "settings.json lacks the scripts allow rule"
           Assert-Content ".claude\settings.json" 'Bash\(pytest \*\)' "settings.json lacks the python test rule"
           Assert-Content ".claude\settings.json" 'Read\(\./\.env\)' "settings.json lacks the .env deny rule"
+          # v1.0.154: gate_guard hook (F1) + data migrations pack (6c)
+          Assert-Content ".claude\settings.json" 'gate_guard\.py' "settings.json lacks the gate_guard hook"
+          Assert-File "docs\iconix\templates\data-migration-reference.md"
+          Assert-File "docs\iconix\templates\data-evolution-template.md"
           Assert-File "docs\iconix\templates\intake-brd-template.md"
           Assert-File "docs\iconix\templates\intake-email-template.md"
           Assert-File "docs\iconix\templates\intake-feature-request-template.md"

@@ -386,7 +386,7 @@ When a new or changed requirement arrives against an existing artifact set:
 8. Re-run **M3 gate** (Traceability, scoped)
 9. **Docs sync check (non-blocking).** For every UC listed in the CI report's blast radius, grep `docs/user-guide/`, `docs/dev-guide/`, `docs/api/`, and `docs/ops/` for the footer `Generated from UC-XXX`. For each match, suggest `/iconix-docs <type> UC-XXX` so the user can refresh stale public docs. Skip silently for UCs without existing public docs. Do not block — user decides.
 
-Always include the CI report path in your dispatch plan so each agent can self-scope.
+Always include the CI report path in your dispatch plan so each agent can self-scope. The CI report carries `**Status:** open` while the flow runs; set it to `closed <date>` once the re-run gates are approved. While it is open, the `gate_guard` hook lets the affected approved artifacts change; outside a change flow it blocks them. When a hook blocks a step, relay its reason and route to the user; never work around a hook.
 Never re-run agents on artifacts outside the blast radius listed in the CI report.
 
 # Plan mode

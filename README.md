@@ -109,7 +109,8 @@ docs/
         ├── nfr-characteristics-reference.md         # goals → characteristics, composite split, implicit cues, statistics, fitness functions → Architect (v1.0.137+)
         ├── e2e-performance-reference.md             # container environment, e2e runs, release smoke, load tests → Tester, Orchestrator release gate (v1.0.149+)
         ├── security-reference.md                    # security pack: baseline (STRIDE, OWASP ASVS, Top 10), checks → PO, Architect, Tester, Reviewer (v1.0.151+)
-        └── policy-reference.md                      # organization policy sources: consulting, citing, conflicts → PO, Architect, packs, Traceability (v1.0.153+)
+        ├── policy-reference.md                      # organization policy sources: consulting, citing, conflicts → PO, Architect, packs, Traceability (v1.0.153+)
+        └── data-migration-reference.md              # data migrations pack: roles, expand/contract, large tables, migration TCs, checks → Architect, Developer, Tester, Reviewer (v1.0.154+)
 ```
 
 ## Install into a project
@@ -175,6 +176,8 @@ Edit `iconix.config.yaml` at your project root:
 - `requirements.rule_examples` — `required` (default): every business rule has ≥ 2 confirmed examples (one edge case) before M1, each with an acceptance TC before M3
 - `testing.e2e` / `testing.performance` — off by default; e2e runs against the release build and load tests, both in containers (podman, else docker) by default; see `docs/iconix/templates/e2e-performance-reference.md`
 - `policies.sources` — organization policies (file, URL or an MCP connector) the agents consult, read-only and never copied into the repo: the Product Owner for REQs (`use_for: requirements`), the Architect for ADRs (`design`), the packs for their steps; each artifact cites what it used on a `Policies:` line, a contradiction becomes a `Policy conflict:` line that blocks M2 until its owner answers; see `docs/iconix/templates/policy-reference.md`
+- `hooks` — on by default: the `gate_guard` PreToolUse hook blocks edits to approved artifacts (UC and RB after M2, SD after M3, Accepted ADRs) outside a change flow (`/iconix-impact`, report `**Status:** open`), a Developer sub-agent editing a Tester-owned test, and `git commit` while `validate-traceability.sh` fails; it asks before a merge into `git.default_branch` and before each `deploy_commands` entry. Every block names its reason and the route to approval; `hooks.enabled: false` turns it off. It runs with Python (python3, python or py) through Git Bash on Windows
+- `data_migrations` — off by default; database schema and data changes (not the `iconix-migration*` agents): Architect ADR `## Data evolution` with a Volume block for large tables and `data-evolution/<release>.md`, Developer migrations named with the UC ID and separate backfill jobs, Tester `migration` and `rehearsal` TCs in a container DB; see `docs/iconix/templates/data-migration-reference.md`
 - `security` — off by default; kit baseline from public standards (STRIDE, OWASP ASVS level 1, OWASP Top 10, CWE Top 25); organization policy is consulted from `policies.sources` (`use_for: security`), never built into the kit; threat models at M2, security TCs at M3, scans at merge and release; see `docs/iconix/templates/security-reference.md`
 
 ### Multi-repo / microservices (v1.0.0+)
@@ -211,7 +214,7 @@ After `iconix-init` the project gains two layers: **kit machinery** (agents, com
 
 ```
 .claude/
-├── settings.json                    ← recommended permissions (kit inner loop allowed, secrets denied), merged additively (v1.0.153+)
+├── settings.json                    ← recommended permissions (v1.0.153+) and the gate_guard hook (v1.0.154+), merged additively
 ├── agents/                          ← 16 agent definitions
 │   ├── iconix-orchestrator.md
 │   ├── iconix-product-owner.md
@@ -249,7 +252,8 @@ After `iconix-init` the project gains two layers: **kit machinery** (agents, com
     ├── check_puml.py                PlantUML syntax + content check (Traceability check #19; a plantuml.jar with Java — config diagrams.plantuml_jar, PLANTUML_JAR, tools/, ~/.claude/tools/ or the VS Code extension — or plantuml on PATH)
     ├── ids.py                       ID allocation (highest+1 per type, never reuse)
     ├── trace_refresh.py             mechanical UC chain + orphan/registry/TC-status checks, gate-report provenance and policy citations; rewrites the generated block of traceability-matrix.md and orphan-report.md
-    ├── settings_merge.py            adds the kit's recommended permissions to .claude/settings.json (additive; run by iconix-init)
+    ├── settings_merge.py            adds the kit's recommended permissions and the gate_guard hook to .claude/settings.json (additive; run by iconix-init)
+    ├── gate_guard.py                PreToolUse hook: guardrails behind the gates (approved artifacts, Tester-owned tests, commit validation, merge/deploy ask)
     ├── wizard.py                    keeps .claude/iconix-wizard.md in step (open, settle, submit, done, discard)
     ├── migration_params.py          normalize --scope / --max-uc / --entry-point
     ├── router.py                    migration routing (checkpoint Cases A–E)
@@ -304,6 +308,8 @@ docs/iconix/
     ├── e2e-performance-reference.md
     ├── security-reference.md
     ├── policy-reference.md
+    ├── data-migration-reference.md
+    ├── data-evolution-template.md
     ├── ids-registry-template.md
     ├── intake-transcript-template.md
     ├── intake-brd-template.md

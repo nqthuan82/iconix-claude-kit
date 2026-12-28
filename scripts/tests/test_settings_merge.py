@@ -29,7 +29,7 @@ def test_merge_is_additive_and_idempotent(tmp_path, capsys):
                              "hooks": {}}), encoding="utf-8")
     code, out = run(["--settings", str(s), "--language", "go"], capsys)
     data = json.loads(s.read_text(encoding="utf-8"))
-    assert data["env"] == {"X": "1"} and data["hooks"] == {}
+    assert data["env"] == {"X": "1"} and list(data["hooks"]) == ["PreToolUse"]
     assert data["permissions"]["allow"][0] == "Bash(make *)" and "Bash(go test *)" in data["permissions"]["allow"]
     assert data["permissions"]["deny"].count("Read(./.env)") == 1 and "Read(./.env)" not in out["added_deny"]
     before = s.read_text(encoding="utf-8")
@@ -52,3 +52,17 @@ def test_invalid_json_left_untouched(tmp_path, capsys):
     with pytest.raises(SystemExit) as exc:
         settings_merge.main(["--settings", str(s), "--language", "go"])
     assert exc.value.code == 2 and s.read_text(encoding="utf-8") == "{ not json"
+
+
+def test_hook_added_once_and_disabled_by_config(tmp_path, capsys):
+    s = tmp_path / "settings.json"
+    code, out = run(["--settings", str(s), "--language", "go"], capsys)
+    data = json.loads(s.read_text(encoding="utf-8"))
+    assert out["added_hook"] is True and "gate_guard.py" in data["hooks"]["PreToolUse"][0]["hooks"][0]["command"]
+    code, out = run(["--settings", str(s), "--language", "go"], capsys)
+    assert out["added_hook"] is False and len(json.loads(s.read_text(encoding="utf-8"))["hooks"]["PreToolUse"]) == 1
+    cfg = tmp_path / "iconix.config.yaml"
+    cfg.write_text("hooks:\n  enabled: false\n", encoding="utf-8")
+    s2 = tmp_path / "s2.json"
+    code, out = run(["--settings", str(s2), "--language", "go", "--config", str(cfg)], capsys)
+    assert out["added_hook"] is False and "hooks" not in json.loads(s2.read_text(encoding="utf-8"))

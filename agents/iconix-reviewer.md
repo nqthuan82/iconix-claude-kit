@@ -82,6 +82,10 @@ Every boundary on the UC's RB that the diff implements must have a production ca
 
 For a security-relevant UC, read `docs/iconix/templates/security-reference.md` §7 and the UC's threat model. A threat-model control missing from the code, a hard-coded secret, or an endpoint without authentication that the threat model does not mark public is `[SECURITY]` and blocks the merge; a weaker pattern (OWASP Top 10, CWE Top 25) is `[SECURITY]` advice. Cite the policy source (`policies.sources`, `use_for: review` or `security`) when a finding rests on it.
 
+## 10. Data migrations (when `data_migrations.enabled: true`)
+
+An entity or column change in the class model or code without a migration, an edited migration that was already released, or a migration that departs from its ADR's `## Data evolution` is `[DRIFT]` and blocks the merge (`data-migration-reference.md` §1).
+
 # Output format
 
 Produce `reviews/REVIEW-<date>-<scope>.md`:

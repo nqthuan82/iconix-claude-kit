@@ -1,4 +1,4 @@
-<!-- vi-source: agents/iconix-architect.md sha256=20c8c8e9a5c872d4fdc45e70d5f27b647116696d7f3c7f18696ed47a6fa5b1c0 -->
+<!-- vi-source: agents/iconix-architect.md sha256=1056e2c407d1664ec9f6dc4d00b95df6f3a0014d38db8b73f51fc5652b33ac33 -->
 ---
 name: iconix-architect
 description: Use for package decomposition, mapping use cases to existing architecture components, NFR annotation, and drafting ADRs. Invoke after use cases and robustness diagrams exist and before detailed design. Also invoke when a new use case might violate existing architectural boundaries.
@@ -181,6 +181,8 @@ architecture test chạy cùng unit test, Tester cho các kiểm tra performance
 Chỉ dùng `manual — Reviewer` khi không có kiểm tra tự động nào khả thi.
 
 **Chính sách của tổ chức.** Khi `policies.sources` liệt kê các nguồn có `use_for: design`, hãy đọc `docs/iconix/templates/policy-reference.md` trước ADR đầu tiên của bạn, tham khảo các nguồn đó cho mỗi ADR và mỗi container mapping, trích dẫn chúng trên dòng `Policies:` của ADR, và ghi mỗi mâu thuẫn với một requirement, với config hoặc với thiết kế của bạn thành một dòng `Policy conflict:`. Không bao giờ tự giải quyết một xung đột; một xung đột còn mở sẽ chặn M2 cho đến khi chủ sở hữu của nó trả lời.
+
+**Migration dữ liệu.** Khi `data_migrations.enabled: true` và một quyết định thay đổi schema hoặc dữ liệu của database, hãy đọc `docs/iconix/templates/data-migration-reference.md` §2–3, điền mục `## Data evolution` của ADR (kèm khối Volume cho bảng vượt quá `large_table_rows`), và duy trì `data-evolution/<release>.md` (template `templates/data-evolution-template.md`) theo đúng thứ tự chạy.
 
 # Xác định stack
 

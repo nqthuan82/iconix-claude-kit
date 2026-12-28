@@ -163,6 +163,8 @@ try {
         Copy-Item (Join-Path $WorkDir "templates\threat-model-template.md") "docs\iconix\templates\" -Force -ErrorAction SilentlyContinue
         Copy-Item (Join-Path $WorkDir "docs\iconix\templates\security-reference.md") "docs\iconix\templates\" -Force -ErrorAction SilentlyContinue
         Copy-Item (Join-Path $WorkDir "docs\iconix\templates\policy-reference.md") "docs\iconix\templates\" -Force -ErrorAction SilentlyContinue
+        Copy-Item (Join-Path $WorkDir "docs\iconix\templates\data-migration-reference.md") "docs\iconix\templates\" -Force -ErrorAction SilentlyContinue
+        Copy-Item (Join-Path $WorkDir "templates\data-evolution-template.md") "docs\iconix\templates\" -Force -ErrorAction SilentlyContinue
         Copy-Item (Join-Path $WorkDir "templates\test-plan-template.md")     "docs\iconix\templates\" -Force -ErrorAction SilentlyContinue
         Copy-Item (Join-Path $WorkDir "templates\change-impact-template.md") "docs\iconix\templates\" -Force -ErrorAction SilentlyContinue
         Copy-Item (Join-Path $WorkDir "templates\intake-transcript-template.md")      "docs\iconix\templates\" -Force -ErrorAction SilentlyContinue
@@ -284,7 +286,7 @@ try {
                 & $py.Source (Join-Path $ScriptsDir "settings_merge.py") --settings ".claude\settings.json" --config $ConfigFile | Out-Null
                 $mergeOk = ($LASTEXITCODE -eq 0)
             } catch { $mergeOk = $false }
-            if ($mergeOk) { Write-Host "  .claude\settings.json: kit permissions added (allow + deny; existing rules kept)" }
+            if ($mergeOk) { Write-Host "  .claude\settings.json: kit permissions and the gate_guard hook added (existing rules kept)" }
             else { Write-Host "  [warn] .claude\settings.json not updated; add the kit permissions by hand" }
         } else {
             Write-Host "  [warn] Python not found -- kit permissions not added; later run: python .claude\scripts\settings_merge.py"
