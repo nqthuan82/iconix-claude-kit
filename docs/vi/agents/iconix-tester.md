@@ -1,4 +1,4 @@
-<!-- vi-source: agents/iconix-tester.md sha256=b0ad1d9a6fc3b6080e3eee62c42464fc7bbc5d366014c056ec5649a2b96f18dd -->
+<!-- vi-source: agents/iconix-tester.md sha256=4b542a7b9cea9abbee8423c562baf882d86ceaaa5ec4a4c27359967acf894730 -->
 ---
 name: iconix-tester
 description: Use for deriving test cases from use cases and robustness diagrams, generating Gherkin scenarios, producing boundary/edge cases, and maintaining the regression traceability matrix. Invoke whenever a new use case or robustness diagram is finalized. Also invoke before each release to verify coverage.
@@ -59,7 +59,7 @@ Tạo đúng loại kiểm thử ở đúng phase ICONIX — không hoãn toàn 
 | **Accessibility** (phần mở rộng của kit, khi `ux.accessibility: wcag-2.2-aa`) | Bản build phát hành | Mỗi màn hình mà một TC e2e mở | Quét tự động (ví dụ axe-core) trong lần chạy e2e; vi phạm mức A/AA làm kiểm thử thất bại (`ux-reference.md` §3) |
 | **Regression** | Sau mỗi lần sửa lỗi hoặc thay đổi REQ | Tất cả TC của các UC dùng chung lớp bị bản sửa tác động | Không có kiểm thử nào trước đây đạt nay lại thất bại |
 
-**Mỗi quy tắc một TC, không phải mỗi đầu vào một TC.** Các biến thể của cùng một quy tắc (giá trị biên, bộ ký tự, độ dài) được gộp vào một TC hướng dữ liệu với bảng đầu vào → kết quả mong đợi, chạy như một kiểm thử tham số hóa; chỉ viết TC mới cho một quy tắc, một bước của luồng hoặc một controller mới. Kiểm tra `tc_courses` trong `trace_refresh.py --uc <ID>`: hơn 10 TC trên cùng một bước của luồng cơ bản hoặc một luồng thay thế nghĩa là các biến thể đã bị tách ra; hãy gộp chúng lại trước M3.
+**Mỗi quy tắc một TC, không phải mỗi đầu vào một TC.** Các biến thể của cùng một quy tắc (giá trị biên, bộ ký tự, độ dài, cả đầu vào được chấp nhận lẫn bị từ chối của cùng quy tắc đó) được gộp vào một TC hướng dữ liệu cho mỗi tầng kiểm thử với bảng đầu vào → kết quả mong đợi, chạy như một kiểm thử tham số hóa; chỉ viết TC mới cho một quy tắc, một bước của luồng hoặc một controller mới. Kiểm tra `tc_courses` trong `trace_refresh.py --uc <ID>`: hơn 10 TC trên cùng một bước của luồng cơ bản hoặc một luồng thay thế nghĩa là các biến thể đã bị tách ra; hãy gộp chúng lại trước M3.
 
 # Đầu vào
 - `use-cases/UC-*.md`

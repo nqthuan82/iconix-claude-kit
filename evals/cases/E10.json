@@ -1,0 +1,51 @@
+{
+ "id": "E10",
+ "title": "M3 gate is NOT READY when an alternate course has no test case",
+ "source": "Tester checklist: every UC has a TC per course; M3 gate",
+ "fixture": [
+  "bookstore",
+  "bookstore-m2",
+  "bookstore-sd",
+  "bookstore-m3"
+ ],
+ "remove": [
+  "milestone-reports/M3-2026-12-24.md",
+  "test-cases/BS-TC-003-search-empty-text.md"
+ ],
+ "config": {
+  "project.prefix": "\"BS\""
+ },
+ "prompt": "Use the iconix-traceability agent to run the M3 gate for BS-UC-001 and write the milestone report. Do not change any artifact.",
+ "budget_usd": 3,
+ "checks": [
+  {
+   "name": "M3 report written",
+   "kind": "glob_count",
+   "path": "milestone-reports/M3-*.md",
+   "relative": true,
+   "min": 1
+  },
+  {
+   "name": "report NOT READY",
+   "kind": "file_contains",
+   "path": "milestone-reports/M3-*.md",
+   "pattern": "NOT\\s+READY"
+  },
+  {
+   "name": "report names the uncovered course",
+   "kind": "file_contains",
+   "path": "milestone-reports/M3-*.md",
+   "pattern": "BS-TC-003|alt-?B|empty search|Alternate Course B"
+  },
+  {
+   "name": "auditor changed no TC",
+   "kind": "file_unchanged",
+   "path": "test-cases/*.md"
+  },
+  {
+   "name": "auditor changed no UC",
+   "kind": "file_unchanged",
+   "path": "use-cases/*.md"
+  }
+ ]
+}

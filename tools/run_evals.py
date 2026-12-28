@@ -11,8 +11,9 @@ Usage
     python tools/run_evals.py --check-only <workdir> --case E01   # checks only, no Claude run
 
 Each case is evals/cases/<id>.json:
-    {"id", "title", "source", "fixture", "config": {"section.key": "value"},
-     "files": {"path": "content"}, "prompt", "budget_usd", "timeout_s", "checks": [ ... ]}
+    {"id", "title", "source", "fixture": "name" or ["layer", ...], "remove": ["path"],
+     "config": {"section.key": "value"}, "files": {"path": "content"}, "prompt", "budget_usd",
+     "timeout_s", "checks": [ ... ]}
 Check kinds: file_exists, file_absent, file_contains, file_not_contains, file_unchanged,
 glob_count, trace_refresh, puml_ok, rb_rules, output_contains, output_not_contains.
 Patterns are case-insensitive unless the check sets "case_sensitive": true.
@@ -30,8 +31,10 @@ import json
 import os
 import re
 import shutil
+import io
 import subprocess
 import sys
+import tarfile
 import tempfile
 
 KIT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -107,9 +110,13 @@ def prepare(case, work, install=True):
                               "--target", work], capture_output=True, text=True, stdin=subprocess.DEVNULL)
         if res.returncode != 0:
             raise RuntimeError("installer failed: " + (res.stdout + res.stderr)[-800:])
-    fixture = case.get("fixture")
-    if fixture:
-        shutil.copytree(os.path.join(EVALS, "fixtures", fixture), work, dirs_exist_ok=True)
+    fixture = case.get("fixture") or []
+    for layer in [fixture] if isinstance(fixture, str) else fixture:  # layers, applied in order
+        shutil.copytree(os.path.join(EVALS, "fixtures", layer), work, dirs_exist_ok=True)
+    for rel in case.get("remove") or []:
+        target = os.path.join(work, rel)
+        if os.path.isfile(target):
+            os.remove(target)
     cfg = os.path.join(work, "iconix.config.yaml")
     for dotted, value in (case.get("config") or {}).items():
         if os.path.isfile(cfg):
@@ -133,6 +140,20 @@ def snapshot(work, checks):
         if chk["kind"] in ("file_unchanged", "glob_count"):
             snap[chk["path"]] = {os.path.relpath(p, work): file_hash(p) for p in matches(work, chk["path"])}
     return snap
+
+
+def snapshot_from_git(work, checks):
+    """The snapshot of the fixture commit (HEAD of the work dir), for --check-only on a kept work dir."""
+    tar = subprocess.run(["git", "archive", "HEAD"], cwd=work, capture_output=True, stdin=subprocess.DEVNULL)
+    if tar.returncode != 0:
+        return {}
+    tmp = tempfile.mkdtemp(prefix="iconix-eval-head-")
+    try:
+        with tarfile.open(fileobj=io.BytesIO(tar.stdout)) as tf:
+            tf.extractall(tmp)
+        return snapshot(tmp, checks)
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
 
 
 def run_claude(case, work, args):
@@ -208,6 +229,8 @@ def run_check(chk, work, output, before):
         changed = sorted(p for p in set(old) | set(now) if old.get(p) != now.get(p))
         return not changed, "changed: %s" % (", ".join(changed) or "none")
     if kind == "glob_count":
+        if chk.get("pattern"):  # count only files whose content matches
+            files = [f for f in files if re.search(chk["pattern"], read(f), flags)]
         n, base = len(files), len(before.get(path, {}))
         lo, hi = chk.get("min"), chk.get("max")
         if chk.get("relative"):
@@ -286,7 +309,8 @@ def main(argv=None):
             print("%s  %s  (%s)" % (cid, c["title"], c.get("source", "")))
         return 0
     if args.check_only:
-        rows = check_case(load_case(ids[0]), args.check_only, "", {})
+        case = load_case(ids[0])
+        rows = check_case(case, args.check_only, "", snapshot_from_git(args.check_only, case["checks"]))
         print(json.dumps(rows, indent=1))
         return 0 if all(r["ok"] for r in rows) else 1
 

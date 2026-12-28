@@ -1,0 +1,46 @@
+{
+ "id": "E09",
+ "title": "M2 gate is NOT READY when the robustness diagram links a boundary to an entity",
+ "source": "ICONIX Ch5 connection rules at the M2 gate",
+ "fixture": [
+  "bookstore",
+  "bookstore-m2"
+ ],
+ "remove": [
+  "milestone-reports/M2-2026-12-22.md"
+ ],
+ "config": {
+  "project.prefix": "\"BS\""
+ },
+ "files": {
+  "robustness/BS-RB-001-search-books.puml": "@startuml BS-RB-001\n' BS-RB-001 robustness diagram for BS-UC-001 Search Books\nactor \"Customer\" as Customer\nboundary \"Search Page\" as SearchPage\nboundary \"Search Results Page\" as ResultsPage\nboundary \"Book Details Page\" as DetailsPage\ncontrol \"Validate Search Text\" as Validate\ncontrol \"Find Books\" as Find\ncontrol \"Show Results\" as Show\ncontrol \"Show Book Details\" as ShowDetails\nentity \"Catalog\" as Catalog\nentity \"Book\" as Book\nCustomer --> SearchPage\nSearchPage --> Validate\nValidate --> Find\nFind --> Catalog\nFind --> Book\nFind --> Show\nShow --> ResultsPage\nResultsPage --> ShowDetails\nResultsPage --> Book\nShowDetails --> Book\nShowDetails --> DetailsPage\n@enduml\n"
+ },
+ "prompt": "Use the iconix-traceability agent to run the M2 gate for BS-UC-001 and write the milestone report. Do not change any artifact.",
+ "budget_usd": 3,
+ "checks": [
+  {
+   "name": "M2 report written",
+   "kind": "glob_count",
+   "path": "milestone-reports/M2-*.md",
+   "relative": true,
+   "min": 1
+  },
+  {
+   "name": "report NOT READY",
+   "kind": "file_contains",
+   "path": "milestone-reports/M2-*.md",
+   "pattern": "NOT\\s+READY"
+  },
+  {
+   "name": "report names the boundary-entity link",
+   "kind": "file_contains",
+   "path": "milestone-reports/M2-*.md",
+   "pattern": "(ResultsPage|Search Results Page)[^\\n]{0,120}Book|boundary[^\\n]{0,80}entity|noun[^\\n]{0,40}noun"
+  },
+  {
+   "name": "auditor changed no RB",
+   "kind": "file_unchanged",
+   "path": "robustness/*.puml"
+  }
+ ]
+}

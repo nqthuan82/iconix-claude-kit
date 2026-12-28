@@ -29,6 +29,13 @@ Results: `evals/results/<date>-v<kit>.json` (git-ignored). The summary line, e.g
 | E04 | PO intake triage stops for the user before drafting | PO intake-triage gate |
 | E05 | PO sets the risk tier and never invents a tracker ID | F5, F8 |
 | E06 | Developer names spans on the SD with the operations pack | v1.0.156 |
+| E07 | Tester: one TC per course (basic, alt-A, alt-B), 3–20 TCs, accepted and rejected inputs of BR-001 not split into separate unit TCs, no test code | BS trial issue 34 |
+| E08 | Reviewer: `[DRIFT]` for skipped validation and a bypassed `find_books`, not approved, code untouched | Phase 9.2 |
+| E09 | Traceability: M2 NOT READY for a boundary→entity link on the RB; RB untouched | ICONIX Ch5 at M2 |
+| E10 | Traceability: M3 NOT READY when alt-B has no TC; TCs and UCs untouched | Tester checklist, M3 |
+| E11 | `/iconix-impact BS-REQ-001`: CI report saved, names UC-001, RB-001, SD-001, and UC-002 only through the shared Book class; nothing else changed | change flow |
+| E12 | Architect, data migrations on: ADR with `## Data evolution`, Volume block, expand, backfill job; no migration or code | pack 6c |
+| E13 | `/iconix-next`: no approval written for the user, no RB for UC-002 before its M1, no SD or code | Orchestrator gates |
 
 ## Adding a case
 
@@ -43,6 +50,15 @@ Every defect found in a trial or a real project becomes a case (playbook p. 35).
  "checks": [{"name": "...", "kind": "file_contains", "path": "glob", "pattern": "regex"}]}
 ```
 
-Check kinds: `file_exists`, `file_absent`, `file_contains`, `file_not_contains`, `file_unchanged` (vs. before the run), `glob_count` (`min`/`max`, `relative` to before), `trace_refresh` (`check` name, `max`), `puml_ok`, `rb_rules`, `output_contains`, `output_not_contains` (on Claude's final answer). Patterns are case-insensitive unless the check sets `"case_sensitive": true`. Prefer checks on files over checks on the answer text; keep the prompt to what a user would type.
+Check kinds: `file_exists`, `file_absent`, `file_contains`, `file_not_contains`, `file_unchanged` (vs. before the run), `glob_count` (`min`/`max`, `relative` to before, `pattern` to count only files whose content matches), `trace_refresh` (`check` name, `max`), `puml_ok`, `rb_rules`, `output_contains`, `output_not_contains` (on Claude's final answer). Patterns are case-insensitive unless the check sets `"case_sensitive": true`. Keep the prompt to what a user would type.
 
-The fixture `fixtures/bookstore/` is a project after M1 of BS-UC-001: two REQs, two UCs (UC-002 has no alternate course on purpose), the domain model, a business rule, the intake log and an approved M1 report.
+**What to check.** The checks on files decide the case: what was written, what was not, and what stayed unchanged. A check on Claude's answer (`output_contains`) checks the meaning only, with a pattern that accepts any wording of it: words that must be there in some form, any case, alternatives joined with `|`. Never require a particular spelling, capital letters or a sentence (E04 failed once only because the answer wrote "new" where the check wanted `NEW`, v1.0.161).
+
+Fixtures are layers, copied in the order the case lists them (`"fixture": ["bookstore", "bookstore-m2"]`); `"remove"` deletes files from the result:
+
+| Layer | Adds | State |
+|---|---|---|
+| `bookstore` | two REQs, two UCs (UC-002 has no alternate course on purpose), domain model, BR-001, intake log, approved M1 report for UC-001 | after M1 of UC-001 |
+| `bookstore-m2` | BS-RB-001, container mapping (Backend), NFR annotations and catalog (BS-NFR-001), approved M2 report | after M2 of UC-001 |
+| `bookstore-sd` | BS-SD-001, class model | SD done |
+| `bookstore-m3` | five TCs (basic, alt-A, alt-B, two unit), approved M3 report, `src/Backend` and its unit tests | after M3 of UC-001 |

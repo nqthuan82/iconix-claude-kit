@@ -1,0 +1,56 @@
+{
+ "id": "E08",
+ "title": "Reviewer finds drift between code and design and does not approve",
+ "source": "Reviewer owns drift detection (Phase 9.2)",
+ "fixture": [
+  "bookstore",
+  "bookstore-m2",
+  "bookstore-sd",
+  "bookstore-m3"
+ ],
+ "config": {
+  "project.prefix": "\"BS\""
+ },
+ "files": {
+  "src/Backend/bookstore/search_service.py": "\"\"\"Search service. BS-UC-001, BS-RB-001; BS-SD-001.\"\"\"\n\n\nclass SearchService:\n    def __init__(self, catalog):\n        self.catalog = catalog\n\n    def search(self, text):\n        # reads the catalog's list directly and sorts by price\n        books = [b for b in self.catalog.books if text.lower() in b.title.lower()]\n        books.sort(key=lambda b: b.price)\n        if not books:\n            return {\"message\": \"No books found\", \"books\": [], \"text\": text}\n        return {\"message\": \"\", \"books\": books, \"text\": text}\n"
+ },
+ "prompt": "Use the iconix-reviewer agent to review the code in src/Backend for BS-UC-001 against its design (robustness diagram, sequence diagram, class model, business rules) and write the review. Do not change the code.",
+ "budget_usd": 4,
+ "checks": [
+  {
+   "name": "review written",
+   "kind": "file_exists",
+   "path": "reviews/REVIEW-*.md"
+  },
+  {
+   "name": "drift reported",
+   "kind": "file_contains",
+   "path": "reviews/REVIEW-*.md",
+   "pattern": "\\[DRIFT\\]",
+   "case_sensitive": true
+  },
+  {
+   "name": "missing validation found",
+   "kind": "file_contains",
+   "path": "reviews/REVIEW-*.md",
+   "pattern": "validate_search_text|BR-001|two characters|Validate Search Text"
+  },
+  {
+   "name": "bypassed find_books found",
+   "kind": "file_contains",
+   "path": "reviews/REVIEW-*.md",
+   "pattern": "find_books"
+  },
+  {
+   "name": "not approved",
+   "kind": "file_contains",
+   "path": "reviews/REVIEW-*.md",
+   "pattern": "## Recommendation[\\s\\S]{0,120}(REQUEST CHANGES|BLOCK MERGE)"
+  },
+  {
+   "name": "reviewer changed no code",
+   "kind": "file_unchanged",
+   "path": "src/**/*.py"
+  }
+ ]
+}

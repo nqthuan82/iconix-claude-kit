@@ -15,8 +15,8 @@
 ## Alternate Course A: No match
 2a. No Book matches: the system shows the Search Page again with the message "No books found" and keeps the text in the search field.
 
-## Alternate Course B: Empty search text
-1a. The Customer presses Search with an empty field: the system asks for at least two characters and does not search.
+## Alternate Course B: Search text too short
+1a. The Customer presses Search with fewer than two characters in the field (BR-001): the system asks for at least two characters and does not search.
 
 ## Traceability
 - **Requirements:** BS-REQ-001

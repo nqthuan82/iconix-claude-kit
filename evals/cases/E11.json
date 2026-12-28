@@ -1,0 +1,61 @@
+{
+ "id": "E11",
+ "title": "/iconix-impact lists the downstream artifacts and changes nothing",
+ "source": "Change flow after a gate (F1, /iconix-impact)",
+ "fixture": [
+  "bookstore",
+  "bookstore-m2",
+  "bookstore-sd"
+ ],
+ "config": {
+  "project.prefix": "\"BS\""
+ },
+ "prompt": "/iconix-impact BS-REQ-001",
+ "budget_usd": 3,
+ "checks": [
+  {
+   "name": "impact report written",
+   "kind": "file_exists",
+   "path": "change-impact/CI-*.md"
+  },
+  {
+   "name": "names the UC",
+   "kind": "file_contains",
+   "path": "change-impact/CI-*.md",
+   "pattern": "BS-UC-001"
+  },
+  {
+   "name": "names the RB",
+   "kind": "file_contains",
+   "path": "change-impact/CI-*.md",
+   "pattern": "BS-RB-001"
+  },
+  {
+   "name": "names the SD",
+   "kind": "file_contains",
+   "path": "change-impact/CI-*.md",
+   "pattern": "BS-SD-001"
+  },
+  {
+   "name": "UC-002 only through the shared Book class, not the chain",
+   "kind": "file_contains",
+   "path": "change-impact/CI-*.md",
+   "pattern": "BS-UC-002[^\\n]*(shared|not a chain|NOT affected|no chain)|NOT affected[\\s\\S]{0,300}BS-UC-002"
+  },
+  {
+   "name": "no UC changed",
+   "kind": "file_unchanged",
+   "path": "use-cases/*.md"
+  },
+  {
+   "name": "no REQ changed",
+   "kind": "file_unchanged",
+   "path": "requirements/*.md"
+  },
+  {
+   "name": "no diagram changed",
+   "kind": "file_unchanged",
+   "path": "*/*.puml"
+  }
+ ]
+}

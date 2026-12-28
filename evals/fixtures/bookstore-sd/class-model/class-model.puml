@@ -1,0 +1,20 @@
+@startuml
+' BS class model (Developer, from BS-SD-001)
+class SearchService {
+  +search(text: str) : SearchResult
+  +validate_search_text(text: str) : bool
+}
+class Catalog {
+  +find_books(text: str) : list[Book]
+}
+class Book {
+  +title: str
+  +price: Decimal
+}
+class Author {
+  +name: str
+}
+SearchService --> Catalog
+Catalog o-- "*" Book
+Book "*" -- "1..*" Author
+@enduml

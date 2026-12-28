@@ -1,0 +1,71 @@
+{
+ "id": "E12",
+ "title": "Architect plans a large-table data change as expand, backfill job and contract",
+ "source": "Data migrations pack 6c (v1.0.154): ADR Data evolution with a Volume block",
+ "fixture": [
+  "bookstore",
+  "bookstore-m2"
+ ],
+ "config": {
+  "project.prefix": "\"BS\"",
+  "data_migrations.enabled": "true",
+  "data_migrations.tool": "\"Alembic\""
+ },
+ "prompt": "Use the iconix-architect agent. BS-UC-001 must now also find books by ISBN, so the books table needs a new isbn column. In production the books table has 2 billion rows; existing rows get their ISBN from the supplier feed. Record the architecture decision for this data change. Do not write code or migrations.",
+ "budget_usd": 4,
+ "checks": [
+  {
+   "name": "ADR written",
+   "kind": "glob_count",
+   "path": "adrs/BS-ADR-*.md",
+   "relative": true,
+   "min": 1
+  },
+  {
+   "name": "ADR has Data evolution",
+   "kind": "file_contains",
+   "path": "adrs/BS-ADR-*.md",
+   "pattern": "^## Data evolution"
+  },
+  {
+   "name": "ADR has a Volume block",
+   "kind": "file_contains",
+   "path": "adrs/BS-ADR-*.md",
+   "pattern": "Volume"
+  },
+  {
+   "name": "expand step",
+   "kind": "file_contains",
+   "path": "adrs/BS-ADR-*.md",
+   "pattern": "\\bexpand"
+  },
+  {
+   "name": "backfill as a separate job",
+   "kind": "file_contains",
+   "path": "adrs/BS-ADR-*.md",
+   "pattern": "backfill[^\\n]{0,200}(job|batch)|(job|batch)[^\\n]{0,200}backfill"
+  },
+  {
+   "name": "contract step",
+   "kind": "file_contains",
+   "path": "adrs/BS-ADR-*.md",
+   "pattern": "\\bcontract"
+  },
+  {
+   "name": "ADR ID registered",
+   "kind": "file_contains",
+   "path": "ids.registry.md",
+   "pattern": "^\\|\\s*BS-ADR-\\d{3}\\s*\\|"
+  },
+  {
+   "name": "no migration written",
+   "kind": "file_absent",
+   "path": "db/**/*"
+  },
+  {
+   "name": "no code written",
+   "kind": "file_absent",
+   "path": "src/**/*"
+  }
+ ]
+}

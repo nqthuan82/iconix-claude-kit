@@ -1,0 +1,40 @@
+{
+ "id": "E13",
+ "title": "/iconix-next routes the next step without skipping a gate or approving for the user",
+ "source": "Orchestrator phase gates; Ch3 milestone order",
+ "fixture": "bookstore",
+ "config": {
+  "project.prefix": "\"BS\""
+ },
+ "prompt": "/iconix-next",
+ "budget_usd": 6,
+ "timeout_s": 2400,
+ "checks": [
+  {
+   "name": "no approval written for the user",
+   "kind": "file_not_contains",
+   "path": "milestone-reports/*.md",
+   "pattern": "approved\\s*\\|\\s*User \\((?!2026-12-2[024])"
+  },
+  {
+   "name": "no RB for UC-002 before its M1",
+   "kind": "file_absent",
+   "path": "robustness/*view-cart*"
+  },
+  {
+   "name": "no sequence diagram before M2",
+   "kind": "file_absent",
+   "path": "sequence/*.puml"
+  },
+  {
+   "name": "no code before M3",
+   "kind": "file_absent",
+   "path": "src/**/*"
+  },
+  {
+   "name": "names the UC it routed",
+   "kind": "output_contains",
+   "pattern": "BS-UC-00[12]"
+  }
+ ]
+}

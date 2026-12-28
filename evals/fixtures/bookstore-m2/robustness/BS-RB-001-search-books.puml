@@ -1,0 +1,23 @@
+@startuml BS-RB-001
+' BS-RB-001 robustness diagram for BS-UC-001 Search Books
+actor "Customer" as Customer
+boundary "Search Page" as SearchPage
+boundary "Search Results Page" as ResultsPage
+boundary "Book Details Page" as DetailsPage
+control "Validate Search Text" as Validate
+control "Find Books" as Find
+control "Show Results" as Show
+control "Show Book Details" as ShowDetails
+entity "Catalog" as Catalog
+entity "Book" as Book
+Customer --> SearchPage
+SearchPage --> Validate
+Validate --> Find
+Find --> Catalog
+Find --> Book
+Find --> Show
+Show --> ResultsPage
+ResultsPage --> ShowDetails
+ShowDetails --> Book
+ShowDetails --> DetailsPage
+@enduml

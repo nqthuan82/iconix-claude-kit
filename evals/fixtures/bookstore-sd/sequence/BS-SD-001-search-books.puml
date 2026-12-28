@@ -1,0 +1,22 @@
+@startuml BS-SD-001
+' BS-SD-001 sequence diagram for BS-UC-001 Search Books (from BS-RB-001)
+actor Customer
+boundary "Search Page" as SearchPage
+control "SearchService" as Svc
+entity "Catalog" as Catalog
+boundary "Search Results Page" as ResultsPage
+Customer -> SearchPage : enter text, press Search
+SearchPage -> Svc : search(text)
+Svc -> Svc : validate_search_text(text)
+alt text shorter than 2 characters (alt-B)
+  Svc --> SearchPage : ask for at least two characters
+else
+  Svc -> Catalog : find_books(text)
+  Catalog --> Svc : books
+  alt no book (alt-A)
+    Svc --> SearchPage : "No books found", keep the text
+  else
+    Svc -> ResultsPage : show(books)
+  end
+end
+@enduml

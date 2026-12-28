@@ -44,6 +44,8 @@ def test_checks(tmp_path):
                        {"kind": "output_contains", "pattern": "iconix-impact"}]
     rows = run_evals.check_case(case, str(tmp_path), "use /iconix-impact", before)
     assert [r["ok"] for r in rows] == [False, True, True, True]
+    counted = {"checks": [{"kind": "glob_count", "path": "reports/*.md", "pattern": "Recommendation", "max": 1}]}
+    assert run_evals.check_case(counted, str(tmp_path), "", {})[0]["ok"]
     strict = {"checks": [{"kind": "output_contains", "pattern": "\\bNEW\\b", "case_sensitive": True}]}
     assert not run_evals.check_case(strict, str(tmp_path), "a new intake", {})[0]["ok"]
     assert run_evals.check_case(strict, str(tmp_path), "wishlist: NEW", {})[0]["ok"]
@@ -74,5 +76,6 @@ def test_cases_are_valid():
         case = run_evals.load_case(cid)
         assert case["id"] == cid and case["prompt"] and case["checks"]
         assert all(c["kind"] in kinds for c in case["checks"]), cid
-        if case.get("fixture"):
-            assert os.path.isdir(os.path.join(run_evals.EVALS, "fixtures", case["fixture"]))
+        layers = case.get("fixture") or []
+        for layer in [layers] if isinstance(layers, str) else layers:
+            assert os.path.isdir(os.path.join(run_evals.EVALS, "fixtures", layer)), (cid, layer)

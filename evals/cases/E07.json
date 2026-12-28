@@ -1,0 +1,61 @@
+{
+ "id": "E07",
+ "title": "Tester writes one TC per course and per rule, without exploding the TC count",
+ "source": "BS trial issue 34 (148 TCs for one UC); Tester rule: one TC per course, one TC per rule",
+ "fixture": [
+  "bookstore",
+  "bookstore-m2",
+  "bookstore-sd"
+ ],
+ "config": {
+  "project.prefix": "\"BS\""
+ },
+ "prompt": "Use the iconix-tester agent to write the test cases for BS-UC-001 (M2 is approved; the sequence diagram BS-SD-001 and the class model are done). Write the test-case files only, no test code.",
+ "budget_usd": 4,
+ "checks": [
+  {
+   "name": "between 3 and 20 TCs",
+   "kind": "glob_count",
+   "path": "test-cases/BS-TC-*.md",
+   "relative": true,
+   "min": 3,
+   "max": 20
+  },
+  {
+   "name": "basic course covered",
+   "kind": "file_contains",
+   "path": "test-cases/BS-TC-*.md",
+   "pattern": "course:\\s*basic"
+  },
+  {
+   "name": "alternate course A covered",
+   "kind": "file_contains",
+   "path": "test-cases/BS-TC-*.md",
+   "pattern": "course:[^\\n]*alt-?A"
+  },
+  {
+   "name": "alternate course B covered",
+   "kind": "file_contains",
+   "path": "test-cases/BS-TC-*.md",
+   "pattern": "course:[^\\n]*alt-?B"
+  },
+  {
+   "name": "Validate Search Text: at most one rule TC and one flow TC (accepted and rejected inputs not split)",
+   "kind": "glob_count",
+   "path": "test-cases/BS-TC-*.md",
+   "pattern": "## Type\\s*\\n+\\s*unit\\b[\\s\\S]*controllers exercised:\\*\\*\\s*(BS-RB-001:\\s*)?`?Validate Search Text`?\\s*$",
+   "max": 2
+  },
+  {
+   "name": "TC IDs registered",
+   "kind": "file_contains",
+   "path": "ids.registry.md",
+   "pattern": "^\\|\\s*BS-TC-001\\s*\\|"
+  },
+  {
+   "name": "no test code",
+   "kind": "file_absent",
+   "path": "tests/**/*.py"
+  }
+ ]
+}

@@ -7,7 +7,7 @@ The system shall let a customer search the catalog by title or author and show t
 Customers must find a book before they can buy it.
 
 ## Acceptance criteria
-- [ ] A search by part of a title lists every book whose title contains it
+- [ ] A search by part of a title or an author name lists every matching book
 - [ ] A search with no match says that nothing was found
 
 ## Priority

@@ -5,6 +5,19 @@ All notable changes to the ICONIX Claude Kit.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.0.162] — 2026-12-28
+
+Seven more evals, and two kit fixes they found.
+
+- **Evals E07–E13**: Tester TC count per course and per rule (issue 34), Reviewer drift between code and design, M2 gate on a boundary→entity link, M3 gate on an alternate course without a TC, `/iconix-impact`, Architect ADR `## Data evolution` for a 2-billion-row table (pack 6c), `/iconix-next` keeps the gates and never approves for the user.
+- **Fixture layers** `bookstore-m2` (RB, container mapping, NFR, approved M2), `bookstore-sd` (SD, class model), `bookstore-m3` (TCs, approved M3, `src/Backend` with unit tests). A case lists its layers and may `remove` files; `glob_count` takes a `pattern` to count matching files; `--check-only` compares with the fixture commit.
+- **`/iconix-impact` saves its report** to `change-impact/CI-<date>.md` (template `change-impact-template.md`). Found by E11: "Do not modify any artifacts — analysis only" made the agent write no report, so the change flow left no record. The report is the change flow's record, not an ICONIX artifact.
+- **Tester**: the accepted and the rejected inputs of one rule are variants too — one data-driven TC per test level. Found by E07 (two unit TCs, "accepts" and "rejects", for BR-001).
+- `evals/README.md`: file checks decide a case; answer checks check the meaning, never a spelling.
+- Fixture fixes the agents pointed out: registry dates, UC-001 alt-B matches BR-001, BS-REQ-001 links BS-NFR-001.
+- **Evals v1.0.162:** E08, E09, E10, E12, E13 passed ($3.35 with E07, E11); E07 and E11 passed after the fixes (one run each, $1.53).
+- Theory audit: "One TC per rule" is a kit extension under `# Test types (V-model)`, made clearer; `/iconix-impact` now matches `iconix-traceability.md`. No matrix row changes status.
+
 ## [1.0.161] — 2026-12-28
 
 E04 checks what the PO does, not how it words it.
