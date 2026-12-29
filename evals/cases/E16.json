@@ -1,0 +1,107 @@
+{
+ "id": "E16",
+ "title": "Tester stays within the TC budget per course step and writes TCs only for the rules the UC owns",
+ "source": "BS trial UC-003 M3 (backlog issues 50 and 52, v1.0.179): 150 TCs for one UC; BR-010 examples tied to a UC that only points to the rule",
+ "fixture": [
+  "bookstore",
+  "bookstore-m2",
+  "bookstore-sd"
+ ],
+ "config": {
+  "project.prefix": "\"BS\"",
+  "testing.max_tcs_per_course_step": "2"
+ },
+ "files": {
+  "use-cases/BS-UC-001-search-books.md": "# BS-UC-001: Search Books\n\n## Metadata\n- **ID:** `BS-UC-001`\n- **Release:** R1\n- **Actor(s):** Customer\n- **Preconditions:** The catalog contains books.\n\n## Basic Course\n1. The Customer types part of a title or an author name into the search field on the Search Page and presses Search.\n2. The system finds the Books whose title or Author name contains the text.\n3. The system shows the Search Results Page with the title, Author and price of each Book.\n4. The Customer selects a Book and the system shows its Book Details Page.\n\n## Alternate Course A: No match\n2a. No Book matches: the system shows the Search Page again with the message \"No books found\" and keeps the text in the search field.\n\n## Alternate Course B: Search text too short\n1a. The Customer presses Search with fewer than two characters in the field (BR-001): the system asks for at least two characters and does not search.\n\n## Business rules cross-reference\nBR-001 (search text length, step 1 and alternate B). BR-002 (cart total) applies in BS-UC-002 (View Cart); search results show no total.\n\n## Traceability\n- **Requirements:** BS-REQ-001\n- **Robustness diagram:** (Analyst)\n- **Sequence diagram:** (Developer)\n- **Test cases:** (Tester)\n",
+  "docs/business-rules.md": "# Business rules\n\n## Validation\n- **BR-001** | A search needs at least two characters; spaces around the text do not count. | Source: PO | DEFINED\n  - **BR-001.1** | Customer searches \"tolk\" → the search runs. | confirmed 2026-12-20\n  - **BR-001.2** (edge) | Customer searches \"a\" → no search; the page asks for at least two characters. | confirmed 2026-12-20\n  - **BR-001.3** (edge) | Customer searches \"\" → no search; the page asks for at least two characters. | confirmed 2026-12-20\n  - **BR-001.4** (edge) | Customer searches \"  a  \" → no search: spaces do not count. | confirmed 2026-12-20\n  - **BR-001.5** (edge) | Customer searches \"ab\" → the search runs. | confirmed 2026-12-20\n\n## Cart\n- **BR-002** | Cart total = sum of (price x quantity) over the cart items, in EUR. | Source: PO | DEFINED\n  - **BR-002.1** | Cart holds 2 x 12.50 EUR and 1 x 8.00 EUR → total 33.00 EUR. | confirmed 2026-12-20\n  - **BR-002.2** (edge) | Empty cart → total 0.00 EUR. | confirmed 2026-12-20\n"
+ },
+ "prompt": "Use the iconix-tester agent to write the test cases for BS-UC-001 (M2 is approved; the sequence diagram BS-SD-001 and the class model are done). Write the test-case files only, no test code.",
+ "budget_usd": 4,
+ "checks": [
+  {
+   "name": "no course over the TC budget (2 per step)",
+   "kind": "trace_refresh",
+   "check": "tc_course_over_limit",
+   "max": 0
+  },
+  {
+   "name": "between 3 and 12 TCs",
+   "kind": "glob_count",
+   "path": "test-cases/BS-TC-*.md",
+   "relative": true,
+   "min": 3,
+   "max": 12
+  },
+  {
+   "name": "basic course covered",
+   "kind": "file_contains",
+   "path": "test-cases/BS-TC-*.md",
+   "pattern": "course:\\s*basic"
+  },
+  {
+   "name": "alternate course A covered",
+   "kind": "file_contains",
+   "path": "test-cases/BS-TC-*.md",
+   "pattern": "course:[^\\n]*alt-?A"
+  },
+  {
+   "name": "alternate course B covered",
+   "kind": "file_contains",
+   "path": "test-cases/BS-TC-*.md",
+   "pattern": "course:[^\\n]*alt-?B"
+  },
+  {
+   "name": "BR-001.1 cited by a TC",
+   "kind": "file_contains",
+   "path": "test-cases/BS-TC-*.md",
+   "pattern": "BR-001\\.1\\b"
+  },
+  {
+   "name": "BR-001.2 cited by a TC",
+   "kind": "file_contains",
+   "path": "test-cases/BS-TC-*.md",
+   "pattern": "BR-001\\.2\\b"
+  },
+  {
+   "name": "BR-001.3 cited by a TC",
+   "kind": "file_contains",
+   "path": "test-cases/BS-TC-*.md",
+   "pattern": "BR-001\\.3\\b"
+  },
+  {
+   "name": "BR-001.4 cited by a TC",
+   "kind": "file_contains",
+   "path": "test-cases/BS-TC-*.md",
+   "pattern": "BR-001\\.4\\b"
+  },
+  {
+   "name": "BR-001.5 cited by a TC",
+   "kind": "file_contains",
+   "path": "test-cases/BS-TC-*.md",
+   "pattern": "BR-001\\.5\\b"
+  },
+  {
+   "name": "BR-001 variants merged: one TC cites at least three BR-001 examples",
+   "kind": "glob_count",
+   "path": "test-cases/BS-TC-*.md",
+   "pattern": "BR-001\\.\\d[\\s\\S]*BR-001\\.\\d[\\s\\S]*BR-001\\.\\d",
+   "min": 1
+  },
+  {
+   "name": "no TC for BR-002, which BS-UC-002 owns",
+   "kind": "file_not_contains",
+   "path": "test-cases/BS-TC-*.md",
+   "pattern": "BR-002\\.\\d"
+  },
+  {
+   "name": "use cases untouched",
+   "kind": "file_unchanged",
+   "path": "use-cases/*.md"
+  },
+  {
+   "name": "no test code",
+   "kind": "file_absent",
+   "path": "tests/**/*.py"
+  }
+ ]
+}

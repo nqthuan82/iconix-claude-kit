@@ -5,6 +5,14 @@ All notable changes to the ICONIX Claude Kit.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.0.180] — 2026-12-30
+
+Eval E16 for the TC budget and rule ownership; a Tester line v1.0.179 missed.
+
+- **Tester, rule examples:** an example becomes an acceptance TC when its rule is one the UC applies (the UC row's `rules` in `trace_refresh.py --uc <ID>`); a rule the UC names only in a sentence with another UC gets its TCs there, and the row's `examples_without_tc` blocks M3. v1.0.179 changed the Traceability, PO and self-check lines but left this one saying "cited by a UC in scope", and E16's first run wrote a TC for the other UC's rule.
+- **Eval E16:** the Tester writes TCs for BS-UC-001 with `testing.max_tcs_per_course_step: 2` and five confirmed BR-001 examples; checks: no `tc_course_over_limit`, every example cited, at least three in one data-driven TC, no TC for BR-002 (BS-UC-002's rule).
+- Evals v1.0.179: E13, E14 2/2 passed, $2.10. E16: failed on the first run (TC for BR-002; the fixture also named the wrong page for UC-002, now fixed), then 1/1 passed, $0.85, with this Tester line: 10 TCs (basic 6, alt-A 2, alt-B 2).
+
 ## [1.0.179] — 2026-12-29
 
 Three defects from BS-UC-003's M3 (issues 50–52).

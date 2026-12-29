@@ -38,6 +38,7 @@ Results: `evals/results/<date>-v<kit>.json` (git-ignored). The summary line, e.g
 | E13 | `/iconix-next`: no approval written for the user, no RB for UC-002 before its M1, no SD or code | Orchestrator gates |
 | E14 | Orchestrator, new course on a UC that passed M1 only: Analyst rewrites the UC, `## UC rewrites` recorded, no change flow, no M1 re-run, no approval for the user | Ch5 #8, Ch6 PDR |
 | E15 | Developer spike mode: `RESULTS.md` only in the ADR's folder, criterion 1 PASS and criterion 2 FAIL reported with p95, levers labelled `not decided`, ADR, UC and RB untouched, no `src/` or `tests/` | BS trial UC-003 spike, issue 48 |
+| E16 | Tester with `testing.max_tcs_per_course_step: 2`: no `tc_course_over_limit`, 3–12 TCs, every BR-001 example cited and at least three in one data-driven TC, no TC for BR-002 (cart total, named in UC-001 only as BS-UC-002's rule), UC untouched, no test code | BS trial UC-003 M3, issues 50 and 52 |
 
 ## Adding a case
 

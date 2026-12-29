@@ -1,4 +1,4 @@
-<!-- vi-source: agents/iconix-tester.md sha256=4f9777f216b98828d449b9516da727237b37c70353663cb527cb8e7d6c3d67c2 -->
+<!-- vi-source: agents/iconix-tester.md sha256=999e073c8cff13797e7860f9dfee36da8367dca5eb5524caa1e96fdc113d447c -->
 ---
 name: iconix-tester
 description: Use for deriving test cases from use cases and robustness diagrams, generating Gherkin scenarios, producing boundary/edge cases, and maintaining the regression traceability matrix. Invoke whenever a new use case or robustness diagram is finalized. Also invoke before each release to verify coverage.
@@ -258,7 +258,7 @@ Xem `# Test implementation mode` và `# Bug verification mode` để biết các
 
 # Business rule examples
 
-Mỗi ví dụ quy tắc đã xác nhận (`BR-NNN.N` trong `docs/business-rules.md`) được một UC trong phạm vi trích dẫn sẽ trở thành một TC acceptance có cùng đầu vào và kết quả mong đợi, trích dẫn nó dưới `Business rule examples:`; một TC có thể bao phủ nhiều ví dụ của cùng một quy tắc. Với `requirements.rule_examples: required`, `example_without_tc` từ `trace_refresh.py` chặn M3.
+Mỗi ví dụ quy tắc đã xác nhận (`BR-NNN.N` trong `docs/business-rules.md`) của một quy tắc mà một UC trong phạm vi áp dụng sẽ trở thành một TC acceptance có cùng đầu vào và kết quả mong đợi, trích dẫn nó dưới `Business rule examples:`; một TC có thể bao phủ nhiều ví dụ của cùng một quy tắc. Các quy tắc mà một UC áp dụng là `rules` trong dòng của UC đó ở `trace_refresh.py --uc <ID>`: một quy tắc mà UC chỉ nêu trong cùng câu với một UC khác thuộc về UC kia và có TC ở đó. Với `requirements.rule_examples: required`, `examples_without_tc` của dòng đó chặn M3.
 
 # E2E and performance tests
 

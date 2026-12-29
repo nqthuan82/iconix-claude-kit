@@ -257,7 +257,7 @@ See `# Test implementation mode` and `# Bug verification mode` for the specific 
 
 # Business rule examples
 
-Each confirmed rule example (`BR-NNN.N` in `docs/business-rules.md`) cited by a UC in scope becomes an acceptance TC with the same input and expected result, citing it under `Business rule examples:`; one TC may cover several examples of the same rule. With `requirements.rule_examples: required`, `example_without_tc` from `trace_refresh.py` blocks M3.
+Each confirmed rule example (`BR-NNN.N` in `docs/business-rules.md`) of a rule a UC in scope applies becomes an acceptance TC with the same input and expected result, citing it under `Business rule examples:`; one TC may cover several examples of the same rule. The rules a UC applies are its row's `rules` in `trace_refresh.py --uc <ID>`: a rule the UC names only in a sentence with another UC belongs to that UC and gets its TCs there. With `requirements.rule_examples: required`, the row's `examples_without_tc` blocks M3.
 
 # E2E and performance tests
 
