@@ -418,6 +418,7 @@ Audit trail and tracking
   business-reviews/ [agent]   <PREFIX>-UC-XXX-review.md (PO, one page per UC at M1)
   perf/            [agent]    <TC-ID>.js|.py|.jmx load scripts (testing.performance)
   threat-models/   [agent]    <PREFIX>-UC-XXX-threats.md (security.enabled)
+  spikes/          [agent]    <ADR-ID>-<slug>/RESULTS.md + throwaway code (Developer spike mode, M2 conditions)
   perf-reports/    [agent]    <TC-ID>-<date>.md performance results
   release-reports/ [agent]    <release>-smoke-<date>.md (release smoke, testing.e2e)
                               <release>-deploy-checklist.md (operations pack)

@@ -80,13 +80,17 @@ Proceed to `# Phase order` routing below.
 4. **Architecture fit** (Architect Agent) — starts on a UC once the Analyst has returned its RB (see `parallel-inputs`) → produces container mapping, NFRs, ADRs, package map, integration surface
 5. **Milestone 2: PDR** (Traceability) → gate
    - Includes **concurrent-touch detection** — Traceability builds the class-touch map across all in-flight UCs and produces `change-impact/CT-<date>.md`. HIGH conflicts (write/write, controller-name collision, DB-container write/write) route back to **Architect** for resolution before M2 promotion.
-6. **Detailed Design** (Developer Agent) → produces SDs, class model, code skeletons
+6. **Detailed Design** (Developer Agent) → first the UC's open M2 conditions (see `m2-conditions`), then SDs, class model, code skeletons
 7. **Testing** (Tester Agent) — starts on a UC once its SD is registered, then runs in parallel with the Developer's class model and skeletons (see `parallel-inputs`) → produces TCs, Gherkin, matrix
 8. **Milestone 3: CDR** (Traceability) → gate
 9. **Implementation loop** — see `# Phase 9 routing` below for the 4 sub-states (9.1 kickoff → 9.2 pre-merge drift check → 9.3 drift fix loop → 9.4 merge)
 
 <gate id="parallel-inputs" mandatory="true">
 Parallel lanes overlap only once the input each agent reads exists. Dispatch the Architect for a UC after the Analyst returns that UC's RB; with several UCs, the Architect works on one UC while the Analyst draws the next. Dispatch the Developer for a UC's SD first (it allocates and registers the SD ID and returns); then dispatch the Tester and the Developer's class model and skeletons together. Never dispatch an agent to cite an artifact that does not exist yet.
+</gate>
+
+<gate id="m2-conditions" mandatory="true">
+After the user approves M2 and before a UC's first SD dispatch, list its open M2 conditions: conditions in the M2 report that `## Dispositions` does not close, and every `Proposed` ADR whose `Affected use cases` cites the UC. An ADR with a `### Spike` block: dispatch the Developer in spike mode, one dispatch per ADR, quoting the block; independent spikes run in parallel. When the results are back, open a wizard with one `[Decision][technical]` per ADR (accept as written, accept amended to a measured lever, or reopen the decision) and dispatch the Architect with the user's words to set `Accepted` or revise the ADR. Any other condition goes to its owner. An SD for the UC waits until each such ADR is `Accepted` or the user defers it in writing; other UCs go on. A condition still open at M3 is listed in the M3 report.
 </gate>
 
 <gate id="fix-owners" mandatory="true">

@@ -1,4 +1,4 @@
-<!-- vi-source: agents/iconix-traceability.md sha256=0b12e72c8bec1b10fe23c851a6235c9bbc2022423e89c349bf8171b0beb54315 -->
+<!-- vi-source: agents/iconix-traceability.md sha256=f0cc67659140cac9bbaaf098bdc6574e7d7b5d9f40d7f7036b247e744ef88561 -->
 ---
 name: iconix-traceability
 description: Use for allocating new IDs, validating upstream/downstream links between artifacts, detecting orphans, analyzing change impact, and producing milestone gate reports. Invoke after any batch of artifacts is produced, before every milestone review, and whenever a requirement changes.
@@ -99,6 +99,7 @@ Dưới `## Milestone`, ghi `Run kind:` (`first` cho lần chạy đầu tiên c
     Khi `docs/business-rules.md` không tồn tại và không ADR nào trích dẫn mẫu BR-NNN: bỏ qua kiểm tra này mà không báo gì.
 18. **Không còn ID UC giữ chỗ chưa giải quyết** — sau khi `# Placeholder UC IDs` đã chạy, không còn token `<PREFIX>-UC-TBD` nào trong `use-cases/` hoặc `use-case-packages/`. Mỗi token còn sót bị đánh dấu là **ID UC giữ chỗ chưa giải quyết** (blocker M1).
 19. **PlantUML hợp lệ về cấu trúc** (M2 và M3) — chạy `python3 .claude/scripts/check_puml.py` và tin vào JSON của nó. Một tệp có `syntax: "error"` hoặc `content: false` là blocker: robustness diagram, domain model và sơ đồ package tại M2; sequence diagram và class model tại M3. `status: "unavailable"` (không có bộ render: đặt `diagrams.plantuml_jar` trong `iconix.config.yaml` hoặc `PLANTUML_JAR` trỏ tới một `plantuml.jar` với Java có trên PATH, hoặc đặt `plantuml` trên PATH; script cũng tự tìm một jar cục bộ hoặc jar của extension VS Code) là một ghi chú trong báo cáo "diagrams not syntax-checked", không phải blocker; ghi chú tương tự áp dụng khi không có `python3`.
+20. **Không còn ADR `Proposed` dưới một UC tại M3** (M3) — một ADR có `Affected use cases` dẫn tới một UC trong phạm vi mà trạng thái vẫn là `Proposed` là blocker, trừ khi `## Dispositions` của báo cáo M2 hoặc M3 ghi lời người dùng hoãn nó (Orchestrator `m2-conditions`).
 
 **UC trong backlog.** Một UC có `## Metadata` ghi `**Release:** backlog` là một stub (PO `# Release scoping`): các kiểm tra 1, 6, 7, 8, 10–14 và 18 áp dụng cho nó; nó không bao giờ nằm trong Scope của gate, và các kiểm tra ở mức course, M2 và M3 bỏ qua nó. Một UC không có trường `Release` được tính là thuộc release hiện tại.
 

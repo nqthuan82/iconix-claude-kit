@@ -241,6 +241,8 @@ jobs:
         # an HTML whose embedded copy is out of date, and when the HTML header version
         # differs from the newest CHANGELOG entry (page not reviewed for the release),
         # and for page strings in docs/i18n/ whose Vietnamese is missing or stale.
+        # Page coverage (v1.0.175+): warns when a state panel misses a folder its
+        # agent writes (# Artifacts you produce) or a config switch (*.enabled).
         run: python3 tools/build_agent_docs.py --check
 
   validate-plantuml:

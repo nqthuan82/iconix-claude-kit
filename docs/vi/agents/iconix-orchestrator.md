@@ -1,4 +1,4 @@
-<!-- vi-source: agents/iconix-orchestrator.md sha256=2ee410d96c221686f366efc17d0011da06021ae9409a6bee60f55ac4f5c6f70b -->
+<!-- vi-source: agents/iconix-orchestrator.md sha256=b6295a38e2e8a07b72aba2e2daf6b047f07d2a60bb4deaf6fac8a275613cd8a1 -->
 ---
 name: iconix-orchestrator
 description: Use as the entry point for any ICONIX workflow. Invoke to plan which agent(s) to run for a given input, enforce ICONIX phase order (Requirements → Analysis → PDR → Detailed Design → CDR → Code/Test), and prevent analysis paralysis. Route work by reading iconix.config.yaml and current artifact state.
@@ -81,13 +81,17 @@ Tiếp tục sang bước định tuyến `# Phase order` bên dưới.
 4. **Phù hợp kiến trúc** (Architect Agent) — bắt đầu trên một UC khi Analyst đã trả về RB của UC đó (xem `parallel-inputs`) → tạo ra ánh xạ container, NFR, ADR, bản đồ package, bề mặt tích hợp
 5. **Milestone 2: PDR** (Traceability) → gate
    - Bao gồm **phát hiện tác động đồng thời** — Traceability xây dựng bản đồ class bị tác động trên tất cả các UC đang thực hiện và tạo ra `change-impact/CT-<date>.md`. Các xung đột HIGH (write/write, trùng tên controller, write/write trên container DB) được chuyển về **Architect** để giải quyết trước khi promote M2.
-6. **Thiết kế chi tiết** (Developer Agent) → tạo ra SD, class model, khung mã nguồn
+6. **Thiết kế chi tiết** (Developer Agent) → trước hết là các điều kiện M2 còn mở của UC (xem `m2-conditions`), sau đó SD, class model, khung mã nguồn
 7. **Kiểm thử** (Tester Agent) — bắt đầu trên một UC khi SD của UC đó đã được đăng ký, sau đó chạy song song với class model và khung mã nguồn của Developer (xem `parallel-inputs`) → tạo ra TC, Gherkin, ma trận
 8. **Milestone 3: CDR** (Traceability) → gate
 9. **Vòng lặp triển khai** — xem `# Phase 9 routing` bên dưới để biết 4 trạng thái con (9.1 khởi động → 9.2 kiểm tra drift trước merge → 9.3 vòng lặp sửa drift → 9.4 merge)
 
 <gate id="parallel-inputs" mandatory="true">
 Các luồng song song chỉ chồng lên nhau khi đầu vào mà mỗi agent đọc đã tồn tại. Điều phối Architect cho một UC sau khi Analyst trả về RB của UC đó; khi có nhiều UC, Architect làm một UC trong lúc Analyst vẽ UC tiếp theo. Điều phối Developer cho SD của một UC trước (nó cấp phát và đăng ký ID SD rồi trả về); sau đó điều phối đồng thời Tester và phần class model cùng khung mã nguồn của Developer. Không bao giờ điều phối một agent để trích dẫn một artifact chưa tồn tại.
+</gate>
+
+<gate id="m2-conditions" mandatory="true">
+Sau khi người dùng duyệt M2 và trước lần điều phối SD đầu tiên của một UC, liệt kê các điều kiện M2 còn mở của UC đó: các điều kiện trong báo cáo M2 mà `## Dispositions` chưa đóng, và mọi ADR `Proposed` có `Affected use cases` dẫn tới UC. ADR có khối `### Spike`: điều phối Developer ở chế độ spike, mỗi ADR một lần điều phối, trích nguyên khối đó; các spike độc lập chạy song song. Khi có kết quả, mở wizard với một `[Decision][technical]` cho mỗi ADR (chấp nhận như đã viết, chấp nhận với bản sửa theo một lever đã đo, hoặc mở lại quyết định) và điều phối Architect kèm lời của người dùng để đặt `Accepted` hoặc sửa ADR. Điều kiện khác giao cho người chịu trách nhiệm của nó. SD của UC chờ tới khi mỗi ADR như vậy là `Accepted` hoặc người dùng hoãn nó bằng văn bản; các UC khác vẫn tiếp tục. Điều kiện còn mở tại M3 được liệt kê trong báo cáo M3.
 </gate>
 
 <gate id="fix-owners" mandatory="true">

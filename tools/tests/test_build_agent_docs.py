@@ -138,3 +138,24 @@ def test_page_string_used_but_missing_from_english(tmp_path, capsys):
     capsys.readouterr()
     bad.main(["--check"], root=tmp_path)
     assert "i18n ui.bye: used in the HTML but missing from state-machine.en.json" in capsys.readouterr().out
+
+
+def test_coverage_flags_missing_artifact_folder_and_switch(tmp_path, capsys):
+    make(tmp_path, "---\nname: iconix-x\n---\n# Artifacts you produce\n- `spikes/<ID>/RESULTS.md` — results\n- `sequence/SD.puml`\n# Workflow\n")
+    html_p = tmp_path / "docs/iconix-state-machine.html"
+    html_p.write_text(HTML.replace("</html>", "<script>AGMAP={'iconix-x':['Dev']};</script></html>"), encoding="utf-8")
+    (tmp_path / "templates").mkdir()
+    (tmp_path / "templates/iconix.config.yaml").write_text(
+        "security:\n  enabled: false\ntesting:\n  contract:\n    enabled: false  # x\n", encoding="utf-8")
+    write_i18n(tmp_path, {"ui.hello": "h", "ui.bye": "b", "ST.Dev.html": "Writes sequence/ files; testing.contract.enabled"}, {})
+    capsys.readouterr()
+    bad.main(["--check"], root=tmp_path)
+    out = capsys.readouterr().out
+    assert "page iconix-x: writes spikes/ but its states (Dev) do not mention it" in out
+    assert "writes sequence/" not in out
+    assert "config switch security.enabled is not mentioned" in out
+    assert "testing.contract.enabled is not mentioned" not in out
+
+
+def test_config_switches_nested():
+    assert bad.config_switches("a:\n  enabled: true\nb:\n  c:\n    enabled: false\n  d: 1\ne: x\n") == ["a.enabled", "b.c.enabled"]

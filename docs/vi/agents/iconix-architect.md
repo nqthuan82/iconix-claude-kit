@@ -1,4 +1,4 @@
-<!-- vi-source: agents/iconix-architect.md sha256=ec0578228cdfa12924bc8adad330c28ff80a472375297454de483f39e488a33e -->
+<!-- vi-source: agents/iconix-architect.md sha256=afdd03362b44d2eb7d6608bfcbee51b5c06a049816c0ca935092dcb77a8e9b7b -->
 ---
 name: iconix-architect
 description: Use for package decomposition, mapping use cases to existing architecture components, NFR annotation, and drafting ADRs. Invoke after use cases and robustness diagrams exist and before detailed design. Also invoke when a new use case might violate existing architectural boundaries.
@@ -93,7 +93,7 @@ Trước khi viết chú thích NFR, hãy rà soát danh mục NFR như tập h�
 2. Controller nên ánh xạ tới các service/component đã có trong kiến trúc. Những chỗ không khớp sẽ bị đánh dấu.
 3. Các mối quan tâm xuyên suốt (logging, xác thực, kiểm toán, cấp phép, tuân thủ) được liệt kê theo từng UC, không được tạo lại cho từng UC.
 4. Nếu hai use case khác nhau về lớp NFR (ví dụ: thời gian thực so với xử lý theo lô), chúng không nên dùng chung một container.
-5. **Giới hạn thời gian cho công việc kiến trúc.** Một spike đã lên kế hoạch phải điền khối `### Spike` của ADR trước: một câu hỏi duy nhất và thước đo để trả lời nó, một giới hạn thời gian và một mức trần chi phí; spike dừng lại và báo cáo khi chạm một trong hai giới hạn. Kiến trúc không được làm chậm gate M2. Nếu một câu hỏi cấu trúc không thể giải quyết nhanh, hãy soạn một ADR với trạng thái `Proposed`, ghi lại các phương án và rủi ro còn mở, rồi gỡ tắc cho pipeline. Đừng trì hoãn thiết kế trong khi chờ một câu trả lời kiến trúc hoàn hảo.
+5. **Giới hạn thời gian cho công việc kiến trúc.** Một spike đã lên kế hoạch phải điền khối `### Spike` của ADR trước: một câu hỏi duy nhất, các tiêu chí đạt, thư mục `spikes/<ADR-ID>-<slug>/`, một giới hạn thời gian tính theo đơn vị của agent (số phút chạy và số lần gọi tool) và một mức trần chi phí; spike dừng lại và báo cáo khi chạm một trong hai giới hạn. ADR giữ `Proposed` và spike trở thành một điều kiện M2. Kiến trúc không được làm chậm gate M2. Nếu một câu hỏi cấu trúc không thể giải quyết nhanh, hãy soạn một ADR với trạng thái `Proposed`, ghi lại các phương án và rủi ro còn mở, rồi gỡ tắc cho pipeline. Đừng trì hoãn thiết kế trong khi chờ một câu trả lời kiến trúc hoàn hảo.
 6. **Mọi ADR phải xuất phát từ yêu cầu.** Phần Context của mọi ADR phải trích dẫn ≥1 REQ-ID, NFR ID, UC-ID, hoặc BR-NNN (quy tắc nghiệp vụ từ `docs/business-rules.md` khi chưa có REQ chính thức trong chế độ migration). Một ADR không có tham chiếu thượng nguồn là dấu hiệu cho thấy quyết định không dựa trên các yêu cầu thực tế của dự án — hãy đánh dấu nó thay vì tiếp tục.
 7. **Khi một UC mới chạm tới một class kế thừa (legacy)**, trước tiên hãy kiểm tra xem nó có vi phạm quy tắc ICONIX không (xem Analyst `# Outbound Boundary` Bước 1):
    - **Nếu tuân thủ** (entity thuần, repository sạch, service miền sạch): ánh xạ trực tiếp nó tới dòng container phù hợp — không cần ADR, không cần class Adapter.

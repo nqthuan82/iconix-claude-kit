@@ -175,6 +175,60 @@ def i18n_findings(en: dict, vi: dict, html: str) -> list[str]:
     return out
 
 
+def config_switches(text: str) -> list[str]:
+    """Dotted names of every `enabled:` switch in iconix.config.yaml, e.g. security.enabled."""
+    out, stack = [], []
+    for line in text.split("\n"):
+        if not line.strip() or line.lstrip().startswith("#"):
+            continue
+        m = re.match(r"^( *)([A-Za-z_][\w-]*):(.*)$", line)
+        if not m:
+            continue
+        ind, key, rest = len(m.group(1)), m.group(2), m.group(3).split("#")[0].strip()
+        while stack and stack[-1][0] >= ind:
+            stack.pop()
+        if key == "enabled" and stack:
+            out.append(".".join(k for _, k in stack) + ".enabled")
+        if rest == "":
+            stack.append((ind, key))
+    return out
+
+
+def artifact_dirs(body: str) -> list[str]:
+    """Top folders of the paths an agent lists under '# Artifacts you produce'."""
+    m = re.search(r"^# Artifacts you produce\s*$(.*?)(?=^# )", body, re.M | re.S)
+    if not m:
+        return []
+    dirs = []
+    for p in re.findall(r"^\s*- `([^`\s]+/[^`\s]*)`", m.group(1), re.M):
+        top = p.split("/")[0]
+        if re.fullmatch(r"[a-z][a-z0-9_-]*", top) and top != "templates" and top not in dirs:
+            dirs.append(top)
+    return dirs
+
+
+def coverage_findings(root: Path, en: dict, html: str) -> list[str]:
+    """Page panels that miss an agent's artifact folder or a config pack switch (warn only)."""
+    out = []
+    m = re.search(r"AGMAP=(\{.*?\});", html)
+    agmap = json.loads(m.group(1).replace("'", '"')) if m else {}
+    for name, states in agmap.items():
+        p = root / "agents" / f"{name}.md"
+        if not p.exists():
+            continue
+        text = " ".join(en.get(f"ST.{s}.html", "") for s in states)
+        for d in artifact_dirs(read_lf(p)):
+            if f"{d}/" not in text:
+                out.append(f"page {name}: writes {d}/ but its states ({', '.join(states)}) do not mention it")
+    cfg = root / "templates" / "iconix.config.yaml"
+    if cfg.exists():
+        everything = " ".join(v for v in en.values() if isinstance(v, str))
+        for sw in config_switches(read_lf(cfg)):
+            if sw not in everything:
+                out.append(f"page: config switch {sw} is not mentioned in any page string")
+    return out
+
+
 def i18n_payload(d: dict) -> str:
     return json.dumps(d, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
 
@@ -270,6 +324,7 @@ def main(argv: list[str] | None = None, root: Path = ROOT) -> int:
     if loaded:
         en, vi = loaded
         findings += i18n_findings(en, vi, html)
+        findings += coverage_findings(root, en, html)
         for lang, d in (("en", en), ("vi", vi)):
             data = i18n_payload(d)
             if a.check:

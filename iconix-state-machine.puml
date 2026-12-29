@@ -65,12 +65,14 @@ ConcurrentResolve --> M2Gate : ADRs + UC/RB updates\nlanded; re-run gate
 
 ' ── Phase 3 : Detailed Design + Testing (Developer ∥ Tester) ───────────
 state "CDR Phase" as CDRPhase {
+  state "M2 conditions\n(spike → user accepts ADR\n→ Architect sets Accepted)" as M2Cond
   state "Developer" as Developer <<agent>>
   state "Tester" as Tester <<agent>>
 
   note "Developer registers the SD first;\nthen Tester and the class model\n+ skeletons run in parallel" as N2
 
-  [*]       --> Developer
+  [*]       --> M2Cond
+  M2Cond    --> Developer : open conditions closed\n(ADRs Accepted or deferred)
   Developer --> Tester    : SDs + class model ready\n(Tester starts once\nfirst SDs exist)
   Tester    --> [*]       : TCs + test plan ready
 }
@@ -152,9 +154,9 @@ state "Migration\n(infra → structural → semantic)" as MigrationFlow <<migrat
 
 note left of MigrationFlow
   Entry: existing codebase
-  • /iconix-migration (thin router,
-    reads checkpoint state)
-  • /iconix-migration-infra → then
+  • /iconix-migrate → iconix-migration
+    (thin router, reads checkpoint state)
+  • iconix-migration-infra → then
     structural → then semantic
   Produces: UC-DRAFTs, class model,
   RB-DRAFTs, sequence diagrams,

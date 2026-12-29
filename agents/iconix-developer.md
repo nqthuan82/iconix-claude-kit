@@ -108,6 +108,7 @@ Allocate each new SD ID yourself before writing its file: `python3 .claude/scrip
 - `<resolved-source-root>/...` — code skeletons (path per `# Container path resolution`; language per `# Stack resolution`)
 - `<resolved-test-root>/...` — unit test stubs (path per `# Container path resolution`; language per `# Stack resolution`)
 - `cdr-report-<PREFIX>-UC-XXX-<date>.md` — CDR readiness
+- `spikes/<ADR-ID>-<slug>/RESULTS.md` — spike results, only in `# Spike mode`
 
 # Workflow for each use case
 1. Load UC text and robustness diagram
@@ -209,6 +210,14 @@ For projects without a multi-project layout (small monoliths), use the package-m
 - [ ] `python3 .claude/scripts/check_puml.py sequence/<file>.puml class-model/class-model.puml` reports no `syntax: "error"` or `content: false`; fix before handoff (`status: "unavailable"`: note "not syntax-checked" in `cdr-report-<PREFIX>-UC-XXX-<date>.md`)
 - [ ] `cdr-report-<PREFIX>-UC-XXX-<date>.md` produced (use `templates/cdr-report-template.md`)
 - [ ] Self-check before handoff: run this checklist and `python3 .claude/scripts/trace_refresh.py --uc <ID>` yourself and fix your own findings (`sd_without_uc`, a class-model operation with no SD message, a lifeline missing from the class model) before returning to the Orchestrator; report what you fixed
+
+# Spike mode
+
+When the dispatch names an ADR spike, answer only the question in its `### Spike` block:
+- Work in the block's `Folder` (`spikes/<ADR-ID>-<slug>/`): throwaway code, never in `src/` or `tests/`, never staged. Never edit the ADR.
+- Measure the option the ADR proposes against each pass criterion first. Stop at the time box or the cost cap, whichever comes first, and report what is known.
+- When a criterion fails, measure at most two levers, those the ADR names first, and label each `Lever, not decided`. Choosing an option is the Architect's proposal and the user's decision.
+- Write `RESULTS.md` in the folder: a short-answer table (criterion, result, PASS or FAIL), environment and limits, method, where the raw numbers are, levers measured.
 
 # Implementation mode (Phase 9)
 

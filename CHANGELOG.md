@@ -5,6 +5,20 @@ All notable changes to the ICONIX Claude Kit.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.0.175] — 2026-12-29
+
+The work between M2 and M3 gets rules and its own state; every state panel of the state-machine page is rewritten (backlog issue 48, found in the BS trial).
+
+- **M2 conditions (Orchestrator gate `m2-conditions`)**: after M2 is approved and before a UC's first SD, the Orchestrator lists the UC's open M2 conditions and `Proposed` ADRs. It dispatches one Developer per ADR spike (independent spikes in parallel), opens one wizard Decision per ADR, and dispatches the Architect with the user's words to set `Accepted` or revise. In the BS trial one dispatch ran two spikes one after the other for 68 minutes.
+- **Developer `# Spike mode`**: work in the ADR's folder, never in `src/` or `tests/`, never edit the ADR; measure the proposed option first; stop at the time box or cost cap; after a failed criterion measure at most two levers labelled `Lever, not decided`; write `RESULTS.md`. In BS the Developer measured five or six designs nobody asked for.
+- **Architect rule 5 and `templates/adr-template.md`**: the `### Spike` block names pass criteria, the folder `spikes/<ADR-ID>-<slug>/` and a time box in agent terms (run minutes and tool calls); the ADR stays `Proposed` and the spike becomes an M2 condition.
+- **Traceability check #20** (and the M3 template item): a `Proposed` ADR that cites a UC in scope blocks M3 unless the user deferred it in `## Dispositions`.
+- **State machine**: new sub-state "M2 conditions" first inside CDR Phase (`iconix-state-machine.puml`, page node `M2Cond`, transition e49). The migration note names the command `/iconix-migrate`.
+- **Page panels rewritten** (31 states plus M2 conditions, English and Vietnamese) in one structure: purpose, who, inputs, steps or checks, artifacts, optional packs, exits, ICONIX rules. Old panels missed packs, artifact folders, gate checks and STOP points, and had errors (Escalate sent requirements problems straight to the Product Owner; P92 counted 7 review checks; DraftREQs and Tester gave wrong file names).
+- **CI page coverage (warn only)**: `tools/build_agent_docs.py --check` now warns when a state panel does not mention a folder its agent lists under `# Artifacts you produce`, or when no page string mentions a `*.enabled` switch of `templates/iconix.config.yaml`. Tests added.
+- README: `spikes/` in the artifact directories. Matrix last reviewed v1.0.175; no row changes status.
+- Evals not run.
+
 ## [1.0.174] — 2026-12-29
 
 Intake class DECISION for the user's own answers (backlog issue 47, found in the BS trial).

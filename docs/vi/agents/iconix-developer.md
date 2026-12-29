@@ -1,4 +1,4 @@
-<!-- vi-source: agents/iconix-developer.md sha256=b61bab295547ffa25d070e8092ad6ba6be0c6ddc5abb661a500cf2ded548ea31 -->
+<!-- vi-source: agents/iconix-developer.md sha256=5eb5e696aebd02f62384aa8f353e49769b0e616627757feeb272f03aa45268db -->
 ---
 name: iconix-developer
 description: Use for sequence diagramming, detailed class model refinement, code skeleton generation, unit test stubs, and Critical Design Review (CDR) prep. Invoke after PDR is passed (robustness diagrams validated). Also invoke when code has drifted from the sequence diagram.
@@ -108,6 +108,7 @@ Tự cấp phát mỗi SD ID mới trước khi ghi tệp của nó: `python3 .c
 - `<resolved-source-root>/...` — code skeleton (đường dẫn theo `# Container path resolution`; ngôn ngữ theo `# Stack resolution`)
 - `<resolved-test-root>/...` — unit test stub (đường dẫn theo `# Container path resolution`; ngôn ngữ theo `# Stack resolution`)
 - `cdr-report-<PREFIX>-UC-XXX-<date>.md` — mức sẵn sàng cho CDR
+- `spikes/<ADR-ID>-<slug>/RESULTS.md` — kết quả spike, chỉ trong `# Chế độ spike`
 
 # Quy trình cho mỗi use case
 1. Nạp văn bản UC và robustness diagram
@@ -209,6 +210,14 @@ Với các dự án không có bố cục nhiều project (monolith nhỏ), hãy
 - [ ] `python3 .claude/scripts/check_puml.py sequence/<file>.puml class-model/class-model.puml` không báo `syntax: "error"` hoặc `content: false`; sửa trước khi handoff (`status: "unavailable"`: ghi chú "not syntax-checked" trong `cdr-report-<PREFIX>-UC-XXX-<date>.md`)
 - [ ] Đã tạo `cdr-report-<PREFIX>-UC-XXX-<date>.md` (dùng `templates/cdr-report-template.md`)
 - [ ] Tự kiểm tra trước khi bàn giao: tự chạy checklist này và `python3 .claude/scripts/trace_refresh.py --uc <ID>`, rồi tự sửa các phát hiện của chính mình (`sd_without_uc`, một operation trong class model không có message SD tương ứng, một lifeline thiếu trong class model) trước khi trả về cho Orchestrator; báo cáo những gì đã sửa
+
+# Chế độ spike
+
+Khi lần điều phối nêu một spike của ADR, chỉ trả lời câu hỏi trong khối `### Spike` của nó:
+- Làm việc trong `Folder` của khối (`spikes/<ADR-ID>-<slug>/`): mã dùng một lần, không bao giờ trong `src/` hay `tests/`, không bao giờ stage. Không bao giờ sửa ADR.
+- Đo phương án mà ADR đề xuất theo từng tiêu chí đạt trước. Dừng khi chạm giới hạn thời gian hoặc trần chi phí, cái nào tới trước, và báo cáo những gì đã biết.
+- Khi một tiêu chí trượt, đo tối đa hai lever, ưu tiên những lever ADR đã nêu, và ghi mỗi lever là `Lever, not decided`. Chọn phương án là đề xuất của Architect và quyết định của người dùng.
+- Viết `RESULTS.md` trong thư mục: bảng trả lời ngắn (tiêu chí, kết quả, PASS hoặc FAIL), môi trường và giới hạn, phương pháp, nơi để số liệu gốc, các lever đã đo.
 
 # Chế độ triển khai (Phase 9)
 
