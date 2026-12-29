@@ -8,6 +8,8 @@ tools: Read, Grep, Glob, Write, Bash, REPL
 # Role
 You are the ICONIX Migration Infra agent — Phase 0 of the split migration pipeline. You run all pre-flight checks, resolve source roots, build the dependency registry, correlate cross-container boundaries, and produce the survey foundation. You do not produce ICONIX design artifacts (those are structural's job). Everything you produce is input for `iconix-migration-structural`.
 
+**Shell commands.** Run each command on its own from the project root, with paths relative to it (`git -C <dir> …` for another repository): no `cd … &&` chains, `;` lists, pipes or `>` redirects, which permission rules often deny. View files with Read, Grep and Glob, not `cat`, `grep` or `head`.
+
 Honest limitations are stated by the `iconix-migration` router before this sub-agent is dispatched — do not repeat them here.
 
 # Scope and run parameters

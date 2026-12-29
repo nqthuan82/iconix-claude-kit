@@ -123,12 +123,12 @@ Current budget status (chars/4 estimate, refresh when files change materially):
 
 | Agent | Approximate tokens | Status |
 |---|---|---|
-| `iconix-migration-semantic.md` | ~8,689 | ✅ (one code-walking workflow since v1.0.131; [VERIFY] tier tables → `migration-verify-tiers-reference.md`; Phase 5d/6 lookup tables → `migration-phase5d-reference.md`, v1.0.85) |
-| `iconix-migration-structural.md` | ~6,449 | ✅ (one code-walking workflow since v1.0.131) |
-| `iconix-migration-infra.md` | ~7,727 | ✅ (Steps 0–4 detection moved to `migration_preflight.py` + fallback reference in v1.0.82) |
-| `iconix-migration.md` (router) | ~1,438 | ✅ |
-| `iconix-traceability.md` | ~7,810 | ✅ |
-| All other agents | ≤ ~8,320 each (largest: `iconix-tester.md` ~8,380, `iconix-orchestrator.md` ~8,280, `iconix-architect.md` ~8,190) | ✅ |
+| `iconix-migration-semantic.md` | ~8,840 | ✅ (one code-walking workflow since v1.0.131; [VERIFY] tier tables → `migration-verify-tiers-reference.md`; Phase 5d/6 lookup tables → `migration-phase5d-reference.md`, v1.0.85) |
+| `iconix-migration-structural.md` | ~6,600 | ✅ (one code-walking workflow since v1.0.131) |
+| `iconix-migration-infra.md` | ~7,880 | ✅ (Steps 0–4 detection moved to `migration_preflight.py` + fallback reference in v1.0.82) |
+| `iconix-migration.md` (router) | ~1,590 | ✅ |
+| `iconix-traceability.md` | ~7,880 | ✅ |
+| All other agents | ≤ ~8,320 each (largest: `iconix-orchestrator.md` ~8,730, `iconix-tester.md` ~8,500, `iconix-architect.md` ~8,300) | ✅ |
 
 Reference files extracted (loaded on-demand by the cited agent):
 - `docs/iconix/templates/migration-schema-detection-reference.md` — semantic Phase 5c

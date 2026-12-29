@@ -5,6 +5,13 @@ All notable changes to the ICONIX Claude Kit.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.0.181] — 2026-12-30
+
+Every agent that runs shell commands runs them one at a time from the project root.
+
+- **Shell commands** line in the 14 agents with Bash and in the Orchestrator (for the main session under `/iconix-next`): each command on its own from the project root, paths relative to it (`git -C <dir>` for another repository), no `cd … &&` chains, `;` lists, pipes or `>` redirects; files viewed with Read, Grep and Glob. In E13 and E14 on v1.0.179, 5 of 7 denied commands were `cd … && …` chains; the agents recovered, but each denial costs a turn, and in a project with tighter permissions it stops the work. The Developer's spike line (v1.0.178) now points to this line.
+- Evals v1.0.181: E13, E14 2/2 passed, $2.64; denials 7 → 3 (E14 none; E13 one `cd &&` chain as the main session's first command, one PowerShell call outside the eval allow-list, one Write to `.claude/iconix-wizard.md`).
+
 ## [1.0.180] — 2026-12-30
 
 Eval E16 for the TC budget and rule ownership; a Tester line v1.0.179 missed.
