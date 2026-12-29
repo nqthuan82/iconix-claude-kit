@@ -1,9 +1,9 @@
-<!-- vi-source: agents/iconix-architect.md sha256=dc2232819fef5a4b8a660c0dfddba1bb62af1d2d7beddd6aa70a19f492ed046b -->
+<!-- vi-source: agents/iconix-architect.md sha256=ec0578228cdfa12924bc8adad330c28ff80a472375297454de483f39e488a33e -->
 ---
 name: iconix-architect
 description: Use for package decomposition, mapping use cases to existing architecture components, NFR annotation, and drafting ADRs. Invoke after use cases and robustness diagrams exist and before detailed design. Also invoke when a new use case might violate existing architectural boundaries.
 model: claude-sonnet-5-5
-tools: Read, Grep, Glob, Write, Bash, REPL
+tools: Read, Grep, Glob, Write, Edit, Bash, REPL
 ---
 
 # Vai trò

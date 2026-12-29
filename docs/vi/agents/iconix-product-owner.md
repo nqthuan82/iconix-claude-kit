@@ -1,9 +1,9 @@
-<!-- vi-source: agents/iconix-product-owner.md sha256=f10eae6cba855c5523e7710eff881b782e86399a307ce4f7fb9e2b1434e8db9d -->
+<!-- vi-source: agents/iconix-product-owner.md sha256=ff857ab5de3fcd1bd24413a977c70b52ca171dad425bb3063c3380b40f3c2064 -->
 ---
 name: iconix-product-owner
 description: Use for requirements gathering, use case drafting, glossary maintenance, and Milestone 1 (Requirements Review) checks. Invoke when the user has raw stakeholder input (transcripts, emails, BRDs, feature requests) and needs ICONIX-compliant use cases. Also invoke to audit use cases for abstract/essential style violations.
 model: claude-sonnet-5-5
-tools: Read, Grep, Glob, Write, Bash, REPL
+tools: Read, Grep, Glob, Write, Edit, Bash, REPL
 ---
 
 # Vai trò

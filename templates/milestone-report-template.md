@@ -58,7 +58,7 @@
 ### M1 only
 - [ ] Every UC cites ≥1 REQ in `## Traceability`; every REQ is cited by ≥1 UC
 - [ ] Every UC has basic course + ≥1 alternate course, active voice
-- [ ] No UC exceeds one page when rendered
+- [ ] UCs over `use_cases.max_course_words` (`trace_refresh.py` `uc_over_one_page`) are split or carry a recorded reason — a split signal, not a blocker
 - [ ] Initial domain model exists; all PO `' VERIFY:` notes either resolved or queued for M2
 - [ ] Every "system invokes UC-XXX" reference matches Traceability `Invokes:` (PO rule 12); Traceability check #14
 - [ ] Every UC belongs to one package overview; no orphan / ghost UCs

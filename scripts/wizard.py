@@ -16,7 +16,11 @@ Subcommands (all print JSON of the file after the change)
               --settled-item adds an item already settled (a Confirmation applied
               under wizard.auto_confirm: low; the user can still change it).
               Exit 1 when a wizard is still open and --replace is not given.
-  settle  N [--value V]     mark item N settled (optionally with a new value)
+  settle  N|LIST|all [--value V]
+              mark item N settled (optionally with a new value); LIST is
+              ranges and commas (1-5,8), as in a 'yes 1-5,8' reply; all settles
+              every item with a proposed value (a 'all yes' reply) and leaves
+              items that still need an answer open. --value needs a single N.
   submit                    Status: submitted <date> (all items must be settled, else exit 1)
   done                      Status: done <date> (after the submitted items were executed)
   discard                   Status: discarded <date>
@@ -82,6 +86,24 @@ def save(path, state):
         fh.write(render(state))
 
 
+def targets(spec, items):
+    """Item numbers for 'all', 'N' or '1-5,8'; also whether it was 'all'."""
+    if spec.strip().lower() == "all":
+        return [it["n"] for it in items], True
+    numbers = []
+    for part in spec.split(","):
+        part = part.strip()
+        if not part:
+            continue
+        m = re.fullmatch(r"(\d+)(?:\s*-\s*(\d+))?", part)
+        if not m or int(m.group(2) or m.group(1)) < int(m.group(1)):
+            _common.die("bad item list: %s (use N, 1-5,8 or all)" % spec)
+        numbers.extend(range(int(m.group(1)), int(m.group(2) or m.group(1)) + 1))
+    if not numbers:
+        _common.die("bad item list: %s (use N, 1-5,8 or all)" % spec)
+    return numbers, False
+
+
 def gate(message, state):
     out = dict(state)
     out["error"] = message
@@ -100,7 +122,7 @@ def main(argv=None):
     p_open.add_argument("--settled-item", action="append", default=[])
     p_open.add_argument("--replace", action="store_true")
     p_settle = sub.add_parser("settle")
-    p_settle.add_argument("n", type=int)
+    p_settle.add_argument("n")
     p_settle.add_argument("--value")
     for name in ("submit", "done", "discard", "show"):
         sub.add_parser(name)
@@ -134,14 +156,21 @@ def main(argv=None):
     elif args.cmd == "settle":
         if state["status"] != "open":
             return gate("the wizard is %s, not open" % state["status"], state)
-        match = [it for it in state["items"] if it["n"] == args.n]
-        if not match:
-            _common.die("no item %d" % args.n)
+        numbers, every = targets(args.n, state["items"])
+        if args.value is not None and len(numbers) != 1:
+            _common.die("--value needs a single item number")
+        by_n = {it["n"]: it for it in state["items"]}
+        missing = [n for n in numbers if n not in by_n]
+        if missing:
+            _common.die("no item %s" % ", ".join(map(str, missing)))
         if args.value is not None:
-            match[0]["value"] = args.value.strip()
-        if match[0]["value"] == NEEDS:
-            return gate("item %d has no value yet: pass --value" % args.n, state)
-        match[0]["settled"] = True
+            by_n[numbers[0]]["value"] = args.value.strip()
+        empty = [n for n in numbers if by_n[n]["value"] == NEEDS]
+        if empty and not every:
+            return gate("item %s has no value yet: pass --value" % ", ".join(map(str, empty)), state)
+        for n in numbers:
+            if by_n[n]["value"] != NEEDS:
+                by_n[n]["settled"] = True
     elif args.cmd == "submit":
         if state["status"] != "open":
             return gate("the wizard is %s, not open" % state["status"], state)

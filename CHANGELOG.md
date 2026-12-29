@@ -5,6 +5,16 @@ All notable changes to the ICONIX Claude Kit.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.0.172] — 2026-12-29
+
+Architect and Product Owner can edit files in Code Mode; the wizard settles lists; the one-page check is no longer an M1 blocker (all found in the BS trial, UC-003 M1 re-run).
+
+- **Architect, Product Owner**: `tools:` add `Edit` (EN, VI). A REPL `edit()` failed with "Edit tool is not available in this REPL context", so both agents rewrote whole files with `Write`.
+- **`wizard.py settle`** takes `all` and lists such as `1-5,8`, the replies the Orchestrator offers (`all yes`, `yes 1-5,8`). `all` leaves items that still need an answer open; a list with such an item exits 1; `--value` takes a single item. Two tests.
+- **Orchestrator** (EN, VI): maps those replies to `settle`, and stops the step when `wizard.py` exits non-zero. In the trial an "all yes" left 15 items unsettled, `submit` exited 1, and the agents were dispatched anyway.
+- **Milestone-report template**: the M1 line "No UC exceeds one page when rendered" read as a blocker (B2 on BS-UC-003, measured in characters). It now names `uc_over_one_page` and reads it as a split signal with a recorded reason, as decided in v1.0.148. Theory audit: Ch3 two-paragraph rule (row 10) stays ✅; matrix last reviewed v1.0.172.
+- Evals v1.0.171 tree with these changes: E13 pass ($0.77). In the headless run Bash and Write were denied, so the wizard was shown in the answer, not written to `.claude/iconix-wizard.md`.
+
 ## [1.0.171] — 2026-12-29
 
 E14 answers the step's questions up front; evals E13 and E14 pass.

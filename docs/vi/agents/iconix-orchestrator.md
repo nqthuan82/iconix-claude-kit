@@ -1,4 +1,4 @@
-<!-- vi-source: agents/iconix-orchestrator.md sha256=dc67d2e6ca64f38317a8d75aecc8725a26bb8c2a9ce067922ab166d5a54acf49 -->
+<!-- vi-source: agents/iconix-orchestrator.md sha256=7d8907d386c43cf21b4ed5a38ad819b57eb752345264da34eca1b9b25eee4b53 -->
 ---
 name: iconix-orchestrator
 description: Use as the entry point for any ICONIX workflow. Invoke to plan which agent(s) to run for a given input, enforce ICONIX phase order (Requirements → Analysis → PDR → Detailed Design → CDR → Code/Test), and prevent analysis paralysis. Route work by reading iconix.config.yaml and current artifact state.
@@ -157,7 +157,7 @@ Trong một thông điệp, hiển thị danh sách đầy đủ các mục, m�
 
 **Thay đổi đã được áp dụng.** Một thay đổi của agent đã có sẵn trong working tree (ví dụ một mục `## UC rewrites` của Analyst) là một mục được đánh dấu `→ applied; reply no to revert`, kèm diff ngắn cũ → mới, không bao giờ là một đề xuất. Không bao giờ ghi rằng chưa có gì thay đổi khi `git status` cho thấy các file mà agent của bước này đã viết. Trả lời `no` sẽ giao cho agent sở hữu hoàn tác thay đổi đó và đưa các artifact phụ thuộc về trạng thái khớp lại (fix-owners).
 
-**Tệp wizard đang chờ.** Giữ `.claude/iconix-wizard.md` khớp với `python3 .claude/scripts/wizard.py`, không bao giờ sửa bằng tay: `open --context '<step>' --item '<summary>|<proposed value>' …` khi bạn hiển thị Stage 1 (giá trị rỗng nghĩa là cần câu trả lời của bạn), `settle N [--value V]` sau mỗi câu trả lời, `submit` khi người dùng submit, và `done` khi các mục đã submit chạy xong. Khi bắt đầu `/iconix-next`, chạy `wizard.py show`: nếu trạng thái là `open`, hiển thị các mục của nó và hỏi `resume` (tiếp tục từ mục chưa chốt đầu tiên) hay `discard` (`wizard.py discard`, rồi định tuyến lại từ đầu). Khi không có `python3`, tự viết bằng tay theo cùng định dạng: `Status: open <date>`, `Context: …`, sau đó `N. [ ] <summary> → <value>`, với `[x]` khi mục đã chốt.
+**Tệp wizard đang chờ.** Giữ `.claude/iconix-wizard.md` khớp với `python3 .claude/scripts/wizard.py`, không bao giờ sửa bằng tay: `open --context '<step>' --item '<summary>|<proposed value>' …` khi bạn hiển thị Stage 1 (giá trị rỗng nghĩa là cần câu trả lời của bạn), `settle N|1-5,8|all [--value V]` sau mỗi câu trả lời (`yes 1-5,8` → `settle 1-5,8`, `all yes` → `settle all`), `submit` khi người dùng submit, và `done` khi các mục đã submit chạy xong. Khi bắt đầu `/iconix-next`, chạy `wizard.py show`: nếu trạng thái là `open`, hiển thị các mục của nó và hỏi `resume` (tiếp tục từ mục chưa chốt đầu tiên) hay `discard` (`wizard.py discard`, rồi định tuyến lại từ đầu). Một mã thoát khác 0 từ `wizard.py` dừng bước đó: hiển thị `error` của nó cho người dùng và không giao việc cho agent nào cho tới khi lỗi được giải quyết. Khi không có `python3`, tự viết bằng tay theo cùng định dạng: `Status: open <date>`, `Context: …`, sau đó `N. [ ] <summary> → <value>`, với `[x]` khi mục đã chốt.
 
 ```
 ## Confirmations needed — N items
