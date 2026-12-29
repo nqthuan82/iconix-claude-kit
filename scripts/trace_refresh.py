@@ -27,11 +27,18 @@ Checks
                       use_cases.split_signal_steps / split_signal_alternates
                       (defaults 6 / 4)
   Both are split signals, not blockers: split the UC or record a reason.
+  tc_course_over_limit  more TCs on one course of a UC than
+                      testing.max_tcs_per_course_step (default 10) times the
+                      course's steps (basic: numbered steps; alternate course X:
+                      its X1, X2 … rows)
   br_without_examples rule in docs/business-rules.md with fewer than 2 examples
                       (BR-NNN.N lines) or none marked (edge); rules under
                       "Candidate missing rules" are skipped
   example_unconfirmed example line without "confirmed <date>"
   example_without_tc  example ID that no test case cites
+  The three are project-wide; each UC row also lists its own: `rules` (the
+  rules it applies: a BR cited in a sentence that names another UC belongs to
+  that UC), `examples_unconfirmed` and `examples_without_tc` for those rules.
   With config requirements.rule_examples: optional the three are advice only.
   With security.enabled: true (security-reference.md):
   uc_security_unclassified  current-release UC without a "Security relevant:" line
@@ -110,7 +117,7 @@ SECURITY_CHECKS = ("uc_security_unclassified", "threat_model_missing", "threat_w
 CHECKS = ("req_without_uc", "uc_without_req", "uc_without_rb", "uc_without_tc", "rb_without_uc",
           "sd_without_uc", "tc_without_uc", "registry_missing_file", "file_not_in_registry",
           "duplicate_registry_ids", "tc_status_stale", "tc_claimed_no_code", "tc_missing_test_file",
-          "uc_over_one_page", "uc_split_signal") + EXAMPLE_CHECKS + SECURITY_CHECKS
+          "uc_over_one_page", "uc_split_signal", "tc_course_over_limit") + EXAMPLE_CHECKS + SECURITY_CHECKS
 REPORT_RE = re.compile(r"^M([123])-(\d{4}-\d{2}-\d{2})(?:-r(\d+))?\.md$")
 
 
@@ -165,7 +172,28 @@ def uc_size(text):
     if basic:
         nums = [int(n) for n in re.findall(r"(?:^|\|)\s*(\d+)\.(?:\s|$|\|)", basic[0], re.M)]
         steps = max(nums) if nums else 0
-    return {"words": words, "basic_steps": steps, "alternates": len(alts)}
+    course_steps = {"basic": steps}
+    for p in alts:
+        head = re.match(r"alternate courses?\s+([A-Z])\b", p, re.I)
+        if head:
+            letter = head.group(1).upper()
+            rows = set(re.findall(r"^\|\s*%s(\d+)\." % letter, p, re.M))
+            course_steps["alt-" + letter] = max(len(rows), 1)
+    return {"words": words, "basic_steps": steps, "alternates": len(alts), "course_steps": course_steps}
+
+
+def uc_rules(text, prefix, own):
+    """Business rules a UC applies: BR IDs in a sentence that names no other UC.
+
+    A sentence such as "BR-010 applies in PRJ-UC-004, which this UC invokes" points
+    to the UC that owns the rule; the rule counts for this UC only if some other
+    sentence of the UC cites it without naming another UC."""
+    applied = set()
+    for sentence in re.split(r"(?<=[.;])\s+|\n", text):
+        brs = re.findall(r"\bBR-(\d{3})\b", sentence)
+        if brs and not [u for u in ids_in(sentence, prefix, "UC") if u != own]:
+            applied.update("BR-" + n for n in brs)
+    return sorted(applied)
 
 
 def course_keys(line):
@@ -417,10 +445,14 @@ def build(root, prefix, only_ucs=None, config=None):
     sig_alts = int_config("use_cases", "split_signal_alternates", 4, config)
     sizes = {uc: uc_size(t) for uc, t in texts["UC"].items()}
 
+    rules, examples, cited = scan_examples(root, texts["TC"].values())
+    per_step = int_config("testing", "max_tcs_per_course_step", 10, config)
     chain = []
     for uc in sorted(texts["UC"]):
         if only_ucs and uc not in only_ucs:
             continue
+        applied = [r for r in uc_rules(texts["UC"][uc], prefix, uc) if r in rules]
+        own_ex = [e for r in applied for e in rules[r]]
         tcs = sorted(t for t, u in tc_uc.items() if uc in u)
         types, courses = {}, {}
         for t in tcs:
@@ -435,7 +467,10 @@ def build(root, prefix, only_ucs=None, config=None):
                       "tcs": tcs, "tc_types": dict(sorted(types.items())),
                       "tc_courses": dict(sorted(courses.items())), "size": sizes[uc], "gate_runs": runs,
                       "adrs": sorted(a for a, u in adr_ucs.items() if uc in u),
-                      "nfrs": uc_nfrs.get(uc, [])})
+                      "nfrs": uc_nfrs.get(uc, []),
+                      "rules": applied,
+                      "examples_unconfirmed": [e for e in own_ex if not examples[e]["confirmed"]],
+                      "examples_without_tc": [e for e in own_ex if e not in cited]})
 
     checks = {name: [] for name in CHECKS}
     cited_reqs = {r for reqs in uc_reqs.values() for r in reqs}
@@ -455,7 +490,15 @@ def build(root, prefix, only_ucs=None, config=None):
             checks["uc_over_one_page"].append("%s: %d words (max %d)" % (uc, s["words"], max_words))
         if s["basic_steps"] > sig_steps or s["alternates"] > sig_alts:
             checks["uc_split_signal"].append("%s: %d basic steps, %d alternate courses" % (uc, s["basic_steps"], s["alternates"]))
-    rules, examples, cited = scan_examples(root, texts["TC"].values())
+        counts = {}
+        for t, u in tc_uc.items():
+            if uc in u:
+                for c in tc_course.get(t, []):
+                    counts[c] = counts.get(c, 0) + 1
+        for c, n in sorted(counts.items()):
+            steps = s["course_steps"].get(c)
+            if steps and n > per_step * steps:
+                checks["tc_course_over_limit"].append("%s %s: %d TCs for %d step(s) (max %d)" % (uc, c, n, steps, per_step * steps))
     for br in sorted(rules):
         exs = rules[br]
         if len(exs) < 2 or not any(examples[e]["edge"] for e in exs):

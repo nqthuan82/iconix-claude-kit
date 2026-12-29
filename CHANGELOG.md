@@ -5,6 +5,15 @@ All notable changes to the ICONIX Claude Kit.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.0.179] — 2026-12-29
+
+Three defects from BS-UC-003's M3 (issues 50–52).
+
+- **Rule examples per UC (issue 50).** `trace_refresh.py` lists, per UC row, the `rules` the UC applies and its own `examples_unconfirmed` and `examples_without_tc`. A BR named in a sentence that names another UC ("BR-010 applies in BS-UC-004") belongs to that UC. Traceability blocks M1 and M3 on the UC row's lists; the project-wide lists are notes. BS-UC-003 went NOT READY on BR-010 although UC-004 owns it.
+- **Skeleton bodies (issue 51).** Developer workflow step 5 says a skeleton body only throws a not-implemented error; constructors that store dependencies, DI registration and config binding are allowed, nothing else. A new CDR checklist line asks the Developer to scan for bodies that do more. BS-UC-003's first M3 failed on logic in six skeleton files.
+- **TC budget per course (issue 52).** New check `tc_course_over_limit`: more TCs on a UC course than `testing.max_tcs_per_course_step` (new config key, default 10) times the course's steps. It blocks M3 (owner Tester) unless `## Dispositions` records the user's reason. BS-UC-003 had 150 TCs; all five of its courses and five of BS-UC-001's are over.
+- Tester, Product Owner, M3 report template and the Tester, M3 and Developer page panels follow. Tests: 182 pass (2 new).
+
 ## [1.0.178] — 2026-12-29
 
 Spike measurements run as one plain command (found by eval E15).

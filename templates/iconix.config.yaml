@@ -189,6 +189,7 @@ phase9:
 # the Tester. Off by default. A container may override command / report with
 # its own coverage: { command, report } under architecture.containers[].
 testing:
+  max_tcs_per_course_step: 10   # trace_refresh tc_course_over_limit: more TCs on one UC course than this x its steps blocks M3 (Tester)
   code_coverage:
     enabled: false
     on_fail: block            # block = Tester does not signal "ready"; warn = record the gap and go on

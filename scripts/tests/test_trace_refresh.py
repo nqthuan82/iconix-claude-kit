@@ -144,6 +144,55 @@ def test_rule_examples(tmp_path, capsys, monkeypatch):
     assert c["example_without_tc"] == ["BR-002.1"]
 
 
+def test_rules_owned_per_uc(tmp_path, capsys, monkeypatch):
+    """Issue 50: a rule named in a sentence with another UC belongs to that UC."""
+    cfg = project(tmp_path)
+    put(tmp_path, "docs/business-rules.md",
+        "# Business Rules\n\n## Invariants\n"
+        "- **BR-001** | Cart holds at most 10 copies. | Source: PO | DEFINED\n"
+        "  - **BR-001.1** | 9 copies, add → 10 | confirmed 2026-12-27\n"
+        "  - **BR-001.2** (edge) | 10 copies, add → refused | confirmed 2026-12-27\n"
+        "- **BR-010** | Cart total = sum. | Source: PO | DEFINED\n"
+        "  - **BR-010.1** | 2 x 12.50 → 25.00\n"
+        "  - **BR-010.2** (edge) | empty cart → 0.00\n")
+    put(tmp_path, "use-cases/PRJ-UC-001-a.md",
+        "# PRJ-UC-001: Add\n\n## Basic Course\n| 1. | 1. System adds the book (BR-001). |\n\n"
+        "## Business rules cross-reference\nBR-001. BR-010 (Cart Total) applies in PRJ-UC-002, which this UC invokes.\n\n"
+        "## Traceability\n- PRJ-REQ-001\n")
+    put(tmp_path, "use-cases/PRJ-UC-002-b.md",
+        "# PRJ-UC-002: View\n\n## Basic Course\n| 1. | 1. System shows the total (BR-010). |\n\n## Traceability\n- PRJ-REQ-002\n")
+    put(tmp_path, "test-cases/PRJ-TC-009-ex.md",
+        "# PRJ-TC-009\n\n## Type\nacceptance\n\n## Traceability\n- **Use Case:** PRJ-UC-001 (course: basic)\n- **Business rule examples:** BR-001.1, BR-001.2\n")
+    code, out = run(["--config", cfg], capsys, monkeypatch)
+    rows = {r["uc"]: r for r in out["uc_chain"]}
+    assert rows["PRJ-UC-001"]["rules"] == ["BR-001"]
+    assert rows["PRJ-UC-001"]["examples_without_tc"] == []
+    assert rows["PRJ-UC-002"]["rules"] == ["BR-010"]
+    assert rows["PRJ-UC-002"]["examples_without_tc"] == ["BR-010.1", "BR-010.2"]
+    assert rows["PRJ-UC-002"]["examples_unconfirmed"] == ["BR-010.1", "BR-010.2"]
+    assert out["checks"]["example_without_tc"] == ["BR-010.1", "BR-010.2"]
+
+
+def test_tc_course_over_limit(tmp_path, capsys, monkeypatch):
+    """Issue 52: more TCs on a course than max_tcs_per_course_step x its steps."""
+    cfg = project(tmp_path)
+    with open(cfg, "a", encoding="utf-8") as fh:
+        fh.write("testing:\n  max_tcs_per_course_step: 2\n")
+    put(tmp_path, "use-cases/PRJ-UC-001-a.md",
+        "# PRJ-UC-001: Add\n\n## Basic Course\n| 1. | 1. a |\n| 2. | 2. b |\n\n"
+        "## Alternate Course A: x\n| A1. At step 1, x | A1. y |\n\n## Traceability\n- PRJ-REQ-001\n")
+    for n, course in [(11, "basic"), (12, "basic"), (13, "basic"), (14, "basic"), (15, "basic"),
+                      (16, "alt-A"), (17, "alt-A"), (18, "alt-A")]:
+        put(tmp_path, "test-cases/PRJ-TC-%03d-x.md" % n,
+            "# PRJ-TC-%03d\n\n## Type\nunit\n\n## Traceability\n- **Use Case:** PRJ-UC-001 (course: %s)\n" % (n, course))
+    code, out = run(["--config", cfg], capsys, monkeypatch)
+    row = [r for r in out["uc_chain"] if r["uc"] == "PRJ-UC-001"][0]
+    assert row["size"]["course_steps"] == {"basic": 2, "alt-A": 1}
+    assert out["checks"]["tc_course_over_limit"] == [
+        "PRJ-UC-001 alt-A: 3 TCs for 1 step(s) (max 2)",
+        "PRJ-UC-001 basic: 8 TCs for 2 step(s) (max 4)"]  # 3 basic TCs come from project()
+
+
 def test_strict_exit(tmp_path, capsys, monkeypatch):
     cfg = project(tmp_path)
     code, _ = run(["--config", cfg, "--strict"], capsys, monkeypatch)

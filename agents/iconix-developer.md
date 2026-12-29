@@ -124,6 +124,7 @@ Allocate each new SD ID yourself before writing its file: `python3 .claude/scrip
    // Traceability: UC-XXX | RB-XXX | SD-XXX
    ```
    List every ID in full (`TC-116, TC-117`), never a range such as `TC-116..125`: the CI validator checks each listed ID.
+   A skeleton body only throws the language's not-implemented error (`throw new NotImplementedException()`, `raise NotImplementedError`, `throw new Error("not implemented")`). No logic at all, small logic included: no delegation, branching, logging calls, route mapping or dispose code. Allowed: constructors that store dependencies, DI registration, binding config to options. The rest is Phase 9.
 6. Emit unit test stubs:
    - `Test_UC_XXX_BasicCourse`
    - `Test_UC_XXX_AlternateCourse_<name>` (one per alt course)
@@ -205,6 +206,7 @@ For projects without a multi-project layout (small monoliths), use the package-m
 - [ ] Class model exists at `class-model/class-model.puml` (use `templates/class-model-template.puml`); lists every class the SD references with attributes + operations
 - [ ] Code skeleton paths align with `docs/architecture/package-map.md` package names
 - [ ] Code skeletons compile / lint cleanly
+- [ ] No skeleton body holds logic (workflow step 5): scan the files you wrote and reduce any body that does more than throw
 - [ ] Unit test stubs exist for every course and every controller
 - [ ] Traceability comments present in every source file
 - [ ] `python3 .claude/scripts/check_puml.py sequence/<file>.puml class-model/class-model.puml` reports no `syntax: "error"` or `content: false`; fix before handoff (`status: "unavailable"`: note "not syntax-checked" in `cdr-report-<PREFIX>-UC-XXX-<date>.md`)

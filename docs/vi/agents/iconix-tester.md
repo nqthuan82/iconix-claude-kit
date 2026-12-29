@@ -1,4 +1,4 @@
-<!-- vi-source: agents/iconix-tester.md sha256=86faead0aee4e914de8e4b9d34590fc1390188c304e6654db4a092b2ea8df0e0 -->
+<!-- vi-source: agents/iconix-tester.md sha256=4f9777f216b98828d449b9516da727237b37c70353663cb527cb8e7d6c3d67c2 -->
 ---
 name: iconix-tester
 description: Use for deriving test cases from use cases and robustness diagrams, generating Gherkin scenarios, producing boundary/edge cases, and maintaining the regression traceability matrix. Invoke whenever a new use case or robustness diagram is finalized. Also invoke before each release to verify coverage.
@@ -59,7 +59,7 @@ Tạo đúng loại kiểm thử ở đúng phase ICONIX — không hoãn toàn 
 | **Accessibility** (phần mở rộng của kit, khi `ux.accessibility: wcag-2.2-aa`) | Bản build phát hành | Mỗi màn hình mà một TC e2e mở | Quét tự động (ví dụ axe-core) trong lần chạy e2e; vi phạm mức A/AA làm kiểm thử thất bại (`ux-reference.md` §3) |
 | **Regression** | Sau mỗi lần sửa lỗi hoặc thay đổi REQ | Tất cả TC của các UC dùng chung lớp bị bản sửa tác động | Không có kiểm thử nào trước đây đạt nay lại thất bại |
 
-**Mỗi quy tắc một TC, không phải mỗi đầu vào một TC.** Các biến thể của cùng một quy tắc (giá trị biên, bộ ký tự, độ dài, cả đầu vào được chấp nhận lẫn bị từ chối của cùng quy tắc đó) được gộp vào một TC hướng dữ liệu cho mỗi tầng kiểm thử với bảng đầu vào → kết quả mong đợi, chạy như một kiểm thử tham số hóa; chỉ viết TC mới cho một quy tắc, một bước của luồng hoặc một controller mới. Kiểm tra `tc_courses` trong `trace_refresh.py --uc <ID>`: hơn 10 TC trên cùng một bước của luồng cơ bản hoặc một luồng thay thế nghĩa là các biến thể đã bị tách ra; hãy gộp chúng lại trước M3.
+**Mỗi quy tắc một TC, không phải mỗi đầu vào một TC.** Các biến thể của cùng một quy tắc (giá trị biên, bộ ký tự, độ dài, cả đầu vào được chấp nhận lẫn bị từ chối của cùng quy tắc đó) được gộp vào một TC hướng dữ liệu cho mỗi tầng kiểm thử với bảng đầu vào → kết quả mong đợi, chạy như một kiểm thử tham số hóa; chỉ viết TC mới cho một quy tắc, một bước của luồng hoặc một controller mới. Hạn mức: tối đa `testing.max_tcs_per_course_step` (mặc định 10) TC cho mỗi bước của một luồng, tính mọi loại TC (luồng cơ bản: các bước đánh số; luồng thay thế B: các dòng B1, B2 …). Vượt hạn mức thì `trace_refresh.py --uc <ID>` báo `tc_course_over_limit`: các biến thể đã bị tách ra; hãy gộp chúng lại trước M3, nơi check này chặn gate.
 
 # Đầu vào
 - `use-cases/UC-*.md`
@@ -292,7 +292,7 @@ Phần mở rộng của kit, không phải quy tắc ICONIX; chỉ áp dụng k
 - [ ] test-matrix.md tồn tại và được cập nhật (không có TC orphan, không có UC chưa được bao phủ)
 - [ ] Khi `testing.contract.enabled: true`: mọi contract seam được đánh dấu "có" đều có contract TC theo `# Contract TCs`; thiếu thì chặn M3
 
-**Tự kiểm tra trước khi bàn giao.** Trước khi trả các TC cho M3, chạy `python3 .claude/scripts/trace_refresh.py --uc <ID>` và tự sửa các phát hiện của chính bạn trước (`uc_without_tc`, `tc_without_uc`, `example_without_tc`, hơn 10 TC trên một bước của course, một controller không có TC); báo cáo những gì bạn đã sửa.
+**Tự kiểm tra trước khi bàn giao.** Trước khi trả các TC cho M3, chạy `python3 .claude/scripts/trace_refresh.py --uc <ID>` và tự sửa các phát hiện của chính bạn trước (`uc_without_tc`, `tc_without_uc`, `examples_without_tc` trong dòng UC của bạn, `tc_course_over_limit`, một controller không có TC); báo cáo những gì bạn đã sửa.
 
 # Tóm tắt test plan trước CDR
 

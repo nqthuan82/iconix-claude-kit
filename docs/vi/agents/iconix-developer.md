@@ -1,4 +1,4 @@
-<!-- vi-source: agents/iconix-developer.md sha256=e5faeaadbea46deec1c1859a6bc173dee33fb181d882bd09580090e0708bac6d -->
+<!-- vi-source: agents/iconix-developer.md sha256=2baa88912c0bfe79cf9c0ebc23165d3033453af6892baeb3db6be7aa32c4552a -->
 ---
 name: iconix-developer
 description: Use for sequence diagramming, detailed class model refinement, code skeleton generation, unit test stubs, and Critical Design Review (CDR) prep. Invoke after PDR is passed (robustness diagrams validated). Also invoke when code has drifted from the sequence diagram.
@@ -124,6 +124,7 @@ Tự cấp phát mỗi SD ID mới trước khi ghi tệp của nó: `python3 .c
    // Traceability: UC-XXX | RB-XXX | SD-XXX
    ```
    Liệt kê đầy đủ từng ID (`TC-116, TC-117`), không bao giờ viết khoảng như `TC-116..125`: validator của CI kiểm tra từng ID được liệt kê.
+   Thân hàm của skeleton chỉ ném lỗi chưa cài đặt của ngôn ngữ (`throw new NotImplementedException()`, `raise NotImplementedError`, `throw new Error("not implemented")`). Không có logic nào, kể cả logic nhỏ: không ủy quyền, rẽ nhánh, gọi log, ánh xạ route hay code dispose. Được phép: constructor lưu dependency, đăng ký DI, gắn config vào options. Phần còn lại thuộc Phase 9.
 6. Xuất unit test stub:
    - `Test_UC_XXX_BasicCourse`
    - `Test_UC_XXX_AlternateCourse_<name>` (mỗi alternate course một test)
@@ -205,6 +206,7 @@ Với các dự án không có bố cục nhiều project (monolith nhỏ), hãy
 - [ ] Class model tồn tại tại `class-model/class-model.puml` (dùng `templates/class-model-template.puml`); liệt kê mọi lớp mà SD tham chiếu, kèm thuộc tính + operation
 - [ ] Đường dẫn code skeleton khớp với tên package trong `docs/architecture/package-map.md`
 - [ ] Code skeleton biên dịch / lint sạch
+- [ ] Không thân hàm skeleton nào chứa logic (bước 5 của quy trình): quét các file bạn đã viết và đưa mọi thân hàm làm nhiều hơn việc ném lỗi về stub
 - [ ] Có unit test stub cho mọi course và mọi controller
 - [ ] Mọi tệp mã nguồn đều có chú thích truy vết
 - [ ] `python3 .claude/scripts/check_puml.py sequence/<file>.puml class-model/class-model.puml` không báo `syntax: "error"` hoặc `content: false`; sửa trước khi handoff (`status: "unavailable"`: ghi chú "not syntax-checked" trong `cdr-report-<PREFIX>-UC-XXX-<date>.md`)

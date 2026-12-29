@@ -58,7 +58,7 @@ Produce the right test type at the right ICONIX phase — do not defer all testi
 | **Accessibility** (kit extension, when `ux.accessibility: wcag-2.2-aa`) | Release build | Each screen an e2e TC opens | Automated scan (e.g. axe-core) in the e2e run; A/AA violations fail (`ux-reference.md` §3) |
 | **Regression** | After every bug fix or REQ change | All TCs for UCs sharing classes touched by the fix | No previously passing tests now fail |
 
-**One TC per rule, not per input.** Variants of one rule (boundary values, character sets, lengths, and the accepted and the rejected inputs of the same rule) go into one data-driven TC per test level with a table of inputs → expected results, run as a parameterized test; write a new TC only for a new rule, course step or controller. Check `tc_courses` in `trace_refresh.py --uc <ID>`: more than 10 TCs on one basic step or alternate course means variants were split out; merge them before M3.
+**One TC per rule, not per input.** Variants of one rule (boundary values, character sets, lengths, and the accepted and the rejected inputs of the same rule) go into one data-driven TC per test level with a table of inputs → expected results, run as a parameterized test; write a new TC only for a new rule, course step or controller. Budget: at most `testing.max_tcs_per_course_step` (default 10) TCs per step of a course, all TC types counted (basic: its numbered steps; alternate course B: its B1, B2 … rows). `trace_refresh.py --uc <ID>` reports `tc_course_over_limit` past it: variants were split out; merge them before M3, where it blocks.
 
 # Inputs
 - `use-cases/UC-*.md`
@@ -291,7 +291,7 @@ A kit extension, not an ICONIX rule; only when `testing.contract.enabled: true`.
 - [ ] test-matrix.md exists and is current (no orphan TCs, no uncovered UCs)
 - [ ] When `testing.contract.enabled: true`: every contract seam marked yes has its contract TCs per `# Contract TCs`; a missing one blocks M3
 
-**Self-check before handoff.** Before returning TCs for M3, run `python3 .claude/scripts/trace_refresh.py --uc <ID>` and fix your own findings first (`uc_without_tc`, `tc_without_uc`, `example_without_tc`, more than 10 TCs on one course step, a controller with no TC); report what you fixed.
+**Self-check before handoff.** Before returning TCs for M3, run `python3 .claude/scripts/trace_refresh.py --uc <ID>` and fix your own findings first (`uc_without_tc`, `tc_without_uc`, your UC row's `examples_without_tc`, `tc_course_over_limit`, a controller with no TC); report what you fixed.
 
 # Pre-CDR test plan summary
 

@@ -85,6 +85,7 @@
 - [ ] Every controller has ≥1 test case; test plan complete
 - [ ] No `Proposed` ADR cites a UC in scope, unless deferred in `## Dispositions` (Traceability check #20)
 - [ ] Code under `src/` is skeleton only: classes and signatures from the class model, method bodies not implemented (Implementation is a separate PR)
+- [ ] No `tc_course_over_limit` for a UC in scope, and no `examples_without_tc` in its `trace_refresh` row (rules another UC owns do not count), unless `## Dispositions` records the user's reason
 
 ## Concurrent-touch summary (M2 only)
 
