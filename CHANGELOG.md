@@ -5,6 +5,12 @@ All notable changes to the ICONIX Claude Kit.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.0.170] — 2026-12-29
+
+Backlog adds issue 45 (documentation only).
+
+- **Issue 45**: the architectural escalation from Phase 9 (state-machine edge e34, Escalate → Preliminary Design) meets RBs, SDs and Accepted ADRs that `gate_guard` locks, and the REQ change flow only exits to the Product Owner. Plan: a change flow opened on an SD or ADR whose scoped pipeline starts at the Architect, skips the PO and M1, and re-runs M2 and M3; the state machine routes e34 through it. To do after BS-UC-003.
+
 ## [1.0.169] — 2026-12-29
 
 The state machine routes requirement changes found in design and requirements-shaped escalations to REQ Change (the agents already worked this way; the diagram showed shortcuts).
