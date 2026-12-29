@@ -968,7 +968,7 @@ the normal pipeline resumes once Traceability promotes them to permanent IDs.
                   │
                   ▼
           Traceability agent
-          (human review → promotes DRAFT IDs to permanent REQ/UC/RB/SD/CLS IDs)
+          (human review → promotes UC/RB/SD DRAFT IDs to permanent IDs)
                   │
                   ▼
           Normal pipeline resumes

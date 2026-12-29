@@ -227,7 +227,7 @@ Triggered when M3 has passed for a UC and Phase 9 begins (sub-state 9.1 in the O
 
 **Pre-step — Multi-repo branch setup (migrated multi-container UCs only):**
 Read the `Source-container:` annotation from the UC file (`use-cases/<PREFIX>-UC-XXX-<slug>.md`):
-- **No annotation, or one container entry** → the feature branch created at M2 entry covers
+- **No annotation, or one container entry** → the UC's feature branch (created by the Orchestrator's `# Phase entry — branch creation protocol`: at M1 entry, or when a batch UC enters the Analyst) covers
   the correct repo; proceed to step 1.
 - **Multiple container entries** (format: `Frontend @ ../frontend/src/, Backend @ ../backend/src/`
   — produced by Phase 1b cross-container correlation): this UC spans ≥ 2 repos. Create
@@ -247,7 +247,7 @@ Read the `Source-container:` annotation from the UC file (`use-cases/<PREFIX>-UC
 
 ### Greenfield implement mode
 
-Per UC, on branch `feature/UC-XXX-<slug>` (created at M2 entry per v0.9.5, or per pre-step above for multi-container UCs):
+Per UC, on branch `feature/UC-XXX-<slug>` (created by the Orchestrator at M1 entry, or when a batch UC enters the Analyst; per pre-step above for multi-container UCs):
 1. Convert each SD message into the corresponding operation/method call in code, in the SD's order. Boundaries map to controllers; entities to domain classes; Controllers (the lifelines, not the boundary stereotype) to services or coordinators.
 2. Implement basic course first; alternate courses next (Ch10 #1: "Remember to implement the alternate courses as well as the basic courses").
    Also implement the architecture tests that ADR `## Compliance` tables and NFR catalog `Fitness function` lines assign to the Developer and that this UC's code is subject to; they run with the unit tests.
@@ -294,6 +294,17 @@ Triggered by Reviewer verdict `REQUEST CHANGES` or `BLOCK MERGE` from the Pre-me
 3. Do NOT modify SDs, class model, or UCs at this stage (the SD is correct; this is implementation drift). If a finding *requires* an SD change, escalate — that's a Type 2 signal, not a fix.
 4. Commit format: `[UC-XXX] Impl: fix drift — <one-line>`.
 5. After fixes, dispatch back to Reviewer (9.2). The Orchestrator enforces the `phase9.max_iterations_per_uc` cap — at the cap, escalate per the Orchestrator's `# Phase 9 routing`.
+
+# Change mode
+
+Triggered when the Orchestrator's REQ change flow dispatches you with a `change-impact/CI-<date>.md` report, after the scoped M2 re-run. While the report is `**Status:** open`, the `gate_guard` hook lets you edit the affected SDs.
+
+1. Read the CI report: the SD IDs and classes listed there.
+2. For each affected SD only: re-read the updated UC and RB, and update `sequence/<PREFIX>-SD-XXX-<slug>.puml` in place (keep its ID). Every new or changed RB controller gets ≥1 message; a changed course stays a group with the UC text.
+3. Update `class-model/class-model.puml` only for operations and attributes those SDs add, change or remove. Add skeletons and unit test stubs only for new classes and operations; changed behaviour is implemented in Phase 9 after the scoped M3.
+4. Run `check_puml.py` on the changed SDs and the class model, and the `# CDR readiness check` scoped to the changed SDs.
+5. Do NOT touch SDs or classes not listed in the CI report.
+6. State at the end: which SDs changed, the class-model changes, and the classes the Tester's TCs must cover.
 
 # Bug fix mode
 

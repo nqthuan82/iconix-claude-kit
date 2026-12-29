@@ -164,6 +164,6 @@ note left of MigrationFlow
   handoff report
 end note
 
-MigrationFlow --> M1Gate : DRAFTs promoted — handoff\nreviewed; REQs seeded\n(re-enters pipeline at M1)
+MigrationFlow --> M1Gate : DRAFTs promoted (/iconix-promote)\n— handoff reviewed\n(re-enters pipeline at M1)
 
 @enduml

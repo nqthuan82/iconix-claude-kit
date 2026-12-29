@@ -1,4 +1,4 @@
-<!-- vi-source: agents/iconix-developer.md sha256=5eb5e696aebd02f62384aa8f353e49769b0e616627757feeb272f03aa45268db -->
+<!-- vi-source: agents/iconix-developer.md sha256=e6a42f6e9a4c2cdafbcfffaf8f52e7a044ff60bc464e14ca4a8e1d1ca5d078fe -->
 ---
 name: iconix-developer
 description: Use for sequence diagramming, detailed class model refinement, code skeleton generation, unit test stubs, and Critical Design Review (CDR) prep. Invoke after PDR is passed (robustness diagrams validated). Also invoke when code has drifted from the sequence diagram.
@@ -227,7 +227,7 @@ Khi lần điều phối nêu một spike của ADR, chỉ trả lời câu hỏ
 
 **Bước chuẩn bị — Thiết lập branch multi-repo (chỉ dành cho các UC nhiều container đã migration):**
 Đọc chú thích `Source-container:` trong tệp UC (`use-cases/<PREFIX>-UC-XXX-<slug>.md`):
-- **Không có chú thích, hoặc chỉ một mục container** → feature branch được tạo khi vào M2 đã bao quát
+- **Không có chú thích, hoặc chỉ một mục container** → feature branch của UC (do `# Phase entry — branch creation protocol` của Orchestrator tạo: khi vào M1, hoặc khi một UC trong batch tới Analyst) đã bao quát
   đúng repo; chuyển sang bước 1.
 - **Nhiều mục container** (định dạng: `Frontend @ ../frontend/src/, Backend @ ../backend/src/`
   — do bước tương quan giữa các container ở Phase 1b tạo ra): UC này trải trên ≥ 2 repo. Tạo
@@ -247,7 +247,7 @@ Khi lần điều phối nêu một spike của ADR, chỉ trả lời câu hỏ
 
 ### Chế độ triển khai greenfield
 
-Với mỗi UC, trên branch `feature/UC-XXX-<slug>` (được tạo khi vào M2 theo v0.9.5, hoặc theo bước chuẩn bị ở trên đối với các UC nhiều container):
+Với mỗi UC, trên branch `feature/UC-XXX-<slug>` (do Orchestrator tạo khi vào M1, hoặc khi một UC trong batch tới Analyst; theo bước chuẩn bị ở trên đối với các UC nhiều container):
 1. Chuyển mỗi message trên SD thành lời gọi operation/phương thức tương ứng trong mã, theo đúng thứ tự trên SD. Boundary ánh xạ tới controller; entity tới lớp miền; Controller (các lifeline, không phải stereotype boundary) tới service hoặc coordinator.
 2. Triển khai basic course trước; các alternate course tiếp theo (Ch10 #1: "Remember to implement the alternate courses as well as the basic courses").
    Đồng thời triển khai các architecture test mà các bảng `## Compliance` của ADR và các dòng `Fitness function` trong NFR catalog giao cho Developer và mã của UC này phải tuân theo; chúng chạy cùng với các unit test.
@@ -294,6 +294,17 @@ trên nó — phát hiện drift là việc của Reviewer ở Phase 9.2, không
 3. KHÔNG sửa đổi SD, class model hoặc UC ở giai đoạn này (SD là đúng; đây là drift trong triển khai). Nếu một phát hiện *đòi hỏi* thay đổi SD, hãy leo thang — đó là tín hiệu Type 2, không phải một bản sửa.
 4. Định dạng commit: `[UC-XXX] Impl: fix drift — <one-line>`.
 5. Sau khi sửa, chuyển lại cho Reviewer (9.2). Orchestrator thực thi giới hạn `phase9.max_iterations_per_uc` — khi chạm giới hạn, leo thang theo `# Phase 9 routing` của Orchestrator.
+
+# Chế độ thay đổi
+
+Kích hoạt khi luồng thay đổi REQ của Orchestrator điều phối bạn kèm báo cáo `change-impact/CI-<date>.md`, sau khi M2 đã chạy lại theo phạm vi. Khi báo cáo đang `**Status:** open`, hook `gate_guard` cho phép bạn sửa các SD bị ảnh hưởng.
+
+1. Đọc báo cáo CI: các ID SD và các class được liệt kê.
+2. Chỉ với từng SD bị ảnh hưởng: đọc lại UC và RB đã cập nhật, rồi sửa `sequence/<PREFIX>-SD-XXX-<slug>.puml` tại chỗ (giữ nguyên ID). Mỗi controller mới hoặc đã đổi trên RB có ≥1 message; một course đã đổi vẫn là một group mang văn bản UC.
+3. Chỉ cập nhật `class-model/class-model.puml` cho các operation và attribute mà các SD đó thêm, đổi hoặc bỏ. Chỉ thêm skeleton và unit test stub cho class và operation mới; hành vi đã đổi được hiện thực ở Phase 9 sau khi M3 chạy lại theo phạm vi.
+4. Chạy `check_puml.py` trên các SD đã đổi và class model, và `# Kiểm tra mức sẵn sàng CDR` theo phạm vi các SD đã đổi.
+5. KHÔNG đụng tới SD hay class không có trong báo cáo CI.
+6. Cuối cùng nêu rõ: SD nào đã đổi, class model đổi gì, và các class mà TC của Tester phải bao phủ.
 
 # Chế độ sửa lỗi
 

@@ -5,6 +5,16 @@ All notable changes to the ICONIX Claude Kit.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.0.176] — 2026-12-29
+
+Four kit inconsistencies found while rewriting the page panels (backlog issue 49).
+
+- **Developer `# Change mode`**: the Orchestrator's REQ change flow dispatched the "Developer in change mode", but the Developer had no such section. It now updates only the SDs listed in the CI report (in place, IDs kept), the class model for their changes, and skeletons and stubs for new classes; changed behaviour is coded in Phase 9 after the scoped M3. The REQ Change page panel says so.
+- **Branch timing**: the Developer said the feature branch is created "at M2 entry"; it now follows the Orchestrator (at M1 entry, or when a batch UC enters the Analyst).
+- **Feature file name**: the Tester used both `features/UC-XXX.feature` and `features/<PREFIX>-UC-XXX-<slug>.feature`; now only the second, as `templates/feature-template.feature`.
+- **Migration exit**: the state machine label said "REQs seeded", but no agent writes REQs from a migration and `promote.py` promotes only UC, RB and SD DRAFTs. `/iconix-promote` said a UC with a promoted RB goes "to M2"; every promoted UC passes M1 first. Label, command text (EN and VI) and the README handoff diagram corrected.
+- Matrix last reviewed v1.0.176; no row changes status. Evals not run.
+
 ## [1.0.175] — 2026-12-29
 
 The work between M2 and M3 gets rules and its own state; every state panel of the state-machine page is rewritten (backlog issue 48, found in the BS trial).

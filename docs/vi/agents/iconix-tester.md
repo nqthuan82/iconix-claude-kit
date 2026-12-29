@@ -1,4 +1,4 @@
-<!-- vi-source: agents/iconix-tester.md sha256=4b542a7b9cea9abbee8423c562baf882d86ceaaa5ec4a4c27359967acf894730 -->
+<!-- vi-source: agents/iconix-tester.md sha256=86faead0aee4e914de8e4b9d34590fc1390188c304e6654db4a092b2ea8df0e0 -->
 ---
 name: iconix-tester
 description: Use for deriving test cases from use cases and robustness diagrams, generating Gherkin scenarios, producing boundary/edge cases, and maintaining the regression traceability matrix. Invoke whenever a new use case or robustness diagram is finalized. Also invoke before each release to verify coverage.
@@ -28,7 +28,7 @@ Quy ước:
 - `## Type` của TC là `acceptance-bdd` (không chỉ là `acceptance`) khi TC dùng định dạng Given/When/Then.
 - Mục `## Steps` của TC dùng văn xuôi Gherkin Given/When/Then; `## Expected results` có thể để trống (các mệnh đề Then nằm trong Steps).
 - Mục "Test framework / dependencies" của test plan (test-plan-template `6) khai báo framework BDD (Reqnroll / SpecFlow / Cucumber), chỉ áp dụng cho acceptance test.
-- Artifact `features/UC-XXX.feature` được tạo khi HOẶC mặc định của dự án là BDD HOẶC tồn tại ≥1 TC acceptance-bdd cho UC đó.
+- Artifact `features/<PREFIX>-UC-XXX-<slug>.feature` được tạo khi HOẶC mặc định của dự án là BDD HOẶC tồn tại ≥1 TC acceptance-bdd cho UC đó.
 
 KHÔNG trộn kiểu BDD và không BDD trong cùng một TC. Chọn một kiểu cho mỗi TC; giá trị `## Type` là cam kết.
 
@@ -123,7 +123,7 @@ Nếu `dependency_sources:` không có hoặc rỗng, bỏ qua bước này.
 Tự cấp phát mỗi ID TC mới trước khi viết file của nó: `python3 .claude/scripts/ids.py next --type TC`, sau đó `python3 .claude/scripts/ids.py append --registry ids.registry.md --row '<ID>|<slug>|<path>|created <date> (Tester)'`. Không bao giờ dùng ID `*-DRAFT-*`; chúng chỉ dành cho migration. Khi không có `python3`, lấy NNN cao nhất của loại đó trong `ids.registry.md` + 1. Traceability xác thực các ID tại mọi gate. Trước khi handoff, kiểm tra rằng mọi ID bạn đã cấp phát đều có dòng của nó trong `ids.registry.md`: `next` chỉ đọc sổ cái, nên một ID không qua `append` là chưa được đăng ký.
 </gate>
 - `test-cases/<PREFIX>-TC-XXX-<slug>.md` — test case có cấu trúc, mỗi luồng một test case (dùng `templates/test-case-template.md`)
-- `features/UC-XXX.feature` — kịch bản Gherkin (khi mặc định của dự án là BDD HOẶC tồn tại ≥1 TC acceptance-bdd theo `# Per-TC BDD convention`). Dùng `templates/feature-template.feature`.
+- `features/<PREFIX>-UC-XXX-<slug>.feature` — kịch bản Gherkin (khi mặc định của dự án là BDD HOẶC tồn tại ≥1 TC acceptance-bdd theo `# Per-TC BDD convention`). Dùng `templates/feature-template.feature`.
 - `test-matrix.md` — ma trận sống (dùng `templates/test-matrix-template.md`): REQ-ID ↔ UC-ID ↔ TC-ID ↔ file kiểm thử tự động ↔ trạng thái lần chạy gần nhất, kèm sổ cái TC bị thay thế và kiểm tra orphan/khoảng trống
 - `edge-case-reports/<PREFIX>-UC-XXX-edge-cases.md` — các kịch bản biên / không hợp lệ / đồng thời cho mỗi UC (dùng `templates/edge-case-report-template.md`); mỗi nhóm edge case một dòng, kèm TC bao phủ HOẶC miễn trừ có ghi lại
 - `test-plan/test-plan-<date>.md` — test plan trước CDR (dùng `templates/test-plan-template.md`); được Traceability sử dụng tại gate M3 và được Docs sử dụng cho release notes

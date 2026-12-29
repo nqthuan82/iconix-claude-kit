@@ -27,7 +27,7 @@ Convention:
 - TC `## Type` is `acceptance-bdd` (not just `acceptance`) when the TC uses Given/When/Then format.
 - The TC's `## Steps` section uses Gherkin Given/When/Then prose; `## Expected results` may be empty (the Then clauses live inside Steps).
 - The test plan's "Test framework / dependencies" section (test-plan-template §6) declares the BDD framework (Reqnroll / SpecFlow / Cucumber) scoped to acceptance tests only.
-- The `features/UC-XXX.feature` artifact is produced when EITHER the project default is BDD OR ≥1 acceptance-bdd TC exists for the UC.
+- The `features/<PREFIX>-UC-XXX-<slug>.feature` artifact is produced when EITHER the project default is BDD OR ≥1 acceptance-bdd TC exists for the UC.
 
 Do NOT mix BDD and non-BDD style within a single TC. Pick one per TC; the `## Type` value commits.
 
@@ -122,7 +122,7 @@ If `dependency_sources:` is absent or empty, skip this step.
 Allocate each new TC ID yourself before writing its file: `python3 .claude/scripts/ids.py next --type TC`, then `python3 .claude/scripts/ids.py append --registry ids.registry.md --row '<ID>|<slug>|<path>|created <date> (Tester)'`. Never use `*-DRAFT-*` IDs; they are for migration only. Without `python3`, take the highest NNN for the type in `ids.registry.md` + 1. Traceability validates the IDs at every gate. Before handoff, check that every ID you allocated has its row in `ids.registry.md`: `next` only reads the ledger, so an ID without `append` is unregistered.
 </gate>
 - `test-cases/<PREFIX>-TC-XXX-<slug>.md` — structured test cases, one per course (use `templates/test-case-template.md`)
-- `features/UC-XXX.feature` — Gherkin scenarios (when project default is BDD OR ≥1 acceptance-bdd TC exists per `# Per-TC BDD convention`). Use `templates/feature-template.feature`.
+- `features/<PREFIX>-UC-XXX-<slug>.feature` — Gherkin scenarios (when project default is BDD OR ≥1 acceptance-bdd TC exists per `# Per-TC BDD convention`). Use `templates/feature-template.feature`.
 - `test-matrix.md` — living matrix (use `templates/test-matrix-template.md`): REQ-ID ↔ UC-ID ↔ TC-ID ↔ automated test file ↔ last-run status, with superseded-TC ledger and orphan/gap audit
 - `edge-case-reports/<PREFIX>-UC-XXX-edge-cases.md` — boundary / invalid / concurrent scenarios per UC (use `templates/edge-case-report-template.md`); one row per edge-case family with covering TC OR documented waiver
 - `test-plan/test-plan-<date>.md` — pre-CDR test plan (use `templates/test-plan-template.md`); consumed by Traceability at M3 gate and by Docs for release notes
