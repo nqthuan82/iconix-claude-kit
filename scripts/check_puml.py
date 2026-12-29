@@ -52,6 +52,19 @@ _ERROR_RE = re.compile(r"syntax error|error: ", re.I)
 TIMEOUT_S = 120
 
 
+# In a Salt sketch, a row starting with a diagram keyword becomes the page title (the
+# column is lost): "Title | Author | Price" renders as the title "| Author | Price".
+_SALT_KEYWORD_ROW_RE = re.compile(r"^[ \t]*(title|header|footer|caption|legend)\b[^\n]*\|", re.I | re.M)
+
+
+def salt_keyword_rows(text):
+    """Rows of a Salt sketch that PlantUML reads as a diagram keyword instead of a table row."""
+    if not re.search(r"^[ \t]*salt[ \t]*$", text, re.M):
+        return []
+    body = "\n".join(l for l in text.splitlines() if not l.lstrip().startswith("'"))
+    return [m.group(0).strip() for m in _SALT_KEYWORD_ROW_RE.finditer(body)]
+
+
 def has_content(text):
     """True when the diagram has at least one non-comment declaration or arrow."""
     body = "\n".join(l for l in text.splitlines() if not l.lstrip().startswith("'"))
@@ -130,7 +143,9 @@ def main(argv=None):
     results, failed = [], False
     for path in files:
         with open(path, encoding="utf-8-sig", errors="replace") as fh:
-            content = has_content(fh.read())
+            text = fh.read()
+        content = has_content(text)
+        keyword_rows = salt_keyword_rows(text)
         entry = {"path": path.replace(os.sep, "/"), "content": content, "syntax": "skipped", "message": ""}
         if cmd:
             ok, message = check_syntax(cmd, path)
@@ -139,6 +154,10 @@ def main(argv=None):
             failed = failed or not ok
         if not content:
             entry["message"] = (entry["message"] + "; " if entry["message"] else "") + "no declaration or arrow"
+            failed = True
+        if keyword_rows:
+            entry["message"] = (entry["message"] + "; " if entry["message"] else "") + (
+                "Salt row read as a diagram keyword (start the row with another column): " + "; ".join(keyword_rows))
             failed = True
         results.append(entry)
 

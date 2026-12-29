@@ -130,3 +130,12 @@ def test_subprocess_uses_utf8(tmp_path, capsys, monkeypatch):
     p.write_text("@startuml\n' ── box ──\nA -> B\n@enduml\n", encoding="utf-8")
     check_puml.main([str(p)])
     assert seen and all(kw.get("encoding") == "utf-8" for kw in seen)
+
+
+def test_salt_row_starting_with_keyword_fails(tmp_path, capsys, monkeypatch):
+    monkeypatch.setattr(check_puml, "find_renderer", lambda jar=None: None)
+    bad = put(tmp_path, "ui-sketches/a.puml", "@startuml\nsalt\n{\n  {#\n    Title | Author | Price\n    a | b | c\n  }\n}\n@enduml\n")
+    good = put(tmp_path, "ui-sketches/b.puml", "@startuml\nsalt\n{\n  {#\n    cover | title | author\n    a | b | c\n  }\n}\n@enduml\n")
+    code, out = run([bad, good], capsys)
+    by = {f["path"].rsplit("/", 1)[1]: f for f in out["files"]}
+    assert code != 0 and "diagram keyword" in by["a.puml"]["message"] and by["b.puml"]["message"] == ""

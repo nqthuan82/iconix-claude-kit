@@ -5,6 +5,16 @@ All notable changes to the ICONIX Claude Kit.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.0.166] — 2026-12-29
+
+The gate hook reads only the UCs a report covers; Salt sketches keep their first column (both found in the BS trial, UC-003 robustness step).
+
+- **`gate_guard.py`**: a UC named after "Not in scope" or "Out of scope" on a milestone report's `**Scope:**` line is not treated as approved (same rule as `trace_refresh.py`), and the UC ID must match whole. Before, `M2-2026-12-27-r2.md` listing "Not in scope: BS-UC-002 and BS-UC-003" made the hook block the Analyst's second edit of the new `BS-RB-003`.
+- **`templates/ui-sketch-template.puml`**: the table header row no longer starts with `Title`, which PlantUML reads as the page title (the column disappears and "| Author | Price" becomes the title). A comment warns against starting a row with title, header, footer, caption or legend.
+- **`check_puml.py`**: fails a Salt row that starts with one of those keywords (`-checkonly` accepts it, the rendering is wrong).
+- **Backlog**: issue 41, approved artifacts edited outside Claude (VS Code, terminal) go unnoticed; to do after the UC-003 run.
+- Tests for both script changes. Theory audit skipped on purpose: hook, checker and template layout, no ICONIX rule touched. Evals not rerun (no agent or command change).
+
 ## [1.0.165] — 2026-12-29
 
 The commit hook checks against the integration branch and the staged files (found in the BS trial: the upgrade commit on `RC/R1` was blocked with `base ref 'origin/main' not found`).

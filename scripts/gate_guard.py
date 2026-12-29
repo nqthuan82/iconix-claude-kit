@@ -66,7 +66,9 @@ def gate_state(root, uc):
             continue
         text = read(os.path.join(base, name))
         scope = re.search(r"\*\*Scope:\*\*(.*)", text)
-        if not scope or uc not in scope.group(1):
+        # only the UCs the run covers: drop "Not in scope: ..." / "Out of scope: ..." (same rule as trace_refresh.py)
+        covered = re.split(r"not in scope|out of scope", scope.group(1), flags=re.I)[0] if scope else ""
+        if not re.search(r"(?<![A-Za-z0-9-])%s(?![0-9])" % re.escape(uc), covered):
             continue
         rec = re.search(r"## Recommendation\s+\**\s*(NOT READY|READY)", text)
         verdict = rec.group(1) if rec else ""

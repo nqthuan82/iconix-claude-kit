@@ -122,3 +122,16 @@ def test_commit_check_uses_integration_branch_and_staged_files(tmp_path, capsys,
         return
     assert run(tmp_path, {"tool_name": "Bash", "tool_input": {"command": "git commit -m y"}}, capsys, monkeypatch) is None
     assert (tmp_path / ".ci" / "called.txt").read_text().strip() == "args=RC/R1 staged=1"
+
+
+def test_uc_named_only_under_not_in_scope_is_not_approved(tmp_path, capsys, monkeypatch):
+    project(tmp_path)
+    put(tmp_path, "robustness/PRJ-RB-003-c.puml", "@startuml\n' PRJ-UC-003\n@enduml\n")
+    put(tmp_path, "use-cases/PRJ-UC-003-c.md", "# PRJ-UC-003\n")
+    put(tmp_path, "milestone-reports/M2-2026-12-28.md",
+        M2.replace("UCs: PRJ-UC-001", "UCs: PRJ-UC-001. Not in scope: PRJ-UC-003 (no M2 run yet)"))
+    payload = {"tool_name": "Edit", "tool_input": {"file_path": str(tmp_path / "robustness/PRJ-RB-003-c.puml")}}
+    assert run(tmp_path, payload, capsys, monkeypatch) is None
+    payload = {"tool_name": "Edit", "tool_input": {"file_path": str(tmp_path / "robustness/PRJ-RB-001-a.puml")}}
+    put(tmp_path, "robustness/PRJ-RB-001-a.puml", "@startuml\n' PRJ-UC-001\n@enduml\n")
+    assert run(tmp_path, payload, capsys, monkeypatch)["permissionDecision"] == "deny"
