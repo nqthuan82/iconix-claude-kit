@@ -93,7 +93,7 @@ Emit any active UC that has been in the loop for more than 21 days (Phase 9 entr
 
 ## Step 3c — Delivery flow (from git and artifacts)
 
-- **Intake survival:** rows in `intake/intake-log.md` that led to a REQ or UC vs. DUPLICATE / NO-OP / dismissed (`signal` intakes counted separately).
+- **Intake survival:** rows in `intake/intake-log.md` that led to a REQ or UC vs. DUPLICATE / NO-OP / dismissed (`signal` and DECISION intakes counted separately).
 - **Rework after build start:** commits touching a UC's `requirements/` or `use-cases/` files dated after that UC's first `sequence/` or `src/` commit.
 - **First-pass rates:** gate runs READY on the first run per UC and gate; Phase 9 UCs merged after one iteration; CI runs green on the first push of a branch (when the git host CLI is available, else `null`).
 - **Defects:** found before merge (Reviewer `[DRIFT]`/`[NFR]`, failing TCs) vs. escaped (`bug-reports/` after the UC's merge); median days from a bug report to its regression TC.

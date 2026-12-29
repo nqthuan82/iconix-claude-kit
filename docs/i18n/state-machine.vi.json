@@ -44,8 +44,8 @@
   "text": "IntakeTriage"
  },
  "ST.IntakeTriage.html": {
-  "src": "79e3b0f1b484",
-  "text": "\n<p>Bước đầu tiên của PO. Mỗi intake chưa có dòng trong <code>intake/intake-log.md</code> được phân loại:</p>\n<table><tr><th>Loại</th><th>Ý nghĩa</th><th>Đi tiếp</th></tr>\n<tr><td>NEW</td><td>Mục tiêu mới</td><td>DraftREQs</td></tr>\n<tr><td>CHANGE</td><td>Sửa REQ hoặc UC đã có</td><td>REQ Change</td></tr>\n<tr><td>BOTH</td><td>Có cả hai phần</td><td>Phần mới → DraftREQs; phần sửa → REQ Change</td></tr>\n<tr><td>DUPLICATE</td><td>Trùng intake đã xử lý</td><td>Chỉ ghi log</td></tr>\n<tr><td>NO-OP</td><td>Không có yêu cầu nào</td><td>Chỉ ghi log</td></tr></table>\n<ul><li><b>STOP</b>: PO trình bảng phân loại và chờ người dùng xác nhận.</li>\n<li>Mỗi intake một dòng trong log: Intake, Received, Class, IDs, Status, Notes.</li>\n<li>Intake <code>Blocked</code> được ghi log và bỏ qua, không giữ cả lô lại; chỉ mục tiêu dùng chung với một intake Ready mới phải chờ.</li>\n<li>Intake dán thẳng vào chat được lưu vào <code>intake/</code> trước khi phân loại.</li></ul>\n<p>Nhờ vậy chuỗi truy vết bắt đầu từ file intake (Ch13 #9/#10), và intake làm thay đổi artifact đã có luôn đi qua impact analysis (Ch10 #9).</p>"
+  "src": "7294080dd572",
+  "text": "\n<p>Bước đầu tiên của PO. Mỗi intake chưa có dòng trong <code>intake/intake-log.md</code> được phân loại:</p>\n<table><tr><th>Loại</th><th>Ý nghĩa</th><th>Đi tiếp</th></tr>\n<tr><td>NEW</td><td>Mục tiêu mới</td><td>DraftREQs</td></tr>\n<tr><td>CHANGE</td><td>Sửa REQ hoặc UC đã có</td><td>REQ Change</td></tr>\n<tr><td>BOTH</td><td>Có cả hai phần</td><td>Phần mới → DraftREQs; phần sửa → REQ Change</td></tr>\n<tr><td>DUPLICATE</td><td>Trùng intake đã xử lý</td><td>Chỉ ghi log</td></tr>\n<tr><td>NO-OP</td><td>Không có yêu cầu nào</td><td>Chỉ ghi log</td></tr>\n<tr><td>DECISION</td><td>Câu trả lời của chính người dùng (wizard hoặc hội thoại), lưu thành intake <code>-decision-</code></td><td>Ghi log kèm các artifact nó đã sửa; không dừng chờ xác nhận. Phần làm đổi REQ hoặc UC đã qua M2 → REQ Change (<code>DECISION + CHANGE</code>)</td></tr></table>\n<ul><li><b>STOP</b>: PO trình bảng phân loại và chờ người dùng xác nhận (các dòng DECISION không cần xác nhận).</li>\n<li>Mỗi intake một dòng trong log: Intake, Received, Class, IDs, Status, Notes.</li>\n<li>Intake <code>Blocked</code> được ghi log và bỏ qua, không giữ cả lô lại; chỉ mục tiêu dùng chung với một intake Ready mới phải chờ.</li>\n<li>Intake dán thẳng vào chat được lưu vào <code>intake/</code> trước khi phân loại.</li></ul>\n<p>Nhờ vậy chuỗi truy vết bắt đầu từ file intake (Ch13 #9/#10), và intake làm thay đổi artifact đã có luôn đi qua impact analysis (Ch10 #9).</p>"
  },
  "ST.ReleaseScope.title": {
   "src": "fbd4f7413131",
@@ -1048,8 +1048,8 @@
   "text": "Yêu cầu & use case"
  },
  "TPL.ilog.d": {
-  "src": "c9b9b9ee0613",
-  "text": "\n<h4>Mục đích</h4><p>Sổ theo dõi mọi intake: intake nào đã được xử lý, thuộc loại nào và sinh ra ID nào.</p>\n<h4>Ai dùng</h4><p>Product Owner ghi ở IntakeTriage; Orchestrator đọc để biết intake nào chưa xử lý (file trong <code>intake/</code> chưa có dòng trong log).</p>\n<h4>Lưu ở</h4><p><code>intake/intake-log.md</code> (installer tạo thư mục <code>intake/</code>)</p>\n<h4>Cấu trúc</h4><ul><li>Bảng: Intake | Received | Class | IDs | Status | Notes</li><li>Classes: NEW, CHANGE, BOTH, DUPLICATE, NO-OP</li><li>Status: Processed, In change flow, Blocked, …</li></ul>\n<h4>Lưu ý</h4><p>Mỗi intake đúng một dòng. Intake Blocked được ghi lại và xử lý lại khi chuyển sang Ready.</p>"
+  "src": "7aa07b2a6a4b",
+  "text": "\n<h4>Mục đích</h4><p>Sổ theo dõi mọi intake: intake nào đã được xử lý, thuộc loại nào và sinh ra ID nào.</p>\n<h4>Ai dùng</h4><p>Product Owner ghi ở IntakeTriage; Orchestrator đọc để biết intake nào chưa xử lý (file trong <code>intake/</code> chưa có dòng trong log).</p>\n<h4>Lưu ở</h4><p><code>intake/intake-log.md</code> (installer tạo thư mục <code>intake/</code>)</p>\n<h4>Cấu trúc</h4><ul><li>Bảng: Intake | Received | Class | IDs | Status | Notes</li><li>Classes: NEW, CHANGE, BOTH, DUPLICATE, NO-OP, DECISION (câu trả lời của chính người dùng)</li><li>Status: Processed, In change flow, Blocked, …</li></ul>\n<h4>Lưu ý</h4><p>Mỗi intake đúng một dòng. Intake Blocked được ghi lại và xử lý lại khi chuyển sang Ready.</p>"
  },
  "CMD.next.g": {
   "src": "395cc7d73ea2",

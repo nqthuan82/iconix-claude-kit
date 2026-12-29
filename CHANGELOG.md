@@ -5,6 +5,16 @@ All notable changes to the ICONIX Claude Kit.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.0.174] — 2026-12-29
+
+Intake class DECISION for the user's own answers (backlog issue 47, found in the BS trial).
+
+- **Product Owner** (EN, VI): a `<date>-decision-<slug>.md` intake (the user's wizard or conversation answer) is logged as **DECISION** with no class confirmation STOP. Notes name the artifacts it changed and why no change flow was needed (for example `UC passed M1 only`). A part that changes a REQ, or a UC that passed M2, still takes the change flow: Class `DECISION + CHANGE`. Before, decision intakes were "triaged like any intake": the BS log labelled them CHANGE although no change flow ran, and most rows said "Class is the Product Owner's proposal, not confirmed by the user".
+- **intake-log template**: DECISION defined. **Orchestrator** routes `DECISION + CHANGE` to `# REQ change flow`. **Metrics** counts DECISION intakes apart, like `signal`.
+- **State machine**: IntakeTriage table and the intake-log template entry list DECISION (EN, VI).
+- **Theory audit**: intake triage is kit process; impact analysis still covers REQ and post-M2 changes (Ch10 #9, Ch13 #9/#10 unchanged). Matrix last reviewed v1.0.174; no row changes status.
+- Evals not run (E01 uses ordinary intakes, not decision intakes). Tests: 178 pass.
+
 ## [1.0.173] — 2026-12-29
 
 The wizard records its branch, and the hook asks before answers are discarded (backlog issue 46).

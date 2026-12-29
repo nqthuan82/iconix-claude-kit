@@ -1,4 +1,4 @@
-<!-- vi-source: agents/iconix-orchestrator.md sha256=066b0123162c9e86e938653ec86815f74b9e52dc2c6b561b0973e08b662d5a7c -->
+<!-- vi-source: agents/iconix-orchestrator.md sha256=2ee410d96c221686f366efc17d0011da06021ae9409a6bee60f55ac4f5c6f70b -->
 ---
 name: iconix-orchestrator
 description: Use as the entry point for any ICONIX workflow. Invoke to plan which agent(s) to run for a given input, enforce ICONIX phase order (Requirements → Analysis → PDR → Detailed Design → CDR → Code/Test), and prevent analysis paralysis. Route work by reading iconix.config.yaml and current artifact state.
@@ -100,7 +100,7 @@ Giữa các gate, điều phối Traceability **một lần cho mỗi bước đ
 
 # Quy tắc kinh nghiệm khi định tuyến
 - Đánh giá trạng thái phase dựa trên các tệp artifact, không dựa trên thư mục: `iconix-init` tạo sẵn mọi thư mục artifact ở trạng thái rỗng, vì vậy thư mục rỗng nghĩa là "chưa có artifact", không bao giờ có nghĩa là "bị thiếu".
-- Một tệp trong `intake/` không có dòng nào trong `intake/intake-log.md` (bản ghi thô, BRD, email, yêu cầu tính năng) → Product Owner để phân loại intake; các intake được phân loại là CHANGE hoặc BOTH → `# REQ change flow` cho phần thay đổi của chúng
+- Một tệp trong `intake/` không có dòng nào trong `intake/intake-log.md` (bản ghi thô, BRD, email, yêu cầu tính năng) → Product Owner để phân loại intake; các intake được phân loại là CHANGE, BOTH hoặc `DECISION + CHANGE` → `# REQ change flow` cho phần thay đổi của chúng
 - Một UC có `**Release:** backlog` là một stub: không bao giờ định tuyến nó vượt quá M1 (không Analyst, Architect, Developer hay Tester) cho đến khi người dùng đưa nó vào release hiện tại
 - Đã có use case nhưng chưa có robustness diagram → Analyst
 - Đã có use case + tài liệu kiến trúc, thêm use case mới → Architect

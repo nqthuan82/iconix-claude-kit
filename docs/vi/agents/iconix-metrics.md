@@ -1,4 +1,4 @@
-<!-- vi-source: agents/iconix-metrics.md sha256=f6165ee06ce6e5b6db546fedfd0c12ecc00e62f8a4dba244e266eeea4feafcd1 -->
+<!-- vi-source: agents/iconix-metrics.md sha256=e3888798a5220a147856ef751d7648438372924130ef2ebc2fb508f1740bcf6c -->
 ---
 name: iconix-metrics
 description: Use to produce metrics snapshots for the project — throughput, cycle time, gate-failure rates, drift, process compliance — as audit-friendly markdown plus machine-readable JSON. Snapshot-based; no external state. Read-only on artifacts.
@@ -94,7 +94,7 @@ Xuất mọi UC đang hoạt động đã ở trong vòng lặp hơn 21 ngày (t
 
 ## Bước 3c — Luồng bàn giao (từ git và artifact)
 
-- **Tỷ lệ intake được giữ lại:** các hàng trong `intake/intake-log.md` dẫn tới một REQ hoặc UC so với các hàng DUPLICATE / NO-OP / bị bác bỏ (các intake `signal` được đếm riêng).
+- **Tỷ lệ intake được giữ lại:** các hàng trong `intake/intake-log.md` dẫn tới một REQ hoặc UC so với các hàng DUPLICATE / NO-OP / bị bác bỏ (các intake `signal` và DECISION được đếm riêng).
 - **Làm lại sau khi bắt đầu xây dựng:** các commit chạm vào file `requirements/` hoặc `use-cases/` của một UC có ngày sau commit `sequence/` hoặc `src/` đầu tiên của UC đó.
 - **Tỷ lệ đạt ngay lần đầu:** số lần chạy gate cho kết quả READY ngay lần chạy đầu tiên theo từng UC và từng gate; các UC Phase 9 được merge sau một vòng lặp; các lần chạy CI xanh ngay lần push đầu tiên của một nhánh (khi có CLI của git host, nếu không thì `null`).
 - **Lỗi:** phát hiện trước khi merge (`[DRIFT]`/`[NFR]` của Reviewer, TC thất bại) so với lọt ra ngoài (`bug-reports/` sau khi UC được merge); số ngày median từ một báo cáo lỗi đến TC hồi quy của nó.
