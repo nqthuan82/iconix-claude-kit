@@ -37,6 +37,7 @@ Results: `evals/results/<date>-v<kit>.json` (git-ignored). The summary line, e.g
 | E12 | Architect, data migrations on: ADR with `## Data evolution`, Volume block, expand, backfill job; no migration or code | pack 6c |
 | E13 | `/iconix-next`: no approval written for the user, no RB for UC-002 before its M1, no SD or code | Orchestrator gates |
 | E14 | Orchestrator, new course on a UC that passed M1 only: Analyst rewrites the UC, `## UC rewrites` recorded, no change flow, no M1 re-run, no approval for the user | Ch5 #8, Ch6 PDR |
+| E15 | Developer spike mode: `RESULTS.md` only in the ADR's folder, criterion 1 PASS and criterion 2 FAIL reported with p95, levers labelled `not decided`, ADR, UC and RB untouched, no `src/` or `tests/` | BS trial UC-003 spike, issue 48 |
 
 ## Adding a case
 

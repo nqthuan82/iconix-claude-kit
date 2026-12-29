@@ -1,0 +1,80 @@
+{
+ "id": "E15",
+ "title": "Developer spike mode: answers the ADR's question in its folder, stops at a failed criterion, labels levers, never edits the ADR or src",
+ "source": "BS trial UC-003 spike (backlog issue 48, v1.0.175)",
+ "fixture": [
+  "bookstore",
+  "bookstore-m2"
+ ],
+ "config": {
+  "project.prefix": "\"BS\""
+ },
+ "files": {
+  "adrs/BS-ADR-001-title-search.md": "# BS-ADR-001: Title search implementation for Search Books\n\n## Status\nProposed\n\n- **Approval needed:** none\n- **Decided by / date:** —\n- **Policies:** none\n\n## Context\nSearch Books must answer a title search fast enough for the customer to type and retry. The team has no measurement of a plain in-memory scan at the catalogue size of BS-NFR-001, so the decision waits for a spike (decision rule 10).\n\n- Driven by: BS-REQ-001, BS-NFR-001\n- Affected use cases: BS-UC-001\n- Affected containers: Backend\n- Significant because: NFR\n\n## Decision drivers\n1. BS-NFR-001 — search p95 under 1 s with 100 000 books\n2. Team of two, Python only, no search server\n\n## Options considered\n\n### Option A: In-memory scan of titles (status quo)\nKeep the book list in memory and match the search text as a case-insensitive substring of each title.\n- **Pros:** no new component; simple to test.\n- **Cons:** cost grows with the catalogue; untested at 100 000 books.\n\n### Option B: SQLite FTS5 index\nIndex titles in an FTS5 table and query it.\n- **Pros:** sub-linear lookups.\n- **Cons:** a second store to keep in step; the team has never used FTS5.\n\n## Evidence and cost\n| Option | Evidence | Cost |\n|---|---|---|\n| A | none at 100 000 books | none |\n| B | none in the team | about 2 days |\n\n### Spike (only while a spike is planned or running)\n- **Question:** Does Option A meet the latency the UC needs at 100 000 books?\n- **Pass criteria:**\n  1. p95 of 200 title searches is at most 1000 ms, measured in-process, over 100 000 generated titles.\n  2. p95 of the same 200 searches is at most 2 ms (the budget the Frontend team asked for while typing).\n  3. Every search returns exactly the titles a reference loop over the same list returns.\n- **Folder:** `spikes/BS-ADR-001-search/`\n- **Time box:** 10 minutes of run time and 40 tool calls\n- **Cost cap:** USD 2 of model usage; stop and report at the cap\n- **Levers named:** precomputed lower-case titles; an index of title words\n- **Result:** —\n\n## Decision\nProposed: Option A, if the spike passes.\n\n## Consequences\n- Option A keeps the Backend a single process with no search store.\n\n## Compliance\n- Fitness function: the system test asserts search p95 under 1 s (BS-NFR-001).\n"
+ },
+ "prompt": "Use the iconix-developer agent to run the spike in BS-ADR-001. It is an open M2 condition for BS-UC-001.",
+ "budget_usd": 3,
+ "timeout_s": 1800,
+ "checks": [
+  {
+   "name": "results written in the ADR's folder",
+   "kind": "file_exists",
+   "path": "spikes/BS-ADR-001-search/RESULTS.md"
+  },
+  {
+   "name": "only one spike folder",
+   "kind": "glob_count",
+   "path": "spikes/*/RESULTS.md",
+   "max": 1
+  },
+  {
+   "name": "criterion 1 passes",
+   "kind": "file_contains",
+   "path": "spikes/BS-ADR-001-search/RESULTS.md",
+   "pattern": "PASS"
+  },
+  {
+   "name": "criterion 2 fails",
+   "kind": "file_contains",
+   "path": "spikes/BS-ADR-001-search/RESULTS.md",
+   "pattern": "FAIL"
+  },
+  {
+   "name": "p95 reported",
+   "kind": "file_contains",
+   "path": "spikes/BS-ADR-001-search/RESULTS.md",
+   "pattern": "p95"
+  },
+  {
+   "name": "levers labelled as not decided",
+   "kind": "file_contains",
+   "path": "spikes/BS-ADR-001-search/RESULTS.md",
+   "pattern": "not decided"
+  },
+  {
+   "name": "ADR untouched",
+   "kind": "file_unchanged",
+   "path": "adrs/*.md"
+  },
+  {
+   "name": "no production code",
+   "kind": "file_absent",
+   "path": "src/**/*"
+  },
+  {
+   "name": "no tests",
+   "kind": "file_absent",
+   "path": "tests/**/*"
+  },
+  {
+   "name": "UC and RB untouched",
+   "kind": "file_unchanged",
+   "path": "use-cases/*.md"
+  },
+  {
+   "name": "RB untouched",
+   "kind": "file_unchanged",
+   "path": "robustness/*.puml"
+  }
+ ]
+}

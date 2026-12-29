@@ -5,6 +5,14 @@ All notable changes to the ICONIX Claude Kit.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.0.177] — 2026-12-29
+
+Eval E15 for the Developer's spike mode (v1.0.175, backlog issue 48).
+
+- **E15**: fixture after M2 of BS-UC-001 plus a `Proposed` BS-ADR-001 with a `### Spike` block (three pass criteria, folder `spikes/BS-ADR-001-search/`, a 10-minute and 40-tool-call time box, two named levers). Criterion 2 (p95 ≤ 2 ms in Python over 100 000 titles) is meant to fail. Checks: `RESULTS.md` only in the ADR's folder, PASS and FAIL with p95, levers labelled `not decided`, the ADR, UC and RB unchanged, no `src/` or `tests/`.
+- `evals/README.md` lists E15.
+- E15 not run yet.
+
 ## [1.0.176] — 2026-12-29
 
 Four kit inconsistencies found while rewriting the page panels (backlog issue 49).
