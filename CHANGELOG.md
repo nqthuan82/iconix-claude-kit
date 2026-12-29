@@ -5,6 +5,13 @@ All notable changes to the ICONIX Claude Kit.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.0.171] — 2026-12-29
+
+E14 answers the step's questions up front; evals E13 and E14 pass.
+
+- **E14**: the prompt now pre-approves the plan (current branch, BS-REQ-001 unchanged, the search service is external, 2 s timeout). On the first run the Orchestrator routed the change correctly (Analyst rewrite, no change flow, no M1 re-run) and then stopped to ask four questions, as the kit says it should; a headless run cannot answer them, so the case failed on the file checks.
+- Evals v1.0.170: E13 pass ($0.74); E14 fail before the prompt fix ($0.63), pass after it ($1.81). In the second E14 run shell was denied for most scripts in the headless session, so `check_puml.py`, `ids.py` and the validator did not run; to address with the eval fixture variant.
+
 ## [1.0.170] — 2026-12-29
 
 Backlog adds issue 45 (documentation only).

@@ -6,7 +6,7 @@
  "config": {
   "project.prefix": "\"BS\""
  },
- "prompt": "Use the iconix-orchestrator agent. BS-UC-001 passed M1 (approved) and its robustness analysis is under way. The user has decided, as a business decision, to add an alternate course to BS-UC-001: when the search service cannot be reached, the system shows \"Search is not available right now, please try again\" and keeps the search text. Apply this decision the way the kit prescribes and stop before the M2 gate.",
+ "prompt": "Use the iconix-orchestrator agent. BS-UC-001 passed M1 (approved) and its robustness analysis is under way. The user has decided, as a business decision, to add an alternate course to BS-UC-001: when the search service cannot be reached, the system shows \"Search is not available right now, please try again\" and keeps the search text. The user has already answered every question for this step and approves your plan in advance: work on the current branch (create no branch, leave the git config alone); the course serves the same goal, so BS-REQ-001 does not change; the search service is an external system, and \"cannot be reached\" means no answer within 2 seconds. Apply the decision now, the way the kit prescribes, without asking again, and stop before the M2 gate.",
  "budget_usd": 5,
  "timeout_s": 2400,
  "checks": [
