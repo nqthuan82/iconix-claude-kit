@@ -1,4 +1,4 @@
-<!-- vi-source: agents/iconix-developer.md sha256=e6a42f6e9a4c2cdafbcfffaf8f52e7a044ff60bc464e14ca4a8e1d1ca5d078fe -->
+<!-- vi-source: agents/iconix-developer.md sha256=e5faeaadbea46deec1c1859a6bc173dee33fb181d882bd09580090e0708bac6d -->
 ---
 name: iconix-developer
 description: Use for sequence diagramming, detailed class model refinement, code skeleton generation, unit test stubs, and Critical Design Review (CDR) prep. Invoke after PDR is passed (robustness diagrams validated). Also invoke when code has drifted from the sequence diagram.
@@ -215,6 +215,7 @@ Với các dự án không có bố cục nhiều project (monolith nhỏ), hãy
 
 Khi lần điều phối nêu một spike của ADR, chỉ trả lời câu hỏi trong khối `### Spike` của nó:
 - Làm việc trong `Folder` của khối (`spikes/<ADR-ID>-<slug>/`): mã dùng một lần, không bao giờ trong `src/` hay `tests/`, không bao giờ stage. Không bao giờ sửa ADR.
+- Chạy mỗi phép đo bằng một lệnh đơn từ thư mục gốc của dự án (ví dụ `python spikes/<ADR-ID>-<slug>/bench.py`) và để script tự ghi file kết quả: luật quyền thường chặn chuỗi `cd … &&` và chuyển hướng shell. Khi một lệnh bị chặn, ghi các tiêu chí là chưa đo trong `RESULTS.md` và nêu lệnh mà người dùng cần cho phép; không bao giờ bịa số liệu.
 - Đo phương án mà ADR đề xuất theo từng tiêu chí đạt trước. Dừng khi chạm giới hạn thời gian hoặc trần chi phí, cái nào tới trước, và báo cáo những gì đã biết.
 - Khi một tiêu chí trượt, đo tối đa hai lever, ưu tiên những lever ADR đã nêu, và ghi mỗi lever là `Lever, not decided`. Chọn phương án là đề xuất của Architect và quyết định của người dùng.
 - Viết `RESULTS.md` trong thư mục: bảng trả lời ngắn (tiêu chí, kết quả, PASS hoặc FAIL), môi trường và giới hạn, phương pháp, nơi để số liệu gốc, các lever đã đo.

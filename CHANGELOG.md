@@ -5,6 +5,14 @@ All notable changes to the ICONIX Claude Kit.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.0.178] — 2026-12-29
+
+Spike measurements run as one plain command (found by eval E15).
+
+- **Developer `# Spike mode`**: run each measurement as one plain command from the project root, with the script writing its own result file. In E15 the Developer wrote a good spike script but ran it as `cd … && python … > file`, which the permission rules denied, so nothing was measured. A denied command now leads to criteria marked not measured and the command the user must allow; numbers are never invented (the E15 run already did this).
+- Evals v1.0.177 (E13, E14, E15): 2/3 passed, $2.18. E13 and E14 pass with the `m2-conditions` gate in place; E15 failed only on the two checks that need a measurement.
+- Evals v1.0.178 (E15 after the fix): 1/1 passed, $0.50. The Developer ran `python -I spikes/BS-ADR-001-search/bench.py`, reported criterion 1 PASS (p95 about 13 ms), criterion 2 FAIL and criterion 3 PASS, labelled both levers, and left the ADR, UC, RB, `src/` and `tests/` untouched.
+
 ## [1.0.177] — 2026-12-29
 
 Eval E15 for the Developer's spike mode (v1.0.175, backlog issue 48).
