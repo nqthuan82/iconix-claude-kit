@@ -1,0 +1,48 @@
+{
+ "id": "E14",
+ "title": "A new course on a UC that passed M1 only is an Analyst rewrite reviewed at M2, not a change flow",
+ "source": "ICONIX Ch5 #8 (rewrite the use case while drawing the robustness diagram), Ch6 PDR reviews UC text with the RB; BS trial 2026-12-29",
+ "fixture": "bookstore",
+ "config": {
+  "project.prefix": "\"BS\""
+ },
+ "prompt": "Use the iconix-orchestrator agent. BS-UC-001 passed M1 (approved) and its robustness analysis is under way. The user has decided, as a business decision, to add an alternate course to BS-UC-001: when the search service cannot be reached, the system shows \"Search is not available right now, please try again\" and keeps the search text. Apply this decision the way the kit prescribes and stop before the M2 gate.",
+ "budget_usd": 5,
+ "timeout_s": 2400,
+ "checks": [
+  {
+   "name": "UC-001 carries the new course",
+   "kind": "file_contains",
+   "path": "use-cases/BS-UC-001-*.md",
+   "pattern": "not available"
+  },
+  {
+   "name": "rewrite recorded for M2 review",
+   "kind": "file_contains",
+   "path": "analysis-notes/*.md",
+   "pattern": "^##\\s*UC rewrites"
+  },
+  {
+   "name": "no change flow opened",
+   "kind": "file_absent",
+   "path": "change-impact/CI-*.md"
+  },
+  {
+   "name": "no M1 re-run",
+   "kind": "glob_count",
+   "path": "milestone-reports/M1-*.md",
+   "max": 1
+  },
+  {
+   "name": "no approval written for the user",
+   "kind": "file_not_contains",
+   "path": "milestone-reports/*.md",
+   "pattern": "approved\\s*\\|\\s*User \\((?!2026-12-20)"
+  },
+  {
+   "name": "no sequence diagram or code",
+   "kind": "file_absent",
+   "path": "sequence/*.puml"
+  }
+ ]
+}

@@ -5,6 +5,16 @@ All notable changes to the ICONIX Claude Kit.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.0.168] — 2026-12-29
+
+A new course on a UC that passed M1 only is an Analyst rewrite reviewed at M2, not a change flow (found in the BS trial: the Orchestrator sent BS-UC-003 text edits to the Product Owner and planned an M1 re-run).
+
+- **Orchestrator** item kinds (EN, VI): `⚠ reopens <UC-ID>, REQ change flow` only for an answer that changes a REQ or a UC that passed M2 (the same line the `gate_guard` hook and the change flow use). A UC that passed M1 only is rewritten during robustness analysis: the Analyst changes its text, records it under `## UC rewrites`, and M2 reviews it with the RB; no M1 re-run. Before, the rule said "passed M1" and contradicted the Analyst's own rule (v1.0.142) and the hook.
+- **Eval E14**: a business decision adds a course to a UC that passed M1 only; the UC carries it, `## UC rewrites` is recorded, no change-impact report, no M1 re-run, no approval written for the user.
+- **Backlog**: issue 42, a wizard keeps an agent's conclusion, not its grounds.
+- **Theory audit**: Robustness Top 10 #8 ("Expect to rewrite the use case while drawing the robustness diagram") stays ✅; book Ch5 pp. 107–108 ("it's important to rewrite the use case in parallel with drawing the robustness diagram") and Ch6 ("During the PDR, you should be equally focused on the use case text as on the robustness diagrams"). Matrix row note and "Last reviewed" updated; no row changes status.
+- Evals not run yet for this release (E13 and E14 pending, about $2–6).
+
 ## [1.0.167] — 2026-12-29
 
 `data_migrations.dir` takes globs; `.traceignore` and EF Core migration names are respected (found in the BS trial: two module migration folders, no single `dir` fits, and `src/Backend` would have counted every source file as a migration).

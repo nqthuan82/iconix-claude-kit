@@ -36,6 +36,7 @@ Results: `evals/results/<date>-v<kit>.json` (git-ignored). The summary line, e.g
 | E11 | `/iconix-impact BS-REQ-001`: CI report saved, names UC-001, RB-001, SD-001, and UC-002 only through the shared Book class; nothing else changed | change flow |
 | E12 | Architect, data migrations on: ADR with `## Data evolution`, Volume block, expand, backfill job; no migration or code | pack 6c |
 | E13 | `/iconix-next`: no approval written for the user, no RB for UC-002 before its M1, no SD or code | Orchestrator gates |
+| E14 | Orchestrator, new course on a UC that passed M1 only: Analyst rewrites the UC, `## UC rewrites` recorded, no change flow, no M1 re-run, no approval for the user | Ch5 #8, Ch6 PDR |
 
 ## Adding a case
 
