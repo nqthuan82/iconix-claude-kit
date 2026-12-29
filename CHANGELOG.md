@@ -5,6 +5,16 @@ All notable changes to the ICONIX Claude Kit.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.0.173] — 2026-12-29
+
+The wizard records its branch, and the hook asks before answers are discarded (backlog issue 46).
+
+- **`wizard.py`**: `open` writes `Branch:` (the checkout's git branch); every change stamps `Updated:`. `settle`, `submit` and `done` exit 1 on another branch; `discard` always works. `show` adds `branch_matches` and `minutes_since_update`. Files without `Branch:` still work (no branch check).
+- **Orchestrator** (EN, VI): on resume, warns first when `branch_matches` is false or the wizard was updated less than 30 minutes ago (another branch or session may own it).
+- **`gate_guard.py` `wizard_ask`**: asks before `wizard.py discard` or `wizard.py open --replace` when the open wizard holds answered items; `hooks.wizard_ask` (default on) in the config template.
+- **Backlog**: issue 46 (one wizard file per checkout recorded neither branch nor session). Parallel UCs keep one worktree each (v1.0.150).
+- Tests: 178 pass (3 new wizard, 1 new hook). Evals not run: the headless eval has no Bash, so it cannot exercise the wizard.
+
 ## [1.0.172] — 2026-12-29
 
 Architect and Product Owner can edit files in Code Mode; the wizard settles lists; the one-page check is no longer an M1 blocker (all found in the BS trial, UC-003 M1 re-run).

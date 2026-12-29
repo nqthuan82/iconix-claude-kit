@@ -135,3 +135,19 @@ def test_uc_named_only_under_not_in_scope_is_not_approved(tmp_path, capsys, monk
     payload = {"tool_name": "Edit", "tool_input": {"file_path": str(tmp_path / "robustness/PRJ-RB-001-a.puml")}}
     put(tmp_path, "robustness/PRJ-RB-001-a.puml", "@startuml\n' PRJ-UC-001\n@enduml\n")
     assert run(tmp_path, payload, capsys, monkeypatch)["permissionDecision"] == "deny"
+
+
+def test_wizard_discard_asks_when_answers_would_be_lost(tmp_path, capsys, monkeypatch):
+    project(tmp_path)
+    bash = lambda c: {"tool_name": "Bash", "tool_input": {"command": c}}
+    put(tmp_path, ".claude/iconix-wizard.md", "Status: open 2026-12-29\nContext: M1 UC-003\n1. [x] A → 1\n2. [ ] B → 2\n")
+    out = run(tmp_path, bash("python3 .claude/scripts/wizard.py discard"), capsys, monkeypatch)
+    assert out["permissionDecision"] == "ask" and "1 answered" in out["permissionDecisionReason"]
+    out = run(tmp_path, bash("python3 .claude/scripts/wizard.py open --replace --context x --item 'a|1'"), capsys, monkeypatch)
+    assert out["permissionDecision"] == "ask"
+    assert run(tmp_path, bash("python3 .claude/scripts/wizard.py settle 2"), capsys, monkeypatch) is None
+    put(tmp_path, ".claude/iconix-wizard.md", "Status: open 2026-12-29\nContext: x\n1. [ ] A → 1\n")
+    assert run(tmp_path, bash("python3 .claude/scripts/wizard.py discard"), capsys, monkeypatch) is None
+    put(tmp_path, ".claude/iconix-wizard.md", "Status: open 2026-12-29\n1. [x] A → 1\n")
+    project(tmp_path, "hooks:\n  wizard_ask: false\n")
+    assert run(tmp_path, bash("python3 .claude/scripts/wizard.py discard"), capsys, monkeypatch) is None

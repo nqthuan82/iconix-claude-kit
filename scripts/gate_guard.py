@@ -19,6 +19,8 @@ Checks
   merge_ask           ask before `git merge` on git.default_branch, `gh pr merge`,
                       `az repos pr update ... --status completed`, and any command in
                       hooks.deploy_commands.
+  wizard_ask          ask before `wizard.py discard` or `wizard.py open --replace` when the open
+                      wizard holds answered items: those answers would be lost.
 
 Exit codes: always 0 (the decision is in the JSON); a crash is a non-blocking hook error.
 """
@@ -189,7 +191,22 @@ def base_ref(root, config):
     return ""
 
 
+def wizard_answers(root):
+    """(context, number of answered items) of the open wizard; None when none is open."""
+    text = read(os.path.join(root, ".claude", "iconix-wizard.md"))
+    if not re.match(r"Status:\s*open\b", text):
+        return None
+    context = re.search(r"^Context:\s*(.*)$", text, re.M)
+    return (context.group(1).strip() if context else ""), len(re.findall(r"^\d+\.\s+\[x\]", text, re.M))
+
+
 def check_bash(root, cmd, config):
+    if flag(config, "wizard_ask") and re.search(r"wizard\.py\b.*\b(discard\b|open\b.*--replace\b)", cmd):
+        open_wizard = wizard_answers(root)
+        if open_wizard and open_wizard[1]:
+            return decide("ask", "The open wizard (%s) holds %d answered item(s); discarding or replacing it drops "
+                                 "those answers. Confirm only if they are recorded elsewhere or no longer needed."
+                          % (open_wizard[0] or "no context", open_wizard[1]))
     if flag(config, "commit_validation") and re.search(r"(^|[;&|]\s*)git\s+(-C\s+\S+\s+)?commit\b", cmd):
         script = os.path.join(root, ".ci", "validate-traceability.sh")
         bash = find_bash()

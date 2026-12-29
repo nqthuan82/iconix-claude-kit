@@ -255,6 +255,7 @@ hooks:
   commit_validation: true     # git commit blocked while .ci/validate-traceability.sh fails
   merge_ask: true             # ask a person before a merge into git.default_branch
   deploy_commands: []         # e.g. ["helm upgrade", "kubectl apply"]: ask a person before each
+  wizard_ask: true            # ask before wizard.py discard / open --replace drops answered items
 
 data_migrations:
   # Data migrations (kit extension, added v1.0.154): database schema and data changes.

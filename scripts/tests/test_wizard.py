@@ -1,6 +1,7 @@
 """Tests for wizard.py — open, settle, submit, done, discard, show (issue 28)."""
 
 import json
+import subprocess
 
 import wizard
 
@@ -40,6 +41,7 @@ def test_full_cycle(tmp_path, capsys):
     code, out = run(b + ["done"], capsys)
     assert code == 0 and out["status"] == "done"
     text = (tmp_path / ".claude" / "iconix-wizard.md").read_text(encoding="utf-8")
+    text = "".join(l for l in text.splitlines(True) if not l.startswith(("Updated:", "Branch:")))
     assert text.startswith("Status: done 2026-12-27\nContext: M3 BS-UC-001\n1. [x] Read timeout → 1.5 s\n")
 
 
@@ -103,3 +105,35 @@ def test_settle_list_needs_values(tmp_path, capsys):
     assert run(b + ["settle", "1,2", "--value", "v"], capsys)[0] == 2
     assert run(b + ["settle", "9"], capsys)[0] == 2
     assert run(b + ["settle", "3-1"], capsys)[0] == 2
+
+
+def git_repo(tmp_path, branch):
+    subprocess.run(["git", "init", "-q", str(tmp_path)], check=True)
+    subprocess.run(["git", "-C", str(tmp_path), "symbolic-ref", "HEAD", "refs/heads/" + branch], check=True)
+
+
+def test_branch_and_updated_recorded_and_checked(tmp_path, capsys):
+    git_repo(tmp_path, "feature/UC-003-a")
+    b = base(tmp_path)
+    code, out = run(b + ["open", "--context", "x", "--item", "A|1", "--item", "B|2"], capsys)
+    assert code == 0 and out["branch"] == "feature/UC-003-a" and out["updated"]
+    assert out["branch_matches"] is True and out["minutes_since_update"] <= 1
+    text = (tmp_path / ".claude" / "iconix-wizard.md").read_text(encoding="utf-8")
+    assert "Branch: feature/UC-003-a" in text and "Updated: " in text
+    subprocess.run(["git", "-C", str(tmp_path), "symbolic-ref", "HEAD", "refs/heads/feature/UC-005-b"], check=True)
+    code, out = run(b + ["show"], capsys)
+    assert code == 0 and out["branch_matches"] is False
+    code, out = run(b + ["settle", "1"], capsys)
+    assert code == 1 and "feature/UC-003-a" in out["error"]
+    assert run(b + ["submit"], capsys)[0] == 1
+    assert run(b + ["discard"], capsys)[0] == 0
+
+
+def test_old_file_without_branch_still_works(tmp_path, capsys):
+    path = tmp_path / ".claude" / "iconix-wizard.md"
+    path.parent.mkdir(parents=True)
+    path.write_text("Status: open 2026-12-27\nContext: x\n1. [ ] A → 1\n", encoding="utf-8")
+    git_repo(tmp_path, "main")
+    b = base(tmp_path)
+    code, out = run(b + ["settle", "1"], capsys)
+    assert code == 0 and out["items"][0]["settled"] and out["updated"]

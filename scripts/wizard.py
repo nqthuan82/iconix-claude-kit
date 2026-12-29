@@ -6,6 +6,8 @@ always states where a wizard is (a trial left it at "Status: open" after its sub
 run). File layout:
 
     Status: open 2026-12-27
+    Branch: feature/UC-003-add-book-to-cart
+    Updated: 2026-12-27T14:25
     Context: <one line>
     1. [ ] <summary> → <proposed value>
     2. [x] <summary> → <settled value>
@@ -26,6 +28,11 @@ Subcommands (all print JSON of the file after the change)
   discard                   Status: discarded <date>
   show                      print the file as JSON; {"status": "none"} when absent
 
+Branch and Updated: open records the git branch of the checkout; every change stamps
+Updated. settle, submit and done exit 1 on another branch (the wizard belongs to the
+work on its branch); discard always works. show adds branch_matches and
+minutes_since_update so the Orchestrator can warn that another session may own it.
+
 Options: --file P (default <artifact root>/.claude/iconix-wizard.md), --date YYYY-MM-DD.
 Exit codes: 0 ok · 1 gate (wizard state does not allow the step) · 2 IO / parse error.
 """
@@ -34,6 +41,7 @@ import argparse
 import datetime
 import os
 import re
+import subprocess
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -42,6 +50,7 @@ import _common  # noqa: E402
 NEEDS = "(needs your answer)"
 _ITEM_RE = re.compile(r"^(\d+)\.\s+\[( |x)\]\s+(.*?)\s+→\s+(.*)$")
 _STATUS_RE = re.compile(r"^Status:\s*(\w+)\s*(.*)$")
+_META_RE = re.compile(r"^(Branch|Updated):\s*(.*)$")
 
 
 def default_path():
@@ -51,12 +60,16 @@ def default_path():
 def parse(path):
     if not os.path.isfile(path):
         return {"status": "none", "date": "", "context": "", "items": []}
-    state = {"status": "unknown", "date": "", "context": "", "items": [], "notes": []}
+    state = {"status": "unknown", "date": "", "branch": "", "updated": "", "context": "", "items": [], "notes": []}
     with open(path, encoding="utf-8-sig") as fh:
         for line in fh.read().splitlines():
             m = _STATUS_RE.match(line)
             if m and state["status"] == "unknown":
                 state["status"], state["date"] = m.group(1).lower(), m.group(2).strip()
+                continue
+            m = _META_RE.match(line)
+            if m:
+                state[m.group(1).lower()] = m.group(2).strip()
                 continue
             if line.startswith("Context:"):
                 state["context"] = line[len("Context:"):].strip()
@@ -72,6 +85,9 @@ def parse(path):
 
 def render(state):
     lines = ["Status: %s %s" % (state["status"], state["date"]) if state["date"] else "Status: %s" % state["status"]]
+    for key in ("branch", "updated"):
+        if state.get(key):
+            lines.append("%s: %s" % (key.capitalize(), state[key]))
     if state.get("context"):
         lines.append("Context: " + state["context"])
     for it in state["items"]:
@@ -84,6 +100,37 @@ def save(path, state):
     os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
     with open(path, "w", encoding="utf-8", newline="\n") as fh:
         fh.write(render(state))
+
+
+def current_branch(path):
+    """The checked-out branch of the checkout that holds the wizard file; '' outside git."""
+    folder = os.path.dirname(os.path.abspath(path))
+    while not os.path.isdir(folder):
+        folder = os.path.dirname(folder)
+    try:
+        res = subprocess.run(["git", "-C", folder, "branch", "--show-current"], stdin=subprocess.DEVNULL,
+                             capture_output=True, text=True, timeout=10)
+    except (OSError, subprocess.SubprocessError):
+        return ""
+    return res.stdout.strip() if res.returncode == 0 else ""
+
+
+def now():
+    return datetime.datetime.now().isoformat(timespec="minutes")
+
+
+def annotate(state, branch):
+    """Add branch_matches and minutes_since_update for show/emit."""
+    out = dict(state)
+    if state.get("branch") and branch:
+        out["branch_matches"] = state["branch"] == branch
+        out["current_branch"] = branch
+    try:
+        delta = datetime.datetime.now() - datetime.datetime.fromisoformat(state.get("updated", ""))
+        out["minutes_since_update"] = int(delta.total_seconds() // 60)
+    except ValueError:
+        pass
+    return out
 
 
 def targets(spec, items):
@@ -131,10 +178,15 @@ def main(argv=None):
     path = args.file or default_path()
     today = args.date or datetime.date.today().isoformat()
     state = parse(path)
+    branch = current_branch(path)
 
     if args.cmd == "show":
-        _common.emit(state)
+        _common.emit(annotate(state, branch))
         return _common.EXIT_OK
+
+    if args.cmd in ("settle", "submit", "done") and state.get("branch") and branch and state["branch"] != branch:
+        return gate("the wizard belongs to branch %s; you are on %s: switch back to %s, or discard it "
+                    "(wizard.py discard) once its answers are recorded elsewhere" % (state["branch"], branch, state["branch"]), state)
 
     if args.cmd == "open":
         if state["status"] == "open" and not args.replace:
@@ -150,7 +202,8 @@ def main(argv=None):
             if settled and not value.strip():
                 _common.die("settled item %d needs a value" % i)
             items.append({"n": i, "settled": settled, "summary": summary.strip(), "value": value.strip() or NEEDS})
-        state = {"status": "open", "date": today, "context": args.context.strip(), "items": items, "notes": []}
+        state = {"status": "open", "date": today, "branch": branch, "updated": "", "context": args.context.strip(),
+                 "items": items, "notes": []}
     elif state["status"] == "none":
         return gate("no wizard file", state)
     elif args.cmd == "settle":
@@ -185,8 +238,9 @@ def main(argv=None):
     elif args.cmd == "discard":
         state["status"], state["date"] = "discarded", today
 
+    state["updated"] = now()
     save(path, state)
-    _common.emit(parse(path))
+    _common.emit(annotate(parse(path), branch))
     return _common.EXIT_OK
 
 
