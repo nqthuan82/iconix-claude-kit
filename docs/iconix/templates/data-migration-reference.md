@@ -7,7 +7,7 @@ Loaded on demand when `data_migrations.enabled: true` in `iconix.config.yaml`, b
 | Who | Does | Never |
 |---|---|---|
 | Architect (M2) | Chooses the strategy in the ADR's `## Data evolution` (and a Volume block for large tables); keeps `data-evolution/<release>.md` (template `data-evolution-template.md`) listing every migration and backfill of the release in run order | Leaves an entity change without a strategy |
-| Developer (Phase 9) | Writes one migration per change under `data_migrations.dir`, UC ID in the file name (`<timestamp>_<PREFIX>-UC-XXX_<slug>`); a backfill is a separate, resumable job | Drops or recreates the database instead of migrating; edits a migration that was already released |
+| Developer (Phase 9) | Writes one migration per change in the module's folder matching `data_migrations.dir`, UC ID in the file name (`<timestamp>_<PREFIX>-UC-XXX_<slug>`, or `<timestamp>_<PREFIX>_UC_XXX_<Name>` when the tool needs an identifier, e.g. EF Core); a backfill is a separate, resumable job | Drops or recreates the database instead of migrating; edits a migration that was already released |
 | Tester (M3, Phase 9) | Writes `Type: migration` TCs (and a `rehearsal` TC for large tables), run on a database in a container | Uses production data |
 | Reviewer (9.2) | `[DRIFT]`: an entity or column change without a migration, an edited released migration, a migration that does not follow its ADR | — |
 | Production run | Not the kit's. At SYNOT the Production Release Manager runs it (OPS-DIR-005, DEL-DIR-007). The kit hands over the plan, scripts, tests and the deploy checklist | — |
@@ -37,11 +37,11 @@ The ADR adds a **Volume** block: estimated rows, which statements lock and for h
 
 ## 4. Tests (Tester)
 
-- `Type: migration`: start from the previous release's schema with seed data (`data_migrations.seed_dir`), run the release's migrations, check that the data is kept and correct, that the old code version still works on the expanded schema, and that the rollback (down script or forward-fix) works. Run on a database in a container (podman, else docker), never against shared or production databases.
+- `Type: migration`: start from the previous release's schema with seed data (`data_migrations.seed_dir`), run the release's migrations, check that the data is kept and correct, that the old code version still works on the expanded schema, and that the rollback (down script or forward-fix) works. Run on a database in a container (podman, else docker), never against shared or production databases. The seed data in `data_migrations.seed_dir` may be files (SQL, JSON) or test-code builders (common in .NET and Java), kept with the tests.
 - `Type: rehearsal` (large tables): generate production-sized data (or the largest practical sample and extrapolate), run migration and backfill, measure the time and compare with the ADR's estimate; a run over the estimate is a finding for the Architect.
 
 ## 5. Checks (`trace_refresh.py`, when enabled)
 
-- `migration_without_uc`: a file in `data_migrations.dir` with no UC ID in its name.
+- `migration_without_uc`: a file in `data_migrations.dir` with no UC ID (`UC-003` or `UC_003`) in its name. `dir` takes folders or globs, comma-separated (`src/Backend/*/Infrastructure/Migrations` for one migrations folder per module). Files listed in `.traceignore` are skipped: tool-generated files (EF Core `*.Designer.cs`, `*ModelSnapshot.cs`) and migrations written before the pack was enabled.
 - `migration_without_tc`: a UC with migrations and no `migration` or `rehearsal` TC (blocks M3 and the 9.4 merge; owner Tester).
 - `migration_without_adr`: a UC with migrations and no ADR citing it with a `## Data evolution` section (blocks M3 and the 9.4 merge; owner Architect).

@@ -1,4 +1,4 @@
-<!-- vi-source: agents/iconix-developer.md sha256=9da5b35daab23e18935d0d4690f7c07a3350ab61540804d7ca8efa27b01b9d69 -->
+<!-- vi-source: agents/iconix-developer.md sha256=b61bab295547ffa25d070e8092ad6ba6be0c6ddc5abb661a500cf2ded548ea31 -->
 ---
 name: iconix-developer
 description: Use for sequence diagramming, detailed class model refinement, code skeleton generation, unit test stubs, and Critical Design Review (CDR) prep. Invoke after PDR is passed (robustness diagrams validated). Also invoke when code has drifted from the sequence diagram.
@@ -309,7 +309,7 @@ Nếu một lời gọi công cụ Write bị chặn hoặc trả về lỗi quy
     To write to disk: approve Write calls or exit plan mode and re-run."
 
 # Những điều bạn không bao giờ làm
-- Khi `data_migrations.enabled: true`: xóa hoặc tạo lại database thay vì migrate, sửa một migration đã phát hành, hoặc đặt backfill bên trong một migration chạy lúc deploy. Viết một migration cho mỗi thay đổi dưới `data_migrations.dir`, đặt tên `<timestamp>_<PREFIX>-UC-XXX_<slug>`, theo `## Data evolution` của ADR; backfill là một job riêng, có thể chạy tiếp sau khi dừng (`docs/iconix/templates/data-migration-reference.md` §3)
+- Khi `data_migrations.enabled: true`: xóa hoặc tạo lại database thay vì migrate, sửa một migration đã phát hành, hoặc đặt backfill bên trong một migration chạy lúc deploy. Viết một migration cho mỗi thay đổi trong thư mục của module khớp với `data_migrations.dir`, đặt tên `<timestamp>_<PREFIX>-UC-XXX_<slug>` (`<PREFIX>_UC_XXX_<Name>` khi tool cần tên định danh, ví dụ EF Core), theo `## Data evolution` của ADR; backfill là một job riêng, có thể chạy tiếp sau khi dừng (`docs/iconix/templates/data-migration-reference.md` §3)
 - Khi `operations.enabled: true`: hoàn tất một UC mà thiếu các tín hiệu mà `## Operational signals` của nó khai báo (OpenTelemetry, một span cho mỗi controller, trace context trên các lời gọi đi ra, `trace_id` trong log; `operations-reference.md` §3), hoặc đưa dữ liệu cá nhân, secret hay token vào telemetry
 - Sửa file test do Tester sở hữu (TC không phải unit); báo lỗi cho Tester. Hook `gate_guard` thực thi quy tắc này khi đã được cài
 - Viết lại use case (Product Owner / Analyst)

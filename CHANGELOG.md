@@ -5,6 +5,15 @@ All notable changes to the ICONIX Claude Kit.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.0.167] — 2026-12-29
+
+`data_migrations.dir` takes globs; `.traceignore` and EF Core migration names are respected (found in the BS trial: two module migration folders, no single `dir` fits, and `src/Backend` would have counted every source file as a migration).
+
+- **`trace_refresh.py`**: `data_migrations.dir` is one or more comma-separated folders or globs (`src/Backend/*/Infrastructure/Migrations`). Files listed in `.traceignore` are skipped: tool-generated files (EF Core `*.Designer.cs`, `*ModelSnapshot.cs`) and migrations written before the pack was enabled (no new config key). The UC ID in a migration name may be `UC-003` or `UC_003`: EF Core migration names are C# identifiers and cannot hold a dash.
+- **Developer** (EN, VI): the migration goes in the module's folder matching `data_migrations.dir`, named `<timestamp>_<PREFIX>-UC-XXX_<slug>`, or `<PREFIX>_UC_XXX_<Name>` when the tool needs an identifier.
+- **`data-migration-reference.md`** §1, §4, §5 and the config template comments: folder per module, EF naming, seed data as files or test-code builders kept with the tests.
+- Test for globs, `.traceignore`, EF names and files outside the migration folders. Theory audit skipped on purpose: a kit-extension pack's checker and naming, no ICONIX rule touched. Evals not rerun (one Developer sentence; no case covers data migrations in Phase 9).
+
 ## [1.0.166] — 2026-12-29
 
 The gate hook reads only the UCs a report covers; Salt sketches keep their first column (both found in the BS trial, UC-003 robustness step).

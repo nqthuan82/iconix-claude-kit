@@ -74,6 +74,7 @@ Exit codes: 0 ok · 1 findings with --strict · 2 IO / parse error.
 
 import argparse
 import datetime
+import glob
 import hashlib
 import os
 import re
@@ -530,21 +531,59 @@ def render_orphans(checks, counts, date):
 DATA_CHECKS = ("migration_without_uc", "migration_without_tc", "migration_without_adr")
 
 
+def _glob_re(pattern):
+    """A .traceignore / config glob as a regex: ** spans folders, * and ? stay inside one."""
+    out, i = "", 0
+    while i < len(pattern):
+        if pattern.startswith("**/", i):
+            out, i = out + "(?:.*/)?", i + 3
+        elif pattern.startswith("**", i):
+            out, i = out + ".*", i + 2
+        elif pattern[i] == "*":
+            out, i = out + "[^/]*", i + 1
+        elif pattern[i] == "?":
+            out, i = out + "[^/]", i + 1
+        else:
+            out, i = out + re.escape(pattern[i]), i + 1
+    return re.compile(out + r"\Z")
+
+
+def traceignore(root):
+    """Compiled globs from .traceignore (one per line, # comments), the same file the CI validator reads."""
+    path = os.path.join(root, ".traceignore")
+    lines = read(path).splitlines() if os.path.isfile(path) else []
+    return [_glob_re(l.strip()) for l in lines if l.strip() and not l.strip().startswith("#")]
+
+
+def migration_files(root, config):
+    """Files under data_migrations.dir: one or more comma-separated folders or globs
+    (e.g. src/Backend/*/Infrastructure/Migrations), minus what .traceignore lists."""
+    spec = _common.config_value("data_migrations", "dir", config) or "db/migrations"
+    ignored = traceignore(root)
+    found = set()
+    for pattern in (p.strip() for p in spec.split(",")):
+        for base in glob.glob(os.path.join(root, pattern), recursive=True) if pattern else []:
+            for dirpath, _, names in os.walk(base):
+                for name in names:
+                    rel = os.path.relpath(os.path.join(dirpath, name), root).replace(os.sep, "/")
+                    if not any(g.match(rel) for g in ignored):
+                        found.add(rel)
+    return sorted(found)
+
+
 def data_migration_checks(root, prefix, chain, config):
     """Migration files without a UC ID, and UCs with migrations but no migration TC or Data evolution ADR."""
     out = {k: [] for k in DATA_CHECKS}
     if _common.config_value("data_migrations", "enabled", config).lower() != "true":
         return out
-    base = os.path.join(root, _common.config_value("data_migrations", "dir", config) or "db/migrations")
     by_uc = {}
-    for dirpath, _, names in os.walk(base):
-        for name in sorted(names):
-            rel = os.path.relpath(os.path.join(dirpath, name), root).replace(os.sep, "/")
-            m = re.search(r"UC-?(\d{3,})", name, re.I)
-            if not m:
-                out["migration_without_uc"].append(rel)
-            else:
-                by_uc.setdefault(norm(prefix, "UC", m.group(1)), []).append(rel)
+    for rel in migration_files(root, config):
+        # UC-003, UC_003 (tools such as EF Core need identifier names: 20261229_BS_UC_003_AddCategory)
+        m = re.search(r"UC[-_]?(\d{3,})", rel.rsplit("/", 1)[-1], re.I)
+        if not m:
+            out["migration_without_uc"].append(rel)
+        else:
+            by_uc.setdefault(norm(prefix, "UC", m.group(1)), []).append(rel)
     adr_dir = os.path.join(root, "adrs")
     for row in chain:
         if row["uc"] not in by_uc:

@@ -234,6 +234,25 @@ def test_data_migration_checks(tmp_path, capsys, monkeypatch):
     assert out["checks"]["migration_without_tc"] == [] and out["checks"]["migration_without_adr"] == []
 
 
+def test_data_migration_dir_globs_traceignore_and_ef_names(tmp_path, capsys, monkeypatch):
+    cfg = project(tmp_path)
+    put(tmp_path, "iconix.config.yaml", 'project:\n  prefix: "PRJ"\ndata_migrations:\n  enabled: true\n'
+        '  dir: "src/Backend/*/Infrastructure/Migrations, db/extra"\n')
+    m = "src/Backend/Backend.Cart/Infrastructure/Migrations/"
+    put(tmp_path, m + "20261229_PRJ_UC_001_AddCategory.cs", "//\n")          # EF identifier name
+    put(tmp_path, m + "20261229_PRJ_UC_001_AddCategory.Designer.cs", "//\n")  # tool-generated, ignored
+    put(tmp_path, m + "CartDbContextModelSnapshot.cs", "//\n")               # tool-generated, ignored
+    put(tmp_path, m + "20261227_CartInitial.cs", "//\n")                     # before the pack, ignored by name
+    put(tmp_path, "src/Backend/Backend.Cart/Domain/Cart.cs", "//\n")          # not a migration folder
+    put(tmp_path, "db/extra/20261229_misc.sql", "--\n")
+    put(tmp_path, ".traceignore", "# generated\nsrc/**/Migrations/*.Designer.cs\nsrc/**/Migrations/*ModelSnapshot.cs\n"
+        "src/Backend/Backend.Cart/Infrastructure/Migrations/20261227_CartInitial.cs\n")
+    code, out = run(["--config", cfg], capsys, monkeypatch)
+    c = out["checks"]
+    assert c["migration_without_uc"] == ["db/extra/20261229_misc.sql"], c
+    assert c["migration_without_tc"] == ["PRJ-UC-001"]
+
+
 def test_operations_checks(tmp_path, capsys, monkeypatch):
     cfg = project(tmp_path)
     code, out = run(["--config", cfg], capsys, monkeypatch)

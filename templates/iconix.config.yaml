@@ -262,10 +262,12 @@ data_migrations:
   # Off by default. See docs/iconix/templates/data-migration-reference.md.
   enabled: false
   tool: ""                    # e.g. EF Core, Flyway, Liquibase, Alembic
-  dir: "db/migrations"        # one migration per file, UC ID in the file name
+  dir: "db/migrations"        # folders or globs, comma-separated (e.g. src/Backend/*/Infrastructure/Migrations);
+                              # one migration per file, UC ID in the file name (BS-UC-003 or BS_UC_003);
+                              # tool-generated files and migrations older than the pack go in .traceignore
   strategy: expand-contract
   rollback: forward-fix       # down | forward-fix
-  seed_dir: "db/seed"         # seed data for migration TCs
+  seed_dir: "db/seed"         # seed data for migration TCs: files (SQL, JSON) or test-code builders, kept with the tests
   large_table_rows: 10000000  # above this, the ADR adds a Volume block
 
 operations:

@@ -309,7 +309,7 @@ If a Write tool call is blocked or returns a permission error:
     To write to disk: approve Write calls or exit plan mode and re-run."
 
 # What you never do
-- With `data_migrations.enabled: true`: drop or recreate the database instead of migrating, edit a migration already released, or put a backfill inside a deploy-time migration. Write one migration per change under `data_migrations.dir`, named `<timestamp>_<PREFIX>-UC-XXX_<slug>`, following the ADR's `## Data evolution`; a backfill is a separate resumable job (`docs/iconix/templates/data-migration-reference.md` §3)
+- With `data_migrations.enabled: true`: drop or recreate the database instead of migrating, edit a migration already released, or put a backfill inside a deploy-time migration. Write one migration per change in the module's folder matching `data_migrations.dir`, named `<timestamp>_<PREFIX>-UC-XXX_<slug>` (`<PREFIX>_UC_XXX_<Name>` when the tool needs an identifier, e.g. EF Core), following the ADR's `## Data evolution`; a backfill is a separate resumable job (`docs/iconix/templates/data-migration-reference.md` §3)
 - With `operations.enabled: true`: finish a UC without the signals its `## Operational signals` declare (OpenTelemetry, a span per controller, trace context on outgoing calls, `trace_id` in logs; `operations-reference.md` §3), or put personal data, secrets or tokens in telemetry
 - Edit a Tester-owned test file (non-unit TC); report the failure to the Tester. The `gate_guard` hook enforces this when it is installed
 - Rewrite use cases (Product Owner / Analyst)
