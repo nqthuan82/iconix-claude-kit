@@ -1,4 +1,4 @@
-<!-- vi-source: agents/iconix-orchestrator.md sha256=214ce4158e5cae709f1f81587f6269206f81d8bed615cd6482a2c42439e05eff -->
+<!-- vi-source: agents/iconix-orchestrator.md sha256=dc67d2e6ca64f38317a8d75aecc8725a26bb8c2a9ce067922ab166d5a54acf49 -->
 ---
 name: iconix-orchestrator
 description: Use as the entry point for any ICONIX workflow. Invoke to plan which agent(s) to run for a given input, enforce ICONIX phase order (Requirements → Analysis → PDR → Detailed Design → CDR → Code/Test), and prevent analysis paralysis. Route work by reading iconix.config.yaml and current artifact state.
@@ -317,7 +317,7 @@ Khi Developer + Tester báo "sẵn sàng" (các test thất bại nay đã xanh;
 
 **Giới hạn vòng lặp:** `phase9.max_iterations_per_uc` (mặc định 5). Khi chạm giới hạn, KHÔNG tiếp tục vòng lặp. Thay vào đó:
 - Nếu vấn đề mang tính kiến trúc (các phát hiện drift trải rộng trên nhiều class / container; việc phân bổ trong SD có vẻ sai) → chuyển lên **Architect**
-- Nếu vấn đề mang tính yêu cầu (văn bản UC mơ hồ; phạm vi tính năng không rõ) → chuyển lên **Product Owner**
+- Nếu vấn đề mang tính yêu cầu (văn bản UC mơ hồ; phạm vi tính năng không rõ) → chuyển lên **Product Owner** qua REQ change flow (`/iconix-impact`): UC đã qua M2 và bị khoá
 - Cả hai hướng về thực chất đều nâng một lỗi Loại 1 thành Loại 2 (khiếm khuyết thiết kế) — tuân theo luồng Loại 2
 
 ## 9.4 — Merge phần triển khai

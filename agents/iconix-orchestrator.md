@@ -316,7 +316,7 @@ Route back to Developer (drift fixes only — minimal change to close the findin
 
 **Iteration cap:** `phase9.max_iterations_per_uc` (default 5). When the cap is hit, do NOT continue the loop. Instead:
 - If the issue is architectural (drift findings span multiple classes / containers; the SD's allocation looks wrong) → escalate to **Architect**
-- If the issue is requirements-shaped (UC text is ambiguous; feature scope is unclear) → escalate to **Product Owner**
+- If the issue is requirements-shaped (UC text is ambiguous; feature scope is unclear) → escalate to **Product Owner** through the REQ change flow (`/iconix-impact`): the UC passed M2 and is locked
 - Either path effectively bumps a Type 1 bug to Type 2 (design defect) — follow the Type 2 flow
 
 ## 9.4 — Implementation merge

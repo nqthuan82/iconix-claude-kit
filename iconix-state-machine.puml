@@ -97,7 +97,7 @@ state "Implementation Loop" as Implementation <<agent>> {
   Phase9_3   --> Phase9_2 : drift fixes applied;\nre-review
   Phase9_3   --> Phase9_Escalate : iteration cap hit\n(phase9.max_iterations_per_uc)
   Phase9_Escalate --> PrelimDesign : architectural — back to Architect
-  Phase9_Escalate --> Requirements : requirements-shaped — back to PO
+  Phase9_Escalate --> REQChange : requirements-shaped\n→ REQ change flow\n(UC passed M2, locked)
   Phase9_4   --> [*]
 }
 Implementation --> Done : all UCs reach 9.4
@@ -132,13 +132,17 @@ state "REQ Change\n(/iconix-impact → CI report)" as REQChange <<change>>
 
 note right of REQChange
   Triggered at any time
-  by the Orchestrator
+  by the Orchestrator: intake CHANGE / BOTH,
+  a REQ missing or wrong in design,
+  a requirements-shaped escalation, Bug Type 2
   (see # REQ change flow in
   iconix-orchestrator.md)
 end note
 
 REQChange --> Requirements : scoped pipeline\n(only affected artifacts updated)
 Requirements --> REQChange : intake triaged CHANGE / BOTH\n(user confirmed)
+PrelimDesign --> REQChange : REQ missing or wrong\n(user business decision;\nUC rewrites stay in\nPreliminary Design)
+CDRPhase --> REQChange : REQ missing or wrong\n(after M2: UCs and RBs locked)
 
 
 ' ── Migration Flow ──────────────────────────────────────────────────────

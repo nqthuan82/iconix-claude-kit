@@ -5,6 +5,16 @@ All notable changes to the ICONIX Claude Kit.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.0.169] — 2026-12-29
+
+The state machine routes requirement changes found in design and requirements-shaped escalations to REQ Change (the agents already worked this way; the diagram showed shortcuts).
+
+- **New edges**: Preliminary Design → REQ Change (e47) and CDR Phase → REQ Change (e48) when a requirement is missing or wrong and the user decides to change it. Rewriting a UC to match its RB, including a new course on a UC that passed M1 only, stays in Preliminary Design and is reviewed at M2.
+- **Escalate → REQ Change** (e35) for a requirements-shaped escalation from Phase 9, instead of straight to the Product Owner: the UC passed M2 and is locked. Orchestrator 9.3 now says so on the escalation line itself (EN, VI); the next line already sent both escalations into the Type 2 flow.
+- `iconix-state-machine.puml`, EN/VI page strings (edges, REQ Change note and entries, Preliminary Design exit), the drift-loop scenario now passes through REQ Change, new scenario "Requirement found missing in design".
+- **Theory audit**: book Ch6 PDR Q&A, "If the customer does want to add new requirements … Then you're back to step 1 of the process (modifying use cases and the domain model, as needed), at least for the new requirements"; Robustness #8 stays inside Preliminary Design. Matrix last reviewed v1.0.169; no row changes status.
+- Open: the architectural escalation (e34, Escalate → Preliminary Design) also meets locked RBs, SDs and ADRs; fixing it needs a change-flow exit that starts at Preliminary Design.
+
 ## [1.0.168] — 2026-12-29
 
 A new course on a UC that passed M1 only is an Analyst rewrite reviewed at M2, not a change flow (found in the BS trial: the Orchestrator sent BS-UC-003 text edits to the Product Owner and planned an M1 re-run).

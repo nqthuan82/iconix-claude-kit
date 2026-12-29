@@ -108,8 +108,8 @@
   "text": "Preliminary Design (Pha 3–4)"
  },
  "ST.PrelimDesign.html": {
-  "src": "7619e3f86eeb",
-  "text": "\n<p>Trạng thái hợp gồm <b>Analyst</b> và <b>Architect</b>, chạy song song: Architect có thể bắt đầu khi đã có robustness diagram đầu tiên.</p>\n<ul><li>Analyst: robustness diagram cho mỗi UC, tinh chỉnh domain model, viết lại UC khi lệch.</li><li>Architect: container mapping, NFR annotation, package map, integration surface, ADR, test seam.</li></ul>\n<p>Với lô nhiều UC: mỗi UC thuộc release hiện tại có nhánh <code>feature/UC-XXX-&lt;slug&gt;</code> riêng khi vào Analyst. UC được UC khác Invokes được làm trước.</p>\n<p>Mỗi agent chạy <b>PDR readiness check</b> riêng trước khi bàn giao sang cổng M2.</p>\n<h4>Lối vào khác</h4><ul><li>M2 Gate thất bại (vi phạm luật RB, liên kết UC→RB sai).</li><li>Escalate từ Pha 9 khi vấn đề mang tính kiến trúc.</li></ul>"
+  "src": "bb6c9392ec5b",
+  "text": "\n<p>Trạng thái hợp gồm <b>Analyst</b> và <b>Architect</b>, chạy song song: Architect có thể bắt đầu khi đã có robustness diagram đầu tiên.</p>\n<ul><li>Analyst: robustness diagram cho mỗi UC, tinh chỉnh domain model, viết lại UC khi lệch.</li><li>Architect: container mapping, NFR annotation, package map, integration surface, ADR, test seam.</li></ul>\n<p>Với lô nhiều UC: mỗi UC thuộc release hiện tại có nhánh <code>feature/UC-XXX-&lt;slug&gt;</code> riêng khi vào Analyst. UC được UC khác Invokes được làm trước.</p>\n<p>Mỗi agent chạy <b>PDR readiness check</b> riêng trước khi bàn giao sang cổng M2.</p>\n<h4>Lối vào khác</h4><ul><li>M2 Gate thất bại (vi phạm luật RB, liên kết UC→RB sai).</li><li>Escalate từ Pha 9 khi vấn đề mang tính kiến trúc.</li></ul>\n<h4>Lối ra sang REQ Change</h4><p>Chỉ khi một yêu cầu bị thiếu hoặc sai và người dùng quyết định thay đổi nó. Việc viết lại UC cho khớp với RB ở lại đây và được duyệt ở M2 (Ch5 #8).</p>"
  },
  "ST.Analyst.title": {
   "src": "80b1357de3f6",
@@ -244,8 +244,8 @@
   "text": "REQ Change"
  },
  "ST.REQChange.html": {
-  "src": "471d4c9ee25c",
-  "text": "\n<p>REQ mới hoặc thay đổi đụng UC đã có artifact: <b>không làm lại từ đầu</b>, chỉ cập nhật lát cắt bị ảnh hưởng.</p>\n<ol><li><code>/iconix-impact REQ-XXX</code> → <code>change-impact/CI-&lt;date&gt;.md</code> (blast radius REQ → UC → RB → SD → CLS → TC, cộng UC dùng chung class).</li><li>PO (change mode) chỉ sửa UC trong báo cáo → M1 lại (theo phạm vi).</li><li>Analyst chỉ sửa RB bị ảnh hưởng; Architect chỉ khi chạm container/NFR → M2 lại.</li><li>Developer ∥ Tester (change mode) → M3 lại.</li><li>Gợi ý làm mới docs (không chặn).</li></ol>\n<p>Lối vào: intake được phân loại CHANGE hoặc BOTH ở IntakeTriage (người dùng đã xác nhận), Bug Type 2, hoặc Orchestrator nhận ra thay đổi REQ.</p>\n<p>Kích hoạt bất kỳ lúc nào; luôn đưa đường dẫn CI report vào kế hoạch để mỗi agent tự giới hạn phạm vi.</p>"
+  "src": "5ba0152535bc",
+  "text": "\n<p>REQ mới hoặc thay đổi đụng UC đã có artifact: <b>không làm lại từ đầu</b>, chỉ cập nhật lát cắt bị ảnh hưởng.</p>\n<ol><li><code>/iconix-impact REQ-XXX</code> → <code>change-impact/CI-&lt;date&gt;.md</code> (blast radius REQ → UC → RB → SD → CLS → TC, cộng UC dùng chung class).</li><li>PO (change mode) chỉ sửa UC trong báo cáo → M1 lại (theo phạm vi).</li><li>Analyst chỉ sửa RB bị ảnh hưởng; Architect chỉ khi chạm container/NFR → M2 lại.</li><li>Developer ∥ Tester (change mode) → M3 lại.</li><li>Gợi ý làm mới docs (không chặn).</li></ol>\n<p>Lối vào: intake được phân loại CHANGE hoặc BOTH ở IntakeTriage (người dùng đã xác nhận), một REQ bị thiếu hoặc sai phát hiện trong Preliminary Design hoặc CDR Phase (quyết định nghiệp vụ của người dùng), escalate mang tính yêu cầu từ Pha 9, Bug Type 2, hoặc Orchestrator nhận ra thay đổi REQ. Viết lại UC cho khớp với RB trước M2 không phải là lối vào: việc đó ở lại Preliminary Design.</p>\n<p>Kích hoạt bất kỳ lúc nào; luôn đưa đường dẫn CI report vào kế hoạch để mỗi agent tự giới hạn phạm vi.</p>"
  },
  "ST.rq_start.title": {
   "src": "0d0c1b5c1640",
@@ -348,8 +348,8 @@
   "text": "Ghi chú: REQ Change"
  },
  "NT.NReq.html": {
-  "src": "f7e3d8ce5382",
-  "text": "<pre>Triggered at any time by the Orchestrator\n(see # REQ change flow in iconix-orchestrator.md)\nor by an intake triaged CHANGE / BOTH</pre>"
+  "src": "15a6545f8e3f",
+  "text": "<pre>Kích hoạt bất kỳ lúc nào bởi Orchestrator\n(xem # REQ change flow trong iconix-orchestrator.md):\nintake được phân loại CHANGE / BOTH,\nREQ bị thiếu hoặc sai phát hiện khi thiết kế,\nescalate mang tính yêu cầu từ Pha 9,\nhoặc Bug Type 2</pre>"
  },
  "MST.mS0.title": {
   "src": "e5edaeff79b4",
@@ -1388,8 +1388,8 @@
   "text": "<p>Finding trải nhiều class/container hoặc phân bổ trên SD có vẻ sai: vấn đề kiến trúc. Quay lại Preliminary Design để Architect xem lại (và Analyst nếu cần sửa RB).</p>"
  },
  "ED.e35.html": {
-  "src": "6c868116435c",
-  "text": "<p>Văn bản UC mơ hồ hoặc phạm vi tính năng không rõ: vấn đề yêu cầu. Quay lại Product Owner.</p>"
+  "src": "2481f59109e6",
+  "text": "<p>Chạm giới hạn số vòng lặp và vấn đề nằm ở yêu cầu: văn bản UC mơ hồ hoặc phạm vi tính năng không rõ. UC đã qua M2 và M3 và bị khoá, nên Product Owner sửa nó qua REQ change flow (<code>/iconix-impact</code>, chạy lại các gate theo phạm vi), không bao giờ sửa trực tiếp.</p>"
  },
  "ED.e36.html": {
   "src": "f0995d7dc9e3",
@@ -1950,5 +1950,17 @@
  "role.iconix-upgrade": {
   "src": "c664bdac8222",
   "text": "Nâng cấp bản cài đặt kit"
+ },
+ "ED.e47.html": {
+  "src": "cac6591749ec",
+  "text": "<p>Phân tích robustness hoặc PDR cho thấy một <b>yêu cầu</b> bị thiếu hoặc sai, và người dùng quyết định thay đổi nó (quyết định nghiệp vụ). REQ thay đổi, nên công việc quay lại bước 1 cho REQ đó (sách Ch6: \"you're back to step 1 of the process … at least for the new requirements\"): <code>/iconix-impact REQ-XXX</code> và REQ change flow.</p><p>Viết lại văn bản UC cho khớp với robustness diagram <b>không</b> phải là thay đổi: Analyst làm việc đó ngay trong Preliminary Design (Ch5 #8), ghi vào <code>## UC rewrites</code>, và M2 duyệt nó cùng với RB. Một course mới mà người dùng quyết định cho một UC mới qua M1 cũng là một lần viết lại như vậy.</p>"
+ },
+ "ED.e48.html": {
+  "src": "adc628257745",
+  "text": "<p>Thiết kế chi tiết (SD, class model, TC) cho thấy một <b>yêu cầu</b> bị thiếu hoặc sai. UC và RB đã qua M2 và bị khoá, nên REQ change flow được chạy: <code>/iconix-impact REQ-XXX</code>, rồi chạy lại các gate M1 → M2 → M3 theo phạm vi. Một lỗ hổng chỉ nằm trong thiết kế (một SD không phủ RB của nó) thì ở lại CDR Phase như một blocker của M3; đó không phải là thay đổi.</p>"
+ },
+ "SCEN.9.n": {
+  "src": "acb560ac922a",
+  "text": "Phát hiện thiếu yêu cầu khi thiết kế"
  }
 }
