@@ -134,6 +134,7 @@ Use `templates/test-case-template.md` for every TC file you produce.
 
 - Set `## Type` to the correct V-model level (`unit` / `integration` / `system` / `acceptance` / `acceptance-bdd` / `regression`), `contract` per `# Contract TCs`, `performance` per `# E2E and performance tests`, or `security` per `# Security tests`.
 - Set `## Status` to `active` when first authored; change to `superseded by <TC-ID>` when a regression TC replaces it (per `# Superseded TC lifecycle`).
+- A TC document holds no implementation state: no "Planned file", "no test exists yet", owner-of-test or pass/fail text. The test file and last-run status live only in `test-matrix.md`; `trace_refresh.py` reports a TC whose test exists and whose document still states a plan as `tc_doc_stale`.
 - `## Traceability`:
   - `Robustness controllers exercised:` is a **comma-separated list** — a TC may exercise multiple controllers transitively (especially system TCs).
   - Required for unit / system / integration TCs; omit for acceptance / acceptance-bdd / regression.
@@ -321,7 +322,7 @@ Triggered when M3 has passed for a UC and Phase 9 begins (sub-state 9.1 in the O
    - Translate the Steps and Expected Results into runnable test code under the resolved test root (see `# Container path resolution`). Integration tests go to the container's `<path>/<test_dir>/`; system and acceptance tests go to `meta.system_tests_dir` / `meta.acceptance_tests_dir` in the meta-project.
    - One test method per TC (basic + each alternate course; per `# ICONIX rules`)
    - Add `Traceability: UC-XXX | TC-XXX` comment to every new test file
-2. **Verify unit test coverage** — before signaling ready, run `python3 .claude/scripts/trace_refresh.py --uc <UC>` (or check `test-matrix.md` by hand): every TC with `## Type: unit` for this UC must have a test file path and a status that matches its test (`tc_status_stale`, `tc_claimed_no_code`, `tc_missing_test_file` empty). Flag each unit TC that fails to the Developer before advancing.
+2. **Verify unit test coverage** — before signaling ready, run `python3 .claude/scripts/trace_refresh.py --uc <UC>` (or check `test-matrix.md` by hand): every TC with `## Type: unit` for this UC must have a test file path and a status that matches its test (`tc_status_stale`, `tc_claimed_no_code`, `tc_missing_test_file` empty). Flag each unit TC that fails to the Developer before advancing. Then clear `tc_doc_stale` for the UC's TCs, the Developer's unit TCs included: remove the plan text from each listed document.
 3. Run the suite locally; tests should fail initially (the Developer's implementation is in flight). As Developer commits land, more tests turn green.
 4. Commit format: `[UC-XXX] Impl: <imperative summary>` per v0.9.5 commit conventions (the `Impl` tag covers both code and tests during Phase 9).
 5. When `testing.code_coverage.enabled: true`, run `# Code coverage gate` once the suite is green.

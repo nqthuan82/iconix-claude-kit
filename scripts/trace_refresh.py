@@ -21,6 +21,13 @@ Checks
                       not implemented / not run / todo / stub
   tc_claimed_no_code  test-matrix.md says Pass but no test code cites the TC
   tc_missing_test_file  a test file named in test-matrix.md does not exist
+  tc_doc_stale        test code cites the TC but its document still states a plan
+                      ("Planned file", "no test exists yet"): the TC document holds
+                      no implementation state, test-matrix.md does
+  cycle_condition_open  a row of `## Gate conditions` in phase9-cycles/UC-XXX-cycle.md
+                      where an owner has no report (done, handed back, carried,
+                      decided, waived or n/a after the owner's name; a row with one
+                      owner may give the word alone)
   uc_over_one_page    words in the Basic and Alternate Course sections above
                       config use_cases.max_course_words (default 600)
   uc_split_signal     more basic steps or alternate courses than
@@ -117,6 +124,9 @@ CODE_EXT = (".cs", ".ts", ".tsx", ".js", ".jsx", ".py", ".java", ".kt", ".go", "
 SKIP_DIRS = {"node_modules", "bin", "obj", ".git", "dist", "build", "target", "__pycache__", ".venv", "venv"}
 PENDING_RE = re.compile(r"pending|not implemented|not run|\btodo\b|\bstub\b", re.I)
 PASS_RE = re.compile(r"\bpass", re.I)
+DOC_PLAN_RE = re.compile(r"no (?:code and no )?tests? exists? yet|planned (?:test )?file", re.I)
+REPORT_WORD = r"(?:done|handed[ -]back|carried|decided|waived|n/a)"
+OWNER_SPLIT_RE = re.compile(r"\s*(?:\+|/|,|&|\band\b)\s*", re.I)
 SIGNALS = ("uc_over_one_page", "uc_split_signal")
 EXAMPLE_CHECKS = ("br_without_examples", "example_unconfirmed", "example_without_tc")
 BR_RE = re.compile(r"^\s*-\s*\*\*(BR-\d{3})\*\*", re.M)
@@ -126,6 +136,7 @@ SECURITY_CHECKS = ("uc_security_unclassified", "threat_model_missing", "threat_w
 CHECKS = ("req_without_uc", "uc_without_req", "uc_without_rb", "uc_without_tc", "rb_without_uc",
           "sd_without_uc", "tc_without_uc", "registry_missing_file", "file_not_in_registry",
           "duplicate_registry_ids", "tc_status_stale", "tc_claimed_no_code", "tc_missing_test_file",
+          "tc_doc_stale", "cycle_condition_open",
           "uc_over_one_page", "uc_split_signal", "tc_course_over_limit", "approved_changed_without_impact") + EXAMPLE_CHECKS + SECURITY_CHECKS
 REPORT_RE = re.compile(r"^M([123])-(\d{4}-\d{2}-\d{2})(?:-r(\d+))?\.md$")
 
@@ -420,6 +431,33 @@ def scan_security(root, prefix, uc_texts, uc_release, tc_texts, config):
     return out
 
 
+def cycle_conditions(root):
+    """Rows of `## Gate conditions` in phase9-cycles/*-cycle.md where an owner has no report."""
+    out = []
+    folder = os.path.join(root, "phase9-cycles")
+    if not os.path.isdir(folder):
+        return out
+    for name in sorted(os.listdir(folder)):
+        if not name.endswith("-cycle.md"):
+            continue
+        uc = name[:-len("-cycle.md")]
+        for line in section(read(os.path.join(folder, name)), "Gate conditions").splitlines():
+            cells = [c.strip() for c in line.strip().strip("|").split("|")]
+            if len(cells) < 4 or not line.lstrip().startswith("|") or set(cells[0]) <= set("-: ") \
+                    or cells[0].lower() == "id" or "<" in cells[0] + cells[1]:
+                continue
+            owners = [o for o in OWNER_SPLIT_RE.split(cells[2]) if o.strip()]
+            report = cells[3]
+            if len(owners) <= 1:
+                missing = [] if re.search(r"\b" + REPORT_WORD, report, re.I) else owners or ["owner"]
+            else:
+                missing = [o for o in owners if not re.search(
+                    r"\b" + re.escape(o.strip()) + r"\b[^|]{0,40}?\b" + REPORT_WORD, report, re.I)]
+            if missing:
+                out.append("%s %s: no report from %s" % (uc, cells[0], ", ".join(m.strip() for m in missing)))
+    return out
+
+
 def build(root, prefix, only_ucs=None, config=None):
     art = scan_artifacts(root, prefix)
     texts = {t: {i: read(p) for i, p in art[t].items()} for t in art}
@@ -579,6 +617,9 @@ def build(root, prefix, only_ucs=None, config=None):
         for f in row["files"]:
             if not os.path.exists(os.path.join(root, f)):
                 checks["tc_missing_test_file"].append("%s → %s" % (tc, f))
+    checks["tc_doc_stale"] = sorted("%s: cited in %s" % (tc, code[tc][0])
+                                    for tc, text in texts["TC"].items() if code.get(tc) and DOC_PLAN_RE.search(text))
+    checks["cycle_condition_open"] = cycle_conditions(root)
 
     counts = {k: len(v) for k, v in checks.items()}
     return chain, checks, counts, max_runs

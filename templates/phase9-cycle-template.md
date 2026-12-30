@@ -16,8 +16,11 @@
 ## Gate conditions
 
 > Copied at **9.1 kickoff** by the Orchestrator from the UC's M2 and M3
-> reports: every condition that `## Dispositions` does not close. The owner
-> reports each before 9.2; the Reviewer checks this table.
+> reports: every condition that `## Dispositions` does not close. Each owner
+> reports before 9.2 and the Orchestrator writes the report here, one entry per
+> owner (`Developer: done `<file>``, `Tester: handed back: <reason>`, `carried`,
+> `user: decided <value>`). `trace_refresh.py` lists a row with an owner and no
+> report as `cycle_condition_open`; the Reviewer checks this table.
 
 | ID | Condition | Owner | Report | Date |
 |---|---|---|---|---|

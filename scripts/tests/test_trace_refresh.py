@@ -392,3 +392,26 @@ def test_runbook_check_is_advice(tmp_path, capsys, monkeypatch):
     code2, out2 = run(["--config", cfg, "--strict"], capsys, monkeypatch)
     # the runbook check alone never makes a gate fail: strict status follows the other checks
     assert (out2["status"] == "findings") == any(v for k, v in without.items() if k not in trace_refresh.SIGNALS and v)
+
+
+def test_tc_doc_stale_and_cycle_conditions(tmp_path, capsys, monkeypatch):
+    cfg = project(tmp_path)
+    put(tmp_path, "test-cases/PRJ-TC-001-a.md",
+        "# PRJ-TC-001\n\n## Type\nunit\n\n## Traceability\n- **Use Case:** PRJ-UC-001 (course: basic)\n\n"
+        "**Status** (pre-M3): no code and no test exists yet.\n- Planned file: `tests/a.test.ts`\n")
+    put(tmp_path, "test-cases/PRJ-TC-003-c.md",
+        "# PRJ-TC-003\n\n## Type\nsystem\n\n## Traceability\n- **Use Case:** PRJ-UC-001\n\nPlanned file: `tests/c.test.ts`\n")
+    put(tmp_path, "phase9-cycles/UC-001-cycle.md",
+        "# Phase 9 Cycle Log — UC-001\n\n## Gate conditions\n\n| ID | Condition | Owner | Report | Date |\n|---|---|---|---|---|\n"
+        "| M3-C2 | <condition text> | Developer | done: `<file>` / handed back: <reason> | YYYY-MM-DD |\n"
+        "| M3-C1 | shell first | Developer | | |\n"
+        "| M3-R-1 | route | Developer + Tester | **Tester part done.** read the route | 2026-12-30 |\n"
+        "| M3-C7 | thresholds | Architect + user | Architect: handed back to the release gate; user: decided | 2026-12-30 |\n"
+        "| M3-N-2 | link | Product Owner | carried | |\n"
+        "| M3-C6 | migration | Developer | done: `src/m.cs` | 2026-12-30 |\n\n## Iteration log\n\n| # | Date |\n|---|---|\n| 1 | x |\n")
+    code, out = run(["--config", cfg], capsys, monkeypatch)
+    c = out["checks"]
+    # TC-001 is cited by code and still states a plan; TC-003 states a plan but has no code yet
+    assert c["tc_doc_stale"] == ["PRJ-TC-001: cited in tests/a.test.ts"]
+    assert c["cycle_condition_open"] == ["UC-001 M3-C1: no report from Developer",
+                                         "UC-001 M3-R-1: no report from Developer"]

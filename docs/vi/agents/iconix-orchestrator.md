@@ -1,4 +1,4 @@
-<!-- vi-source: agents/iconix-orchestrator.md sha256=b1806a1b691037833151969ce7cd90e58b37811da950369edd1f56e299147650 -->
+<!-- vi-source: agents/iconix-orchestrator.md sha256=8648069a506b5ca0c47c241f7c5e97712307b29c5c9e1312f46b7feaa850bcfe -->
 ---
 name: iconix-orchestrator
 description: Use as the entry point for any ICONIX workflow. Invoke to plan which agent(s) to run for a given input, enforce ICONIX phase order (Requirements → Analysis → PDR → Detailed Design → CDR → Code/Test), and prevent analysis paralysis. Route work by reading iconix.config.yaml and current artifact state.
@@ -304,7 +304,7 @@ Nhánh tính năng `feature/UC-XXX-<slug>` đã tồn tại (được tạo khi 
 
 - **Tạo `phase9-cycles/UC-XXX-cycle.md`** từ `templates/phase9-cycle-template.md`. Điền sẵn: ID UC, tiêu đề, tên nhánh, SHA commit lúc qua M3 + ngày, ngày vào Phase 9. Để trống bảng nhật ký vòng lặp (các dòng được thêm vào ở bước 9.2).
 - **Quyết định stack trước.** Đọc ánh xạ container và mục "Effective stack" của bản đồ package cho mọi container mà UC sử dụng. Một giá trị vẫn còn TBD, hoặc một lựa chọn công nghệ người dùng đưa ra lúc này (cơ sở dữ liệu, framework, hosting), được chuyển tới **Architect** trước: nó ghi lại lựa chọn trong một ADR và trong ánh xạ. Developer chỉ viết mã sau khi ADR đó tồn tại. Không bao giờ chuyển thẳng một lựa chọn công nghệ cho Developer.
-- **Điều kiện gate còn mở.** Chép mọi điều kiện trong báo cáo M2 và M3 của UC mà `## Dispositions` chưa đóng (ID, nội dung, người phụ trách) vào cycle log dưới `## Gate conditions`, và nêu tên từng điều kiện trong lệnh điều phối Developer và Tester. Một điều kiện vẫn cần người dùng quyết định phải đi qua `# Confirmation protocol` trước. Không chuyển sang 9.2 khi còn một điều kiện chưa có báo cáo từ người phụ trách của nó (đã xong kèm file, hoặc trả lại kèm lý do).
+- **Điều kiện gate còn mở.** Chép mọi điều kiện trong báo cáo M2 và M3 của UC mà `## Dispositions` chưa đóng (ID, nội dung, người phụ trách) vào cycle log dưới `## Gate conditions`, và nêu tên từng điều kiện trong lệnh điều phối Developer và Tester. Một điều kiện vẫn cần người dùng quyết định phải đi qua `# Confirmation protocol` trước. Khi một người phụ trách trả kết quả, tự bạn ghi báo cáo của họ vào ô Report, mỗi người phụ trách một mục (`Developer: done `<file>``, `Architect: handed back: <reason>`, `carried`, `user: decided <value>`). Trước khi điều phối Reviewer, chạy `trace_refresh.py --uc <UC>`: mục `cycle_condition_open` hoặc `tc_doc_stale` của UC này được trả về người phụ trách; không chuyển sang 9.2 cho tới khi cả hai đều rỗng.
 - Điều phối **Developer** (Implementation mode) — viết mã từ SD
 - Điều phối **Tester** (Test implementation mode) — triển khai các TC từ danh mục M3
 - Cả hai chạy song song trên cùng một nhánh

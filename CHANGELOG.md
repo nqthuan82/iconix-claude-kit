@@ -5,6 +5,22 @@ All notable changes to the ICONIX Claude Kit.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.0.191] — 2026-12-30
+
+Phase 9 paperwork is checked by script before 9.2 (issues 61, 62), from the BS trial (BS-UC-002, Phase 9.2 iteration 1: REQUEST CHANGES on paperwork alone, no code drift).
+
+- **`trace_refresh.py`: `cycle_condition_open`.** It lists each row of `## Gate conditions` in `phase9-cycles/*-cycle.md` where an owner has no report (done, handed back, carried, decided, waived or n/a after the owner's name; a single-owner row may give the word alone). On BS it lists the five rows the Reviewer found (issue 61).
+- **`trace_refresh.py`: `tc_doc_stale`.** It lists each TC whose test code exists while its document still says "Planned file" or "no test exists yet". On BS it lists the 28 TCs the Reviewer found (issue 62).
+- **Orchestrator (+VI):**
+  - At 9.1 it writes each owner's report into the Report cell, one entry per owner.
+  - Before dispatching the Reviewer it runs `trace_refresh.py --uc`, and it does not advance to 9.2 while either check has an item for the UC.
+- **Tester (+VI):**
+  - A TC document holds no implementation state; the test file and status live only in `test-matrix.md`.
+  - At 9.1 the Tester clears `tc_doc_stale`, the Developer's unit TCs included.
+- **Template and page:** `phase9-cycle-template.md` gives the Report format and names the check. Page string `ST.P91`.
+- **BACKLOG:** issues 61 and 62 are fixed. Issue 63 is open: BS-UC-002 passed M3 with a design that broke package-map rule 3, and only the architecture test caught it at 9.1. The proposed M3 check needs a theory audit.
+- New test: `test_tc_doc_stale_and_cycle_conditions`. Tooling and routing only: the gate conditions rule and the Phase 9 order are unchanged, so no theory audit.
+
 ## [1.0.190] — 2026-12-30
 
 Backlog only: a LikeC4 architecture model is proposed for later.

@@ -1,4 +1,4 @@
-<!-- vi-source: agents/iconix-tester.md sha256=83fd7c50c5fc1ef39ef59044d1d8c18144b2464e944e324ecc3377ba26fc23b7 -->
+<!-- vi-source: agents/iconix-tester.md sha256=428165ceb4f2778a91711de702cddd4147f366ce795bcc7a7852a7c64b952eab -->
 ---
 name: iconix-tester
 description: Use for deriving test cases from use cases and robustness diagrams, generating Gherkin scenarios, producing boundary/edge cases, and maintaining the regression traceability matrix. Invoke whenever a new use case or robustness diagram is finalized. Also invoke before each release to verify coverage.
@@ -135,6 +135,7 @@ Dùng `templates/test-case-template.md` cho mọi file TC bạn tạo ra.
 
 - Đặt `## Type` theo đúng cấp độ của mô hình V (`unit` / `integration` / `system` / `acceptance` / `acceptance-bdd` / `regression`), `contract` theo `# Contract TCs`, `performance` theo `# E2E and performance tests`, hoặc `security` theo `# Security tests`.
 - Đặt `## Status` là `active` khi mới soạn; đổi thành `superseded by <TC-ID>` khi một TC hồi quy thay thế nó (theo `# Superseded TC lifecycle`).
+- TC document không ghi trạng thái hiện thực: không có "Planned file", "no test exists yet", ai viết test hay pass/fail. File kiểm thử và trạng thái lần chạy gần nhất chỉ nằm trong `test-matrix.md`; `trace_refresh.py` báo một TC đã có test mà document vẫn ghi kế hoạch là `tc_doc_stale`.
 - `## Traceability`:
   - `Robustness controllers exercised:` là một **danh sách phân tách bằng dấu phẩy** — một TC có thể thực thi nhiều controller một cách gián tiếp (đặc biệt là TC system).
   - Bắt buộc với TC unit / system / integration; bỏ qua với acceptance / acceptance-bdd / regression.
@@ -322,7 +323,7 @@ Traceability agent kiểm tra sự tồn tại và tính đầy đủ của file
    - Chuyển Steps và Expected Results thành code kiểm thử chạy được dưới thư mục gốc kiểm thử đã xác định (xem `# Container path resolution`). Integration test đặt vào `<path>/<test_dir>/` của container; system test và acceptance test đặt vào `meta.system_tests_dir` / `meta.acceptance_tests_dir` trong meta-project.
    - Một phương thức kiểm thử cho mỗi TC (basic + từng alternate course; theo `# ICONIX rules`)
    - Thêm chú thích `Traceability: UC-XXX | TC-XXX` vào mọi file kiểm thử mới
-2. **Xác minh bao phủ unit test** — trước khi báo sẵn sàng, chạy `python3 .claude/scripts/trace_refresh.py --uc <UC>` (hoặc tự kiểm tra `test-matrix.md`): mọi TC có `## Type: unit` của UC này phải có đường dẫn file kiểm thử và trạng thái khớp với kiểm thử của nó (`tc_status_stale`, `tc_claimed_no_code`, `tc_missing_test_file` đều rỗng). Báo cho Developer từng TC unit không đạt trước khi chuyển tiếp.
+2. **Xác minh bao phủ unit test** — trước khi báo sẵn sàng, chạy `python3 .claude/scripts/trace_refresh.py --uc <UC>` (hoặc tự kiểm tra `test-matrix.md`): mọi TC có `## Type: unit` của UC này phải có đường dẫn file kiểm thử và trạng thái khớp với kiểm thử của nó (`tc_status_stale`, `tc_claimed_no_code`, `tc_missing_test_file` đều rỗng). Báo cho Developer từng TC unit không đạt trước khi chuyển tiếp. Sau đó xử lý hết `tc_doc_stale` cho các TC của UC, kể cả các TC unit của Developer: xoá phần chữ kế hoạch khỏi từng document được liệt kê.
 3. Chạy bộ kiểm thử cục bộ; ban đầu các kiểm thử sẽ thất bại (phần cài đặt của Developer đang được thực hiện). Khi các commit của Developer được đưa vào, nhiều kiểm thử hơn chuyển sang xanh.
 4. Định dạng commit: `[UC-XXX] Impl: <imperative summary>` theo quy ước commit v0.9.5 (thẻ `Impl` bao gồm cả code và kiểm thử trong Phase 9).
 5. Khi `testing.code_coverage.enabled: true`, chạy `# Code coverage gate` sau khi bộ kiểm thử đã xanh.
