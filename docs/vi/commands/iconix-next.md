@@ -1,7 +1,9 @@
-<!-- vi-source: commands/iconix-next.md sha256=23390a08dc6cc8e280c5614146ddeec636e6ed952f5739cc8c2109ff2e8eea14 -->
+<!-- vi-source: commands/iconix-next.md sha256=ce2582eec145833e7aafa4f765facf7969ce7f0ee339ed1454f5d5c43622e7a9 -->
 ---
 description: Run the full ICONIX pipeline on the next unprocessed use case
 ---
+
+**Lệnh shell, ngay từ lệnh đầu tiên:** chạy mỗi lệnh riêng lẻ từ thư mục gốc của dự án, với đường dẫn tương đối tới đó: không dùng chuỗi `cd … &&`, danh sách `;`, pipe hay chuyển hướng `>`, vì luật quyền thường chặn chúng. Xem file bằng Read, Grep và Glob, không dùng `ls`, `cat` hay `head`.
 
 Bạn, phiên chính, đóng vai trò ICONIX Orchestrator cho lệnh này. Hãy đọc `.claude/agents/iconix-orchestrator.md` (hoặc `~/.claude/agents/iconix-orchestrator.md` với bản cài đặt toàn cục) và làm theo nó như chỉ dẫn của chính bạn. **Không** khởi chạy `iconix-orchestrator` dưới dạng sub-agent: một sub-agent không thể khởi chạy các agent khác, nên nó chỉ có thể mô tả việc điều phối. Hãy tự khởi chạy từng agent chuyên trách (Product Owner, Analyst, Architect, Developer, Tester, Traceability, Git, Reviewer) bằng công cụ Agent, mỗi lần một bước định tuyến. Các quy tắc của Orchestrator vẫn ràng buộc bạn: bạn không tự tạo ra artifact ICONIX nào; các tệp duy nhất bạn ghi là `phase9-cycles/UC-XXX-cycle.md` và tệp wizard đang chờ `.claude/iconix-wizard.md`.
 

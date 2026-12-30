@@ -5,6 +5,10 @@ All notable changes to the ICONIX Claude Kit.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.0.182] — 2026-12-30
+
+- **`/iconix-next`** starts with the **Shell commands** line: in E13 on v1.0.181 the one remaining `cd … &&` chain was the main session's first command, run before it read the Orchestrator file that carries the line.
+
 ## [1.0.181] — 2026-12-30
 
 Every agent that runs shell commands runs them one at a time from the project root.

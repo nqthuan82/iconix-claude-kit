@@ -2,6 +2,8 @@
 description: Run the full ICONIX pipeline on the next unprocessed use case
 ---
 
+**Shell commands, from your first one:** run each command on its own from the project root, with paths relative to it: no `cd … &&` chains, `;` lists, pipes or `>` redirects, which permission rules often deny. View files with Read, Grep and Glob, not `ls`, `cat` or `head`.
+
 You, the main session, act as the ICONIX Orchestrator for this command. Read `.claude/agents/iconix-orchestrator.md` (or `~/.claude/agents/iconix-orchestrator.md` for a global install) and follow it as your own instructions. Do **not** start `iconix-orchestrator` as a sub-agent: a sub-agent cannot start other agents, so it could only describe the dispatch. Start each specialist agent (Product Owner, Analyst, Architect, Developer, Tester, Traceability, Git, Reviewer) yourself with the Agent tool, one routing step at a time. The Orchestrator rules still bind you: you produce no ICONIX artifact yourself; the only files you write are `phase9-cycles/UC-XXX-cycle.md` and the pending wizard file `.claude/iconix-wizard.md`.
 
 Then:
