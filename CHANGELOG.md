@@ -5,6 +5,13 @@ All notable changes to the ICONIX Claude Kit.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.0.183] — 2026-12-30
+
+The pending wizard file changes only through `wizard.py` (issue 53).
+
+- **Orchestrator, `Pending wizard file`:** run `wizard.py` with the Bash tool, which the installer allows for `.claude/scripts/*`; Claude Code asks before any Write or Edit under `.claude/`. A denied command is not a missing `python3`: the Orchestrator names the command to allow and keeps the wizard in its reply. Only without `python3` is the file written by hand. In E13 the main session ran `wizard.py` through PowerShell, was denied, and fell back to a Write on `.claude/iconix-wizard.md`, which was denied as well.
+- **`/iconix-next`:** the main session's only file is `phase9-cycles/UC-XXX-cycle.md`; the wizard file changes only through `wizard.py` (it used to list the wizard file as a file the session writes).
+
 ## [1.0.182] — 2026-12-30
 
 - **`/iconix-next`** starts with the **Shell commands** line: in E13 on v1.0.181 the one remaining `cd … &&` chain was the main session's first command, run before it read the Orchestrator file that carries the line.
