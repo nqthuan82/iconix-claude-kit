@@ -30,7 +30,9 @@ Checks
   tc_course_over_limit  more TCs on one course of a UC than
                       testing.max_tcs_per_course_step (default 10) times the
                       course's steps (basic: numbered steps; alternate course X:
-                      its X1, X2 … rows)
+                      its X1, X2 … rows). TCs the registry dates on or before
+                      the UC's latest READY M3 run raise the course's limit to
+                      their number, so an older course may keep them but not grow
   br_without_examples rule in docs/business-rules.md with fewer than 2 examples
                       (BR-NNN.N lines) or none marked (edge); rules under
                       "Candidate missing rules" are skipped
@@ -251,27 +253,17 @@ def scope_ucs(text, prefix):
     """UC IDs a report's Scope line puts in scope: its first sentence, without
     parentheses, up to "not in scope" / "out of scope". A UC named only to say it
     is out of scope, or in a remark, is not in scope."""
-    scope = re.search(r"Scope:?\**\s*(.*)", text)
-    if not scope:
-        return []
-    s = re.sub(r"\([^)]*\)", "", scope.group(1))
-    s = re.split(r"\.\s", s)[0]
-    s = re.split(r"not in scope|out of scope", s, flags=re.I)[0]
-    return ids_in(s, prefix, "UC")
+    return ids_in(_common.scope_text(text), prefix, "UC")
 
 
 def uc_verdicts(text, prefix):
     """{UC ID: verdict} from table rows whose first cell names one UC and another
     cell is READY or NOT READY (the template's "Verdict per UC" table)."""
     out = {}
-    for line in text.splitlines():
-        if not line.lstrip().startswith("|"):
-            continue
-        cells = [c.strip().strip("*").strip() for c in line.strip().strip("|").split("|")]
-        ucs = ids_in(cells[0], prefix, "UC") if cells else []
-        verdicts = [c.upper() for c in cells[1:] if c.upper() in ("READY", "NOT READY")]
-        if len(ucs) == 1 and verdicts:
-            out.setdefault(ucs[0], verdicts[0])
+    for first, verdict in _common.verdict_rows(text):
+        ucs = ids_in(first, prefix, "UC")
+        if len(ucs) == 1:
+            out.setdefault(ucs[0], verdict)
     return out
 
 
@@ -501,6 +493,13 @@ def build(root, prefix, only_ucs=None, config=None):
                       "examples_without_tc": [e for e in own_ex if e not in cited]})
 
     checks = {name: [] for name in CHECKS}
+    registry = os.path.join(root, "ids.registry.md")
+    reg_rows = ids.read_rows(registry)
+    tc_created = {}
+    for row in reg_rows:
+        made = re.search(r"created\s+(\d{4}-\d{2}-\d{2})", row.get("note") or "")
+        if made:
+            tc_created.setdefault(row["id"], made.group(1))
     cited_reqs = {r for reqs in uc_reqs.values() for r in reqs}
     checks["req_without_uc"] = sorted(r for r in texts["REQ"] if r not in cited_reqs)
     for uc in sorted(texts["UC"]):
@@ -518,15 +517,23 @@ def build(root, prefix, only_ucs=None, config=None):
             checks["uc_over_one_page"].append("%s: %d words (max %d)" % (uc, s["words"], max_words))
         if s["basic_steps"] > sig_steps or s["alternates"] > sig_alts:
             checks["uc_split_signal"].append("%s: %d basic steps, %d alternate courses" % (uc, s["basic_steps"], s["alternates"]))
-        counts = {}
+        # TCs created on or before the UC's latest READY M3 run were checked then: a course
+        # already over the budget may keep them, but it may not grow (issue 57).
+        m3_dates = [r[2] for r in reports if r[1] == "M3" and uc in r[5] and r[7].get(uc, r[4]) == "READY"]
+        m3_date = max(m3_dates) if m3_dates else ""
+        counts, before = {}, {}
         for t, u in tc_uc.items():
             if uc in u:
+                old = bool(m3_date) and "" < tc_created.get(t, "") <= m3_date
                 for c in tc_course.get(t, []):
                     counts[c] = counts.get(c, 0) + 1
+                    before[c] = before.get(c, 0) + old
         for c, n in sorted(counts.items()):
             steps = s["course_steps"].get(c)
-            if steps and n > per_step * steps:
-                checks["tc_course_over_limit"].append("%s %s: %d TCs for %d step(s) (max %d)" % (uc, c, n, steps, per_step * steps))
+            if steps and n > max(per_step * steps, before[c]):
+                note = " (%d written before M3 of %s)" % (before[c], m3_date) if before[c] > per_step * steps else ""
+                checks["tc_course_over_limit"].append("%s %s: %d TCs for %d step(s) (max %d)%s" % (
+                    uc, c, n, steps, max(per_step * steps, before[c]), note))
     for br in sorted(rules):
         exs = rules[br]
         if len(exs) < 2 or not any(examples[e]["edge"] for e in exs):
@@ -539,8 +546,6 @@ def build(root, prefix, only_ucs=None, config=None):
     checks["sd_without_uc"] = sorted(s for s, o in sd_own.items() if not o)
     checks["tc_without_uc"] = sorted(t for t, u in tc_uc.items() if not u)
 
-    registry = os.path.join(root, "ids.registry.md")
-    reg_rows = ids.read_rows(registry)
     seen, dups = set(), set()
     for row in reg_rows:
         rid = row["id"]

@@ -5,6 +5,18 @@ All notable changes to the ICONIX Claude Kit.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.0.185] — 2026-12-30
+
+Issues 57–59 from the BS trial on BS-UC-002.
+
+- **`trace_refresh.py`, `tc_course_over_limit` (issue 57):** TCs the registry dates (`created <date>`) on or before the UC's latest READY M3 run raise that course's limit to their number: a course written before the budget keeps its TCs but may not grow. On BS the 11 findings for BS-UC-001, 003 and 004 go away; BS-UC-002 has none. Traceability (+VI) and the M3 page string say so.
+- **`gate_guard.py` (issue 58):** an edit of a REQ that a UC approved at M2 cites is blocked unless a change-impact report citing the REQ or the UC is open. On BS it now blocks the PO's note in BS-REQ-003. The hook reads a report's scope and per-UC verdict as `trace_refresh.py` does (shared `_common.scope_text` and `verdict_rows`), so a UC named only as out of scope, or READY in a NOT READY multi-UC report, is read right.
+- **Product Owner (+VI):** past M2 of a citing UC, a REQ changes only in the change flow, a note or a closed open point included; a behaviour the user settles then is never a note in the REQ or the glossary.
+- **Orchestrator (+VI), wizard items:** a behaviour that no UC sentence or REQ acceptance criterion states is a change, a `[Decision][business]`, even when another UC or the code already behaves that way (issue 58: "latest request wins" was a Confirmation). An option that keeps another UC's TC unchanged is offered only after reading that TC's test, and its details say what the test asserts (issue 59: option (c) for B1 assumed BS-TC-244 allowed a second route).
+- **README:** the `hooks` line lists the REQ lock.
+- New tests: `test_tc_course_limit_keeps_tcs_before_m3`, `test_requirement_cited_by_uc_past_m2_needs_change_flow`, `test_multi_uc_report_uses_the_uc_row_and_first_scope_sentence`.
+- Evals v1.0.185: E16 1/1 passed, $0.89.
+
 ## [1.0.184] — 2026-12-30
 
 Gate-run counting per UC, and no leave asked for a user-change run (issues 54–56, found in the BS trial on BS-UC-002).

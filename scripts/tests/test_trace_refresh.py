@@ -212,6 +212,27 @@ def test_tc_course_over_limit(tmp_path, capsys, monkeypatch):
         "PRJ-UC-001 basic: 8 TCs for 2 step(s) (max 4)"]  # 3 basic TCs come from project()
 
 
+def test_tc_course_limit_keeps_tcs_before_m3(tmp_path, capsys, monkeypatch):
+    """Issue 57: TCs dated on or before the UC's latest READY M3 raise the course's limit; it may not grow."""
+    cfg = project(tmp_path)
+    with open(cfg, "a", encoding="utf-8") as fh:
+        fh.write("testing:\n  max_tcs_per_course_step: 1\n")
+    put(tmp_path, "use-cases/PRJ-UC-001-a.md",
+        "# PRJ-UC-001: Add\n\n## Basic Course\n| 1. | 1. a |\n\n## Traceability\n- PRJ-REQ-001\n")
+    rows = "".join("| PRJ-TC-%03d | x | test-cases/PRJ-TC-%03d-x.md | created %s (Tester) |\n" % (n, n, d)
+                   for n, d in ((1, "2026-12-20"), (2, "2026-12-20"), (3, "2026-12-25")))
+    put(tmp_path, "ids.registry.md", REGISTRY.split("| PRJ-TC-001")[0] + rows + "| PRJ-ADR-001 | a | adrs/PRJ-ADR-001-a.md | |\n")
+    put(tmp_path, "milestone-reports/M3-2026-12-25.md",
+        "# M3\n\n## Milestone\n- **Scope:** UCs: PRJ-UC-001\n\n## Recommendation\n\n**READY**\n")
+    code, out = run(["--config", cfg], capsys, monkeypatch)
+    assert not out["checks"]["tc_course_over_limit"]  # all 3 basic TCs are dated on or before the READY M3
+    put(tmp_path, "test-cases/PRJ-TC-004-x.md",
+        "# PRJ-TC-004\n\n## Type\nunit\n\n## Traceability\n- **Use Case:** PRJ-UC-001 (course: basic)\n")
+    code, out = run(["--config", cfg], capsys, monkeypatch)
+    assert out["checks"]["tc_course_over_limit"] == [
+        "PRJ-UC-001 basic: 4 TCs for 1 step(s) (max 3) (3 written before M3 of 2026-12-25)"]
+
+
 def test_strict_exit(tmp_path, capsys, monkeypatch):
     cfg = project(tmp_path)
     code, _ = run(["--config", cfg, "--strict"], capsys, monkeypatch)

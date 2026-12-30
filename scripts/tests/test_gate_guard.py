@@ -151,3 +151,29 @@ def test_wizard_discard_asks_when_answers_would_be_lost(tmp_path, capsys, monkey
     put(tmp_path, ".claude/iconix-wizard.md", "Status: open 2026-12-29\n1. [x] A → 1\n")
     project(tmp_path, "hooks:\n  wizard_ask: false\n")
     assert run(tmp_path, bash("python3 .claude/scripts/wizard.py discard"), capsys, monkeypatch) is None
+
+
+def test_requirement_cited_by_uc_past_m2_needs_change_flow(tmp_path, capsys, monkeypatch):
+    """Issue 58: a REQ a UC approved at M2 cites changes only in a change flow."""
+    project(tmp_path)
+    put(tmp_path, "requirements/PRJ-REQ-001-a.md", "# PRJ-REQ-001\n")
+    put(tmp_path, "requirements/PRJ-REQ-002-b.md", "# PRJ-REQ-002\n")
+    put(tmp_path, "use-cases/PRJ-UC-001-a.md", "# PRJ-UC-001\n\n## Traceability\n- **Requirements:** PRJ-REQ-001\n")
+    assert run(tmp_path, edit(tmp_path, "requirements/PRJ-REQ-001-a.md"), capsys, monkeypatch) is None  # no M2 yet
+    put(tmp_path, "milestone-reports/M2-2026-12-28.md", M2)
+    out = run(tmp_path, edit(tmp_path, "requirements/PRJ-REQ-001-a.md"), capsys, monkeypatch)
+    assert out["permissionDecision"] == "deny" and "PRJ-UC-001" in out["permissionDecisionReason"]
+    assert run(tmp_path, edit(tmp_path, "requirements/PRJ-REQ-002-b.md"), capsys, monkeypatch) is None  # no UC cites it
+    put(tmp_path, "change-impact/CI-2026-12-29.md", "# CI\n- **Status:** open\n- PRJ-REQ-001\n")
+    assert run(tmp_path, edit(tmp_path, "requirements/PRJ-REQ-001-a.md"), capsys, monkeypatch) is None
+
+
+def test_multi_uc_report_uses_the_uc_row_and_first_scope_sentence(tmp_path, capsys, monkeypatch):
+    """Issues 54/55: the UC's own verdict row; a UC named after the first Scope sentence is not in scope."""
+    project(tmp_path)
+    put(tmp_path, "use-cases/PRJ-UC-002-b.md", "# PRJ-UC-002\n")
+    put(tmp_path, "milestone-reports/M2-2026-12-28.md", M2.replace(
+        "UCs: PRJ-UC-001", "PRJ-UC-001 only. PRJ-UC-002 has no RB yet, so it is out of scope").replace(
+        "## Recommendation", "## Verdict per UC\n\n| UC | Verdict |\n|---|---|\n| PRJ-UC-001 | READY |\n\n## Recommendation"))
+    assert run(tmp_path, edit(tmp_path, "use-cases/PRJ-UC-002-b.md"), capsys, monkeypatch) is None
+    assert run(tmp_path, edit(tmp_path, "use-cases/PRJ-UC-001-a.md"), capsys, monkeypatch)["permissionDecision"] == "deny"

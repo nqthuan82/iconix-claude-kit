@@ -8,7 +8,8 @@ the reason and the route to approval. Settings live in iconix.config.yaml `hooks
 
 Checks
   approved_artifacts  Edit/Write of an artifact whose gate the user approved:
-                      use-cases/ and robustness/ after M2, sequence/ after M3 (open again
+                      use-cases/ and robustness/ after M2, a requirements/ file a
+                      UC approved at M2 cites, sequence/ after M3 (open again
                       while the UC's Phase 9 cycle is open), adrs/ with Status Accepted.
                       Allowed while a change-impact report citing the UC or ADR is open
                       (`**Status:** open`), or while the UC's latest gate run is NOT READY.
@@ -67,13 +68,13 @@ def gate_state(root, uc):
         if not m:
             continue
         text = read(os.path.join(base, name))
-        scope = re.search(r"\*\*Scope:\*\*(.*)", text)
-        # only the UCs the run covers: drop "Not in scope: ..." / "Out of scope: ..." (same rule as trace_refresh.py)
-        covered = re.split(r"not in scope|out of scope", scope.group(1), flags=re.I)[0] if scope else ""
-        if not re.search(r"(?<![A-Za-z0-9-])%s(?![0-9])" % re.escape(uc), covered):
+        # only the UCs the run covers, as in trace_refresh.py (_common.scope_text)
+        uc_re = r"(?<![A-Za-z0-9-])%s(?![0-9])" % re.escape(uc)
+        if not re.search(uc_re, _common.scope_text(text)):
             continue
         rec = re.search(r"## Recommendation\s+\**\s*(NOT READY|READY)", text)
-        verdict = rec.group(1) if rec else ""
+        own = [v for first, v in _common.verdict_rows(text) if re.search(uc_re, first)]
+        verdict = own[0] if own else (rec.group(1) if rec else "")
         disp = text.split("## Dispositions", 1)[1] if "## Dispositions" in text else ""
         approved = verdict == "READY" and any(
             re.search(r"approv", cells[3], re.I) and re.match(r"\s*user", cells[4], re.I)
@@ -121,6 +122,8 @@ def check_artifact(root, rel, prefix):
                     "or open a change flow (/iconix-impact; change-impact report with **Status:** open citing %s)."
                     % (rel, adr.group(0)))
         return None
+    if folder == "requirements":
+        return check_requirement(root, rel, prefix)
     gate = {"use-cases": "M2", "robustness": "M2", "sequence": "M3"}.get(folder)
     if not gate:
         return None
@@ -143,6 +146,24 @@ def check_artifact(root, rel, prefix):
     return ("%s belongs to %s, approved at %s. Approved artifacts change only through a change flow: run "
             "/iconix-impact for %s (its change-impact report carries **Status:** open until the gates are re-run)."
             % (rel, uc, gate, uc))
+
+
+def check_requirement(root, rel, prefix):
+    """A REQ cited by a UC the user approved at M2 changes only in a change flow (issue 58)."""
+    m = re.search(r"((?:%s-)?REQ-\d+)" % re.escape(prefix) if prefix else r"(REQ-\d+)", os.path.basename(rel))
+    base = os.path.join(root, "use-cases")
+    if not m or not os.path.isdir(base) or change_open(root, m.group(1)):
+        return None
+    req = m.group(1)
+    for name in sorted(os.listdir(base)):
+        uc = re.search(r"((?:%s-)?UC-\d+)" % re.escape(prefix) if prefix else r"(UC-\d+)", name)
+        if not uc or not re.search(r"(?<![A-Za-z0-9-])%s(?![0-9])" % re.escape(req), read(os.path.join(base, name))):
+            continue
+        if gate_state(root, uc.group(1)).get("M2", ("", False))[1] and not change_open(root, uc.group(1)):
+            return ("%s is cited by %s, approved at M2. A requirement past M2 changes only through a change flow, "
+                    "notes and closed open points included: run /iconix-impact for %s (its change-impact report "
+                    "carries **Status:** open until the gates are re-run)." % (rel, uc.group(1), req))
+    return None
 
 
 def tester_owned(root, rel):

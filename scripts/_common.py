@@ -252,3 +252,29 @@ def is_draft(path):
     and is discriminated by a header stamp, not the filename (callers handle that).
     """
     return "DRAFT" in os.path.basename(path).upper()
+
+
+def scope_text(text):
+    """The part of a gate report's Scope line that names the UCs in scope: its first
+    sentence, without parentheses, up to "not in scope" / "out of scope". Shared by
+    trace_refresh.py and gate_guard.py."""
+    scope = re.search(r"Scope:?\**\s*(.*)", text)
+    if not scope:
+        return ""
+    s = re.sub(r"\([^)]*\)", "", scope.group(1))
+    s = re.split(r"\.\s", s)[0]
+    return re.split(r"not in scope|out of scope", s, flags=re.I)[0]
+
+
+def verdict_rows(text):
+    """[(first cell, verdict)] for table rows with a READY or NOT READY cell after the
+    first (the gate report's "Verdict per UC" table)."""
+    out = []
+    for line in text.splitlines():
+        if not line.lstrip().startswith("|"):
+            continue
+        cells = [c.strip().strip("*").strip() for c in line.strip().strip("|").split("|")]
+        verdicts = [c.upper() for c in cells[1:] if c.upper() in ("READY", "NOT READY")]
+        if cells and verdicts:
+            out.append((cells[0], verdicts[0]))
+    return out
