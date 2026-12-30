@@ -52,7 +52,9 @@ Checks
 
 Also reported per UC: TC counts per course (`tc_courses`, from each TC's
 "Use Case: … (course: …)" line), course size (`size`), and the gate runs that
-named the UC in their Scope (`gate_runs`: report, gate, verdict, and the
+put the UC in their Scope (`gate_runs`: the Scope line's first sentence, outside
+parentheses and before "not in scope" / "out of scope"; report, gate, the UC's
+verdict from a "Verdict per UC" table row, else the Recommendation, and the
 report's "Run kind:" line — first, fix, improvement, user-change — in date order),
 with the config `milestones.max_revisions_per_artifact` as `max_runs`.
 
@@ -245,8 +247,36 @@ def scan_examples(root, tc_texts):
     return rules, examples, cited
 
 
+def scope_ucs(text, prefix):
+    """UC IDs a report's Scope line puts in scope: its first sentence, without
+    parentheses, up to "not in scope" / "out of scope". A UC named only to say it
+    is out of scope, or in a remark, is not in scope."""
+    scope = re.search(r"Scope:?\**\s*(.*)", text)
+    if not scope:
+        return []
+    s = re.sub(r"\([^)]*\)", "", scope.group(1))
+    s = re.split(r"\.\s", s)[0]
+    s = re.split(r"not in scope|out of scope", s, flags=re.I)[0]
+    return ids_in(s, prefix, "UC")
+
+
+def uc_verdicts(text, prefix):
+    """{UC ID: verdict} from table rows whose first cell names one UC and another
+    cell is READY or NOT READY (the template's "Verdict per UC" table)."""
+    out = {}
+    for line in text.splitlines():
+        if not line.lstrip().startswith("|"):
+            continue
+        cells = [c.strip().strip("*").strip() for c in line.strip().strip("|").split("|")]
+        ucs = ids_in(cells[0], prefix, "UC") if cells else []
+        verdicts = [c.upper() for c in cells[1:] if c.upper() in ("READY", "NOT READY")]
+        if len(ucs) == 1 and verdicts:
+            out.setdefault(ucs[0], verdicts[0])
+    return out
+
+
 def scan_reports(root, prefix):
-    """[(report, gate, date, run, verdict, [UC IDs in scope])] in date/run order."""
+    """[(report, gate, date, run, verdict, [UC IDs in scope], kind, {UC: verdict})] in date/run order."""
     d = os.path.join(root, "milestone-reports")
     out = []
     if not os.path.isdir(d):
@@ -256,14 +286,12 @@ def scan_reports(root, prefix):
         if not m:
             continue
         text = read(os.path.join(d, name))
-        scope = re.search(r"Scope:?\**\s*(.*)", text)
-        scope_text = re.split(r"not in scope", scope.group(1), flags=re.I)[0] if scope else ""
         rec = re.search(r"^##\s+Recommendation\s*$(.*?)(?:^##\s|\Z)", text, re.M | re.S)
         rec_text = rec.group(1) if rec else ""
         verdict = "NOT READY" if re.search(r"NOT\s+READY", rec_text) else ("READY" if "READY" in rec_text else "?")
         kind = re.search(r"Run kind:?\**\s*(fix|improvement|user-change|first)", text, re.I)
         out.append(("milestone-reports/" + name, "M" + m.group(1), m.group(2), int(m.group(3) or 1), verdict,
-                    ids_in(scope_text, prefix, "UC"), kind.group(1).lower() if kind else "?"))
+                    scope_ucs(text, prefix), kind.group(1).lower() if kind else "?", uc_verdicts(text, prefix)))
     return sorted(out, key=lambda r: (r[2], r[1], r[3]))
 
 
@@ -459,7 +487,7 @@ def build(root, prefix, only_ucs=None, config=None):
             types[tc_type.get(t) or "?"] = types.get(tc_type.get(t) or "?", 0) + 1
             for c in tc_course.get(t, ["?"]):
                 courses[c] = courses.get(c, 0) + 1
-        runs = [{"report": r[0], "gate": r[1], "verdict": r[4], "kind": r[6]} for r in reports if uc in r[5]]
+        runs = [{"report": r[0], "gate": r[1], "verdict": r[7].get(uc, r[4]), "kind": r[6]} for r in reports if uc in r[5]]
         chain.append({"uc": uc, "title": uc_title.get(uc, ""), "release": uc_release.get(uc, ""),
                       "reqs": uc_reqs.get(uc, []),
                       "rbs": sorted(r for r, o in rb_own.items() if uc in o),

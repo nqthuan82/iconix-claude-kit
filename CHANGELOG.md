@@ -5,6 +5,17 @@ All notable changes to the ICONIX Claude Kit.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.0.184] — 2026-12-30
+
+Gate-run counting per UC, and no leave asked for a user-change run (issues 54–56, found in the BS trial on BS-UC-002).
+
+- **`trace_refresh.py`, `gate_runs`:** a UC's verdict comes from its row in the report's `Verdict per UC` table, else from the Recommendation (issue 54; a multi-UC report gave every UC the worst verdict). Only the first sentence of the Scope line, outside parentheses and before "not in scope" / "out of scope", puts a UC in scope (issue 55; "BS-UC-002 … is out of scope" counted BS-UC-003's M2 runs for BS-UC-002). On the BS project, BS-UC-002's runs go from 11 to 9 and four M1 verdicts change from NOT READY to READY. New test `test_gate_runs_scope_and_verdict_per_uc`.
+- **Milestone-report template, Scope:** name only the UCs in scope in the first sentence, others after `Not in scope:`.
+- **Orchestrator, anti-paralysis rules:** never ask the user to allow a `user-change` run, including the re-run a change flow requires; the cap applies only to a fix after NOT READY (issue 56).
+- **BACKLOG:** issues 57–59 recorded, open (TC budget on TCs written before it; a REQ note past M2 without a change flow; a blocker fix proposed without reading the TC it keeps).
+- Evals v1.0.183: E13 1/1 passed, $0.67; no permission denials (4 on v1.0.179, 3 on v1.0.181).
+- Evals v1.0.184: E13 1/1 passed, $0.58; no permission denials.
+
 ## [1.0.183] — 2026-12-30
 
 The pending wizard file changes only through `wizard.py` (issue 53).

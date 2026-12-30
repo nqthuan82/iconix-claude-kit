@@ -125,6 +125,25 @@ def test_tc_courses_and_gate_runs(tmp_path, capsys, monkeypatch):
     assert [r["kind"] for r in uc1["gate_runs"]] == ["?", "fix"]
 
 
+def test_gate_runs_scope_and_verdict_per_uc(tmp_path, capsys, monkeypatch):
+    cfg = project(tmp_path)
+    put(tmp_path, "milestone-reports/M1-2026-12-29.md",
+        "# M1\n\n## Milestone\n- **Scope:** UCs: PRJ-UC-001, PRJ-UC-002\n\n## Verdict per UC\n\n"
+        "| UC | Verdict | Blockers |\n|---|---|---|\n| PRJ-UC-001 Search | **READY** | — |\n"
+        "| PRJ-UC-002 Cart | NOT READY | B3 |\n\n## Recommendation\n\n**NOT READY**\n")
+    put(tmp_path, "milestone-reports/M2-2026-12-29.md",
+        "# M2\n\n## Milestone\n- **Scope:** PRJ-UC-002 only. PRJ-UC-001 has no RB yet, so it is out of scope "
+        "(the M1 approval of PRJ-UC-001 is recorded elsewhere).\n\n## Recommendation\n\n**READY**\n")
+    put(tmp_path, "milestone-reports/M2-2026-12-30.md",
+        "# M2\n\n## Milestone\n- **Scope:** UCs: PRJ-UC-002 (shares a page with PRJ-UC-001)\n\n## Recommendation\n\n**READY**\n")
+    code, out = run(["--config", cfg], capsys, monkeypatch)
+    uc1, uc2 = out["uc_chain"][0], out["uc_chain"][1]
+    assert [(r["report"], r["verdict"]) for r in uc1["gate_runs"]] == [("milestone-reports/M1-2026-12-29.md", "READY")]
+    assert [(r["report"], r["verdict"]) for r in uc2["gate_runs"]] == [
+        ("milestone-reports/M1-2026-12-29.md", "NOT READY"), ("milestone-reports/M2-2026-12-29.md", "READY"),
+        ("milestone-reports/M2-2026-12-30.md", "READY")]
+
+
 def test_rule_examples(tmp_path, capsys, monkeypatch):
     cfg = project(tmp_path)
     put(tmp_path, "docs/business-rules.md",

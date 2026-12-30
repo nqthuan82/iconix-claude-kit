@@ -20,7 +20,7 @@
 - **Gate:** M1 (Requirements Review) | M2 (Preliminary Design Review) | M3 (Critical Design Review)
 - **Date:** `<YYYY-MM-DD>`
 - **Run by:** `iconix-traceability` agent
-- **Scope:** `<full project | UCs: <PREFIX>-UC-XXX, <PREFIX>-UC-YYY>` (always list the UC IDs)
+- **Scope:** `<full project | UCs: <PREFIX>-UC-XXX, <PREFIX>-UC-YYY>` (always list the UC IDs; name only the UCs in scope in the first sentence, others after `Not in scope:`)
 - **Run kind:** `first | fix | improvement | user-change`
 - **Run:** `<PREFIX>-UC-XXX: N of <max>` per UC in scope (`milestones.max_revisions_per_artifact`; counted from `trace_refresh.py` `gate_runs`)
 

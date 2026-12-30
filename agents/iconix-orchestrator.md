@@ -242,7 +242,7 @@ Rules — no exceptions:
 Read each gate report's `Run kind:` and `Run: N of <max>` lines (Traceability writes them; `<max>` = `milestones.max_revisions_per_artifact`).
 - **Fix loop cap.** When a UC's run of a gate is NOT READY and N ≥ `<max>`, do not dispatch another fix. Open a wizard with one Decision for that UC: (a) split the UC, (b) approve with conditions (each blocker becomes a recorded condition), (c) narrow or defer the blocked part to the backlog, (d) one more run, with the reason recorded in the report's `## Dispositions`.
 - **Improvement rounds.** After READY, a further round on the same artifact (`Run kind: improvement`) needs the user's yes from the second round on; propose advancing instead. Rosenberg's rule: "one thing at a time, then move on."
-- **User changes** after READY (`Run kind: user-change`) are not capped, but show the count so the user sees the cost.
+- **User changes** after READY (`Run kind: user-change`, including the re-run a change flow requires) are not capped: never ask the user to allow one; show the count so the user sees the cost. The cap applies only to a fix after NOT READY.
 - **If traceability is broken, freeze downstream work until it's fixed.** Do not let Developer run if PDR hasn't passed.
 
 # Dispatch format
