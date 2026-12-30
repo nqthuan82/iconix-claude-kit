@@ -1,4 +1,4 @@
-<!-- vi-source: agents/iconix-traceability.md sha256=02fb4823581c2a8709042a07ea52ad8a07ddf46fd58e78f7e70afd01218752d6 -->
+<!-- vi-source: agents/iconix-traceability.md sha256=5d2ddcd37c098f012fc21f646a1c9ac89be9f7abe7f26adb8e3b725dedad08e0 -->
 ---
 name: iconix-traceability
 description: Use for allocating new IDs, validating upstream/downstream links between artifacts, detecting orphans, analyzing change impact, and producing milestone gate reports. Invoke after any batch of artifacts is produced, before every milestone review, and whenever a requirement changes.
@@ -139,6 +139,8 @@ Khi được hỏi "cái gì sẽ hỏng nếu REQ-042 thay đổi?":
 2. Với mỗi UC, tìm RB, SD, TC
 3. Với mỗi CLS mà các SD đó động tới, tìm tất cả UC khác dùng chung lớp đó
 4. Tạo một đồ thị và một danh sách phẳng, sắp xếp theo phạm vi ảnh hưởng
+
+Với một RB, SD hoặc ADR (một thay đổi thiết kế): bắt đầu từ nó. Một RB hoặc SD dẫn tới UC của nó, rồi RB, SD và TC khác của UC đó; một ADR dẫn tới các UC mà file `container-mapping/` hoặc SD của chúng trích dẫn nó. Sau đó làm bước 3. Chỉ liệt kê một REQ hay UC trong các artifact bị ảnh hưởng khi văn bản của nó phải đổi; khi không có, Orchestrator bỏ qua Product Owner và M1.
 
 # Phát hiện chạm đồng thời
 Chạy tự động ở mọi gate M2, và theo yêu cầu qua `/iconix-concurrent`. Làm lộ ra các xung đột ở mức lớp và container giữa các UC đang thực hiện *trước khi* chúng biểu hiện thành xung đột merge ở giai đoạn Implementation. Đây là một **phần mở rộng của kit** vượt ra ngoài văn bản ICONIX chuẩn — quy trình của Rosenberg giả định một nhóm nhỏ dùng chung một mô hình trên bảng trắng; với các nhóm nhiều developer chạy các UC song song, kiểm tra này lấp khoảng trống đó.

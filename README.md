@@ -657,6 +657,8 @@ Reviewer (triage → Type 2)
               (Product Owner → M1 → Analyst → M2 → Developer + Tester → M3)
 ```
 
+When only the design is wrong (the UC text and REQs stay right, or a Phase 9 loop hit its cap on an architectural problem), the flow starts at the design: `/iconix-impact SD-XXX` (or `RB-XXX`, `ADR-XXX`) skips the Product Owner and M1 and runs Architect / Analyst → M2 → Developer + Tester → M3.
+
 > **Bug modes:** Reviewer has a `# Bug triage` section; Developer has `# Bug fix mode`;
 > Tester has `# Bug verification mode`. The Orchestrator's `# Bug flow` drives the full
 > sequence automatically via `/iconix-next` when a bug is reported.

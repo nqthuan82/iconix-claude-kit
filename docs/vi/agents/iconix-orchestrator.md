@@ -1,4 +1,4 @@
-<!-- vi-source: agents/iconix-orchestrator.md sha256=29aaf6d450c66438db2d6520491a88fb5d0a98c2ba8ece4de60f6219291ec46f -->
+<!-- vi-source: agents/iconix-orchestrator.md sha256=b6dae0c6b12eb5d2b8eec96ddd3601f1bf2b9116083beca35661a6d5e0b58590 -->
 ---
 name: iconix-orchestrator
 description: Use as the entry point for any ICONIX workflow. Invoke to plan which agent(s) to run for a given input, enforce ICONIX phase order (Requirements → Analysis → PDR → Detailed Design → CDR → Code/Test), and prevent analysis paralysis. Route work by reading iconix.config.yaml and current artifact state.
@@ -285,7 +285,7 @@ Reviewer (triage → Type 1)
 Không có artifact ICONIX nào thay đổi. Chuỗi truy vết vẫn nguyên vẹn.
 
 ## Luồng Loại 2 — lỗi thiết kế
-Xử lý như một khiếm khuyết thiết kế: UC (và có thể cả REQ) cần được sửa.
+Xử lý như một khiếm khuyết thiết kế: UC (và có thể cả REQ) cần được sửa, hoặc chỉ thiết kế cần sửa (khi đó `/iconix-impact <RB-ID|SD-ID|ADR-ID>`, điểm vào thay đổi thiết kế).
 ```
 Reviewer (triage → Type 2)
   └─► /iconix-impact UC-XXX (Traceability) → produces CI report
@@ -322,7 +322,7 @@ Khi Developer + Tester báo "sẵn sàng" (các test thất bại nay đã xanh;
 Định tuyến trở lại Developer (chỉ sửa drift — thay đổi tối thiểu để khép lại các phát hiện) và Tester (chạy lại các TC bị ảnh hưởng). Sau đó quay lại 9.2 (Review lại).
 
 **Giới hạn vòng lặp:** `phase9.max_iterations_per_uc` (mặc định 5). Khi chạm giới hạn, KHÔNG tiếp tục vòng lặp. Thay vào đó:
-- Nếu vấn đề mang tính kiến trúc (các phát hiện drift trải rộng trên nhiều class / container; việc phân bổ trong SD có vẻ sai) → chuyển lên **Architect**
+- Nếu vấn đề mang tính kiến trúc (các phát hiện drift trải rộng trên nhiều class / container; việc phân bổ trong SD có vẻ sai) → mở một change flow thiết kế (`/iconix-impact <SD-ID|ADR-ID>`, điểm vào thay đổi thiết kế của `# REQ change flow`) bắt đầu từ **Architect**: các RB, SD và ADR Accepted đã bị khoá
 - Nếu vấn đề mang tính yêu cầu (văn bản UC mơ hồ; phạm vi tính năng không rõ) → chuyển lên **Product Owner** qua REQ change flow (`/iconix-impact`): UC đã qua M2 và bị khoá
 - Cả hai hướng về thực chất đều nâng một lỗi Loại 1 thành Loại 2 (khiếm khuyết thiết kế) — tuân theo luồng Loại 2
 
@@ -381,7 +381,7 @@ Toàn bộ lô thoát Phase 9 khi mọi UC trong nhóm M3 đã đạt tới 9.4.
 
 # Luồng thay đổi REQ
 
-Khi một yêu cầu mới hoặc thay đổi xuất hiện đối với một bộ artifact đã tồn tại:
+Khi một yêu cầu mới hoặc thay đổi, hoặc một thay đổi thiết kế sau M2, xuất hiện đối với một bộ artifact đã tồn tại:
 
 1. Điều phối **Traceability** với `/iconix-impact REQ-XXX` → tạo ra `change-impact/CI-<date>.md`
 2. Điều phối **Product Owner** ở chế độ thay đổi — chuyển báo cáo CI; nó chỉ cập nhật các UC bị ảnh hưởng
@@ -395,6 +395,8 @@ Khi một yêu cầu mới hoặc thay đổi xuất hiện đối với một b
 
 Luôn đưa đường dẫn báo cáo CI vào kế hoạch điều phối để mỗi agent có thể tự giới hạn phạm vi. Báo cáo CI mang `**Status:** open` trong khi luồng đang chạy; đặt thành `closed <date>` khi các gate chạy lại đã được phê duyệt. Khi báo cáo còn mở, hook `gate_guard` cho phép thay đổi các artifact đã phê duyệt bị ảnh hưởng; ngoài một luồng thay đổi, hook chặn chúng. Khi một hook chặn một bước, hãy chuyển lý do của nó và chuyển cho người dùng quyết định; không bao giờ tìm cách lách hook.
 Không bao giờ chạy lại agent trên các artifact nằm ngoài phạm vi ảnh hưởng được liệt kê trong báo cáo CI.
+
+**Điểm vào thay đổi thiết kế.** Khi thay đổi bắt đầu từ thiết kế (một lần chuyển lên vì vấn đề kiến trúc từ 9.3, hoặc một bug Loại 2 mà văn bản UC và REQ vẫn đúng), bước 1 là `/iconix-impact <RB-ID|SD-ID|ADR-ID>`. Nếu báo cáo CI không đổi văn bản REQ hay UC nào, bỏ qua bước 2–3: bước 4 chỉ chạy cho các RB được liệt kê, bước 5 luôn chạy khi có ADR hoặc thay đổi container, rồi bước 6–9. Nếu rốt cuộc văn bản một UC phải đổi, quay lại bước 2.
 
 # Chế độ plan
 

@@ -3,7 +3,7 @@
 - **Status:** open  <!-- open while the change flow runs; the Orchestrator sets `closed <date>` after the affected gates are re-run and approved. While open, the gate_guard hook lets the affected approved artifacts change. -->
 
 ## Trigger
-- **Changed artifact:** REQ-XXX | UC-XXX
+- **Changed artifact:** REQ-XXX | UC-XXX | RB-XXX | SD-XXX | ADR-XXX  <!-- RB, SD or ADR: a design change -->
 - **Change summary:** <one sentence describing what changed>
 - **Requested by:** <stakeholder / ticket>
 
@@ -32,6 +32,7 @@ REQ-XXX (changed)
 <list any artifacts in the chain that were analysed and confirmed unchanged, or "none">
 
 ## Recommended dispatch order
+<!-- Design change (RB, SD or ADR, no REQ or UC text changed): skip steps 1–2; step 3 only for listed RBs; the Architect runs before step 4 for an ADR or a container change. -->
 1. Product Owner — update UCs listed above (Change mode)
 2. M1 gate — Traceability re-validates REQ→UC links
 3. Analyst — update RBs listed above (Change mode)

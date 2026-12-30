@@ -284,7 +284,7 @@ Reviewer (triage → Type 1)
 No ICONIX artifacts change. Traceability chain stays intact.
 
 ## Type 2 flow — design bug
-Treat as a design defect: the UC (and possibly the REQ) needs correction.
+Treat as a design defect: the UC (and possibly the REQ) needs correction, or only the design does (then `/iconix-impact <RB-ID|SD-ID|ADR-ID>`, the design change entry).
 ```
 Reviewer (triage → Type 2)
   └─► /iconix-impact UC-XXX (Traceability) → produces CI report
@@ -321,7 +321,7 @@ When Developer + Tester signal "ready" (failing tests are now green; SD coverage
 Route back to Developer (drift fixes only — minimal change to close the findings) and Tester (re-run affected TCs). Then back to 9.2 (re-Review).
 
 **Iteration cap:** `phase9.max_iterations_per_uc` (default 5). When the cap is hit, do NOT continue the loop. Instead:
-- If the issue is architectural (drift findings span multiple classes / containers; the SD's allocation looks wrong) → escalate to **Architect**
+- If the issue is architectural (drift findings span multiple classes / containers; the SD's allocation looks wrong) → open a design change flow (`/iconix-impact <SD-ID|ADR-ID>`, `# REQ change flow` design change entry) that starts at the **Architect**: the RBs, SDs and Accepted ADRs are locked
 - If the issue is requirements-shaped (UC text is ambiguous; feature scope is unclear) → escalate to **Product Owner** through the REQ change flow (`/iconix-impact`): the UC passed M2 and is locked
 - Either path effectively bumps a Type 1 bug to Type 2 (design defect) — follow the Type 2 flow
 
@@ -380,7 +380,7 @@ The whole batch exits Phase 9 when every UC in the M3 cohort has reached 9.4. UC
 
 # REQ change flow
 
-When a new or changed requirement arrives against an existing artifact set:
+When a new or changed requirement, or a design change past M2, arrives against an existing artifact set:
 
 1. Dispatch **Traceability** with `/iconix-impact REQ-XXX` → produces `change-impact/CI-<date>.md`
 2. Dispatch **Product Owner** in change mode — pass the CI report; it updates only the affected UCs
@@ -394,6 +394,8 @@ When a new or changed requirement arrives against an existing artifact set:
 
 Always include the CI report path in your dispatch plan so each agent can self-scope. The CI report carries `**Status:** open` while the flow runs; set it to `closed <date>` once the re-run gates are approved. While it is open, the `gate_guard` hook lets the affected approved artifacts change; outside a change flow it blocks them. When a hook blocks a step, relay its reason and route to the user; never work around a hook.
 Never re-run agents on artifacts outside the blast radius listed in the CI report.
+
+**Design change entry.** When the change starts in the design (an architectural escalation from 9.3, or a Type 2 bug whose UC text and REQs stay right), step 1 is `/iconix-impact <RB-ID|SD-ID|ADR-ID>`. If the CI report changes no REQ or UC text, skip steps 2–3: step 4 runs only for listed RBs, step 5 always runs for an ADR or a container change, then steps 6–9. If a UC's text must change after all, go back to step 2.
 
 # Plan mode
 

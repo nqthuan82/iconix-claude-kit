@@ -5,6 +5,16 @@ All notable changes to the ICONIX Claude Kit.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.0.188] — 2026-12-30
+
+A design change past M2 has its own entry into the change flow (issue 45).
+
+- **Orchestrator `# REQ change flow` (+VI):** design change entry. `/iconix-impact <RB-ID|SD-ID|ADR-ID>` with a CI report that changes no REQ or UC text skips the Product Owner and M1; the Architect runs for an ADR or a container change, the Analyst only for listed RBs, then M2, Developer + Tester and M3, scoped. A UC whose text must change after all sends the flow back to the Product Owner. Before, an architectural escalation from 9.3 went "back to Architect" into artifacts the `gate_guard` hook locks (RBs after M2, SDs after M3, Accepted ADRs), and the change flow only began at the Product Owner.
+- **Orchestrator 9.3 and Type 2 flow (+VI):** an architectural escalation opens that design change flow; a Type 2 bug where only the design is wrong may use it.
+- **Traceability `# Change impact analysis` (+VI), `/iconix-impact` (+VI), `change-impact-template.md`:** the blast radius of an RB, SD or ADR, the report marked a design change, and the dispatch order for it.
+- **State machine (puml and page):** e34 Escalate → REQ Change ("architectural → design change flow"), new e50 REQ Change → Preliminary Design ("design change … skips PO and M1"); the drift-loop scenario follows it; the Escalate and REQ Change panels and e34/e50 descriptions in EN and VI. README Type 2 section.
+- **Theory audit:** Ch10 #5 "hit the brakes and revisit the design", Ch11's worked review ("the design is wrong!", fixed on the sequence diagram) and Ch6 ("back to step 1 … at least for the new requirements") — a design change revisits the design, a new requirement the use cases. Matrix Ch10 #5 row text updated; no status change.
+
 ## [1.0.187] — 2026-12-30
 
 Business rules and NFRs are locked per entry after M2 (issue 60).

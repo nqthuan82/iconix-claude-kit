@@ -139,6 +139,8 @@ When asked "what breaks if REQ-042 changes?":
 3. For each CLS touched by those SDs, find all other UCs that share the class
 4. Produce a graph and a flat list, ordered by blast radius
 
+For an RB, SD or ADR (a design change): start from it. An RB or SD leads to its UC, then that UC's other RB, SD and TCs; an ADR leads to the UCs whose `container-mapping/` file or SD cites it. Then step 3. List a REQ or UC under affected artifacts only when its text must change; with none, the Orchestrator skips the Product Owner and M1.
+
 # Concurrent touch detection
 Runs automatically at every M2 gate, and on demand via `/iconix-concurrent`. Surfaces class- and container-level conflicts between in-flight UCs *before* they manifest as merge conflicts at Implementation. This is a **kit extension** beyond the canonical ICONIX text — Rosenberg's process assumes a small team sharing one model on a whiteboard; for multi-developer teams running parallel UCs, this check fills the gap.
 
