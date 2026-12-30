@@ -216,6 +216,10 @@ try {
         # Always seed the generic validator script
         New-Item -ItemType Directory -Force -Path ".ci" | Out-Null
         Copy-Item (Join-Path $WorkDir "templates\git-integration\generic\validate-traceability.sh") ".ci\" -Force -ErrorAction SilentlyContinue
+        # git pre-commit hook for commits made outside Claude Code (enable: git config core.hooksPath .ci/hooks)
+        New-Item -ItemType Directory -Force -Path ".ci\hooks" | Out-Null
+        Copy-Item (Join-Path $WorkDir "templates\git-integration\generic\pre-commit") ".ci\hooks\" -Force -ErrorAction SilentlyContinue
+        Write-Host "  -> optional: git config core.hooksPath .ci/hooks   (blocks commits of approved artifacts edited outside Claude Code)"
 
         # Provider-specific files based on git.provider in iconix.config.yaml
         $gitProvider = "generic"

@@ -5,6 +5,18 @@ All notable changes to the ICONIX Claude Kit.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.0.186] — 2026-12-30
+
+Approved artifacts edited outside Claude Code are caught (issue 41).
+
+- **`gate_guard.py --check [--staged] [--text] [<path> …]`:** an approved UC, RB, cited REQ (after M2) or SD (after M3) whose last change is after the approval that locks it, with no open change flow and no change-impact report naming it changed since (the edit was made while that flow ran). The change time is the last commit, or the file time when the file has uncommitted changes. An Accepted ADR counts only with an uncommitted change (it has no approval report). The lock rules are the PreToolUse hook's own (`lock_info`), so both agree.
+- **`trace_refresh.py`:** new check `approved_changed_without_impact` on the files changed on the branch (since the merge base with the integration branch) or not committed; older edits were made under the lock state of their day and are not re-judged. Traceability (+VI): it blocks the UC's next gate; the user runs `/iconix-impact` or reverts.
+- **`validate-traceability.sh` check 6:** the same check on the PR's changed artifacts (and the staged ones with `ICONIX_INCLUDE_STAGED=1`), when Python and `.claude/scripts/gate_guard.py` are there; a PR that changes only artifacts no longer exits before it.
+- **`.ci/hooks/pre-commit`** (new, installed by both installers, not enabled by default): runs `gate_guard.py --check --staged`; enable once per clone with `git config core.hooksPath .ci/hooks`; `git commit --no-verify` skips it. Smoke tests assert the file.
+- **README** (layout, git-integration table, merge gate, edits outside Claude Code) and the `validate-traceability.sh` page string.
+- On BS (read only) the check finds nothing on `feature/UC-002-view-book-details`: the BS-REQ-006 edit there was made while `CI-2026-12-30` ran.
+- New tests: `test_check_finds_approved_artifact_changed_outside_a_change_flow`, `test_check_staged_accepted_adr`.
+
 ## [1.0.185] — 2026-12-30
 
 Issues 57–59 from the BS trial on BS-UC-002.

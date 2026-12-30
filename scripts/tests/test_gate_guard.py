@@ -177,3 +177,50 @@ def test_multi_uc_report_uses_the_uc_row_and_first_scope_sentence(tmp_path, caps
         "## Recommendation", "## Verdict per UC\n\n| UC | Verdict |\n|---|---|\n| PRJ-UC-001 | READY |\n\n## Recommendation"))
     assert run(tmp_path, edit(tmp_path, "use-cases/PRJ-UC-002-b.md"), capsys, monkeypatch) is None
     assert run(tmp_path, edit(tmp_path, "use-cases/PRJ-UC-001-a.md"), capsys, monkeypatch)["permissionDecision"] == "deny"
+
+
+def git(root, *args, date=None):
+    import os
+    import subprocess
+    env = dict(os.environ, GIT_AUTHOR_NAME="t", GIT_AUTHOR_EMAIL="t@t", GIT_COMMITTER_NAME="t",
+               GIT_COMMITTER_EMAIL="t@t")
+    if date:
+        env.update(GIT_AUTHOR_DATE=date, GIT_COMMITTER_DATE=date)
+    subprocess.run(["git", "-C", str(root)] + list(args), check=True, capture_output=True, env=env,
+                   stdin=subprocess.DEVNULL)
+
+
+def test_check_finds_approved_artifact_changed_outside_a_change_flow(tmp_path, capsys, monkeypatch):
+    """Issue 41: an approved UC changed and committed after its approval, outside a change flow."""
+    project(tmp_path)
+    put(tmp_path, "milestone-reports/M2-2026-12-28.md", M2)
+    git(tmp_path, "init", "-q")
+    git(tmp_path, "add", "-A")
+    git(tmp_path, "commit", "-q", "-m", "approved", date="2026-12-28T10:00:00")
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.delenv("ICONIX_CONFIG_PATH", raising=False)
+    assert gate_guard.main(["--check", "use-cases/PRJ-UC-001-a.md"]) == 0
+    capsys.readouterr()
+    put(tmp_path, "use-cases/PRJ-UC-001-a.md", "# PRJ-UC-001\nedited in an editor\n")
+    git(tmp_path, "commit", "-q", "-am", "edit", date="2026-12-29T10:00:00")
+    assert gate_guard.main(["--check", "use-cases/PRJ-UC-001-a.md", "sequence/PRJ-SD-001-a.puml"]) == 1
+    out = json.loads(capsys.readouterr().out)
+    assert [v["file"] for v in out["violations"]] == ["use-cases/PRJ-UC-001-a.md"]
+    assert "M2-2026-12-28.md" in out["violations"][0]["reason"]
+    put(tmp_path, "change-impact/CI-2026-12-29.md", "# CI\n- **Status:** closed 2026-12-29\n- PRJ-UC-001\n")
+    git(tmp_path, "add", "-A")
+    git(tmp_path, "commit", "-q", "-m", "flow", date="2026-12-29T11:00:00")
+    assert gate_guard.main(["--check", "use-cases/PRJ-UC-001-a.md"]) == 0  # edited while that flow ran
+
+
+def test_check_staged_accepted_adr(tmp_path, capsys, monkeypatch):
+    project(tmp_path)
+    git(tmp_path, "init", "-q")
+    git(tmp_path, "add", "-A")
+    git(tmp_path, "commit", "-q", "-m", "init", date="2026-12-28T10:00:00")
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.delenv("ICONIX_CONFIG_PATH", raising=False)
+    put(tmp_path, "adrs/PRJ-ADR-001-a.md", "# PRJ-ADR-001\n\n## Status\nAccepted by PO, 2026-12-28\nedited\n")
+    git(tmp_path, "add", "adrs/PRJ-ADR-001-a.md")
+    assert gate_guard.main(["--check", "--staged"]) == 1
+    assert json.loads(capsys.readouterr().out)["violations"][0]["file"] == "adrs/PRJ-ADR-001-a.md"

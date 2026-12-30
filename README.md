@@ -95,7 +95,8 @@ iconix-kit/
         ├── branch-conventions.md       # branch naming reference (any provider)
         ├── commit-conventions.md       # commit message format (any provider)
         ├── generic/
-        │   └── validate-traceability.sh   # core merge-gate validator
+        │   ├── validate-traceability.sh   # core merge-gate validator
+        │   └── pre-commit              # git hook: approved artifacts changed outside Claude Code (v1.0.186+)
         ├── github/                     # workflows + PR templates (per phase)
         └── azure-devops/               # pipeline + PR templates (per phase)
 docs/
@@ -339,6 +340,7 @@ docs/iconix/
 
 .ci/
 ├── validate-traceability.sh         ← CI merge-gate validator (always installed)
+├── hooks/pre-commit                 ← blocks a commit of an approved artifact changed outside a change flow; enable with git config core.hooksPath .ci/hooks
 └── scripts/                         ← only if git.provider = github | azure-devops
     ├── setup-branch-protection.sh   ← github only: enforce CI gates as required checks
     └── setup-branch-policies.sh     ← azure-devops only: enforce CI gates as branch policies
@@ -910,12 +912,15 @@ Full reference at `templates/git-integration/branch-conventions.md` and `commit-
 | Provider | Files | Where |
 |---|---|---|
 | Always | `validate-traceability.sh` | `.ci/` |
+| Always | `pre-commit` (not enabled until `git config core.hooksPath .ci/hooks`) | `.ci/hooks/` |
 | Always | `branch-conventions.md`, `commit-conventions.md`, `README.md` | `docs/iconix/templates/git-integration/` |
 | `github` | `iconix-validate.yml`, PR templates (default + M1/M2/M3/Impl), `setup-branch-protection.sh` | `.github/workflows/`, `.github/`, `.github/PULL_REQUEST_TEMPLATE/`, `.ci/scripts/` |
 | `azure-devops` | `azure-pipelines-iconix-validate.yml`, PR templates, `setup-branch-policies.sh` | repo root, `.azuredevops/pull_request_templates/`, `.ci/scripts/` |
 | `generic` | (script only — user wires the script into their CI manually) | `.ci/` |
 
-**The merge-gate** — `.ci/validate-traceability.sh` runs in CI on every PR. It fails if any changed file under `src/` or `tests/` lacks a `Traceability:` comment, or if cited UC/RB/SD/REQ/TC/ADR IDs don't match an existing artifact. Run locally before pushing with `/iconix-trace-check`.
+**The merge-gate** — `.ci/validate-traceability.sh` runs in CI on every PR. It fails if any changed file under `src/` or `tests/` lacks a `Traceability:` comment, or if cited UC/RB/SD/REQ/TC/ADR IDs don't match an existing artifact, or if an approved artifact (UC, RB or a cited REQ after M2, SD after M3, Accepted ADR) changed after its approval with no change flow (check 6, through `.claude/scripts/gate_guard.py --check`). Run locally before pushing with `/iconix-trace-check`.
+
+**Edits outside Claude Code** — the `gate_guard` PreToolUse hook only sees Claude's edits. An approved artifact changed in an editor is caught by `.ci/hooks/pre-commit` at commit time (enable once per clone: `git config core.hooksPath .ci/hooks`; `git commit --no-verify` skips it), by check 6 in CI, and by `trace_refresh.py` check `approved_changed_without_impact` at the next gate.
 
 **Enforcing the gate (branch protection)** — The CI workflow alone is advisory; it runs but cannot block merges. To make the gate enforced, run the one-time setup script installed to `.ci/scripts/`:
 

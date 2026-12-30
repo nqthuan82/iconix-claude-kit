@@ -19,6 +19,10 @@
 #   5. Every BR-NNN cited in an ADR Context section resolves to an entry in
 #      docs/business-rules.md (M2 blocker per Traceability check #17).
 #      Skipped silently when docs/business-rules.md does not exist.
+#   6. No approved artifact (UC, RB, REQ after M2; SD after M3; Accepted ADR) changed
+#      after its approval outside a change flow, for example in an editor outside
+#      Claude Code (.claude/scripts/gate_guard.py --check). Diff mode only; skipped
+#      when Python or gate_guard.py is absent or ICONIX_CONFIG_PATH points elsewhere.
 #
 # Usage:
 #   validate-traceability.sh [--full-scan] [<base-ref>] [<head-ref>]
@@ -115,7 +119,33 @@ else
     STAGED="$(git diff --cached --name-only --diff-filter=AM -- 'src/**' 'tests/**' 2>/dev/null || true)"
     CHANGED_FILES="$(printf '%s\n%s\n' "${CHANGED_FILES}" "${STAGED}" | sed '/^$/d' | sort -u)"
   fi
+
+  # ── Check 6: approved artifacts changed outside a change flow ──────────
+  GATE_GUARD=".claude/scripts/gate_guard.py"
+  if [[ "${ARTIFACT_ROOT}" == "." && -f "${GATE_GUARD}" ]]; then
+    ART_FILES="$(git diff --name-only --diff-filter=AM "${BASE_REF}...${HEAD_REF}" -- use-cases requirements robustness sequence adrs 2>/dev/null || true)"
+    if [[ "${ICONIX_INCLUDE_STAGED:-}" == "1" ]]; then
+      ART_STAGED="$(git diff --cached --name-only --diff-filter=AM -- use-cases requirements robustness sequence adrs 2>/dev/null || true)"
+      ART_FILES="$(printf '%s\n%s\n' "${ART_FILES}" "${ART_STAGED}" | sed '/^$/d' | sort -u)"
+    fi
+    PY=""
+    for cand in python3 python py; do
+      if command -v "$cand" >/dev/null 2>&1 && "$cand" -c "import sys" >/dev/null 2>&1; then PY="$cand"; break; fi
+    done
+    if [[ -n "${ART_FILES}" && -n "${PY}" ]]; then
+      # shellcheck disable=SC2086
+      if ! ART_OUT="$("${PY}" "${GATE_GUARD}" --check --text ${ART_FILES})"; then
+        echo "${ART_OUT}" >&2
+        violations=$((violations + $(echo "${ART_OUT}" | grep -c '^APPROVED_CHANGED:')))
+      fi
+    fi
+  fi
+
   if [[ -z "${CHANGED_FILES}" ]]; then
+    if [[ "${violations}" -gt 0 ]]; then
+      echo "validate-traceability: ${violations} approved artifact(s) changed outside a change flow; run /iconix-impact for them or revert the edit." >&2
+      exit 1
+    fi
     echo "validate-traceability: no source or test files changed against ${BASE_REF}; skipping."
     exit 0
   fi

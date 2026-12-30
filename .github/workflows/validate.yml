@@ -378,6 +378,7 @@ jobs:
           test -f docs/iconix/templates/git-integration/commit-conventions.md || { echo "commit-conventions.md missing"; exit 1; }
           test -f .ci/validate-traceability.sh || { echo ".ci/validate-traceability.sh missing"; exit 1; }
           test -x .ci/validate-traceability.sh || { echo ".ci/validate-traceability.sh not executable"; exit 1; }
+          test -x .ci/hooks/pre-commit || { echo ".ci/hooks/pre-commit missing or not executable"; exit 1; }
           # v0.9.6: concurrent-touch detection template
           test -f docs/iconix/templates/concurrent-touch-template.md || { echo "concurrent-touch-template.md missing"; exit 1; }
           # v0.9.6: concurrent_check section present in seeded config
@@ -555,6 +556,7 @@ jobs:
           Assert-File "docs\iconix\templates\git-integration\branch-conventions.md"
           Assert-File "docs\iconix\templates\git-integration\commit-conventions.md"
           Assert-File ".ci\validate-traceability.sh"
+          Assert-File ".ci\hooks\pre-commit"
 
           Assert-Content "iconix.config.yaml" "concurrent_check:" "concurrent_check section missing"
 

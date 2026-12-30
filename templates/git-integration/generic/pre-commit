@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+# pre-commit — ICONIX guard for commits made outside Claude Code (editor, terminal).
+#
+# Blocks a commit that stages an approved artifact (UC, RB, REQ after M2; SD after M3;
+# Accepted ADR) changed after its approval with no change flow open or run since:
+# .claude/scripts/gate_guard.py --check --staged. Inside Claude Code the PreToolUse hook
+# already blocks such an edit; this covers the edits it never sees.
+#
+# Enable once per clone:   git config core.hooksPath .ci/hooks
+# Skip one commit:         git commit --no-verify   (the user's call; CI check 6 still runs)
+set -uo pipefail
+
+ROOT="$(git rev-parse --show-toplevel 2>/dev/null)" || exit 0
+cd "$ROOT" || exit 0
+GATE_GUARD=".claude/scripts/gate_guard.py"
+[[ -f "$GATE_GUARD" ]] || exit 0
+PY=""
+for cand in python3 python py; do
+  if command -v "$cand" >/dev/null 2>&1 && "$cand" -c "import sys" >/dev/null 2>&1; then PY="$cand"; break; fi
+done
+[[ -n "$PY" ]] || exit 0
+
+if ! OUT="$("$PY" "$GATE_GUARD" --check --staged --text)"; then
+  echo "$OUT" >&2
+  echo "" >&2
+  echo "ICONIX: approved artifacts changed outside a change flow. Run /iconix-impact for them" >&2
+  echo "(its change-impact report carries **Status:** open), or unstage the edit." >&2
+  exit 1
+fi
+exit 0

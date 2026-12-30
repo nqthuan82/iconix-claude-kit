@@ -13,6 +13,11 @@ Checks
                       while the UC's Phase 9 cycle is open), adrs/ with Status Accepted.
                       Allowed while a change-impact report citing the UC or ADR is open
                       (`**Status:** open`), or while the UC's latest gate run is NOT READY.
+  --check             gate_guard.py --check [--staged | <path> ...]: the approved artifacts
+                      among the files (or the staged files) whose last change came after
+                      the approval that locks them, outside a change flow: edits made
+                      outside Claude Code, which this hook never sees (issue 41). Run by
+                      .ci/hooks/pre-commit and validate-traceability.sh; exit 1 on findings.
   tester_tests        a Developer sub-agent (hook field agent_type) editing a test file
                       the test matrix gives to a non-unit TC (Tester-owned). Best effort:
                       skipped when the hook input carries no agent_type.
@@ -57,33 +62,53 @@ def flag(config, key, default=True):
     return default if value == "" else value == "true"
 
 
+def report_entry(text, uc):
+    """(in scope, verdict, approved) of one gate report for the UC."""
+    # only the UCs the run covers, as in trace_refresh.py (_common.scope_text)
+    uc_re = r"(?<![A-Za-z0-9-])%s(?![0-9])" % re.escape(uc)
+    if not re.search(uc_re, _common.scope_text(text)):
+        return False, "", False
+    rec = re.search(r"## Recommendation\s+\**\s*(NOT READY|READY)", text)
+    own = [v for first, v in _common.verdict_rows(text) if re.search(uc_re, first)]
+    verdict = own[0] if own else (rec.group(1) if rec else "")
+    disp = text.split("## Dispositions", 1)[1] if "## Dispositions" in text else ""
+    approved = verdict == "READY" and any(
+        re.search(r"approv", cells[3], re.I) and re.match(r"\s*user", cells[4], re.I)
+        for cells in (row.split("|") for row in disp.splitlines()) if len(cells) >= 6)
+    return True, verdict, approved
+
+
+def gate_reports(root):
+    """[(gate, (date, run), rel path, text)] of milestone-reports/, oldest first."""
+    base = os.path.join(root, "milestone-reports")
+    out = []
+    if not os.path.isdir(base):
+        return out
+    for name in os.listdir(base):
+        m = re.match(r"(M[123])-(\d{4}-\d{2}-\d{2})(?:-r(\d+))?\.md$", name)
+        if m:
+            out.append((m.group(1), (m.group(2), int(m.group(3) or 1)), "milestone-reports/" + name,
+                        read(os.path.join(base, name))))
+    return sorted(out, key=lambda r: r[1])
+
+
 def gate_state(root, uc):
     """{gate: (latest verdict, approved)} for the UC, from milestone-reports/."""
     state = {}
-    base = os.path.join(root, "milestone-reports")
-    if not os.path.isdir(base):
-        return state
-    for name in sorted(os.listdir(base)):
-        m = re.match(r"(M[123])-(\d{4}-\d{2}-\d{2})(?:-r(\d+))?\.md$", name)
-        if not m:
-            continue
-        text = read(os.path.join(base, name))
-        # only the UCs the run covers, as in trace_refresh.py (_common.scope_text)
-        uc_re = r"(?<![A-Za-z0-9-])%s(?![0-9])" % re.escape(uc)
-        if not re.search(uc_re, _common.scope_text(text)):
-            continue
-        rec = re.search(r"## Recommendation\s+\**\s*(NOT READY|READY)", text)
-        own = [v for first, v in _common.verdict_rows(text) if re.search(uc_re, first)]
-        verdict = own[0] if own else (rec.group(1) if rec else "")
-        disp = text.split("## Dispositions", 1)[1] if "## Dispositions" in text else ""
-        approved = verdict == "READY" and any(
-            re.search(r"approv", cells[3], re.I) and re.match(r"\s*user", cells[4], re.I)
-            for cells in (row.split("|") for row in disp.splitlines()) if len(cells) >= 6)
-        key = (m.group(2), int(m.group(3) or 1))
-        if m.group(1) not in state or key >= state[m.group(1)][2]:
-            prev = state.get(m.group(1), ("", False, key))[1]
-            state[m.group(1)] = (verdict, approved or prev, key)
-    return {g: (v, a) for g, (v, a, _) in state.items()}
+    for gate, _key, _rel, text in gate_reports(root):
+        covered, verdict, approved = report_entry(text, uc)
+        if covered:
+            state[gate] = (verdict, approved or state.get(gate, ("", False))[1])
+    return state
+
+
+def approval_report(root, uc, gate):
+    """The latest report of the gate that records the user's approval for the UC, or None."""
+    found = None
+    for g, _key, rel, text in gate_reports(root):
+        if g == gate and report_entry(text, uc)[2]:
+            found = rel
+    return found
 
 
 def change_open(root, ident):
@@ -111,26 +136,29 @@ def cycle_open(root, uc):
     return False
 
 
-def check_artifact(root, rel, prefix):
+def uc_pattern(prefix):
+    return r"((?:%s-)?UC-\d+)" % re.escape(prefix) if prefix else r"(UC-\d+)"
+
+
+def lock_info(root, rel, prefix):
+    """{"reason", "approval": (UC, gate) or None} when an edit of rel needs a change flow now; else None."""
     folder = rel.split("/", 1)[0]
     text = read(os.path.join(root, rel))
     if folder == "adrs":
         status = re.search(r"## Status\s+(\S+)", text)
         adr = re.search(r"([A-Z]+-)?ADR-\d+", os.path.basename(rel))
         if status and status.group(1).lower().startswith("accepted") and adr and not change_open(root, adr.group(0)):
-            return ("%s is Accepted. Change an accepted decision by writing a new ADR that supersedes it, "
-                    "or open a change flow (/iconix-impact; change-impact report with **Status:** open citing %s)."
-                    % (rel, adr.group(0)))
+            return {"approval": None, "idents": [adr.group(0)], "reason": (
+                "%s is Accepted. Change an accepted decision by writing a new ADR that supersedes it, "
+                "or open a change flow (/iconix-impact; change-impact report with **Status:** open citing %s)."
+                % (rel, adr.group(0)))}
         return None
     if folder == "requirements":
-        return check_requirement(root, rel, prefix)
+        return requirement_lock(root, rel, prefix)
     gate = {"use-cases": "M2", "robustness": "M2", "sequence": "M3"}.get(folder)
     if not gate:
         return None
-    if folder == "use-cases":
-        m = re.search(r"((?:%s-)?UC-\d+)" % re.escape(prefix) if prefix else r"(UC-\d+)", os.path.basename(rel))
-    else:
-        m = re.search(r"((?:%s-)?UC-\d+)" % re.escape(prefix) if prefix else r"(UC-\d+)", text)
+    m = re.search(uc_pattern(prefix), os.path.basename(rel) if folder == "use-cases" else text)
     if not m:
         return None
     uc = m.group(1)
@@ -143,12 +171,13 @@ def check_artifact(root, rel, prefix):
         return None
     if folder == "sequence" and cycle_open(root, uc):
         return None
-    return ("%s belongs to %s, approved at %s. Approved artifacts change only through a change flow: run "
-            "/iconix-impact for %s (its change-impact report carries **Status:** open until the gates are re-run)."
-            % (rel, uc, gate, uc))
+    return {"approval": (uc, gate), "idents": [uc], "reason": (
+        "%s belongs to %s, approved at %s. Approved artifacts change only through a change flow: run "
+        "/iconix-impact for %s (its change-impact report carries **Status:** open until the gates are re-run)."
+        % (rel, uc, gate, uc))}
 
 
-def check_requirement(root, rel, prefix):
+def requirement_lock(root, rel, prefix):
     """A REQ cited by a UC the user approved at M2 changes only in a change flow (issue 58)."""
     m = re.search(r"((?:%s-)?REQ-\d+)" % re.escape(prefix) if prefix else r"(REQ-\d+)", os.path.basename(rel))
     base = os.path.join(root, "use-cases")
@@ -156,14 +185,124 @@ def check_requirement(root, rel, prefix):
         return None
     req = m.group(1)
     for name in sorted(os.listdir(base)):
-        uc = re.search(r"((?:%s-)?UC-\d+)" % re.escape(prefix) if prefix else r"(UC-\d+)", name)
+        uc = re.search(uc_pattern(prefix), name)
         if not uc or not re.search(r"(?<![A-Za-z0-9-])%s(?![0-9])" % re.escape(req), read(os.path.join(base, name))):
             continue
         if gate_state(root, uc.group(1)).get("M2", ("", False))[1] and not change_open(root, uc.group(1)):
-            return ("%s is cited by %s, approved at M2. A requirement past M2 changes only through a change flow, "
-                    "notes and closed open points included: run /iconix-impact for %s (its change-impact report "
-                    "carries **Status:** open until the gates are re-run)." % (rel, uc.group(1), req))
+            return {"approval": (uc.group(1), "M2"), "idents": [req, uc.group(1)], "reason": (
+                "%s is cited by %s, approved at M2. A requirement past M2 changes only through a change flow, "
+                "notes and closed open points included: run /iconix-impact for %s (its change-impact report "
+                "carries **Status:** open until the gates are re-run)." % (rel, uc.group(1), req))}
     return None
+
+
+def check_artifact(root, rel, prefix):
+    info = lock_info(root, rel, prefix)
+    return info["reason"] if info else None
+
+
+def git_time(root, rel):
+    """(commit time of rel's last commit, or its file time when it has uncommitted changes; True when
+    uncommitted). (None, False) outside git or for a file git does not know."""
+    try:
+        status = subprocess.run(["git", "-C", root, "status", "--porcelain", "--", rel], stdin=subprocess.DEVNULL,
+                                capture_output=True, text=True, timeout=10)
+        if status.returncode != 0:
+            return None, False
+        if status.stdout.strip():
+            return os.path.getmtime(os.path.join(root, rel)), True
+        log = subprocess.run(["git", "-C", root, "log", "-1", "--format=%ct", "--", rel], stdin=subprocess.DEVNULL,
+                             capture_output=True, text=True, timeout=10)
+        return (int(log.stdout.strip()), False) if log.returncode == 0 and log.stdout.strip() else (None, False)
+    except (OSError, subprocess.SubprocessError, ValueError):
+        return None, False
+
+
+def change_after(root, idents, when):
+    """True when a change-impact report naming one of the IDs was last changed at or after `when`:
+    the edit was made while that change flow ran (it is closed only after the edit)."""
+    base = os.path.join(root, "change-impact")
+    if not os.path.isdir(base):
+        return False
+    for name in os.listdir(base):
+        rel = "change-impact/" + name
+        text = read(os.path.join(base, name)) if name.endswith(".md") else ""
+        if any(re.search(r"(?<![A-Za-z0-9-])%s(?![0-9])" % re.escape(i), text) for i in idents):
+            t = git_time(root, rel)[0]
+            if t is not None and t >= when:
+                return True
+    return False
+
+
+def changed_after_approval(root, rel, prefix):
+    """The lock reason when rel changed (commit or uncommitted change) after the approval it is locked by,
+    outside a change flow: an edit made outside Claude Code, which the PreToolUse hook never saw (issue 41).
+    An Accepted ADR has no approval report: only an uncommitted change counts."""
+    info = lock_info(root, rel, prefix)
+    if not info:
+        return None
+    changed, dirty = git_time(root, rel)
+    if changed is None:
+        return None
+    if info["approval"] is None:
+        return info["reason"] if dirty else None
+    report = approval_report(root, *info["approval"])
+    approved = git_time(root, report)[0] if report else None
+    if approved is None or changed <= approved or change_after(root, info["idents"], changed):
+        return None
+    return "changed after the approval in %s, with no open change flow. %s" % (report, info["reason"])
+
+
+LOCKED_FOLDERS = ("use-cases", "robustness", "sequence", "requirements", "adrs")
+
+
+def check_files(root, prefix, rels):
+    """[{"file", "reason"}] for the files changed after their approval outside a change flow."""
+    out = []
+    for rel in rels:
+        rel = rel.replace(os.sep, "/")
+        if rel.split("/", 1)[0] in LOCKED_FOLDERS and os.path.isfile(os.path.join(root, rel)):
+            reason = changed_after_approval(root, rel, prefix)
+            if reason:
+                out.append({"file": rel, "reason": reason})
+    return out
+
+
+def changed_files(root, config):
+    """Files changed on this branch (since the merge base with base_ref) or not yet committed."""
+    rels = set()
+    base = base_ref(root, config)
+    if base:
+        diff = subprocess.run(["git", "-C", root, "diff", "--name-only", base + "...HEAD"], stdin=subprocess.DEVNULL,
+                              capture_output=True, text=True, timeout=10)
+        rels.update(diff.stdout.split())
+    status = subprocess.run(["git", "-C", root, "status", "--porcelain", "-uall"], stdin=subprocess.DEVNULL,
+                            capture_output=True, text=True, timeout=10)
+    rels.update(line[3:].strip().strip('"').split(" -> ")[-1] for line in status.stdout.splitlines() if len(line) > 3)
+    return sorted(rels)
+
+
+def check_cli(args):
+    """gate_guard.py --check [--staged] [--text] [<path> ...]: report approved artifacts changed outside a
+    change flow (JSON, or one APPROVED_CHANGED line per file with --text).
+    Used by the git pre-commit hook (.ci/hooks/pre-commit) and validate-traceability.sh. Exit 1 on findings."""
+    config = _common.find_config(os.getcwd())
+    if not config or not flag(config, "enabled") or not flag(config, "approved_artifacts"):
+        _common.emit({"status": "skipped", "violations": []})
+        return 0
+    root = _common.artifact_root(config)
+    rels = [a for a in args if a not in ("--staged", "--text")]
+    if "--staged" in args:
+        staged = subprocess.run(["git", "-C", root, "diff", "--cached", "--name-only", "--diff-filter=ACMR"],
+                                stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=10)
+        rels += staged.stdout.split()
+    found = check_files(root, _common.get_prefix(config), rels)
+    if "--text" in args:
+        for f in found:
+            print("APPROVED_CHANGED: %s: %s" % (f["file"], f["reason"]))
+    else:
+        _common.emit({"status": "findings" if found else "ok", "violations": found})
+    return 1 if found else 0
 
 
 def tester_owned(root, rel):
@@ -267,6 +406,9 @@ def check_bash(root, cmd, config):
 
 
 def main(argv=None):
+    argv = sys.argv[1:] if argv is None else argv
+    if argv and argv[0] == "--check":
+        return check_cli(argv[1:])
     try:
         data = json.loads(sys.stdin.read() or "{}")
     except ValueError:

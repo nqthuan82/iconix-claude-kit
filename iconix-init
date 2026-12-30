@@ -276,6 +276,11 @@ if [[ "${SCOPE}" == "project" ]]; then
   mkdir -p ".ci"
   cp "${WORKDIR}/templates/git-integration/generic/validate-traceability.sh" ".ci/" 2>/dev/null || true
   chmod +x ".ci/validate-traceability.sh" 2>/dev/null || true
+  # git pre-commit hook for commits made outside Claude Code (enable: git config core.hooksPath .ci/hooks)
+  mkdir -p ".ci/hooks"
+  cp "${WORKDIR}/templates/git-integration/generic/pre-commit" ".ci/hooks/" 2>/dev/null || true
+  chmod +x ".ci/hooks/pre-commit" 2>/dev/null || true
+  echo "  → optional: git config core.hooksPath .ci/hooks   (blocks commits of approved artifacts edited outside Claude Code)"
 
   # Provider-specific files based on git.provider
   GIT_PROVIDER="$(grep -E '^\s*provider:' "${CONFIG_FILE}" 2>/dev/null | head -1 | sed -E 's/.*provider:\s*"?([^"]*)"?.*/\1/' || echo "generic")"
