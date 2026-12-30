@@ -9,7 +9,9 @@ the reason and the route to approval. Settings live in iconix.config.yaml `hooks
 Checks
   approved_artifacts  Edit/Write of an artifact whose gate the user approved:
                       use-cases/ and robustness/ after M2, a requirements/ file a
-                      UC approved at M2 cites, sequence/ after M3 (open again
+                      UC approved at M2 cites, a business rule (docs/business-rules.md)
+                      or NFR (nfr_catalog) entry such a UC applies (new entries are
+                      free), sequence/ after M3 (open again
                       while the UC's Phase 9 cycle is open), adrs/ with Status Accepted.
                       Allowed while a change-impact report citing the UC or ADR is open
                       (`**Status:** open`), or while the UC's latest gate run is NOT READY.
@@ -196,6 +198,124 @@ def requirement_lock(root, rel, prefix):
     return None
 
 
+def nfr_catalog_path(root):
+    """The NFR catalog path, from the top-level `nfr_catalog:` key of the config (default docs/nfr-catalog.md)."""
+    m = re.search(r'^nfr_catalog:\s*"?([^"#\n]+?)"?\s*(?:#.*)?$', read(_common.find_config(root) or ""), re.M)
+    return (m.group(1).strip() if m else "docs/nfr-catalog.md").replace("\\", "/").lstrip("./")
+
+
+def shared_kind(root, rel):
+    """"BR" for docs/business-rules.md, "NFR" for the NFR catalog, else None: one file, many locked entries."""
+    if rel == "docs/business-rules.md":
+        return "BR"
+    return "NFR" if rel == nfr_catalog_path(root) else None
+
+
+def entries(text, kind, prefix):
+    """{entry ID: its text}: a rule line with its indented example lines (BR), or a ### section (NFR)."""
+    out, cur = {}, None
+    if kind == "BR":
+        text = re.split(r"^##\s+Candidate missing rules", text, flags=re.M)[0]
+    nfr = r"^###\s+((?:%s-)?NFR-\d+)" % re.escape(prefix) if prefix else r"^###\s+(NFR-\d+)"
+    for line in text.splitlines():
+        head = re.match(r"-\s+\*\*(BR-\d{3})\*\*", line) if kind == "BR" else re.match(nfr, line)
+        if head:
+            cur = head.group(1)
+            out[cur] = [line]
+        elif cur and (line.startswith((" ", "\t")) and line.strip() if kind == "BR" else not line.startswith("#")):
+            out[cur].append(line)
+        else:
+            cur = None
+    return {k: "\n".join(v).strip() for k, v in out.items()}
+
+
+def entry_users(root, prefix, kind, ident):
+    """UCs that apply the entry: the UC's own rules (trace_refresh.uc_rules) for a BR; for an NFR, the UC's
+    file or its nfr-annotations/ file citing it."""
+    import trace_refresh  # noqa: E402 (imports this module; loaded by the time this runs)
+    base = os.path.join(root, "use-cases")
+    users = []
+    if not os.path.isdir(base):
+        return users
+    id_re = r"(?<![A-Za-z0-9-])%s(?![0-9.])" % re.escape(ident)
+    notes = os.path.join(root, "nfr-annotations")
+    for name in sorted(os.listdir(base)):
+        uc = re.search(uc_pattern(prefix), name)
+        if not uc:
+            continue
+        text = read(os.path.join(base, name))
+        if kind == "BR":
+            used = ident in trace_refresh.uc_rules(text, prefix, uc.group(1))
+        else:
+            used = bool(re.search(id_re, text)) or any(
+                uc.group(1) in n and re.search(id_re, read(os.path.join(notes, n)))
+                for n in (os.listdir(notes) if os.path.isdir(notes) else []))
+        if used:
+            users.append(uc.group(1))
+    return users
+
+
+def entry_lock(root, prefix, kind, ident):
+    """(UC, reason) when the entry is applied by a UC the user approved at M2 and no change flow names either."""
+    if change_open(root, ident):
+        return None
+    for uc in entry_users(root, prefix, kind, ident):
+        if gate_state(root, uc).get("M2", ("", False))[1] and not change_open(root, uc):
+            return uc, ("%s is applied by %s, approved at M2. %s past M2 changes only through a change flow "
+                        "(its examples or values were confirmed): run /iconix-impact for %s (its change-impact "
+                        "report carries **Status:** open until the gates are re-run)."
+                        % (ident, uc, "A business rule" if kind == "BR" else "An NFR", ident))
+    return None
+
+
+def new_text(current, tool, inp):
+    """The file text after the Edit / MultiEdit / Write, or None when it cannot be told."""
+    if tool == "Write":
+        return inp.get("content")
+    edits = inp.get("edits") if tool == "MultiEdit" else [inp]
+    text = current
+    for e in edits or []:
+        old, new = e.get("old_string", ""), e.get("new_string", "")
+        if not old:
+            return None
+        text = text.replace(old, new) if e.get("replace_all") else text.replace(old, new, 1)
+    return text
+
+
+def check_shared_edit(root, rel, prefix, kind, tool, inp):
+    """Deny reason when the edit changes or removes an entry that is locked; new entries are free (issue 60)."""
+    current = read(os.path.join(root, rel))
+    after = new_text(current, tool, inp)
+    if after is None:
+        return None
+    old, new = entries(current, kind, prefix), entries(after, kind, prefix)
+    reasons = [lock[1] for ident in sorted(old) if old[ident] != new.get(ident)
+               for lock in [entry_lock(root, prefix, kind, ident)] if lock]
+    return " ".join(reasons) or None
+
+
+def shared_changed_after_approval(root, rel, prefix, kind):
+    """Locked entries of a shared file that differ from the file at their approval commit, outside a change flow."""
+    changed = git_time(root, rel)[0]
+    if changed is None:
+        return None
+    current = entries(read(os.path.join(root, rel)), kind, prefix)
+    reasons = []
+    for ident in sorted(current):
+        lock = entry_lock(root, prefix, kind, ident)
+        report = approval_report(root, lock[0], "M2") if lock else None
+        if not report or git_time(root, report)[1]:
+            continue
+        commit = subprocess.run(["git", "-C", root, "log", "-1", "--format=%H", "--", report],
+                                stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=10).stdout.strip()
+        then = subprocess.run(["git", "-C", root, "show", "%s:%s" % (commit, rel)], stdin=subprocess.DEVNULL,
+                              capture_output=True, text=True, timeout=10, encoding="utf-8", errors="replace")
+        before = entries(then.stdout, kind, prefix) if commit and then.returncode == 0 else {}
+        if ident in before and before[ident] != current[ident] and not change_after(root, [ident, lock[0]], changed):
+            reasons.append("%s changed after the approval in %s, with no open change flow. %s" % (ident, report, lock[1]))
+    return " ".join(reasons) or None
+
+
 def check_artifact(root, rel, prefix):
     info = lock_info(root, rel, prefix)
     return info["reason"] if info else None
@@ -261,7 +381,12 @@ def check_files(root, prefix, rels):
     out = []
     for rel in rels:
         rel = rel.replace(os.sep, "/")
-        if rel.split("/", 1)[0] in LOCKED_FOLDERS and os.path.isfile(os.path.join(root, rel)):
+        kind = shared_kind(root, rel)
+        if kind and os.path.isfile(os.path.join(root, rel)):
+            reason = shared_changed_after_approval(root, rel, prefix, kind)
+            if reason:
+                out.append({"file": rel, "reason": reason})
+        elif rel.split("/", 1)[0] in LOCKED_FOLDERS and os.path.isfile(os.path.join(root, rel)):
             reason = changed_after_approval(root, rel, prefix)
             if reason:
                 out.append({"file": rel, "reason": reason})
@@ -410,7 +535,9 @@ def main(argv=None):
     if argv and argv[0] == "--check":
         return check_cli(argv[1:])
     try:
-        data = json.loads(sys.stdin.read() or "{}")
+        raw = sys.stdin.buffer.read() if hasattr(sys.stdin, "buffer") else sys.stdin.read()
+        # the hook input is UTF-8 JSON; Windows' default stdin code page would garble non-ASCII text
+        data = json.loads((raw.decode("utf-8", errors="replace") if isinstance(raw, bytes) else raw) or "{}")
     except ValueError:
         return 0
     root = os.environ.get("CLAUDE_PROJECT_DIR") or data.get("cwd") or os.getcwd()
@@ -424,7 +551,14 @@ def main(argv=None):
         path = inp.get("file_path") or inp.get("notebook_path") or ""
         rel = os.path.relpath(os.path.abspath(path), root).replace(os.sep, "/") if path else ""
         if rel and not rel.startswith(".."):
-            reason = check_artifact(root, rel, _common.get_prefix(config)) if flag(config, "approved_artifacts") else None
+            prefix = _common.get_prefix(config)
+            kind = shared_kind(root, rel)
+            if not flag(config, "approved_artifacts"):
+                reason = None
+            elif kind:
+                reason = check_shared_edit(root, rel, prefix, kind, tool, inp)
+            else:
+                reason = check_artifact(root, rel, prefix)
             if reason:
                 out = decide("deny", reason)
             elif flag(config, "tester_tests") and data.get("agent_type") == "iconix-developer" and tester_owned(root, rel):

@@ -19,7 +19,8 @@
 #   5. Every BR-NNN cited in an ADR Context section resolves to an entry in
 #      docs/business-rules.md (M2 blocker per Traceability check #17).
 #      Skipped silently when docs/business-rules.md does not exist.
-#   6. No approved artifact (UC, RB, REQ after M2; SD after M3; Accepted ADR) changed
+#   6. No approved artifact (UC, RB, REQ, a rule or NFR entry a UC applies, after M2;
+#      SD after M3; Accepted ADR) changed
 #      after its approval outside a change flow, for example in an editor outside
 #      Claude Code (.claude/scripts/gate_guard.py --check). Diff mode only; skipped
 #      when Python or gate_guard.py is absent or ICONIX_CONFIG_PATH points elsewhere.
@@ -123,9 +124,9 @@ else
   # ── Check 6: approved artifacts changed outside a change flow ──────────
   GATE_GUARD=".claude/scripts/gate_guard.py"
   if [[ "${ARTIFACT_ROOT}" == "." && -f "${GATE_GUARD}" ]]; then
-    ART_FILES="$(git diff --name-only --diff-filter=AM "${BASE_REF}...${HEAD_REF}" -- use-cases requirements robustness sequence adrs 2>/dev/null || true)"
+    ART_FILES="$(git diff --name-only --diff-filter=AM "${BASE_REF}...${HEAD_REF}" -- use-cases requirements robustness sequence adrs docs/business-rules.md docs/nfr-catalog.md 2>/dev/null || true)"
     if [[ "${ICONIX_INCLUDE_STAGED:-}" == "1" ]]; then
-      ART_STAGED="$(git diff --cached --name-only --diff-filter=AM -- use-cases requirements robustness sequence adrs 2>/dev/null || true)"
+      ART_STAGED="$(git diff --cached --name-only --diff-filter=AM -- use-cases requirements robustness sequence adrs docs/business-rules.md docs/nfr-catalog.md 2>/dev/null || true)"
       ART_FILES="$(printf '%s\n%s\n' "${ART_FILES}" "${ART_STAGED}" | sed '/^$/d' | sort -u)"
     fi
     PY=""

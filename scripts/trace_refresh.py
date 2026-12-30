@@ -27,8 +27,9 @@ Checks
                       use_cases.split_signal_steps / split_signal_alternates
                       (defaults 6 / 4)
   Both are split signals, not blockers: split the UC or record a reason.
-  approved_changed_without_impact  a UC, RB, SD or REQ changed (commit or uncommitted
-                      edit) after the approval that locks it, outside a change flow;
+  approved_changed_without_impact  a UC, RB, SD, REQ, or a BR / NFR entry a UC
+                      applies, changed (commit or uncommitted edit) after the approval
+                      that locks it, outside a change flow;
                       an Accepted ADR with an uncommitted change (gate_guard.py --check)
   tc_course_over_limit  more TCs on one course of a UC than
                       testing.max_tcs_per_course_step (default 10) times the

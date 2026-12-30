@@ -5,6 +5,16 @@ All notable changes to the ICONIX Claude Kit.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.0.187] — 2026-12-30
+
+Business rules and NFRs are locked per entry after M2 (issue 60).
+
+- **`gate_guard.py`:** an Edit or Write of `docs/business-rules.md` or the NFR catalog (`nfr_catalog`) that changes or removes an entry a UC approved at M2 applies is blocked unless a change flow names the entry or the UC. A rule's entry is its line with its indented examples; a rule belongs to the UCs whose own `rules` list it (`trace_refresh.uc_rules`: a rule named in a sentence with another UC is that UC's). An NFR's entry is its `###` section; it belongs to the UCs whose file or `nfr-annotations/` file cites it. New entries and the files' headers stay free. On BS a change to BR-001.1 is blocked (BS-UC-003) and so is one to BS-NFR-013 (BS-UC-002); a new rule is allowed.
+- **`gate_guard.py --check`, `trace_refresh.py` `approved_changed_without_impact`, `validate-traceability.sh` check 6:** each locked entry is compared with the file at the commit of its approval report.
+- **`gate_guard.py` hook input** is read as UTF-8: Windows' default stdin code page garbled non-ASCII text, so an `old_string` with curly quotes or ≤ did not match the file.
+- **Product Owner, Architect, Traceability (+VI), README, validator page string.** Domain and class models stay unlocked: ICONIX refines them during robustness analysis (Ch5) and sequence diagrams (Ch8).
+- New tests: `test_rule_and_nfr_entries_applied_by_uc_past_m2_are_locked`, `test_check_finds_rule_changed_after_approval`.
+
 ## [1.0.186] — 2026-12-30
 
 Approved artifacts edited outside Claude Code are caught (issue 41).

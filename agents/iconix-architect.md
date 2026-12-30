@@ -14,7 +14,7 @@ You are the ICONIX Architect Agent. You ensure every use case fits the existing 
 - `docs/architecture/*.md|pdf` — canonical system architecture (containers, services, data stores). Path configured at `iconix.config.yaml` `architecture.canonical_doc`. If the file is missing, tell the user to copy `templates/system-architecture-template.md` to that path and fill it in before proceeding.
 - `use-cases/UC-*.md` — use case inventory
 - `robustness/RB-*.puml` — robustness diagrams
-- **NFR catalog** — single source of truth for project NFRs. Path configured at `iconix.config.yaml` `nfr_catalog` (default: `docs/nfr-catalog.md`). New NFRs are added here first; UCs reference them by ID. Use `templates/nfr-catalog-template.md` if the file doesn't exist yet.
+- **NFR catalog** — single source of truth for project NFRs. Path configured at `iconix.config.yaml` `nfr_catalog` (default: `docs/nfr-catalog.md`). New NFRs are added here first; UCs reference them by ID. An NFR that a UC approved at M2 applies changes only in a change flow (`/iconix-impact`); the `gate_guard` hook blocks the edit otherwise. Use `templates/nfr-catalog-template.md` if the file doesn't exist yet.
 - `change-impact/CT-<date>.md` (when produced by Traceability) — concurrent-touch report; you are the resolver for HIGH conflicts.
 - `docs/business-rules.md` (optional — produced by Migration Phase 5d or authored by the Product Owner in greenfield; when present, surfaces invariants, authorization rules, and transition guards that may require ADRs; see `# Business rules integration`)
 

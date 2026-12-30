@@ -224,3 +224,55 @@ def test_check_staged_accepted_adr(tmp_path, capsys, monkeypatch):
     git(tmp_path, "add", "adrs/PRJ-ADR-001-a.md")
     assert gate_guard.main(["--check", "--staged"]) == 1
     assert json.loads(capsys.readouterr().out)["violations"][0]["file"] == "adrs/PRJ-ADR-001-a.md"
+
+
+BR_FILE = ("# Business Rules\n\n## Invariants\n- **BR-001** | At most 10 copies. | DEFINED\n"
+           "  - **BR-001.1** (edge) | 10 copies; add one → refused. | confirmed 2026-12-28\n"
+           "- **BR-002** | Total in euro. | DEFINED\n\n## Candidate missing rules\n- BR-009 maybe\n")
+
+
+def shared_project(tmp_path):
+    project(tmp_path)
+    put(tmp_path, "docs/business-rules.md", BR_FILE)
+    put(tmp_path, "docs/nfr-catalog.md", "# NFR\n\n## NFRs\n\n### PRJ-NFR-001 — Search time\np95 ≤ 1 s\n\n"
+                                          "### PRJ-NFR-002 — Uptime\n99%\n")
+    put(tmp_path, "use-cases/PRJ-UC-001-a.md", "# PRJ-UC-001\n\nBR-001 (copy limit). BR-002 applies in PRJ-UC-002.\n")
+    put(tmp_path, "nfr-annotations/PRJ-UC-001-nfr.md", "# NFR\n- PRJ-NFR-001\n")
+    put(tmp_path, "milestone-reports/M2-2026-12-28.md", M2)
+
+
+def shared_edit(tmp_path, rel, old, new):
+    return {"tool_name": "Edit", "tool_input": {"file_path": str(tmp_path / rel), "old_string": old, "new_string": new}}
+
+
+def test_rule_and_nfr_entries_applied_by_uc_past_m2_are_locked(tmp_path, capsys, monkeypatch):
+    """Issue 60: a BR or NFR entry a UC approved at M2 applies changes only in a change flow; new entries are free."""
+    shared_project(tmp_path)
+    out = run(tmp_path, shared_edit(tmp_path, "docs/business-rules.md", "add one → refused", "add one → allowed"),
+              capsys, monkeypatch)
+    assert out["permissionDecision"] == "deny" and "BR-001" in out["permissionDecisionReason"]
+    assert run(tmp_path, shared_edit(tmp_path, "docs/business-rules.md", "Total in euro.", "Total in EUR."),
+               capsys, monkeypatch) is None  # BR-002 is owned by PRJ-UC-002 (named in the same sentence)
+    assert run(tmp_path, shared_edit(tmp_path, "docs/business-rules.md", "\n\n## Candidate", "\n- **BR-003** | New. | DEFINED\n\n## Candidate"),
+               capsys, monkeypatch) is None  # a new rule
+    out = run(tmp_path, shared_edit(tmp_path, "docs/nfr-catalog.md", "p95 ≤ 1 s", "p95 ≤ 2 s"), capsys, monkeypatch)
+    assert out["permissionDecision"] == "deny" and "PRJ-NFR-001" in out["permissionDecisionReason"]
+    assert run(tmp_path, shared_edit(tmp_path, "docs/nfr-catalog.md", "99%", "99.9%"), capsys, monkeypatch) is None
+    put(tmp_path, "change-impact/CI-2026-12-29.md", "# CI\n- **Status:** open\n- BR-001\n")
+    assert run(tmp_path, shared_edit(tmp_path, "docs/business-rules.md", "add one → refused", "add one → allowed"),
+               capsys, monkeypatch) is None
+
+
+def test_check_finds_rule_changed_after_approval(tmp_path, capsys, monkeypatch):
+    shared_project(tmp_path)
+    git(tmp_path, "init", "-q")
+    git(tmp_path, "add", "-A")
+    git(tmp_path, "commit", "-q", "-m", "approved", date="2026-12-28T10:00:00")
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.delenv("ICONIX_CONFIG_PATH", raising=False)
+    put(tmp_path, "docs/business-rules.md", BR_FILE.replace("refused", "allowed").replace("in euro", "in EUR")
+        .replace("\n\n## Candidate", "\n- **BR-003** | New. | DEFINED\n\n## Candidate"))
+    git(tmp_path, "commit", "-q", "-am", "edit", date="2026-12-29T10:00:00")
+    assert gate_guard.main(["--check", "docs/business-rules.md"]) == 1
+    reason = json.loads(capsys.readouterr().out)["violations"][0]["reason"]
+    assert "BR-001 changed after the approval" in reason and "BR-002" not in reason and "BR-003" not in reason
