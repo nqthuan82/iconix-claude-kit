@@ -5,6 +5,19 @@ All notable changes to the ICONIX Claude Kit.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.0.190] — 2026-12-30
+
+Backlog only: a LikeC4 architecture model is proposed for later.
+
+- **BACKLOG:** new entry "LikeC4 architecture model — `/iconix-c4` and agent `iconix-c4`" (Proposed, deferred until the BS trial goes on). It describes a standalone command and agent that generate `architecture-c4/` one way from the ICONIX artifacts, outside the pipeline, laid out like a company reference LikeC4 project. The entry also records:
+  - the source → model mapping per C4 level and how feasible each level is;
+  - the split between `c4_gen.py` and the agent;
+  - the C4 conventions to carry over;
+  - a hash manifest for hand edits, in place of a `manual/` folder;
+  - two open questions: the layout, and whether SDs are a source for component relations;
+  - five steps.
+- No agent, command, template or script changes, so no theory audit and no evals.
+
 ## [1.0.189] — 2026-12-30
 
 A resumed wizard re-checks the grounds of its lock claims (issue 42).

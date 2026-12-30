@@ -201,6 +201,134 @@ Run BS-UC-002 or BS-UC-003 (untouched) and compare with the baseline table above
 
 ---
 
+## LikeC4 architecture model — `/iconix-c4` and agent `iconix-c4`
+
+**Status:** Proposed (2026-12-30). Deferred by the user until the BS trial goes on; start with the two open questions below.
+**Origin:** design discussion, 2026-12-30. The C4 work in the kit today is "C4-flavoured" markdown only: L1 in `system-architecture.md` §1 and §4, L2 in §2–3 with `architecture.containers` and the `containers_confirmed` gate, L3 in `docs/architecture/package-map.md`, L4 in the class model and SDs. There are no C4 diagrams. The user wants a LikeC4 model laid out like an internal company reference project (path kept out of this public file).
+
+### Idea
+
+A standalone command run by a standalone agent. It writes a LikeC4 project to `architecture-c4/` only when run, generated one way from the ICONIX artifacts.
+
+- **Single source of truth.** The markdown and `.puml` artifacts stay the source; the `.c4` files are derived from them, the way `docs/` is derived from the UCs. Nothing in `architecture-c4/` is locked, gated or traced.
+- **Outside the pipeline.** Not run by `/iconix-next`, no gate, no STOP. Orchestrator, Architect and Traceability do not change. At most, `trace_refresh` adds a non-blocking "c4 stale" note.
+- **Node only here.** `npx likec4 validate` runs when Node is present. Without Node the model is still generated and the validate step is skipped.
+- **Diagrams that stay in PlantUML.** Use case diagrams, robustness diagrams, the domain and class models and the SDs stay in PlantUML. LikeC4 has no class diagram, no use case ovals or include/extend, and no rules on which kinds connect; its sequence layout has no activation bars.
+- **Kit extension.** Not a methodology change, so no theory audit for the command and the agent. A change to the `system-architecture` template (see below) is a template change and needs a light audit.
+
+### Command
+
+- `/iconix-c4`: generate or update the whole model.
+- `/iconix-c4 <UC-ID>`: update that UC's dynamic view only.
+- `/iconix-c4 --check`: report what is stale against the sources and write nothing.
+
+### Folder layout (mirrors the reference project)
+
+```
+architecture-c4/
+  likec4.config.json          # name (<prefix>-architecture), title, imageAliases "@" → ./images, manualLayouts → ./layouts
+  images/
+  _specification/             # vocabulary: element kinds, tags, colours, relationship kinds
+    common/ colors.c4 groups.c4 relationships.c4 tags.c4
+    system-context.c4         # actor, person, system, existingSystem
+    containers.c4             # container, api, frontend, storage, messageBroker, database kinds (chosen from the Technology column)
+    components.c4
+    deployment/               # only if deployment facts exist
+  model/
+    system-landscape.c4       # people, the system, external systems, system-level relations
+    containers/<system>.c4    # extend <system> { container ... }
+    components/<container>.c4 + <container>.relationships.c4
+    deployment/*.c4
+  views/
+    index.c4                  # landscape, grouped by tag
+    system-context/<system>.c4
+    containers/<system>/<container>.c4    # one scoped view per container
+    components/<container>.c4
+    dynamic/<group>/<uc>.c4, dynamic/draft/  # UCs not yet past M2 go to draft/
+    deployment/NN-*.c4
+  layouts/*.likec4.snap       # editor-made manual layouts: never generated, never touched
+  SOURCES.md                  # manifest: each generated file, its sources, their hashes, the commit
+```
+
+### Source → model
+
+| Folder | Kit source | Feasible |
+|---|---|---|
+| `likec4.config.json`, `images/` | prefix, project name | ✅ template |
+| `_specification/*` | fixed kit template; database and queue kinds picked from the Technology column | ✅ once. New kinds or tags are proposed, never added unasked |
+| `model/system-landscape.c4` | PO actors, §1 Context, §4 External systems | ✅ elements. ⚠️ §4 has Direction but no verb label |
+| `model/containers/<system>.c4` | §2 Containers (Technology, Responsibility) and `architecture.containers` | ✅ Responsibility becomes the description |
+| Container-level relations | §3 Container interactions (From/To/Protocol/Direction/Notes) | ⚠️ technology yes, verb label no; `↔` must become two edges |
+| `model/components/<container>.c4` | `package-map.md` | ⚠️ packages are layers, not always C4 components; "Allowed dependencies" is dependency direction, not initiator direction (usually the same for in-process calls) |
+| `*.relationships.c4` | SDs (locked after M3) through class → package → component | ⚠️ real labels from SD messages; open question 2 |
+| `views/index`, `system-context`, `containers/<sys>/*`, `components/*` | generated from patterns | ✅ |
+| `views/dynamic/…` | `container-mapping/*-UC-XXX-containers.md` (container order, role) and the UC basic course for `notes` | ✅ at container level |
+| `model/deployment/`, `views/deployment/` | §6 Scalability and deployment notes (prose), deploy checklist | ❌ no structured data: a skeleton with `[VERIFY]`, or written by hand |
+| `layouts/*.snap` | — | never generated; warn when a model change will make a snapshot drift |
+
+### Split between script and agent
+
+- **`scripts/c4_gen.py`** (stdlib only, pytest) does the mechanical part: parse the tables, emit `.c4`, hash the sources, write `SOURCES.md`, and find stale files for `--check`.
+- **Agent `iconix-c4`** (model sonnet) does the judgment part:
+  - turns the Notes column, RBs and SDs into verb labels;
+  - splits `↔` edges into one edge per direction;
+  - writes `[VERIFY]` for gaps and conflicts (a container in a mapping but not in §2) instead of inventing;
+  - orders dynamic-view steps when the mapping does not;
+  - runs `npx likec4 validate`.
+- **Write scope.** The agent reads the ICONIX artifacts and writes only under `architecture-c4/`. The `gate_guard` `agent_type` check can enforce this.
+
+### Rules to carry over from the reference project
+
+Put these in the agent or in a reference file such as `docs/iconix/templates/c4-likec4-reference.md`:
+
+- Relations point from the initiator, following the data flow, not the dependency.
+- One edge carries one intent; a two-way integration is two edges.
+- Labels are specific verb phrases.
+- `technology` goes on container-level edges only.
+- Declare a relation once, at the most precise level known. Parent levels are merged by LikeC4. If a container has components, its edges hang on the components and the container-level edge is not emitted, otherwise the merged edge shows `[...]`.
+- Fix a merged `[...]` edge in the view with `include a -> b with { title }`, never in the model, and never with `exclude`.
+- A description states the element's purpose only.
+- Each generated file opens with a header comment naming its sources and the commit.
+- Traceability goes in `metadata`, for example `metadata { source "system-architecture.md §2", uc "<PREFIX>-UC-002", adr "<PREFIX>-ADR-003" }`.
+
+### Hand edits: manifest, not a `manual/` folder
+
+The reference project is hand-written and heavily annotated, so a "GENERATED, do not edit" header on every file goes against it.
+
+- Keep the same tree. `SOURCES.md` lists every file the kit generated, with its hash.
+- A file not in the manifest belongs to a person and is never touched.
+- If a generated file was edited by hand (its hash differs), the command stops and reports it instead of overwriting.
+- To enrich a generated element, a person uses `extend` in their own file. Verify with `likec4 validate` what `extend` may change (children, tags, metadata, links; probably not title or description).
+
+### Open questions (answer before step 1)
+
+1. **Which layout?** The company has two layouts: the reference repository (the tree above, free view titles) and the company SDLC design skill (`model/model.c4`, `model/views.c4`, `generated/`, `decisions/`, a `{PRJ}-ARC-{NNN}` handle in every view title). Leaning: the reference tree, with `<PREFIX>-ARC-NNN` handles in the titles.
+2. **SDs as a source for component relations?**
+   - Yes: L3 gets real labels in initiator direction.
+   - No: L3 has package dependencies only, with `[VERIFY]` labels.
+
+### Steps
+
+1. Settle the two questions.
+2. Add a **Label** column to `system-architecture` §3 and §4, and optionally a structured deployment table in §6. This is a template change and needs a light theory audit.
+3. Write `c4_gen.py` with tests for L1, L2 and dynamic views. Dry-run it on BS with output to a scratch directory, never into BS.
+4. Run `npx likec4 validate` on the output and settle how `extend` works.
+5. Add the agent and the command. Kit surface:
+   - agent and command counts (17 and 14);
+   - README: command list, `## Project layout`, Model assignments table;
+   - the state-machine page catalogues: a side tool, no new state;
+   - VI copies;
+   - both installers and their smoke tests;
+   - CLAUDE.md counts.
+
+LikeC4 facts as of 1.62.0:
+- Use the `likec4` package (`npx likec4`); `@likec4/cli` is deprecated.
+- Dynamic views support `variant sequence`.
+- The flow blocks (alt, opt, loop, par) are experimental.
+- An MCP server is available: `npx -y @likec4/mcp`.
+
+---
+
 ## Lightweight mode
 
 **Status:** Proposed (2026-05-16)
