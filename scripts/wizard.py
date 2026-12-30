@@ -26,7 +26,16 @@ Subcommands (all print JSON of the file after the change)
   submit                    Status: submitted <date> (all items must be settled, else exit 1)
   done                      Status: done <date> (after the submitted items were executed)
   discard                   Status: discarded <date>
-  show                      print the file as JSON; {"status": "none"} when absent
+  amend   N --summary S [--value V]
+              rewrite item N (a correction after recheck); it becomes unsettled,
+              so the user answers it again
+  show                      print the file as JSON; {"status": "none"} when absent.
+              An open wizard adds recheck: for each item whose text states a lock
+              or a change flow (reopens, change flow, /iconix-impact, hook, blocked,
+              locked), each UC, REQ, ADR, BR or NFR it names with its lock state now
+              (locked, by, change_open; a UC also its gates) and holds: false when
+              none of them is locked or in an open change flow (the claim is stale),
+              null when it names no ID (check it by hand).
 
 Branch and Updated: open records the git branch of the checkout; every change stamps
 Updated. settle, submit and done exit 1 on another branch (the wizard belongs to the
@@ -133,6 +142,66 @@ def annotate(state, branch):
     return out
 
 
+# An item that states a lock or a change flow (issue 42): its grounds are re-checked at every show.
+_CLAIM_RE = re.compile(r"reopen|change flow|/iconix-impact|hook|blocked|locked", re.I)
+_ID_RE = re.compile(r"(?<![A-Za-z0-9-])((?:[A-Z][A-Z0-9]*-)?(?:UC|REQ|ADR|NFR)-\d+|BR-\d{3})")
+
+
+def fact(root, prefix, ident):
+    """Lock state now of one ID named in a wizard item."""
+    import gate_guard  # noqa: E402
+    if prefix and not ident.startswith("BR-") and not ident.startswith(prefix + "-"):
+        ident = "%s-%s" % (prefix, ident)
+    kind = re.search(r"(UC|REQ|ADR|NFR|BR)-", ident).group(1)
+    lock, by = None, None
+    if kind == "UC":
+        state = gate_guard.gate_state(root, ident)
+        base = os.path.join(root, "use-cases")
+        names = [n for n in (os.listdir(base) if os.path.isdir(base) else [])
+                 if re.match(r"%s(?![0-9])" % re.escape(ident), n)]
+        # the hook's own rule (a later NOT READY gate run or an open change flow frees the UC)
+        info = gate_guard.lock_info(root, "use-cases/" + names[0], prefix) if names else None
+        if info:
+            lock, by = True, "%s approved at %s" % info["approval"]
+        gates = {g: {"verdict": v, "approved": a} for g, (v, a) in sorted(state.items())}
+    else:
+        gates = None
+        if kind == "REQ":
+            info = gate_guard.requirement_lock(root, "requirements/%s.md" % ident, prefix)
+            by = info and "%s approved at M2" % info["approval"][0]
+        elif kind == "ADR":
+            base = os.path.join(root, "adrs")
+            names = [n for n in (os.listdir(base) if os.path.isdir(base) else []) if ident in n]
+            info = gate_guard.lock_info(root, "adrs/" + names[0], prefix) if names else None
+            by = info and "%s Accepted" % ident
+        else:
+            info = gate_guard.entry_lock(root, prefix, kind, ident)
+            by = info and "%s approved at M2" % info[0]
+        lock = bool(by)
+    out = {"locked": bool(lock), "by": by, "change_open": gate_guard.change_open(root, ident)}
+    if gates is not None:
+        out["gates"] = gates
+    return ident, out
+
+
+def recheck(state, path):
+    """[{n, claim, ids, holds}] for open items whose text states a lock or a change flow."""
+    start = os.path.dirname(os.path.dirname(os.path.abspath(path)))
+    config = _common.find_config(start)
+    root = _common.artifact_root(config) if config else start
+    prefix = _common.get_prefix(config) if config else ""
+    out = []
+    for it in state.get("items", []):
+        text = "%s %s" % (it["summary"], it["value"])
+        claim = _CLAIM_RE.search(text)
+        if not claim:
+            continue
+        ids = dict(fact(root, prefix, i) for i in sorted(set(_ID_RE.findall(text))))
+        holds = any(f["locked"] or f["change_open"] for f in ids.values()) if ids else None
+        out.append({"n": it["n"], "settled": it["settled"], "claim": claim.group(0), "ids": ids, "holds": holds})
+    return out
+
+
 def targets(spec, items):
     """Item numbers for 'all', 'N' or '1-5,8'; also whether it was 'all'."""
     if spec.strip().lower() == "all":
@@ -171,6 +240,10 @@ def main(argv=None):
     p_settle = sub.add_parser("settle")
     p_settle.add_argument("n")
     p_settle.add_argument("--value")
+    p_amend = sub.add_parser("amend")
+    p_amend.add_argument("n", type=int)
+    p_amend.add_argument("--summary", required=True)
+    p_amend.add_argument("--value")
     for name in ("submit", "done", "discard", "show"):
         sub.add_parser(name)
     args = parser.parse_args(argv)
@@ -181,10 +254,13 @@ def main(argv=None):
     branch = current_branch(path)
 
     if args.cmd == "show":
-        _common.emit(annotate(state, branch))
+        out = annotate(state, branch)
+        if state["status"] == "open":
+            out["recheck"] = recheck(state, path)
+        _common.emit(out)
         return _common.EXIT_OK
 
-    if args.cmd in ("settle", "submit", "done") and state.get("branch") and branch and state["branch"] != branch:
+    if args.cmd in ("settle", "amend", "submit", "done") and state.get("branch") and branch and state["branch"] != branch:
         return gate("the wizard belongs to branch %s; you are on %s: switch back to %s, or discard it "
                     "(wizard.py discard) once its answers are recorded elsewhere" % (state["branch"], branch, state["branch"]), state)
 
@@ -224,6 +300,16 @@ def main(argv=None):
         for n in numbers:
             if by_n[n]["value"] != NEEDS:
                 by_n[n]["settled"] = True
+    elif args.cmd == "amend":
+        if state["status"] != "open":
+            return gate("the wizard is %s, not open" % state["status"], state)
+        by_n = {it["n"]: it for it in state["items"]}
+        if args.n not in by_n:
+            _common.die("no item %d" % args.n)
+        item = by_n[args.n]
+        item["summary"], item["settled"] = args.summary.strip(), False
+        if args.value is not None:
+            item["value"] = args.value.strip() or NEEDS
     elif args.cmd == "submit":
         if state["status"] != "open":
             return gate("the wizard is %s, not open" % state["status"], state)

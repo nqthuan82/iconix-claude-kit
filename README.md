@@ -264,7 +264,7 @@ After `iconix-init` the project gains two layers: **kit machinery** (agents, com
     ├── settings_merge.py            adds the kit's recommended permissions and the gate_guard hook to .claude/settings.json (additive; run by iconix-init)
     ├── maintain_detect.py           Maintain loop: signal samples + bands (Western Electric rules) → findings, optional signal intakes
     ├── gate_guard.py                PreToolUse hook: guardrails behind the gates (approved artifacts, Tester-owned tests, commit validation, merge/deploy ask)
-    ├── wizard.py                    keeps .claude/iconix-wizard.md in step (open, settle, submit, done, discard)
+    ├── wizard.py                    keeps .claude/iconix-wizard.md in step (open, settle, amend, submit, done, discard; show re-checks lock claims)
     ├── migration_params.py          normalize --scope / --max-uc / --entry-point
     ├── router.py                    migration routing (checkpoint Cases A–E)
     ├── migration_preflight.py       pre-flight idempotency detection (Steps 0–4)

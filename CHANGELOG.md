@@ -5,6 +5,15 @@ All notable changes to the ICONIX Claude Kit.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.0.189] — 2026-12-30
+
+A resumed wizard re-checks the grounds of its lock claims (issue 42).
+
+- **`wizard.py show`:** for an open wizard, `recheck` lists each item whose text states a lock or a change flow (reopens, change flow, /iconix-impact, hook, blocked, locked) with the lock state now of every UC, REQ, ADR, BR or NFR it names (`locked`, `by`, `change_open`; a UC also its gate verdicts), from `gate_guard`'s own rules, and `holds`: false when none is locked or in an open change flow, null when the item names no ID. In the BS trial a wizard kept "⚠ reopens BS-UC-003, REQ change flow" after the hook bug behind it was fixed (v1.0.166); a new session would have resumed it as written.
+- **`wizard.py amend N --summary S [--value V]`:** rewrites an item; it becomes unsettled, so the user answers it again.
+- **Orchestrator (+VI):** on resume, read `recheck`, correct each `holds: false` item with `amend` and tell the user which and why; check `holds: null` items by hand. Page string `ST.Idle`, README scripts line.
+- New tests: `test_show_rechecks_lock_claims`, `test_amend_rewrites_and_unsettles`. Tooling only: no ICONIX rule changes, so no theory audit.
+
 ## [1.0.188] — 2026-12-30
 
 A design change past M2 has its own entry into the change flow (issue 45).

@@ -137,3 +137,41 @@ def test_old_file_without_branch_still_works(tmp_path, capsys):
     b = base(tmp_path)
     code, out = run(b + ["settle", "1"], capsys)
     assert code == 0 and out["items"][0]["settled"] and out["updated"]
+
+
+M2_UC3 = ("# Milestone M2\n\n## Milestone\n- **Scope:** UCs: PRJ-UC-003\n\n## Recommendation\n\n**READY**\n\n"
+          "## Dispositions\n\n| Date | Blocker | Decision | Decided by |\n|---|---|---|---|\n"
+          "| 2026-12-28 | Gate M2 | Approved by user | User (\"approve\") |\n")
+
+
+def test_show_rechecks_lock_claims(tmp_path, capsys, monkeypatch):
+    """Issue 42: an item saying a UC is locked is re-checked against the gate reports."""
+    monkeypatch.delenv("ICONIX_CONFIG_PATH", raising=False)
+    (tmp_path / "iconix.config.yaml").write_text('project:\n  prefix: "PRJ"\n', encoding="utf-8")
+    (tmp_path / "use-cases").mkdir()
+    (tmp_path / "use-cases" / "PRJ-UC-003-a.md").write_text("# PRJ-UC-003\n", encoding="utf-8")
+    b = base(tmp_path)
+    run(b + ["open", "--item", "[Decision][business] Stock rule ⚠ reopens UC-003, REQ change flow|keep",
+             "--item", "[Confirmation][technical] Name|x"], capsys)
+    code, out = run(b + ["show"], capsys)
+    assert code == 0 and len(out["recheck"]) == 1
+    item = out["recheck"][0]
+    assert item["n"] == 1 and item["holds"] is False
+    assert item["ids"]["PRJ-UC-003"]["locked"] is False
+    (tmp_path / "milestone-reports").mkdir()
+    (tmp_path / "milestone-reports" / "M2-2026-12-28.md").write_text(M2_UC3, encoding="utf-8")
+    code, out = run(b + ["show"], capsys)
+    fact = out["recheck"][0]["ids"]["PRJ-UC-003"]
+    assert out["recheck"][0]["holds"] is True and fact["by"] == "PRJ-UC-003 approved at M2"
+    assert fact["gates"]["M2"] == {"verdict": "READY", "approved": True}
+
+
+def test_amend_rewrites_and_unsettles(tmp_path, capsys):
+    b = base(tmp_path)
+    run(b + ["open", "--item", "A ⚠ reopens UC-003|keep"], capsys)
+    run(b + ["settle", "1"], capsys)
+    code, out = run(b + ["amend", "1", "--summary", "A (UC-003 not approved at M2: no change flow)"], capsys)
+    assert code == 0 and out["items"][0] == {"n": 1, "settled": False,
+                                             "summary": "A (UC-003 not approved at M2: no change flow)", "value": "keep"}
+    code, out = run(b + ["amend", "7", "--summary", "x"], capsys)
+    assert code != 0
