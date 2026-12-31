@@ -30,6 +30,7 @@ Exit codes: 0 ok, 2 no iconix.config.yaml / no use case.
 import argparse
 import datetime
 import difflib
+import hashlib
 import html
 import json
 import os
@@ -686,6 +687,106 @@ def content_html(rel, text, svg):
     return markdown(text)
 
 
+# ---------------------------------------------------------------- translations (written by an agent, read here)
+
+TRANS_DIR = "translations"
+TR_HEAD = re.compile(r"\A<!-- translation-source: (\S+) sha256=([0-9a-f]{64}) -->\r?\n?")
+
+
+def source_sha(text):
+    return hashlib.sha256(text.replace("\r\n", "\n").encode("utf-8")).hexdigest()
+
+
+def tr_rel(lang, rel):
+    return "%s/%s/%s" % (TRANS_DIR, lang, rel)
+
+
+def translation(root, lang, rel, source_text):
+    """(body, stale) of the translation of rel into lang, or None when there is none. The translation file
+    starts with "<!-- translation-source: <rel> sha256=<sha of the source when it was translated> -->"."""
+    text = read(os.path.join(root, tr_rel(lang, rel)))
+    if not text:
+        return None
+    head = TR_HEAD.match(text)
+    body = text[head.end():] if head else text
+    return body, not head or head.group(2) != source_sha(source_text)
+
+
+def translatable(rel):
+    return rel.endswith((".md", ".feature"))
+
+
+# What a reviewer reads; generated tables (test-matrix, test plan, gate reports, TCs) only with --only all.
+TRANSLATE_DEFAULT = ("use-cases", "requirements", "features", "analysis-notes", "edge-case-reports", "adrs",
+                     "glossary.md", "change-impact", "reviews", "bug-reports")
+
+
+def report_rels(data, only=None):
+    """The report's translatable artifacts: of the selected UCs and of the flows that touch them, in the
+    folders of only (TRANSLATE_DEFAULT when None; "all" for every folder)."""
+    ucs = {u["uc"] for u in data["ucs"]}
+    rels = set()
+    for u in data["ucs"]:
+        rels.update(r for v in u["artifacts"].values() for r in v)
+    for f in data["flows"]:
+        if ucs.intersection(f["ucs"]):
+            rels.update(r for v in f["artifacts"].values() for r in v)
+            rels.update(c["rel"] for c in f["changed"])
+    keep = None if only == ["all"] else tuple(only or TRANSLATE_DEFAULT)
+    return sorted(r for r in rels if translatable(r) and (keep is None or r.split("/")[0] in keep))
+
+
+def translate_list(root, lang, rels):
+    """The report's artifacts with no translation into lang, or one older than its source."""
+    missing, stale = [], []
+    for rel in rels:
+        text = read(os.path.join(root, rel))
+        if not text:
+            continue
+        found = translation(root, lang, rel, text)
+        item = {"rel": rel, "out": tr_rel(lang, rel), "chars": len(text)}
+        if found is None:
+            missing.append(item)
+        elif found[1]:
+            stale.append(item)
+    chars = sum(i["chars"] for i in missing + stale)
+    return {"status": "ok", "lang": lang, "missing": missing, "stale": stale, "chars": chars,
+            "tokens_estimate": chars // 2}  # about chars/4 read plus the same written
+
+
+def translate_stamp(root, lang, rels):
+    """Write the source's sha256 into the first line of each translation (run after the agent wrote it)."""
+    done, errors = [], []
+    for rel in rels:
+        path = os.path.join(root, tr_rel(lang, rel))
+        text, src = read(path), read(os.path.join(root, rel))
+        if not text or not src:
+            errors.append(rel)
+            continue
+        head = TR_HEAD.match(text)
+        body = text[head.end():] if head else text
+        with open(path, "w", encoding="utf-8", newline="\n") as fh:
+            fh.write("<!-- translation-source: %s sha256=%s -->\n%s" % (rel, source_sha(src), body.lstrip("\n")))
+        done.append(rel)
+    return {"status": "ok" if not errors else "error", "stamped": done, "missing": errors}
+
+
+def translations(root, rels, texts):
+    """{lang: {rel: {"html", "stale"}}} for every language folder under translations/."""
+    base = os.path.join(root, TRANS_DIR)
+    out = {}
+    for lang in sorted(os.listdir(base)) if os.path.isdir(base) else []:
+        for rel in rels:
+            if not translatable(rel):
+                continue
+            src = texts.get(rel) or read(os.path.join(root, rel))
+            found = translation(root, lang, rel, src)
+            if found:
+                body, stale = found
+                out.setdefault(lang, {})[rel] = {"html": content_html(rel, body, ""), "stale": stale}
+    return out
+
+
 # ---------------------------------------------------------------- report
 
 def build(root, only=None, content=True, svg=True):
@@ -732,6 +833,7 @@ def build(root, only=None, content=True, svg=True):
     rendered = svgs(root, sorted(r for r in used if r.endswith(".puml"))) if content and svg else {}
     contents = {rel: content_html(rel, texts.get(rel) or read(os.path.join(root, rel)), rendered.get(rel, ""))
                 if content else "" for rel in sorted(used)}
+    trans = translations(root, sorted(used), texts) if content else {}
     wizard = read(os.path.join(root, ".claude", "iconix-wizard.md"))
     wstatus = re.search(r"^Status:\s*(.*)$", wizard, re.M)
     open_wizard = wstatus and not wstatus.group(1).lower().startswith(("submitted", "closed", "done"))
@@ -744,7 +846,7 @@ def build(root, only=None, content=True, svg=True):
         "head": (git(root, "rev-parse", "--short", "HEAD") or "").strip(),
         "branch": (git(root, "rev-parse", "--abbrev-ref", "HEAD") or "").strip(),
         "wizard": {"status": wstatus.group(1).strip(), "text": wizard} if open_wizard else None,
-        "steps": [list(s) for s in STEPS], "loops": [list(s) for s in LOOPS], "ucs": data_ucs, "flows": flows, "contents": contents, "locked": list(LOCKED),
+        "steps": [list(s) for s in STEPS], "loops": [list(s) for s in LOOPS], "ucs": data_ucs, "flows": flows, "trans": trans, "contents": contents, "locked": list(LOCKED),
     }
 
 
@@ -804,6 +906,8 @@ I18N = {
         "fd.p92": "Bug-fix verification by the Reviewer.", "fd.p94": "The fix merged (a merge commit naming the bug's slug).",
         "fd.chg": "Type 2: the change-impact report that cites this bug.",
         "bf.changed": "changed in this flow", "bf.new": "created in this flow",
+        "tr.note": "Translation. The original is authoritative.", "tr.orig": "Original.", "tr.stale": "Outdated: the original changed after it was translated.",
+        "tr.show": "Show the translation", "tr.showorig": "Show the original", "tr.badge": "translated", "tr.badgeold": "translation outdated",
         "fchanged": "Artifacts this flow changed", "fchanged.d": "Affected artifacts of the report, compared between the commit before the report and the commit that closed it (or the working tree while it is open).",
         "n.no_run": "No gate report of the affected UCs inside the flow's time window: cannot tell.",
         "n.not_rerun": "Not re-run: the closing reason names only the other gates.", "n.design": "Design change: M1 is not re-run.",
@@ -866,6 +970,8 @@ I18N = {
         "fd.p92": "Reviewer kiểm tra bản sửa bug.", "fd.p94": "Bản sửa đã merge (merge commit có slug của bug).",
         "fd.chg": "Type 2: báo cáo change-impact trích bug này.",
         "bf.changed": "sửa trong vòng này", "bf.new": "tạo trong vòng này",
+        "tr.note": "Bản dịch. Bản gốc là căn cứ.", "tr.orig": "Bản gốc.", "tr.stale": "Bản dịch cũ: bản gốc đã đổi sau khi dịch.",
+        "tr.show": "Xem bản dịch", "tr.showorig": "Xem bản gốc", "tr.badge": "có bản dịch", "tr.badgeold": "bản dịch cũ",
         "fchanged": "Artifact vòng này đã sửa", "fchanged.d": "Các artifact bị ảnh hưởng ghi trong báo cáo, so giữa commit trước khi có báo cáo và commit đóng báo cáo (hoặc working tree khi còn mở).",
         "n.no_run": "Không có báo cáo gate nào của các UC bị ảnh hưởng trong khoảng thời gian của vòng: không xác định được.",
         "n.not_rerun": "Không chạy lại: lý do đóng chỉ nêu các gate khác.", "n.design": "Thay đổi thiết kế: không chạy lại M1.",
@@ -909,7 +1015,8 @@ table.ov td.fid{text-align:left;cursor:pointer;white-space:nowrap}table.ov td.ft
 .art details{border-top:1px solid #eee;padding:4px 0}.art summary{cursor:pointer}
 .badge{font-size:11px;padding:1px 6px;border-radius:8px;margin-left:6px;white-space:nowrap}
 .b-same{background:#e8f5e9;color:#2e7d32}.b-changed{background:#fff3e0;color:#e65100}.b-new{background:#e3f2fd;color:#1565c0}
-.b-locked{background:#ffebee;color:#c62828}
+.b-locked{background:#ffebee;color:#c62828}.b-tr{background:#ede7f6;color:#4527a0}.b-trold{background:#fce4ec;color:#880e4f}
+.trnote{background:#ede7f6;border-left:3px solid #7e57c2;padding:4px 8px;margin:4px 0;font-size:12px}.trbtn{margin-left:8px;font-size:11px;cursor:pointer}
 .content{padding:6px 12px;border-left:3px solid #eee;margin:6px 0;overflow:auto}
 .content table{border-collapse:collapse}.content td,.content th{border:1px solid #ddd;padding:2px 6px;font-size:12px;vertical-align:top}
 pre{background:#f5f5f5;padding:8px;overflow:auto;font-size:12px}
@@ -973,13 +1080,20 @@ function artList(rels, cmp, inflow){ let h='';
   for(const rel of rels){ const c=cmp&&cmp[rel]; let b='';
     if(c&&inflow) b='<span class="badge b-'+c.state+'">'+T('bf.'+c.state)+'</span>';
     else if(c){ const locked=c.state==='changed' && D.locked.includes(rel.split('/')[0]); b='<span class="badge b-'+(locked?'locked':c.state)+'">'+T(locked?'b.locked':'b.'+c.state)+'</span>'; }
+    const tr=(D.trans[L]||{})[rel]; if(tr) b+='<span class="badge b-tr'+(tr.stale?' b-trold':'')+'">'+T(tr.stale?'tr.badgeold':'tr.badge')+'</span>';
     h+='<details data-rel="'+esc(rel)+'"><summary>'+esc(rel)+b+'</summary><div class="content"></div></details>'; }
   return h; }
+function body(rel, orig){ const tr=(D.trans[L]||{})[rel];
+  if(!tr) return D.contents[rel]||'';
+  const bar='<div class="trnote">'+(orig?T('tr.orig'):T('tr.note'))+(tr.stale&&!orig?' <b>'+T('tr.stale')+'</b>':'')+' <button class="trbtn">'+(orig?T('tr.show'):T('tr.showorig'))+'</button></div>';
+  return bar+(orig?(D.contents[rel]||''):tr.html); }
+function fill(box, rel, cmp, orig){ const c=cmp&&cmp[rel]; let x=body(rel, orig);
+  if(c&&c.diff) x='<details><summary>'+T('diff')+'</summary><pre class="diff">'+c.diff.split('\n').map(l=>'<span class="'+(l.startsWith('+')?'add':(l.startsWith('-')?'del':''))+'">'+esc(l)+'</span>').join('\n')+'</pre></details>'+x;
+  box.innerHTML=x; box.querySelectorAll('[data-t]').forEach(e=>e.textContent=T(e.dataset.t));
+  const b=box.querySelector('.trbtn'); if(b) b.onclick=()=>fill(box, rel, cmp, !orig); }
 function wire(pn, cmp){ pn.querySelectorAll('details[data-rel]').forEach(d=>d.addEventListener('toggle',()=>{
     const box=d.querySelector('.content'); if(!d.open||box.dataset.done) return;
-    const rel=d.dataset.rel, c=cmp&&cmp[rel]; let x=D.contents[rel]||'';
-    if(c&&c.diff) x='<details><summary>'+T('diff')+'</summary><pre class="diff">'+c.diff.split('\n').map(l=>'<span class="'+(l.startsWith('+')?'add':(l.startsWith('-')?'del':''))+'">'+esc(l)+'</span>').join('\n')+'</pre></details>'+x;
-    box.innerHTML=x; box.querySelectorAll('[data-t]').forEach(e=>e.textContent=T(e.dataset.t)); box.dataset.done=1; })); }
+    fill(box, d.dataset.rel, cmp, false); box.dataset.done=1; })); }
 function renderFlow(){
   const x=D.flows.find(f=>f.id===selFlow); const fl=document.getElementById('flow'), pn=document.getElementById('panel');
   document.getElementById('uctitle').textContent=x.id+' — '+T('k.'+x.kind)+' — '+T(x.open?'f.open':'f.closed');
@@ -1022,6 +1136,7 @@ function renderUC(){
       b='<span class="badge b-'+(locked?'locked':c.state)+'">'+T(locked?'b.locked':'b.'+c.state)+'</span>'; }
     if(rel.startsWith('milestone-reports/')){ const g=Object.values(u.gates).flat().find(r=>r[0]===rel);
       if(g) b='<span class="badge '+(g[2]?'b-same':'b-changed')+'">'+esc(g[1])+(g[2]?' ✓':'')+'</span>'; }
+    const tr=(D.trans[L]||{})[rel]; if(tr) b+='<span class="badge b-tr'+(tr.stale?' b-trold':'')+'">'+T(tr.stale?'tr.badgeold':'tr.badge')+'</span>';
     h+='<details data-rel="'+esc(rel)+'"><summary>'+esc(rel)+b+'</summary><div class="content"></div></details>'; }
   h+='</div>';
   if(selStep==='p91' && u.code.length) h+='<h4>'+T('code')+' ('+u.code.length+')</h4><pre>'+esc(u.code.join('\n'))+'</pre>';
@@ -1029,11 +1144,7 @@ function renderUC(){
     if(fs.length) h+='<div class="note">'+T('seeflow')+': '+fs.map(f=>'<span class="uclink" data-flow="'+esc(f.id)+'">'+esc(f.id)+'</span>').join(' ')+'</div>'; }
   pn.innerHTML=h+'</div>';
   pn.querySelectorAll('[data-flow]').forEach(e=>e.onclick=()=>pickFlow(e.dataset.flow));
-  pn.querySelectorAll('details[data-rel]').forEach(d=>d.addEventListener('toggle',()=>{
-    const box=d.querySelector('.content'); if(!d.open||box.dataset.done) return;
-    const rel=d.dataset.rel, c=u.compare[rel]; let x=D.contents[rel]||'';
-    if(c&&c.diff) x='<details><summary>'+T('diff')+'</summary><pre class="diff">'+c.diff.split('\n').map(l=>'<span class="'+(l.startsWith('+')?'add':(l.startsWith('-')?'del':''))+'">'+esc(l)+'</span>').join('\n')+'</pre></details>'+x;
-    box.innerHTML=x; box.querySelectorAll('[data-t]').forEach(e=>e.textContent=T(e.dataset.t)); box.dataset.done=1; }));
+  wire(pn, u.compare);
 }
 document.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{L=b.dataset.l; localStorage.setItem('iconix-progress-lang',L); render();});
 const H=new URLSearchParams(location.hash.slice(1));
@@ -1061,12 +1172,30 @@ def main(argv=None):
     ap.add_argument("--uc", nargs="*", help="only these UC IDs")
     ap.add_argument("--no-content", action="store_true", help="list artifacts without embedding their content")
     ap.add_argument("--no-svg", action="store_true", help="show PlantUML source instead of rendering it")
+    ap.add_argument("--translate-list", metavar="LANG",
+                    help="list the report's artifacts with no translation into LANG, or an outdated one (JSON)")
+    ap.add_argument("--translate-stamp", nargs="+", metavar=("LANG", "REL"),
+                    help="LANG REL...: write the source's sha256 into each translation's first line")
+    ap.add_argument("--only", nargs="+", metavar="DIR",
+                    help="with --translate-list: these top-level folders or files (default: the ones a reviewer "
+                         "reads; 'all' for every artifact)")
     a = ap.parse_args(argv)
     found = _common.find_config()
     root = a.root or (os.path.dirname(os.path.abspath(found)) if found else None)
     if not root or not os.path.isfile(os.path.join(root, "iconix.config.yaml")):
         _common.emit({"status": "error", "error": "no iconix.config.yaml (give --root)"})
         return 2
+    if a.translate_stamp:
+        if len(a.translate_stamp) < 2:
+            _common.emit({"status": "error", "error": "--translate-stamp LANG REL..."})
+            return 2
+        res = translate_stamp(root, a.translate_stamp[0], [r.replace("\\", "/") for r in a.translate_stamp[1:]])
+        _common.emit(res)
+        return 0 if res["status"] == "ok" else 1
+    if a.translate_list:
+        data = build(root, set(a.uc) if a.uc else None, content=False, svg=False)
+        _common.emit(translate_list(root, a.translate_list, report_rels(data, a.only)))
+        return 0
     data = build(root, set(a.uc) if a.uc else None, content=not a.no_content, svg=not a.no_svg)
     if not data["ucs"]:
         _common.emit({"status": "error", "error": "no use case in use-cases/"})

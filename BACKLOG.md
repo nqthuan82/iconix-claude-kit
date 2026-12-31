@@ -234,6 +234,10 @@ Run BS-UC-002 or BS-UC-003 (untouched) and compare with the baseline table above
     - Type 1: 9.3 → 9.2 → 9.4, from `bugfix/T1-<slug>` branches, merges and the bug-fix verification review;
     - Type 2: the change-impact report that cites the bug → Closure (`## Closure` in the report).
   - **Limit:** Phase 9 of a change flow is not shown in the flow's row. The kit keeps no cycle log per change flow, so it goes on in the UC's own row. If the kit later writes one, the row can show it.
+- **Artifact translations (v1.0.195).** The page shows `translations/<lang>/<artifact path>` next to the original, with a button back to the original and an "outdated" mark once the original's sha256 differs from the one in the translation's first line.
+  - The script only lists (`--translate-list <lang>`, with a token estimate) and stamps (`--translate-stamp`); it never translates.
+  - `/iconix-report --translate <lang>` has the session translate the listed files after asking, keeping IDs, paths, code, PlantUML and Gherkin keywords unchanged.
+  - `translations/` is committed with the artifacts.
 
 **Where the state comes from.** No state file of its own, so nothing to keep in step:
 - `milestone-reports/`: the gate verdict and the user's approval in `## Dispositions`, read through `gate_guard.gate_state`;

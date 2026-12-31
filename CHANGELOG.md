@@ -5,6 +5,19 @@ All notable changes to the ICONIX Claude Kit.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.0.195] — 2026-12-31
+
+`/iconix-report` shows translations of the artifacts. The user asked for a translated view of the report's artifacts.
+
+- **`progress_report.py`:**
+  - Reads `translations/<lang>/<artifact path>` and embeds it. An artifact with a translation in the page language opens on the translation, with a note that the original is authoritative and a button to switch. The artifact list marks it "translated", or "translation outdated" when the original's sha256 no longer matches the one in the translation's first line (`<!-- translation-source: <path> sha256=<hex> -->`).
+  - `--translate-list <lang>` prints the report's Markdown and `.feature` artifacts with no translation or an outdated one, with a token estimate. By default it takes the folders a reviewer reads and, with `--uc`, only the flows that touch those UCs; `--only <folder>...` or `--only all` widens it. On BS-UC-003, everything would be 233 files (about 915K tokens, mostly the test matrix, test plan, gate reports and TCs).
+  - `--translate-stamp <lang> <path>...` writes the stamp line.
+  - The script still never calls a model.
+- **`/iconix-report --translate <lang>`:** the session lists, asks the user (translating spends their plan), translates the prose only (IDs, paths, code, PlantUML, Gherkin keywords, tables and links unchanged), stamps, and builds the page again. `translations/` is kept in git.
+- **Command (+VI), README (command row, project layout), page string `CMD.report.d`, BACKLOG** updated.
+- New test `test_translations_are_listed_stamped_and_embedded`. Tooling only, no theory audit.
+
 ## [1.0.194] — 2026-12-31
 
 `/iconix-report` gives each change flow and each bug a row of its own, with its own steps. The user asked how a flow that starts from a bug or a REQ change is shown.

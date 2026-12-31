@@ -148,6 +148,30 @@ def test_bugs_are_rows_with_steps_by_type(tmp_path):
     assert "reviews/REVIEW-2026-12-30-bug-label.md" not in rows
 
 
+def test_translations_are_listed_stamped_and_embedded(tmp_path, capsys):
+    project(tmp_path)
+    assert pr.main(["--root", str(tmp_path), "--translate-list", "vi"]) == 0
+    listed = json.loads(capsys.readouterr().out)
+    assert {"rel": "use-cases/PRJ-UC-001-order.md", "out": "translations/vi/use-cases/PRJ-UC-001-order.md",
+            "chars": len("# PRJ-UC-001: Place Order\n\n## Metadata\n- **Release:** R1\n\nCites PRJ-REQ-001.\n")} in listed["missing"]
+    put(tmp_path, "translations/vi/use-cases/PRJ-UC-001-order.md", "# PRJ-UC-001: Đặt hàng\n")
+    assert pr.main(["--root", str(tmp_path), "--translate-stamp", "vi", "use-cases/PRJ-UC-001-order.md"]) == 0
+    capsys.readouterr()
+    text = (tmp_path / "translations/vi/use-cases/PRJ-UC-001-order.md").read_text(encoding="utf-8")
+    assert text.startswith("<!-- translation-source: use-cases/PRJ-UC-001-order.md sha256=") and "Đặt hàng" in text
+    data = pr.build(str(tmp_path))
+    tr = data["trans"]["vi"]["use-cases/PRJ-UC-001-order.md"]
+    assert "Đặt hàng" in tr["html"] and tr["stale"] is False
+    listed = pr.translate_list(str(tmp_path), "vi", pr.report_rels(data))
+    assert "use-cases/PRJ-UC-001-order.md" not in [i["rel"] for i in listed["missing"] + listed["stale"]]
+    put(tmp_path, "use-cases/PRJ-UC-001-order.md", "# PRJ-UC-001: Place Order (changed)\n\n- **Release:** R1\n")
+    assert pr.build(str(tmp_path))["trans"]["vi"]["use-cases/PRJ-UC-001-order.md"]["stale"] is True
+    put(tmp_path, "test-matrix.md", "PRJ-UC-001\n")
+    data = pr.build(str(tmp_path), content=False)
+    assert "test-matrix.md" not in pr.report_rels(data) and "use-cases/PRJ-UC-001-order.md" in pr.report_rels(data)
+    assert "use-cases/PRJ-UC-001-order.md" not in pr.report_rels(data, ["requirements"])
+
+
 def test_markdown_subset():
     out = pr.markdown("# Title\n\nSome **bold** and \x60code\x60 <x>.\n\n- a\n- b\n\n| A | B |\n|---|---|\n| 1 | 2 |\n\n\x60\x60\x60\nraw <tag>\n\x60\x60\x60\n")
     assert "<h3>Title</h3>" in out and "<b>bold</b>" in out and "<code>code</code>" in out and "&lt;x&gt;" in out

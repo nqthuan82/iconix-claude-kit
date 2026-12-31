@@ -416,6 +416,7 @@ Audit trail and tracking
   reviews/         [install]  REVIEW-<date>-<scope>.md, review-checklist.md
   change-impact/   [agent]    CI-<date>.md (REQ change), CT-<date>.md (concurrent-touch)
   bug-reports/     [agent]    BUG-<date>-<slug>.md
+  translations/    [session]  <lang>/<artifact path>: translations shown by /iconix-report (--translate); first line holds the original's sha256
   milestone-reports/ [install] M1-<date>.md, M2-<date>.md, M3-<date>.md
   phase9-cycles/   [install]  UC-XXX-cycle.md     ← optional Phase 9 audit log per UC
   metrics/         [install]  snapshot-<date>.md, snapshot-<date>.json, trend-<date>.md
@@ -493,7 +494,7 @@ To work on two UCs at once, open one Claude Code session per git worktree (the G
 | `/iconix-docs <type> [scope]` | Docs | Generate user / dev / API / release / ops docs |
 | `/iconix-migrate [path]` | Migration | Reverse-engineer ICONIX artifacts from legacy code |
 | `/iconix-promote [slug\|all]` | Migration | Promote reviewed DRAFTs to permanent IDs; runs after human review of migration output |
-| `/iconix-report [UC-ID ...] [--lang vi]` | Script (no agent) | HTML progress report: UCs × steps (M1, M2, M3, 9.1–9.4) plus the REQ change and bug triage loops, and a second table with each change flow and bug as its own row (re-run gates, closure, Type 1 fix or Type 2 change flow, artifacts it changed); each done step opens its artifacts with their content and the changes since the latest approval; English and Vietnamese; also runs from the kit folder on projects made with older kit versions |
+| `/iconix-report [UC-ID ...] [--lang vi] [--translate <lang>]` | Script (no agent) | HTML progress report: UCs × steps (M1, M2, M3, 9.1–9.4) plus the REQ change and bug triage loops, and a second table with each change flow and bug as its own row (re-run gates, closure, Type 1 fix or Type 2 change flow, artifacts it changed); each done step opens its artifacts with their content and the changes since the latest approval; English and Vietnamese, with artifact translations from `translations/<lang>/` (`--translate` has the session write the missing or outdated ones after asking, the only step that uses the model); also runs from the kit folder on projects made with older kit versions |
 
 ### `/iconix-next` pipeline
 
