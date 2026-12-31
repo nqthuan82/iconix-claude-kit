@@ -192,3 +192,24 @@ def test_main_writes_a_bilingual_page(tmp_path, capsys):
 
 def test_no_config_is_an_error(tmp_path, capsys):
     assert pr.main(["--root", str(tmp_path)]) == 2
+
+
+def test_concurrent_touch_and_escalation(tmp_path):
+    project(tmp_path)
+    u = states(tmp_path)
+    assert u["states"]["ct"][0] == "todo" and u["states"]["esc"][0] == "todo"
+    put(tmp_path, "change-impact/CT-2026-12-28.md",
+        "# CT\n\n## In-flight UCs\n\n- **PRJ-UC-001** (M2)\n- PRJ-UC-004 (M1)\n- **Out of the set:** PRJ-UC-002 (done)\n\n"
+        "## Conflicts detected\n\n### CT-1 page [HIGH] [ACCEPTED — CT-ACCEPT-007]\nPRJ-UC-001 and PRJ-UC-004 share a page.\n"
+        "### CT-2 other\nPRJ-UC-004 and PRJ-UC-005: CT-ACCEPT-008\n")
+    u = states(tmp_path)
+    assert u["states"]["ct"] == ["current", "ct_open:1; CT-ACCEPT-007"]
+    assert u["artifacts"]["ct"] == ["change-impact/CT-2026-12-28.md"]
+    assert states(tmp_path, "PRJ-UC-002")["states"]["ct"][0] == "todo"  # backlog, and only "out of the set"
+    put(tmp_path, "milestone-reports/M1-2026-12-28.md", APPROVED.format(g="M1"))
+    put(tmp_path, "milestone-reports/M2-2026-12-29.md", APPROVED.format(g="M2"))
+    assert states(tmp_path)["states"]["ct"][0] == "done"
+    put(tmp_path, "phase9-cycles/UC-001-cycle.md",
+        "# Cycle\n\n## Iteration log\n\n| # | Verdict |\n|---|---|\n| 1 | BLOCK MERGE |\n\n## Exit\n- **Cap hit?** No\n")
+    u = states(tmp_path)
+    assert u["states"]["esc"] == ["current", "esc:block"] and u["artifacts"]["esc"] == ["phase9-cycles/UC-001-cycle.md"]

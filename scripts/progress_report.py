@@ -50,7 +50,7 @@ STEPS = [  # (id, state id on the kit's state machine page, gate that closes the
     ("cdr", "CDRPhase", "M3"), ("m3", "M3Gate", "M3"),
     ("p91", "P91", None), ("p92", "P92", None), ("p93", "P93", None), ("p94", "P94", None),
 ]
-LOOPS = [("chg", "REQChange"), ("bug", "BugTriage")]  # side flows, as on the kit's state machine page
+LOOPS = [("chg", "REQChange"), ("bug", "BugTriage"), ("ct", "ConcurrentResolve"), ("esc", "Escalate")]  # side flows, as on the kit's state machine page
 NO_COMPARE = ("milestone-reports/", "change-impact/", "reviews/", "bug-reports/", "phase9-cycles/")
 GATES = ("M1", "M2", "M3")
 
@@ -324,6 +324,54 @@ def loop_states(changes, triaged, untriaged):
     else:
         st["bug"] = ("todo", "none")
     return st
+
+
+def ct_state(uc, files, texts, runs):
+    """Concurrent-touch reports (change-impact/CT-*.md) that name the UC: done once the UC's M2 is approved."""
+    def in_flight(text):  # a list item of the report's "In-flight UCs" that starts with the UC; no section: anywhere
+        if "## In-flight UCs" not in text:
+            return cites(text, uc)
+        part = text.split("## In-flight UCs", 1)[-1].split("\n## ", 1)[0]
+        return any(re.match(r"\s*[-*|]\s*\**\s*" + re.escape(uc) + r"(?![0-9])", line) for line in part.splitlines())
+
+    def accepted_in(text):  # CT-ACCEPT IDs on a line, or in a ### block, that names the UC
+        out = {a for line in text.splitlines() if cites(line, uc) for a in re.findall(r"CT-ACCEPT-\d+", line)}
+        for block in re.split(r"\n(?=#{2,3} )", text):
+            if block.startswith("### ") and cites(block, uc):
+                out.update(re.findall(r"CT-ACCEPT-\d+", block))
+        return out
+    rels = [rel for rel, _s, _r in files if os.path.basename(rel).startswith("CT-") and in_flight(texts.get(rel, ""))]
+    if not rels:
+        return ("todo", "none"), []
+    accepted = sorted({a for r in rels for a in accepted_in(texts.get(r, ""))})
+    note = "%d" % len(rels) + ("; " + ", ".join(accepted) if accepted else "")
+    if any(a for _r, _v, a in runs["M2"]):
+        return ("done", "ct:" + note), rels
+    return ("current", "ct_open:" + note), rels
+
+
+def esc_state(uc, num, files, texts, cycle):
+    """Phase 9 escalations: the cycle log's cap hit, a BLOCK MERGE verdict, or an escalation in its iteration log."""
+    found, rels = [], []
+    if cycle:
+        text = texts.get(cycle["rel"], "")
+        if re.search(r"Cap hit\?\*\*:?\s*Yes", text, re.I):
+            found.append("cap")
+        if any(v == "BLOCK MERGE" for _n, v in cycle["rows"]):
+            found.append("block")
+        log = text.split("## Iteration log", 1)[-1].split("\n## ", 1)[0] if "## Iteration log" in text else ""
+        if any(re.search(r"escalat", line, re.I) and "<" not in line for line in log.splitlines()):
+            found.append("log")
+        if found:
+            rels.append(cycle["rel"])
+    for rel, _s, _r in files:
+        if rel.startswith("reviews/") and num_in_name(rel, num) and "BLOCK MERGE" in texts.get(rel, ""):
+            rels.append(rel)
+            if "block" not in found:
+                found.append("block")
+    if not found:
+        return ("todo", "none"), []
+    return ("done" if cycle and cycle["merged"] else "current", "esc:" + ", ".join(found)), rels
 
 
 def code_files(root, uc, files):
@@ -808,6 +856,11 @@ def build(root, only=None, content=True, svg=True):
         arts["chg"] = [r for r, _o in changes]
         arts["bug"] = [r for r, _t in triaged] + reports
         loops = loop_states(changes, triaged, untriaged)
+        if uc["release"].lower().startswith("backlog"):
+            loops["ct"], arts["ct"], loops["esc"], arts["esc"] = ("todo", "backlog"), [], ("todo", "backlog"), []
+        else:
+            loops["ct"], arts["ct"] = ct_state(uc["uc"], files, texts, runs)
+            loops["esc"], arts["esc"] = esc_state(uc["uc"], uc["num"], files, texts, cycle)
         states.update(loops)
         if loops["chg"][0] == "current":
             current = "chg"
@@ -886,6 +939,12 @@ I18N = {
         "d.chg": "A new or changed requirement, or a design change past M2, through /iconix-impact: a change-impact report (change-impact/CI-*.md), then the affected gates again (from M1 for a requirement, from M2 for a design change), M3 and Phase 9.",
         "d.bug": "/iconix-bug: the Reviewer classifies the bug. Type 1, the code differs from a correct SD: fixed in 9.3. Type 2, the design is wrong: REQ change.",
         "x.chg": "→ back to M1 (requirement) or M2 (design change)", "x.bug": "Type 1 → 9.3 · Type 2 → REQ change",
+        "step.ct": "Concurrent touch", "step.esc": "Escalate to Architect",
+        "d.ct": "At M2, Traceability compares the classes, boundaries and database containers this UC writes with the other UCs in flight (change-impact/CT-*.md). The Architect resolves a HIGH conflict, or the user accepts it as CT-ACCEPT-NNN, before M2 is approved.",
+        "d.esc": "In Phase 9: the iteration cap is hit, the Reviewer says BLOCK MERGE, or a finding needs a design decision. The Architect decides; a design change goes through /iconix-impact.",
+        "x.ct": "→ Architect resolves, or the user accepts (CT-ACCEPT), then M2", "x.esc": "→ Architect, then a design change (M2) or back to 9.3",
+        "n.ct": "Concurrent-touch reports naming this UC; M2 approved. Reports, accepted:", "n.ct_open": "Concurrent-touch reports naming this UC; M2 not approved yet. Reports, accepted:",
+        "n.esc": "Escalation found (cap = iteration cap hit, block = BLOCK MERGE, log = escalation in the iteration log):",
         "n.none": "No report for this UC.", "n.open": "Open change flows:", "n.closed": "Change flows, all closed:",
         "n.untriaged": "Bug reports not triaged yet:", "n.bugs": "Triaged:",
         "flows": "Change flows and bugs", "noflows": "No change-impact report and no bug yet.",
@@ -950,6 +1009,12 @@ I18N = {
         "d.chg": "Yêu cầu mới hoặc thay đổi, hay thay đổi thiết kế sau M2, qua /iconix-impact: báo cáo change-impact (change-impact/CI-*.md), rồi chạy lại các gate bị ảnh hưởng (từ M1 với yêu cầu, từ M2 với thay đổi thiết kế), M3 và Phase 9.",
         "d.bug": "/iconix-bug: Reviewer phân loại bug. Type 1, code khác SD đúng: sửa ở 9.3. Type 2, thiết kế sai: đi vào vòng thay đổi yêu cầu.",
         "x.chg": "→ quay lại M1 (yêu cầu) hoặc M2 (thay đổi thiết kế)", "x.bug": "Type 1 → 9.3 · Type 2 → thay đổi yêu cầu",
+        "step.ct": "Chạm đồng thời", "step.esc": "Chuyển lên Architect",
+        "d.ct": "Ở M2, Traceability so các class, boundary và database container mà UC này ghi với các UC khác đang làm (change-impact/CT-*.md). Architect giải quyết xung đột HIGH, hoặc người dùng chấp nhận nó thành CT-ACCEPT-NNN, trước khi M2 được duyệt.",
+        "d.esc": "Ở Phase 9: chạm giới hạn số vòng, Reviewer kết luận BLOCK MERGE, hoặc một finding cần quyết định thiết kế. Architect quyết định; thay đổi thiết kế đi qua /iconix-impact.",
+        "x.ct": "→ Architect giải quyết, hoặc người dùng chấp nhận (CT-ACCEPT), rồi M2", "x.esc": "→ Architect, rồi thay đổi thiết kế (M2) hoặc quay lại 9.3",
+        "n.ct": "Báo cáo chạm đồng thời nêu UC này; M2 đã duyệt. Số báo cáo, đã chấp nhận:", "n.ct_open": "Báo cáo chạm đồng thời nêu UC này; M2 chưa duyệt. Số báo cáo, đã chấp nhận:",
+        "n.esc": "Có chuyển lên (cap = chạm giới hạn số vòng, block = BLOCK MERGE, log = ghi chuyển lên trong iteration log):",
         "n.none": "Không có báo cáo nào cho UC này.", "n.open": "Vòng thay đổi đang mở:", "n.closed": "Các vòng thay đổi, đã đóng hết:",
         "n.untriaged": "Báo cáo bug chưa phân loại:", "n.bugs": "Đã phân loại:",
         "flows": "Vòng thay đổi và bug", "noflows": "Chưa có báo cáo change-impact hay bug nào.",

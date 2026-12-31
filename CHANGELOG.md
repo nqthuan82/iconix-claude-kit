@@ -5,6 +5,19 @@ All notable changes to the ICONIX Claude Kit.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.0.199] — 2026-12-31
+
+The progress page is there when the user has to decide, and it shows the two side flows it was missing.
+
+- **Orchestrator:** before Stage 1 of a gate approval (M1, M2, M3, including the re-run gates of a change flow) and before the 9.4 merge confirmation, it runs `progress_report.py` and prints the page path with a link to the step to review (`#uc=<UC-ID>&step=<m1|m2|m3|p94>`). A failure or a missing `python3` is one line and never stops the step. Not before 9.2: the Reviewer agent, not the user, reviews there.
+- **`progress_report.py`:** two more side-flow boxes, as on the kit's state machine page.
+  - **Concurrent touch:** the `change-impact/CT-*.md` reports that list the UC under `## In-flight UCs` (a UC named only in an "out of the set" line does not count), with the `CT-ACCEPT-NNN` decisions that name it. It is done once the UC's M2 is approved.
+  - **Escalate to Architect:** Phase 9 escalations: the cycle log's cap hit, a `BLOCK MERGE` verdict (cycle log or review), or an escalation in the iteration log. It is done once the UC is merged.
+  - Backlog UCs show neither.
+- **Checked on BS:** UC-001 and UC-004 show `CT-2026-12-27` with CT-ACCEPT-001/002; UC-002 and UC-003 show `CT-2026-12-29` and `CT-2026-12-30` with their own accepts; no escalation in Phase 9.
+- `/iconix-report` (+VI), README, page string `CMD.report.d` and the Orchestrator VI copy updated. New test `test_concurrent_touch_and_escalation`.
+- **Theory audit:** not methodology. The report only shows state, and running it at a STOP adds no gate or rule.
+
 ## [1.0.198] — 2026-12-31
 
 A design that breaks a package rule is caught at M3, not by the architecture test in Phase 9 (issue 63: BS-UC-002 passed M3 with WebAPI using the Catalogue Domain type `BookDetails`).
