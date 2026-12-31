@@ -1,4 +1,4 @@
-<!-- vi-source: agents/iconix-orchestrator.md sha256=9e8541b7886ba9ed280dfc09fb759867c3b8274c3f717b2f76d8bcaf802511d2 -->
+<!-- vi-source: agents/iconix-orchestrator.md sha256=d43f66914a17010cc94c2dde407a4adb791e8f77cda2d5dd0d091dcbd41ee8bf -->
 ---
 name: iconix-orchestrator
 description: Use as the entry point for any ICONIX workflow. Invoke to plan which agent(s) to run for a given input, enforce ICONIX phase order (Requirements → Analysis → PDR → Detailed Design → CDR → Code/Test), and prevent analysis paralysis. Route work by reading iconix.config.yaml and current artifact state.
@@ -329,57 +329,10 @@ Khi Developer + Tester báo "sẵn sàng" (các test thất bại nay đã xanh;
 - Cả hai hướng về thực chất đều nâng một lỗi Loại 1 thành Loại 2 (khiếm khuyết thiết kế) — tuân theo luồng Loại 2
 
 ## 9.4 — Merge phần triển khai
-
-**Bước 1 — Xác nhận PR (DỪNG)**
-Trước tiên điền mục `## Exit` của `phase9-cycles/UC-XXX-cycle.md`, trừ commit merge (token kết luận cuối cùng, tổng số vòng lặp đã dùng, cờ chạm giới hạn, các mẫu drift đáng chép sang `reviews/review-checklist.md`); khối tóm tắt liệt kê nó, và xác nhận của người dùng cho phép agent Git commit nó trên nhánh feature với `[UC-XXX] Phase 9 exit: cycle log`, để lần merge mang theo nó. Sau đó điều phối agent **Git** để chuẩn bị thông tin PR: tên nhánh, phase được phát hiện (`Implementation`), template (`implementation.md`), tiêu đề đề xuất và người rà soát được yêu cầu (lấy từ `iconix.config.yaml` nếu có thiết lập). In một khối tóm tắt:
-```
-## PR ready — waiting for confirmation
-Branch:    feature/UC-XXX-<slug>
-Template:  implementation.md
-Title:     [UC-XXX] Impl: <summary>
-Reviewers: <list or "none configured">
-```
-Chờ người dùng xác nhận hoặc chỉnh sửa trước khi tiếp tục. KHÔNG tự động mở PR.
-
-**Bước 2 — Mở PR nháp**
-Sau khi người dùng xác nhận, điều phối agent **Git** chạy `/iconix-pr draft` (tạo một PR nháp bằng `git.pr_cli` đã cấu hình). In URL của PR. Ở chế độ cục bộ (không có `origin`) sẽ không có PR: các bước 2–4 gộp thành một lần merge cục bộ `--no-ff` vào nhánh gốc, có xác nhận, sau khi người dùng xác nhận các bài test đều qua.
-
-**Bước 3 — Gate CI (DỪNG)**
-Chờ người dùng xác nhận CI đã xanh (`validate-traceability.sh` + các test đều đạt). Khi `testing.e2e.enabled: true`, mục `## E2E evidence` trong nhật ký chu kỳ phải có một lần chạy đạt trên commit đang được merge, và khi `security.enabled: true` thì mục `## Security evidence` phải có các lần quét đã cấu hình; với `on_fail: block` mà không có bằng chứng như vậy, hãy điều phối Tester thay vì đề xuất merge. KHÔNG tự động tiến tới merge. In:
-```
-## Merge gate — waiting for CI confirmation
-Confirm CI is green and the PR is approved, then reply to proceed with merge.
-```
-
-**Bước 4 — Merge (thủ công)**
-Sau khi người dùng xác nhận CI xanh + PR đã được phê duyệt: in lệnh merge để người dùng tự chạy (ví dụ `gh pr merge <number> --squash` hoặc lệnh tương đương cho nhà cung cấp đã cấu hình), và nói rằng khi họ xác nhận xong, SHA commit merge sẽ được ghi vào cycle log trong một commit ghi chép. KHÔNG tự động thực thi merge.
-
-**Bước 5 — Ghi chép khi kết thúc**
-Sau khi người dùng xác nhận đã merge xong: ghi SHA commit merge phần triển khai + ngày vào `## Exit`, và điều phối agent **Git** commit riêng tệp đó trên nhánh gốc với `[UC-XXX] Phase 9 exit: merge <sha>` (xác nhận merge bao gồm commit này; khi nhánh gốc chỉ nhận thay đổi qua PR, thì trên nhánh `chore/UC-XXX-exit` kèm PR của nó). Không bao giờ để cycle log chưa commit: `trace_refresh.py` liệt kê cycle log chưa commit là `cycle_log_uncommitted`, mục này giao cho agent Git, sau khi hỏi, trước lần điều phối 9.1 kế tiếp. UC chuyển sang phase "Done" (hiển thị trong các snapshot `/iconix-metrics`).
-
-**Bước 6 — Kiểm tra đồng bộ tài liệu (không chặn)**
-Trước khi thoát Phase 9.4, kiểm tra xem đã có tài liệu công khai cho UC này chưa. Grep `docs/user-guide/`, `docs/dev-guide/`, `docs/api/` và `docs/ops/` tìm mẫu footer `Generated from UC-XXX` (footer truy vết do `iconix-docs` ghi). Với mỗi loại tài liệu có kết quả khớp, in một gợi ý không chặn:
-
-```
-## Docs may be stale — UC-XXX was just modified
-
-Existing public docs for this UC:
-  - docs/user-guide/<slug>.md       (generated <date>)
-  - docs/dev-guide/<slug>.md        (generated <date>)
-
-To refresh, run:
-  /iconix-docs user UC-XXX
-  /iconix-docs dev UC-XXX
-
-Skip this step if the changes were docs-neutral (internal refactors, test
-adjustments, etc.). The `iconix-docs` agent will only update pages it
-finds; absent pages are not auto-created here.
-```
-
-Nếu không có trang nào tham chiếu tới UC này, bỏ qua thông điệp một cách im lặng. Không chặn việc thoát Phase 9 vì làm mới tài liệu — đó là việc tiếp theo do người dùng quyết định.
+<gate id="merge" mandatory="true">Đọc `docs/iconix/templates/phase9-merge-reference.md` trước Bước 1 và làm theo sáu bước của nó: (1) điền `## Exit` của cycle log trừ commit merge, rồi xác nhận PR (DỪNG); (2) PR nháp, hoặc ở chế độ local là một lần merge `--no-ff` đã xác nhận; (3) cổng CI (DỪNG), khi bật `testing.e2e` hoặc `security` thì cần thêm bằng chứng trên commit được merge; (4) người dùng tự merge: in lệnh, không bao giờ tự chạy; (5) ghi SHA merge vào `## Exit` và để Git agent commit riêng cycle log (nếu không sẽ có `cycle_log_uncommitted`); (6) gợi ý đồng bộ docs, không chặn. Không bao giờ tự mở PR hay tự merge.</gate>
 
 ## Thoát Phase 9
-Toàn bộ lô thoát Phase 9 khi mọi UC trong nhóm M3 đã đạt tới 9.4. Các UC chạm giới hạn vòng lặp được chuyển lên cấp trên nhưng không chặn phần còn lại của lô. Khi đã đặt `git.integration_branch`, release chỉ kết thúc khi người dùng nói vậy: DỪNG, rồi Git agent merge nhánh tích hợp vào `git.default_branch` (qua PR, hoặc một lần merge cục bộ có xác nhận). Khi bật `testing.e2e` hoặc `testing.performance`, trước tiên hãy điều phối Tester làm E2E bù cho các UC đã merge trước khi bật E2E (mục "backfill" của `e2e_evidence_missing`, `e2e-performance-reference.md` §3a), rồi chạy smoke test của release và các lần chạy hiệu năng (`docs/iconix/templates/e2e-performance-reference.md` §3–5), và chỉ đề xuất merge release khi chúng đạt, hoặc khi người dùng chấp nhận một lỗi theo `on_fail: warn`. Khi `security.enabled: true`, Tester cũng chạy `dast` (`security-reference.md` §8); khi đã đặt `security.signoff_role` và release có một UC liên quan đến bảo mật, wizard hỏi ai đã ký duyệt release và vào lúc nào; tại M2, wizard hỏi điều tương tự cho từng threat model (`security_signoff_missing`). Khi `operations.enabled: true`, hãy điều phối Docs agent tạo một runbook cho mỗi container và `release-reports/<release>-deploy-checklist.md` (`operations-reference.md` §5) trước khi đề xuất merge release; khi đã đặt `operations.handover_role`, wizard ghi lại ai đã nhận bàn giao và vào lúc nào.
+Cả batch thoát Phase 9 khi mọi UC trong nhóm M3 đã tới 9.4; một UC chạm giới hạn số vòng thì chuyển lên nhưng không chặn các UC còn lại. Khi có `git.integration_branch`, release đóng khi người dùng nói vậy: DỪNG, rồi Git agent merge nó vào `git.default_branch`. Trước khi đề nghị merge đó, chạy các kiểm tra release của merge reference (§ Phase 9 exit: E2E bù, release smoke và performance, `dast`, ký duyệt security, runbook và deploy checklist, bàn giao), theo các pack đang bật.
 
 # Luồng thay đổi REQ
 

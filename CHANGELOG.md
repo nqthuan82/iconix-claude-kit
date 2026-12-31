@@ -5,6 +5,15 @@ All notable changes to the ICONIX Claude Kit.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.0.200] — 2026-12-31
+
+The Orchestrator was close to the agent token warning (~9,600 of 10,000), so the detail of the 9.4 merge moved to a reference file.
+
+- **New `docs/iconix/templates/phase9-merge-reference.md`:** the six 9.4 steps word for word (Exit before the PR, the PR and CI STOPs with their printed blocks, the manual merge, the merge-SHA commit of the cycle log, the docs sync suggestion), and the Phase 9 exit release checks (E2E backfill, release smoke and performance, `dast`, security sign-off, runbooks, deploy checklist, handover).
+- **Orchestrator:** 9.4 is now a `<gate id="merge">` that requires reading the reference before Step 1 and still names every step and both STOPs, the evidence the CI gate needs and the rule never to open a PR or merge itself. Phase 9 exit keeps the batch rule and the release STOP. About 38,100 → 34,100 characters (~8,500 tokens).
+- Installers copy the new file. Both smoke tests assert it. README layout, CLAUDE.md reference list and the Orchestrator VI copy updated.
+- **Theory audit:** not methodology. The rules are unchanged; they only moved to another file.
+
 ## [1.0.199] — 2026-12-31
 
 The progress page is there when the user has to decide, and it shows the two side flows it was missing.

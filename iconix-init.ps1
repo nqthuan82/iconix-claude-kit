@@ -198,6 +198,7 @@ try {
         Copy-Item (Join-Path $WorkDir "docs\iconix\templates\architecture-style-reference.md") "docs\iconix\templates\" -Force -ErrorAction SilentlyContinue
         Copy-Item (Join-Path $WorkDir "docs\iconix\templates\nfr-characteristics-reference.md") "docs\iconix\templates\" -Force -ErrorAction SilentlyContinue
         Copy-Item (Join-Path $WorkDir "docs\iconix\templates\e2e-performance-reference.md") "docs\iconix\templates\" -Force -ErrorAction SilentlyContinue
+        Copy-Item (Join-Path $WorkDir "docs\iconix\templates\phase9-merge-reference.md") "docs\iconix\templates\" -Force -ErrorAction SilentlyContinue
         Copy-Item (Join-Path $WorkDir "templates\ids-registry-template.md") "docs\iconix\templates\" -Force -ErrorAction SilentlyContinue
 
         # Seed canonical architecture doc if not present

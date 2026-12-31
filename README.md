@@ -109,7 +109,9 @@ docs/
         ├── migration-phase5d-reference.md           # Track V/D tables, classification, UC match, Phase 6 test patterns → migration-semantic (v1.0.85+)
         ├── architecture-style-reference.md          # style choice method, partitioning, styles, costs of distribution → Architect decision rule 9 (v1.0.136+)
         ├── nfr-characteristics-reference.md         # goals → characteristics, composite split, implicit cues, statistics, fitness functions → Architect (v1.0.137+)
-        ├── e2e-performance-reference.md             # container environment, e2e runs, release smoke, load tests → Tester, Orchestrator release gate (v1.0.149+)
+        ├── e2e-performance-reference.md
+    ├── phase9-merge-reference.md             # container environment, e2e runs, release smoke, load tests → Tester, Orchestrator release gate (v1.0.149+)
+        ├── phase9-merge-reference.md                # 9.4 merge steps and Phase 9 exit release checks → Orchestrator (v1.0.200+)
         ├── security-reference.md                    # security pack: baseline (STRIDE, OWASP ASVS, Top 10), checks → PO, Architect, Tester, Reviewer (v1.0.151+)
         ├── policy-reference.md                      # organization policy sources: consulting, citing, conflicts → PO, Architect, packs, Traceability (v1.0.153+)
         ├── data-migration-reference.md              # data migrations pack: roles, expand/contract, large tables, migration TCs, checks → Architect, Developer, Tester, Reviewer (v1.0.154+)

@@ -370,6 +370,7 @@ jobs:
           test -f docs/iconix/templates/architecture-style-reference.md || { echo "architecture-style-reference.md missing"; exit 1; }
           test -f docs/iconix/templates/nfr-characteristics-reference.md || { echo "nfr-characteristics-reference.md missing"; exit 1; }
           test -f docs/iconix/templates/e2e-performance-reference.md || { echo "e2e-performance-reference.md missing"; exit 1; }
+          test -f docs/iconix/templates/phase9-merge-reference.md || { echo "phase9-merge-reference.md missing"; exit 1; }
           test -f docs/iconix/templates/business-review-template.md || { echo "business-review-template.md missing"; exit 1; }
           test -f docs/iconix/templates/threat-model-template.md || { echo "threat-model-template.md missing"; exit 1; }
           test -f docs/iconix/templates/security-reference.md || { echo "security-reference.md missing"; exit 1; }
@@ -549,6 +550,7 @@ jobs:
           Assert-File "docs\iconix\templates\architecture-style-reference.md"
           Assert-File "docs\iconix\templates\nfr-characteristics-reference.md"
           Assert-File "docs\iconix\templates\e2e-performance-reference.md"
+          Assert-File "docs\iconix\templates\phase9-merge-reference.md"
           Assert-File "docs\iconix\templates\business-review-template.md"
           Assert-File "docs\iconix\templates\threat-model-template.md"
           Assert-File "docs\iconix\templates\security-reference.md"

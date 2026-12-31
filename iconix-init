@@ -258,6 +258,7 @@ if [[ "${SCOPE}" == "project" ]]; then
   cp "${WORKDIR}/docs/iconix/templates/architecture-style-reference.md" "docs/iconix/templates/" 2>/dev/null || true
   cp "${WORKDIR}/docs/iconix/templates/nfr-characteristics-reference.md" "docs/iconix/templates/" 2>/dev/null || true
   cp "${WORKDIR}/docs/iconix/templates/e2e-performance-reference.md" "docs/iconix/templates/" 2>/dev/null || true
+  cp "${WORKDIR}/docs/iconix/templates/phase9-merge-reference.md" "docs/iconix/templates/" 2>/dev/null || true
   cp "${WORKDIR}/templates/ids-registry-template.md" "docs/iconix/templates/" 2>/dev/null || true
 
   # Seed canonical architecture doc if not present
