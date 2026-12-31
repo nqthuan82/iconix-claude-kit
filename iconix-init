@@ -168,8 +168,8 @@ if [[ "${SCOPE}" == "project" ]]; then
     echo "  → run /iconix-upgrade in Claude Code to add new config sections and update kit_version"
   fi
 
-  # Keep Python bytecode and the Orchestrator's pending wizard out of git
-  for ignore_line in '.claude/scripts/__pycache__/' '.claude/iconix-wizard.md'; do
+  # Keep Python bytecode, the Orchestrator's pending wizard and the progress report out of git
+  for ignore_line in '.claude/scripts/__pycache__/' '.claude/iconix-wizard.md' 'iconix-progress.html'; do
     if ! grep -qxF "$ignore_line" .gitignore 2>/dev/null; then
       printf '%s\n' "$ignore_line" >> .gitignore
       echo "  added $ignore_line to .gitignore"

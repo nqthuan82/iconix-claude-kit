@@ -1203,6 +1203,18 @@
   "src": "907b526796db",
   "text": "<p>Chụp số liệu dự án (markdown + JSON) từ artifact và lịch sử git, ví dụ tỉ lệ fail gate đọc từ dòng Recommendation của báo cáo gate. <code>trend</code> so sánh với snapshot trước.</p>"
  },
+ "CMD.report.g": {
+  "src": "0a035c2b85b8",
+  "text": "Tiện ích"
+ },
+ "CMD.report.ag": {
+  "src": "b4b532c6824e",
+  "text": "Script (không có agent)"
+ },
+ "CMD.report.d": {
+  "src": "058979af6b93",
+  "text": "<p>Tạo <code>iconix-progress.html</code> bằng <code>progress_report.py</code>: tổng quan mọi UC theo bước (M1, M2, M3, 9.1–9.4) và, với UC được chọn, các bước của nó dạng luồng. Bước đã xong mở ra các artifact cùng nội dung và một nhãn so với commit của báo cáo gate được duyệt gần nhất (không đổi, đã sửa kèm diff, mới, artifact đã duyệt bị sửa); bước chưa tới bị làm mờ. Giao diện chuyển được giữa tiếng Anh và tiếng Việt. Trạng thái chỉ đọc từ <code>milestone-reports/</code>, <code>phase9-cycles/</code> và git, nên script chạy được từ thư mục kit với cả dự án làm bằng kit bản cũ.</p>"
+ },
  "CMD.upgrade.g": {
   "src": "0a035c2b85b8",
   "text": "Tiện ích"

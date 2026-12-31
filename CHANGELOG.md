@@ -5,6 +5,27 @@ All notable changes to the ICONIX Claude Kit.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.0.192] — 2026-12-31
+
+New `/iconix-report`: an HTML progress report per use case, in English and Vietnamese. Asked for during the BS trial: reviewing and approving through the phases was hard to follow from chat and files alone.
+
+- **`scripts/progress_report.py` (new, stdlib only).** It writes `iconix-progress.html`, one self-contained page:
+  - An overview of every UC by step: requirements and use case, M1, preliminary design, M2, detailed design and tests, M3, 9.1–9.4.
+  - The selected UC's steps as a flow. A step not reached is greyed out and cannot be opened.
+  - A done step opens its artifacts with their content. Markdown is rendered; PlantUML is shown as SVG when Java and plantuml.jar are found, else as source.
+  - Each artifact has a badge against the commit of the UC's latest approved gate report: unchanged, changed (with the diff), new, or approved artifact changed (red).
+  - The interface switches between EN and VI; artifact content is shown as written. Links such as `#uc=<UC-ID>&step=m3` open one step.
+  - The state comes only from `milestone-reports/` (approval in `## Dispositions`, read through `gate_guard`), `phase9-cycles/` and git. So it also runs from the kit folder on projects made with older kit versions. A gate with no recorded approval but later work shows "done (approval not recorded)".
+  - On BS it shows UC-001, UC-002 and UC-004 done, UC-003 at 9.1 and UC-005 and UC-008 as backlog. It also flags BS-ADR-009 (Accepted) as changed after M3 (note N-3).
+- **`commands/iconix-report.md` (new, +VI):** runs the script; no agent.
+- **Installers:** add `iconix-progress.html` to `.gitignore`. The script is copied with the other `scripts/*.py`. Both smoke tests check for it.
+- **README** (command table, layout, scripts, `.gitignore` line), **CLAUDE.md** (14 commands, script list), **page** (`/iconix-report` in the command catalogue, `CMD.report.*` strings).
+- **BACKLOG:**
+  - New section "Progress report", with what is left for later: artifact translation, project-level steps, Orchestrator refresh, review notes.
+  - Issue 64 (open): E2E as part of "done", waiting for the user's decision.
+  - Issue 65 (open): the cycle log's `## Exit` is left uncommitted after the merge.
+- New tests: `scripts/tests/test_progress_report.py` (7). Tooling only: no gate, rule or phase changes, so no theory audit.
+
 ## [1.0.191] — 2026-12-30
 
 Phase 9 paperwork is checked by script before 9.2 (issues 61, 62), from the BS trial (BS-UC-002, Phase 9.2 iteration 1: REQUEST CHANGES on paperwork alone, no code drift).

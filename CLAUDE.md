@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What This Repo Is
 
-**iconix-kit** is a portable Claude Code agent kit that applies the ICONIX software-development methodology (requirements → use cases → robustness → architecture → design → testing) to any software project. It ships 16 sub-agent definitions (`agents/`), 13 slash commands (`commands/`), installer scripts, and templates. There is no compiled code — agents and commands are Markdown files with YAML frontmatter consumed by Claude Code.
+**iconix-kit** is a portable Claude Code agent kit that applies the ICONIX software-development methodology (requirements → use cases → robustness → architecture → design → testing) to any software project. It ships 16 sub-agent definitions (`agents/`), 14 slash commands (`commands/`), installer scripts, and templates. There is no compiled code — agents and commands are Markdown files with YAML frontmatter consumed by Claude Code.
 
 ## Validation & Testing
 
@@ -149,7 +149,7 @@ Reference files extracted (loaded on-demand by the cited agent):
 
 **Deterministic-logic venue (SDK Hybrid — Option B, v1.0.82+):** mechanical steps —
 migration routing, checkpoint I/O, ID allocation, pre-flight idempotency detection, the
-already-promoted scan, DRAFT promotion, the PlantUML syntax check (`check_puml.py`), the mechanical traceability refresh with gate-report provenance (`trace_refresh.py`), the pending-wizard file (`wizard.py`) the installer's permission and hook merge (`settings_merge.py`) the gate guardrail hook (`gate_guard.py`) and the Maintain-loop detection (`maintain_detect.py`) — live in `.claude/scripts/*.py` (stdlib-only,
+already-promoted scan, DRAFT promotion, the PlantUML syntax check (`check_puml.py`), the mechanical traceability refresh with gate-report provenance (`trace_refresh.py`), the pending-wizard file (`wizard.py`), the progress report (`progress_report.py`), the installer's permission and hook merge (`settings_merge.py`) the gate guardrail hook (`gate_guard.py`) and the Maintain-loop detection (`maintain_detect.py`) — live in `.claude/scripts/*.py` (stdlib-only,
 invoked via the Bash tool). The affected agents (`iconix-migration`, `-infra`,
 `-semantic`, `iconix-traceability`) carry a `<gate>` telling them to **trust the script's
 JSON** and fall back to in-prompt logic / an on-demand fallback reference only when

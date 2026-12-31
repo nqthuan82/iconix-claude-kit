@@ -73,6 +73,8 @@ Status legend:
 | 61 | Phase 9.1 (BS-UC-002, 2026-12-30): the Orchestrator went on to 9.2 while `## Gate conditions` in the cycle log still had empty Report cells (C6, the Developer half of R-1, OQ-4/6/7/14, OQ-12, C7, N-3). Its own rule forbids this. The Developer had reported most of them in its reply, but nobody wrote them into the cycle log, and the template ("the owner reports each") did not say who writes the cell. The Reviewer then blocked the merge on paperwork alone: one extra 9.2 iteration. | Fixed in v1.0.191: the Orchestrator writes each owner's report into the Report cell, one entry per owner. The new `trace_refresh` check `cycle_condition_open` lists a row with an owner and no report (done, handed back, carried, decided, waived, n/a). The Orchestrator runs it before dispatching the Reviewer and does not advance to 9.2 until it is empty. |
 | 62 | 28 TC documents (BS-TC-426..453) kept the Tester's pre-M3 text "no code and no test exists yet … Planned file" after the Developer wrote their tests and set `test-matrix.md` to Pass. This was the third time (UC-004 cycle 2, UC-001 cycle 1, UC-002 cycle 1). Implementation state was kept in two places, and `trace_refresh` compared only the matrix with the code. | Fixed in v1.0.191: a TC document holds no implementation state (Tester); the test file and status live only in `test-matrix.md`. The new `trace_refresh` check `tc_doc_stale` lists a TC whose test exists while its document still states a plan. The Tester clears it at 9.1, the Developer's unit TCs included, and the Orchestrator checks it before 9.2. |
 | 63 | BS-UC-002 passed M3 with a design that broke package-map rule 3: the class model and BS-SD-004 have WebAPI use the Catalogue Domain types `BookDetails` and `Availability`, where the rule allows only Application types. Only the architecture test caught it, at 9.1. The user widened the allow-list (option b); the other option would have reopened the locked SD. | Open. Proposed: at M3, check the types each SD message and class-model association uses across packages against "Allowed dependencies" of `docs/architecture/package-map.md` (Architect at CDR, Traceability at M3; a script check if the class model carries the package). This changes the M3 gate, so it needs a theory audit (Ch8 #1 clean static model; Ch9 #8 allocation). |
+| 64 | E2E is off by default (`testing.e2e.enabled: false`), so a UC counts as done on in-process tests alone. BS-UC-002 merged with no test run on podman: its system TCs ran in-process (`WebApplicationFactory`, SQLite file), and its container TCs (BS-TC-473 container part, BS-TC-423/424 load) were carried to R1. The user's rule (2026-12-31): the Developer cannot call the work done before the E2E tests pass, because in-process tests do not show that the UC works in reality; the release smoke on the pipeline only re-checks the deployment environment. The kit also does not say what happens to a system TC's in-process test when E2E is switched on (one TC, two implementations), or how UCs merged before E2E get their E2E tests. | Open, waiting for the user's decision. Proposed: E2E on by default; at the end of 9.1 the Tester runs the UC's system and acceptance TCs against the release build on podman, and a `trace_refresh` check `e2e_evidence_missing` (no passing run on HEAD in `## E2E evidence`) stops the Reviewer dispatch; container files (Dockerfile/compose, health URL) are named in the container mapping at M3 and built in 9.1; one implementation per TC (an in-process version worth keeping becomes a new integration TC); the release smoke runs the same suite on the pipeline against the deployed environment. Changes what "done" means at 9.1–9.4 (Ch12), so it needs a theory audit. On BS it would make D3 (no production Frontend host) a blocker and needs E2E backfill for UC-001, UC-002 and UC-004. |
+| 65 | After the BS-UC-002 merge (`c7d9536`) the Orchestrator filled the cycle log's `## Exit` section but left it uncommitted on `RC/R1`. | Open. Proposed: at 9.4 the Orchestrator fills `## Exit` before the merge and commits it with the implementation, so the merge carries it. |
 
 ### Package A — stability and cost
 
@@ -203,6 +205,40 @@ Run BS-UC-002 or BS-UC-003 (untouched) and compare with the baseline table above
 - **Issue 22** (dropped by the user): would make the kit too complex; upgrade by the normal installer + `/iconix-upgrade` path.
 
 ---
+
+## Progress report — `/iconix-report`
+
+**Status:** first version shipped in v1.0.192. Asked for during the BS trial (2026-12-31): reviewing and approving through the phases was hard to follow from chat and files alone.
+
+**What it is.** `scripts/progress_report.py` (stdlib only) writes one self-contained HTML page, `iconix-progress.html`, kept out of git by the installer. `/iconix-report` runs it; no agent.
+- **Overview.** A table of UCs × steps: requirements and use case, M1, preliminary design, M2, detailed design and tests, M3, 9.1, 9.2, 9.3, 9.4. Colours mark done, done with no recorded approval, in progress, not needed (9.3 when the first review approved) and not reached.
+- **One UC.** Its steps as a flow. A step not reached is greyed out and cannot be opened. A done or current step opens:
+  - its description;
+  - the gate verdict and the report that holds the approval;
+  - its artifacts with their content (Markdown rendered; PlantUML as SVG when Java and plantuml.jar are present).
+- **Changes since approval.** Each artifact is compared with the commit of the UC's latest approved gate report. The badge is unchanged, changed (with the diff), new, or approved artifact changed (red, for `use-cases/`, `robustness/`, `sequence/`, `requirements/` and `adrs/`).
+- **Languages.** EN/VI switch for the interface. Artifact content is shown as written.
+- **Links.** `#uc=<UC-ID>&step=<step>&lang=vi` opens one step.
+
+**Where the state comes from.** No state file of its own, so nothing to keep in step:
+- `milestone-reports/`: the gate verdict and the user's approval in `## Dispositions`, read through `gate_guard.gate_state`;
+- `phase9-cycles/`: iteration rows and the Exit merge commit;
+- git.
+
+This is why it also runs on projects made with older kit versions (`python <kit>/scripts/progress_report.py --root <project>`). A gate whose approval it cannot find shows "done (approval not recorded)" when later work exists.
+
+**Which artifacts a step shows:**
+- `use-cases/`, `container-mapping/`, `nfr-annotations/`, `edge-case-reports/`, `features/`, `phase9-cycles/` and `reviews/`: by the UC number in the file name.
+- Test cases, robustness and sequence diagrams: by the UC they are written for (the `**Use Case:**` line, else the first UC ID in the file).
+- REQs: those the UC cites.
+- ADRs and other notes: by citation.
+- Domain model, glossary, class model and test matrix: for every UC.
+
+**Later (not built):**
+1. **Artifact translation.** An optional `--translate vi` that calls an agent and caches each translation keyed by the source's sha256, like `docs/vi/`. It would always carry the label "translation, the original is authoritative". It needs an LLM, so the report would no longer be deterministic and would cost tokens.
+2. **Project-level steps.** The release gate (release smoke, performance runs, deploy checklist) and M1 batches, as their own row.
+3. **Orchestrator refresh.** The Orchestrator could rebuild the page after each approved gate and each 9.4 merge. It was left out of v1.0.192: the page is several MB, a run takes about 20 s on BS, and `/iconix-report` is enough for now.
+4. **Review notes on the page.** A note box per artifact, exported to a file that the Orchestrator reads. Approval itself stays in the wizard, so that decisions are recorded in one place.
 
 ## LikeC4 architecture model — `/iconix-c4` and agent `iconix-c4`
 

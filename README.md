@@ -44,6 +44,7 @@ iconix-kit/
 │   ├── iconix-bug.md          # bug triage entry point (Type 1 vs Type 2)
 │   ├── iconix-pr.md           # open phase-appropriate PR (v0.9.5+)
 │   ├── iconix-trace-check.md  # local trace validation, mirrors CI gate (v0.9.5+)
+│   ├── iconix-report.md       # HTML progress report per UC (script, no agent)
 │   ├── iconix-concurrent.md   # detect class-level conflicts between in-flight UCs (v0.9.6+)
 │   ├── iconix-metrics.md      # produce metrics snapshot (markdown + JSON) (v0.9.7+)
 │   ├── iconix-upgrade.md      # migrate kit installation to current version (v0.9.9+)
@@ -241,7 +242,7 @@ After `iconix-init` the project gains two layers: **kit machinery** (agents, com
 │   ├── iconix-migration-infra.md    ← pre-flight + dep recon (v1.0.47+)
 │   ├── iconix-migration-structural.md ← survey + class model + SDs + RBs (v1.0.47+)
 │   └── iconix-migration-semantic.md   ← UCs + BDD + rules + handoff (v1.0.47+)
-├── commands/                        ← 13 slash commands
+├── commands/                        ← 14 slash commands
 │   ├── iconix-next.md               /iconix-next
 │   ├── iconix-status.md             /iconix-status
 │   ├── iconix-impact.md             /iconix-impact
@@ -255,6 +256,7 @@ After `iconix-init` the project gains two layers: **kit machinery** (agents, com
 │   ├── iconix-docs.md               /iconix-docs
 │   ├── iconix-migrate.md            /iconix-migrate
 │   ├── iconix-promote.md            /iconix-promote
+│   ├── iconix-report.md             /iconix-report
 └── scripts/                         ← deterministic Python helpers, invoked via Bash (v1.0.82+)
     ├── _common.py                   shared: config/prefix resolve, ID regex, checkpoint selector
     ├── checkpoint.py                migration checkpoint read/write/update/validate
@@ -265,6 +267,7 @@ After `iconix-init` the project gains two layers: **kit machinery** (agents, com
     ├── maintain_detect.py           Maintain loop: signal samples + bands (Western Electric rules) → findings, optional signal intakes
     ├── gate_guard.py                PreToolUse hook: guardrails behind the gates (approved artifacts, Tester-owned tests, commit validation, merge/deploy ask)
     ├── wizard.py                    keeps .claude/iconix-wizard.md in step (open, settle, amend, submit, done, discard; show re-checks lock claims)
+    ├── progress_report.py           /iconix-report: one HTML page (EN/VI) of each UC's steps, approvals and artifacts, with changes since the latest approval; writes iconix-progress.html
     ├── migration_params.py          normalize --scope / --max-uc / --entry-point
     ├── router.py                    migration routing (checkpoint Cases A–E)
     ├── migration_preflight.py       pre-flight idempotency detection (Steps 0–4)
@@ -490,6 +493,7 @@ To work on two UCs at once, open one Claude Code session per git worktree (the G
 | `/iconix-docs <type> [scope]` | Docs | Generate user / dev / API / release / ops docs |
 | `/iconix-migrate [path]` | Migration | Reverse-engineer ICONIX artifacts from legacy code |
 | `/iconix-promote [slug\|all]` | Migration | Promote reviewed DRAFTs to permanent IDs; runs after human review of migration output |
+| `/iconix-report [UC-ID ...] [--lang vi]` | Script (no agent) | HTML progress report: UCs × steps (M1, M2, M3, 9.1–9.4), each done step opens its artifacts with their content and the changes since the latest approval; English and Vietnamese; also runs from the kit folder on projects made with older kit versions |
 
 ### `/iconix-next` pipeline
 
@@ -1054,7 +1058,7 @@ Re-run the installer with `--force` to overwrite agent definitions. Your
 `iconix.config.yaml` and generated artifacts are never touched. Then run
 `/iconix-upgrade` to add any new config sections and update `kit_version`. If you skip the installer, `/iconix-upgrade` lists the agents, commands and scripts that differ from the kit and offers to run it for you; `kit_version` only moves to the new version once they match.
 A fresh install stamps `kit_version` with the kit's current version, and the
-installer adds `.claude/scripts/__pycache__/` and `.claude/iconix-wizard.md` (the Orchestrator's pending wizard) to `.gitignore`.
+installer adds `.claude/scripts/__pycache__/`, `.claude/iconix-wizard.md` (the Orchestrator's pending wizard) and `iconix-progress.html` (the `/iconix-report` page) to `.gitignore`.
 
 ## Portable across projects — what does and doesn't change
 
