@@ -5,6 +5,28 @@ All notable changes to the ICONIX Claude Kit.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.0.194] — 2026-12-31
+
+`/iconix-report` gives each change flow and each bug a row of its own, with its own steps. The user asked how a flow that starts from a bug or a REQ change is shown.
+
+- **`progress_report.py`:** a second table, "Change flows and bugs".
+  - **Change-impact report (`CI-*.md`):** Input → Impact analysis → M1 (skipped for a design change: RB, SD or ADR changed, no REQ or UC) → M2 → M3 → Closed.
+    - A re-run gate is a gate report of the affected UCs inside the report's time window (first commit → closing commit).
+    - A closing reason that names gates marks the others "not re-run".
+    - A report with no Status line shows "cannot tell".
+    - Opening the flow shows its artifacts per step and "Artifacts this flow changed": the affected files compared between the commit before the report and the closing commit, with the diff.
+  - **Bug:** Bug report → Triage, then:
+    - Type 1: 9.3 → 9.2 → 9.4, from git (`bugfix/T1-<slug>`, merge commits) and the bug-fix verification review;
+    - Type 2: the change-impact report that cites it → Closure.
+    - A bug with no triage stays at Triage.
+  - Rows link to their UCs, and a UC's loop panel links to its flows. `#flow=<ID>` opens a flow.
+  - New state "cannot tell" for a step the files cannot settle. The script still never guesses and uses no LLM.
+  - On BS:
+    - CI-2026-12-30: M1 and M2 re-run and approved, M3 not re-run, closed.
+    - CI-2026-12-27 (older report format, no Status line): M1 and M2 re-run, M3 and closure "cannot tell".
+- **Command (+VI), README, page string `CMD.report.d`, BACKLOG** updated.
+- New tests: `test_change_flows_are_rows_of_their_own`, `test_bugs_are_rows_with_steps_by_type`. Tooling only, no theory audit.
+
 ## [1.0.193] — 2026-12-31
 
 `/iconix-report` shows the change loops of the state machine page. The user found them missing from the first version.

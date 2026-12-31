@@ -224,6 +224,16 @@ Run BS-UC-002 or BS-UC-003 (untouched) and compare with the baseline table above
   - **Bug triage:** `reviews/REVIEW-*-bug-*.md` whose `## Bug triage` block names the UC (Type 1 or Type 2), and `bug-reports/` files naming it, untriaged while no triage review cites them.
   - The overview gets one column per loop with its count.
   - Concurrent-touch reports (`CT-*.md`) that name the UC in their header are listed under M2.
+- **Change flows and bugs as rows (v1.0.194).** A second table gives each change-impact report and each bug its own row with its own steps:
+  - **Change-impact report:** Input → Impact analysis → M1 (skipped for a design change) → M2 → M3 → Closed.
+    - The re-run gates are the gate reports of the affected UCs inside the report's time window (first commit → closing commit; dates when git does not know the files).
+    - A closing reason that names gates marks the others "not re-run".
+    - A report with no Status line (older kit) shows "cannot tell".
+    - "Artifacts this flow changed" compares the report's affected files between the commit before the report and the closing commit.
+  - **Bug:** Bug report → Triage, then:
+    - Type 1: 9.3 → 9.2 → 9.4, from `bugfix/T1-<slug>` branches, merges and the bug-fix verification review;
+    - Type 2: the change-impact report that cites the bug → Closure (`## Closure` in the report).
+  - **Limit:** Phase 9 of a change flow is not shown in the flow's row. The kit keeps no cycle log per change flow, so it goes on in the UC's own row. If the kit later writes one, the row can show it.
 
 **Where the state comes from.** No state file of its own, so nothing to keep in step:
 - `milestone-reports/`: the gate verdict and the user's approval in `## Dispositions`, read through `gate_guard.gate_state`;

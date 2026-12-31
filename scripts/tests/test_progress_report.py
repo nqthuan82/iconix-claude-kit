@@ -118,6 +118,36 @@ def test_change_and_bug_loops(tmp_path):
     assert "reviews/REVIEW-2026-12-30-bug-total.md" not in u["artifacts"]["p92"]
 
 
+def test_change_flows_are_rows_of_their_own(tmp_path):
+    project(tmp_path)
+    put(tmp_path, "change-impact/CI-2026-12-29.md",
+        "# CI\n\n- **Status:** closed (2026-12-29)\n- **Closing reason:** M2 re-run and approved.\n\n## Trigger\n"
+        "- **Changed artifact:** PRJ-RB-001 (design change)\n- **Change summary:** Split the controller.\n\n"
+        "## Affected artifacts\n| ID | Type | File |\n|---|---|---|\n| PRJ-UC-001 | UC | \x60use-cases/PRJ-UC-001-order.md\x60 |\n")
+    put(tmp_path, "milestone-reports/M2-2026-12-29.md", APPROVED.format(g="M2"))
+    data = pr.build(str(tmp_path), content=False)
+    f = {x["id"]: x for x in data["flows"]}["CI-2026-12-29"]
+    assert f["kind"] == "design" and f["ucs"] == ["PRJ-UC-001"] and not f["open"]
+    steps = {s[0]: s[1] for s in f["steps"]}
+    assert steps == {"in": "done", "imp": "done", "m1": "skipped", "m2": "done", "m3": "skipped", "close": "done"}
+    assert f["artifacts"]["m2"] == ["milestone-reports/M2-2026-12-29.md"]
+
+
+def test_bugs_are_rows_with_steps_by_type(tmp_path):
+    project(tmp_path)
+    put(tmp_path, "bug-reports/BUG-2026-12-30-total.md", "# Wrong total\nPRJ-UC-001\n")
+    put(tmp_path, "bug-reports/BUG-2026-12-30-label.md", "# Wrong label\nPRJ-UC-001\n")
+    put(tmp_path, "reviews/REVIEW-2026-12-30-bug-label.md",
+        "# R\n\n## Bug triage\n- **Type:** Type 2\n- **Affected UC:** PRJ-UC-001\n- Report: BUG-2026-12-30-label\n")
+    put(tmp_path, "change-impact/CI-2026-12-31.md",
+        "# CI\n\n- **Status:** open\n\n## Trigger\n- **Changed artifact:** PRJ-UC-001\n- Source: BUG-2026-12-30-label\n")
+    rows = {x["id"]: x for x in pr.build(str(tmp_path), content=False)["flows"]}
+    total, label = rows["BUG-2026-12-30-total"], rows["BUG-2026-12-30-label"]
+    assert total["kind"] == "bug" and [s[1] for s in total["steps"]] == ["done", "current"]
+    assert label["kind"] == "bug2" and label["steps"][2] == ["chg", "current", "linked:CI-2026-12-31"]
+    assert "reviews/REVIEW-2026-12-30-bug-label.md" not in rows
+
+
 def test_markdown_subset():
     out = pr.markdown("# Title\n\nSome **bold** and \x60code\x60 <x>.\n\n- a\n- b\n\n| A | B |\n|---|---|\n| 1 | 2 |\n\n\x60\x60\x60\nraw <tag>\n\x60\x60\x60\n")
     assert "<h3>Title</h3>" in out and "<b>bold</b>" in out and "<code>code</code>" in out and "&lt;x&gt;" in out

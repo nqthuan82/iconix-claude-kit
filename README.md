@@ -493,7 +493,7 @@ To work on two UCs at once, open one Claude Code session per git worktree (the G
 | `/iconix-docs <type> [scope]` | Docs | Generate user / dev / API / release / ops docs |
 | `/iconix-migrate [path]` | Migration | Reverse-engineer ICONIX artifacts from legacy code |
 | `/iconix-promote [slug\|all]` | Migration | Promote reviewed DRAFTs to permanent IDs; runs after human review of migration output |
-| `/iconix-report [UC-ID ...] [--lang vi]` | Script (no agent) | HTML progress report: UCs × steps (M1, M2, M3, 9.1–9.4) plus the REQ change and bug triage loops, each done step opens its artifacts with their content and the changes since the latest approval; English and Vietnamese; also runs from the kit folder on projects made with older kit versions |
+| `/iconix-report [UC-ID ...] [--lang vi]` | Script (no agent) | HTML progress report: UCs × steps (M1, M2, M3, 9.1–9.4) plus the REQ change and bug triage loops, and a second table with each change flow and bug as its own row (re-run gates, closure, Type 1 fix or Type 2 change flow, artifacts it changed); each done step opens its artifacts with their content and the changes since the latest approval; English and Vietnamese; also runs from the kit folder on projects made with older kit versions |
 
 ### `/iconix-next` pipeline
 

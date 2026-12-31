@@ -372,6 +372,195 @@ def compare(root, base, rels, texts):
     return out
 
 
+# ---------------------------------------------------------------- change flows and bugs as rows of their own
+
+FAR = float("inf")
+
+
+def _time(root, rel, first=True):
+    """Commit time of rel's first (or last) commit; None outside git or for a file git does not know."""
+    args = ["log", "--format=%ct"] + (["--diff-filter=A"] if first else ["-1"]) + ["--", rel]
+    out = (git(root, *args) or "").split()
+    return int(out[-1]) if out else None
+
+
+def _day(text, end=False):
+    m = re.search(r"(\d{4})-(\d{2})-(\d{2})", text or "")
+    if not m:
+        return None
+    d = datetime.datetime(int(m.group(1)), int(m.group(2)), int(m.group(3)), 23 if end else 0, 59 if end else 0)
+    return d.timestamp()
+
+
+def _ids(text, prefix, types):
+    return re.findall(r"%s-(?:%s)-\d+" % (re.escape(prefix), "|".join(types)), text)
+
+
+def _files_for(ids, files):
+    out = []
+    for ident in ids:
+        out += [rel for rel, _s, _r in files if ident in os.path.basename(rel) and rel not in out]
+    return out
+
+
+def _changed_between(root, rels, base, head, texts):
+    """[{rel, state, diff}] of rels that differ between commit base and commit head (head None = working tree)."""
+    out = []
+    for rel in rels:
+        old = git(root, "show", "%s:%s" % (base, rel)) if base else None
+        new = git(root, "show", "%s:%s" % (head, rel)) if head else (texts.get(rel) or read(os.path.join(root, rel)))
+        if old == new or new is None:
+            continue
+        lines = list(difflib.unified_diff((old or "").splitlines(), new.splitlines(), (base or "")[:7] or "none",
+                                          (head or "now")[:7], n=2, lineterm=""))
+        if len(lines) > MAX_DIFF_LINES:
+            lines = lines[:MAX_DIFF_LINES] + ["... (%d more lines)" % (len(lines) - MAX_DIFF_LINES)]
+        out.append({"rel": rel, "state": "new" if old is None else "changed", "diff": "\n".join(lines)})
+    return out
+
+
+def ci_flows(root, files, texts, prefix):
+    """One row per change-impact report: requirement or design change, its re-run gates and what it changed."""
+    reports = []
+    for gate, key, rel, text in gate_guard.gate_reports(root):
+        t = _time(root, rel)
+        reports.append((gate, rel, t if t is not None else (_day(key[0]) or 0) + 43200 + key[1]))
+    out = []
+    for rel, _s, _r in files:
+        if not re.match(r"change-impact/CI-", rel):
+            continue
+        text = texts.get(rel, "")
+        trigger = section(text, "Trigger")
+        changed = re.search(r"\*\*Changed artifacts?:\*\*([^\n]*)", trigger)
+        changed = changed.group(1) if changed else trigger
+        summary = re.search(r"\*\*Change summary:\*\*\s*([^\n]*)", trigger)
+        status = re.search(r"\*\*Status:\*\*\s*([^\n]*)", text)
+        has_status = status is not None
+        status = status.group(1).strip() if status else ""
+        is_open = status.lower().startswith("open")
+        reason = re.search(r"\*\*Closing reason:\*\*\s*([^\n]*)", text)
+        rerun = set(re.findall(r"\bM[123]\b", reason.group(1))) if reason else set()
+        req_ids = _ids(changed, prefix, ["REQ", "UC"])
+        kind = "req" if req_ids or not _ids(changed, prefix, ["RB", "SD", "ADR"]) else "design"
+        ucs = sorted(set(_ids(changed, prefix, ["UC"])))
+        if not ucs:
+            ucs = sorted(set(_ids(section(text, "Affected artifacts"), prefix, ["UC"])))
+        t_open = _time(root, rel)
+        t_open = t_open if t_open is not None else (_day(os.path.basename(rel)) or 0)
+        t_close = FAR
+        if not is_open:
+            t_close = _time(root, rel, first=False) or _day(status, end=True) or FAR
+        steps, arts = [["in", "done", ""], ["imp", "done", ""]], {"in": _files_for(_ids(changed, prefix, ["REQ", "UC", "RB", "SD", "ADR"]), files), "imp": [rel]}
+        waiting = False
+        for g, sid in (("M1", "m1"), ("M2", "m2"), ("M3", "m3")):
+            if g == "M1" and kind == "design":
+                steps.append([sid, "skipped", "design"])
+                arts[sid] = []
+                continue
+            if rerun and g not in rerun:  # the closing reason names the gates the flow re-ran
+                steps.append([sid, "skipped", "not_rerun"])
+                arts[sid] = []
+                continue
+            runs = [(r, gate_guard.report_entry(texts.get(r) or read(os.path.join(root, r)), u)) for gg, r, t in reports
+                    if gg == g and t_open <= t <= t_close for u in ucs]
+            runs = [(r, e) for r, e in runs if e[0]]
+            arts[sid] = sorted({r for r, _e in runs})
+            approved = [r for r, e in runs if e[2]]
+            if approved:
+                steps.append([sid, "done", "approved:" + approved[-1]])
+            elif runs:
+                steps.append([sid, "current" if is_open else "inferred", "waiting:" + runs[-1][0]])
+                waiting = waiting or is_open
+            elif is_open and not waiting:
+                steps.append([sid, "current", ""])
+                waiting = True
+            elif is_open:
+                steps.append([sid, "todo", ""])
+            else:
+                steps.append([sid, "unknown", "no_run"])
+        if not has_status:
+            steps.append(["close", "unknown", "no_status"])
+        else:
+            steps.append(["close", "todo" if is_open else "done", "" if is_open else "closed:" + status])
+        arts["close"] = [rel] if not is_open else []
+        affected = section(text, "Affected artifacts")
+        paths = re.findall(r"\x60([\w./-]+\.(?:md|puml|feature))\x60", affected)
+        rels = sorted(set(p for p in paths if os.path.exists(os.path.join(root, p)) or git(root, "log", "-1", "--format=%H", "--", p))
+                      | set(_files_for(_ids(affected, prefix, ["REQ", "UC", "RB", "SD", "TC", "ADR"]), files)))
+        added = (git(root, "log", "--diff-filter=A", "--format=%H", "--", rel) or "").split()
+        base = (git(root, "rev-parse", added[-1] + "^") or "").strip() if added else ""
+        head = None if is_open else (git(root, "log", "-1", "--format=%H", "--", rel) or "").strip() or None
+        out.append({"id": os.path.splitext(os.path.basename(rel))[0], "kind": kind, "title": summary.group(1) if summary else "",
+                    "ucs": ucs, "open": is_open, "steps": steps, "artifacts": arts,
+                    "changed": _changed_between(root, rels, base, head, texts) if base else [],
+                    "window": [os.path.basename(rel)[3:13], "" if is_open else (re.search(r"\d{4}-\d{2}-\d{2}", status) or [""])[0]]})
+    return out
+
+
+def bug_rows(root, files, texts, prefix, cis):
+    """One row per bug: a bug report, or a triage review with no report. Steps follow its Type."""
+    reviews = []
+    base = os.path.join(root, "reviews")
+    for name in sorted(os.listdir(base)) if os.path.isdir(base) else []:
+        if "-bug-" in name and name.endswith(".md"):
+            rel = "reviews/" + name
+            texts.setdefault(rel, read(os.path.join(base, name)))
+            reviews.append(rel)
+    subjects = (git(root, "log", "--all", "--format=%s") or "") + "\n" + \
+               (git(root, "branch", "-a", "--format=%(refname:short)") or "")
+    rows = []
+    reports = [rel for rel, _s, _r in files if rel.startswith("bug-reports/")]
+    linked = set()
+    for rel in reports + reviews:
+        name = os.path.splitext(os.path.basename(rel))[0]
+        if rel in linked:
+            continue
+        if rel.startswith("bug-reports/"):
+            report = rel
+            slug = re.sub(r"^BUG-\d{4}-\d{2}-\d{2}-?", "", name)
+            triage = [r for r in reviews if name in texts.get(r, "") and "Bug-fix verification" not in texts.get(r, "")[:400]]
+        else:
+            report = None
+            slug = re.sub(r"^REVIEW-\d{4}-\d{2}-\d{2}-bug-?", "", name)
+            if any(name in texts.get(r, "") for r in reports):
+                continue
+            triage = [rel]
+        linked.update(triage)
+        block = section(texts.get(triage[-1], ""), "Bug triage") if triage else ""
+        typ = re.search(r"Type\s*([12])", block)
+        typ = typ.group(1) if typ else ""
+        ucs = sorted(set(_ids(block or texts.get(report or rel, ""), prefix, ["UC"])))
+        steps = [["bug", "done", ""]] if report else [["bug", "skipped", "no_report"]]
+        arts = {"bug": [report] if report else []}
+        steps.append(["tri", "done" if triage else "current", ("type:" + typ) if typ else ""])
+        arts["tri"] = triage
+        closed = report and "## Closure" in texts.get(report, "")
+        if typ == "1":
+            verify = [r for r in reviews if slug and slug in os.path.basename(r) and "Bug-fix verification" in texts.get(r, "")]
+            branch = bool(slug) and re.search(r"(bugfix|hotfix)/T1-%s" % re.escape(slug), subjects) is not None
+            merged = bool(slug) and re.search(r"[Mm]erge.*%s" % re.escape(slug), subjects) is not None
+            steps.append(["p93", "done" if verify or merged else ("current" if branch else "unknown"), "git" if branch else "nogit"])
+            steps.append(["p92", "done" if verify else ("current" if branch and not merged else "unknown"), ""])
+            steps.append(["p94", "done" if merged else "unknown", ""])
+            arts.update({"p93": [], "p92": verify, "p94": []})
+            kind = "bug1"
+        elif typ == "2":
+            keys = [k for k in (name, slug and "bug-" + slug, report) if k]
+            ci = [c for c in cis if any(k in texts.get("change-impact/%s.md" % c["id"], "") for k in keys)]
+            steps.append(["chg", ("current" if ci[-1]["open"] else "done") if ci else "current",
+                          ("linked:" + ci[-1]["id"]) if ci else "no_link"])
+            steps.append(["close", "done" if closed else "todo", ""])
+            arts.update({"chg": ["change-impact/%s.md" % c["id"] for c in ci], "close": [report] if closed else []})
+            kind = "bug2"
+        else:
+            kind = "bug"
+        title = re.search(r"^#\s+(.*)$", texts.get(report or rel, ""), re.M)
+        is_open = not (closed or (kind == "bug1" and steps[-1][1] == "done"))
+        rows.append({"id": name, "kind": kind, "title": title.group(1).strip() if title else "", "ucs": ucs,
+                     "open": is_open, "steps": steps, "artifacts": arts, "changed": [], "window": ["", ""]})
+    return rows
+
+
 # ---------------------------------------------------------------- rendering of content
 
 def inline(s):
@@ -536,9 +725,13 @@ def build(root, only=None, content=True, svg=True):
             "iterations": [list(r) for r in cycle["rows"]] if cycle else [],
             "gates": {g: [list(r) for r in runs[g]] for g in GATES},
         })
+    cis = ci_flows(root, files, texts, prefix)
+    flows = cis + bug_rows(root, files, texts, prefix, cis)
+    for f in flows:
+        used.update(r for v in f["artifacts"].values() for r in v)
     rendered = svgs(root, sorted(r for r in used if r.endswith(".puml"))) if content and svg else {}
-    contents = {rel: content_html(rel, texts.get(rel, ""), rendered.get(rel, "")) if content else ""
-                for rel in sorted(used)}
+    contents = {rel: content_html(rel, texts.get(rel) or read(os.path.join(root, rel)), rendered.get(rel, ""))
+                if content else "" for rel in sorted(used)}
     wizard = read(os.path.join(root, ".claude", "iconix-wizard.md"))
     wstatus = re.search(r"^Status:\s*(.*)$", wizard, re.M)
     open_wizard = wstatus and not wstatus.group(1).lower().startswith(("submitted", "closed", "done"))
@@ -551,7 +744,7 @@ def build(root, only=None, content=True, svg=True):
         "head": (git(root, "rev-parse", "--short", "HEAD") or "").strip(),
         "branch": (git(root, "rev-parse", "--abbrev-ref", "HEAD") or "").strip(),
         "wizard": {"status": wstatus.group(1).strip(), "text": wizard} if open_wizard else None,
-        "steps": [list(s) for s in STEPS], "loops": [list(s) for s in LOOPS], "ucs": data_ucs, "contents": contents, "locked": list(LOCKED),
+        "steps": [list(s) for s in STEPS], "loops": [list(s) for s in LOOPS], "ucs": data_ucs, "flows": flows, "contents": contents, "locked": list(LOCKED),
     }
 
 
@@ -593,6 +786,30 @@ I18N = {
         "x.chg": "→ back to M1 (requirement) or M2 (design change)", "x.bug": "Type 1 → 9.3 · Type 2 → REQ change",
         "n.none": "No report for this UC.", "n.open": "Open change flows:", "n.closed": "Change flows, all closed:",
         "n.untriaged": "Bug reports not triaged yet:", "n.bugs": "Triaged:",
+        "flows": "Change flows and bugs", "noflows": "No change-impact report and no bug yet.",
+        "fid": "ID", "fkind": "Kind", "fucs": "Use cases", "fstatus": "Status", "fsteps": "Steps", "ftitle": "Summary",
+        "f.open": "open", "f.closed": "closed", "window": "Time window", "seeflow": "Open the flow",
+        "k.req": "Requirement change", "k.design": "Design change", "k.bug1": "Bug Type 1", "k.bug2": "Bug Type 2",
+        "k.bug": "Bug, not triaged", "s.unknown": "Cannot tell",
+        "f.in": "Input", "f.imp": "Impact analysis", "f.close": "Closed", "f.bug": "Bug report", "f.tri": "Triage",
+        "fd.in": "What started the flow: the changed REQ, UC, RB, SD or ADR named in the report's Trigger.",
+        "fd.imp": "/iconix-impact: the change-impact report with the blast radius and the dispatch order.",
+        "fd.m1": "M1 re-run, scoped to the changed UCs (gate reports of the affected UCs inside the flow's time window).",
+        "fd.m2": "M2 re-run, scoped (gate reports of the affected UCs inside the flow's time window).",
+        "fd.m3": "M3 re-run, scoped (gate reports of the affected UCs inside the flow's time window).",
+        "fd.close": "The Orchestrator closes the report once the re-run gates are approved; Phase 9 then goes on in the UC's own row.",
+        "fd.bug": "The bug report (bug-reports/BUG-*.md), written from the bug report template.",
+        "fd.tri": "The Reviewer's triage (reviews/REVIEW-*-bug-*.md): Type 1 code defect or Type 2 design defect.",
+        "fd.p93": "Type 1 fix on a bugfix/T1-* branch (found in git by the bug's slug).",
+        "fd.p92": "Bug-fix verification by the Reviewer.", "fd.p94": "The fix merged (a merge commit naming the bug's slug).",
+        "fd.chg": "Type 2: the change-impact report that cites this bug.",
+        "bf.changed": "changed in this flow", "bf.new": "created in this flow",
+        "fchanged": "Artifacts this flow changed", "fchanged.d": "Affected artifacts of the report, compared between the commit before the report and the commit that closed it (or the working tree while it is open).",
+        "n.no_run": "No gate report of the affected UCs inside the flow's time window: cannot tell.",
+        "n.not_rerun": "Not re-run: the closing reason names only the other gates.", "n.design": "Design change: M1 is not re-run.",
+        "n.no_status": "The report has no Status line (older kit): cannot tell whether it is closed.",
+        "n.closed": "Closed:", "n.type": "Type", "n.linked": "Linked change flow:", "n.no_link": "No change-impact report cites this bug yet.",
+        "n.git": "A bugfix branch was found in git.", "n.nogit": "No bugfix branch for this bug found in git.", "n.no_report": "Triage review with no bug report file.",
     },
     "vi": {
         "title": "Báo cáo tiến độ ICONIX", "lang": "Ngôn ngữ", "generated": "Tạo lúc", "branch": "Nhánh",
@@ -631,6 +848,30 @@ I18N = {
         "x.chg": "→ quay lại M1 (yêu cầu) hoặc M2 (thay đổi thiết kế)", "x.bug": "Type 1 → 9.3 · Type 2 → thay đổi yêu cầu",
         "n.none": "Không có báo cáo nào cho UC này.", "n.open": "Vòng thay đổi đang mở:", "n.closed": "Các vòng thay đổi, đã đóng hết:",
         "n.untriaged": "Báo cáo bug chưa phân loại:", "n.bugs": "Đã phân loại:",
+        "flows": "Vòng thay đổi và bug", "noflows": "Chưa có báo cáo change-impact hay bug nào.",
+        "fid": "ID", "fkind": "Loại", "fucs": "Use case", "fstatus": "Trạng thái", "fsteps": "Các bước", "ftitle": "Tóm tắt",
+        "f.open": "đang mở", "f.closed": "đã đóng", "window": "Khoảng thời gian", "seeflow": "Mở vòng",
+        "k.req": "Thay đổi yêu cầu", "k.design": "Thay đổi thiết kế", "k.bug1": "Bug Type 1", "k.bug2": "Bug Type 2",
+        "k.bug": "Bug, chưa phân loại", "s.unknown": "Không xác định",
+        "f.in": "Đầu vào", "f.imp": "Phân tích ảnh hưởng", "f.close": "Đóng", "f.bug": "Báo cáo bug", "f.tri": "Phân loại",
+        "fd.in": "Điều khởi động vòng: REQ, UC, RB, SD hoặc ADR bị thay đổi, ghi trong mục Trigger của báo cáo.",
+        "fd.imp": "/iconix-impact: báo cáo change-impact với blast radius và thứ tự dispatch.",
+        "fd.m1": "Chạy lại M1, giới hạn ở các UC bị đổi (báo cáo gate của các UC bị ảnh hưởng trong khoảng thời gian của vòng).",
+        "fd.m2": "Chạy lại M2, giới hạn (báo cáo gate của các UC bị ảnh hưởng trong khoảng thời gian của vòng).",
+        "fd.m3": "Chạy lại M3, giới hạn (báo cáo gate của các UC bị ảnh hưởng trong khoảng thời gian của vòng).",
+        "fd.close": "Orchestrator đóng báo cáo khi các gate chạy lại đã được duyệt; Phase 9 tiếp tục ở dòng của UC.",
+        "fd.bug": "Báo cáo bug (bug-reports/BUG-*.md), viết theo template báo cáo bug.",
+        "fd.tri": "Reviewer phân loại (reviews/REVIEW-*-bug-*.md): Type 1 lỗi code hoặc Type 2 lỗi thiết kế.",
+        "fd.p93": "Sửa Type 1 trên nhánh bugfix/T1-* (tìm trong git theo slug của bug).",
+        "fd.p92": "Reviewer kiểm tra bản sửa bug.", "fd.p94": "Bản sửa đã merge (merge commit có slug của bug).",
+        "fd.chg": "Type 2: báo cáo change-impact trích bug này.",
+        "bf.changed": "sửa trong vòng này", "bf.new": "tạo trong vòng này",
+        "fchanged": "Artifact vòng này đã sửa", "fchanged.d": "Các artifact bị ảnh hưởng ghi trong báo cáo, so giữa commit trước khi có báo cáo và commit đóng báo cáo (hoặc working tree khi còn mở).",
+        "n.no_run": "Không có báo cáo gate nào của các UC bị ảnh hưởng trong khoảng thời gian của vòng: không xác định được.",
+        "n.not_rerun": "Không chạy lại: lý do đóng chỉ nêu các gate khác.", "n.design": "Thay đổi thiết kế: không chạy lại M1.",
+        "n.no_status": "Báo cáo không có dòng Status (kit cũ): không biết đã đóng chưa.",
+        "n.closed": "Đã đóng:", "n.type": "Type", "n.linked": "Vòng thay đổi liên kết:", "n.no_link": "Chưa có báo cáo change-impact nào trích bug này.",
+        "n.git": "Tìm thấy nhánh bugfix trong git.", "n.nogit": "Không tìm thấy nhánh bugfix của bug này trong git.", "n.no_report": "Review phân loại không có file báo cáo bug.",
     },
 }
 
@@ -652,7 +893,10 @@ table.ov td.ucname{text-align:left;cursor:pointer;white-space:nowrap}table.ov tr
 .cell{display:block;min-width:48px;padding:3px;border-radius:3px;color:#fff;cursor:pointer}
 .st-done{background:var(--done);color:#fff}.st-inferred{background:var(--inf);color:#fff}
 .st-current{background:var(--cur);color:#fff;box-shadow:0 0 0 2px #90caf9}
-.st-skipped{background:#a5d6a7;color:#1b5e20}.st-todo{background:#e0e0e0;color:#9e9e9e;cursor:not-allowed}
+.st-skipped{background:#a5d6a7;color:#1b5e20}.st-unknown{background:#fff;color:#757575;border:1px dashed #9e9e9e}
+.chip{display:inline-block;padding:2px 6px;margin:1px;border-radius:3px;font-size:11px}
+table.ov td.fid{text-align:left;cursor:pointer;white-space:nowrap}table.ov td.ft{text-align:left;max-width:420px}
+.uclink{cursor:pointer;text-decoration:underline;color:#1565c0}.st-todo{background:#e0e0e0;color:#9e9e9e;cursor:not-allowed}
 .flow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0}
 .box{padding:8px 10px;border-radius:6px;cursor:pointer;min-width:110px;text-align:center;font-size:12px;border:2px solid transparent}
 .box.st-todo{opacity:.45;pointer-events:none;filter:grayscale(1)}
@@ -680,6 +924,7 @@ pre.diff .add{color:#2e7d32}pre.diff .del{color:#c62828}
 <main>
 <div id="wiz"></div>
 <h2 data-t="overview"></h2><div class="legend" id="legend"></div><div id="ov"></div>
+<h2 data-t="flows"></h2><div id="fl"></div>
 <h2 id="uctitle"></h2><div class="flow" id="flow"></div><div id="panel"></div>
 </main>
 <script type="application/json" id="data">__DATA__</script>
@@ -688,12 +933,13 @@ pre.diff .add{color:#2e7d32}pre.diff .del{color:#c62828}
 const D=JSON.parse(document.getElementById('data').textContent);
 const I=JSON.parse(document.getElementById('i18n').textContent);
 let L=localStorage.getItem('iconix-progress-lang')||'__LANG__';
-let selUC=null, selStep=null;
+let selUC=null, selStep=null, selFlow=null;
 const T=k=>(I[L]&&I[L][k])||I.en[k]||k;
 const ALL=D.steps.concat(D.loops);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function note(n){ if(!n) return ''; if(n==='backlog') return T('backlog');
   const p=n.split(':'); const k=p.shift(); const v=p.join(':'); return T('n.'+k)+(v?' '+v:''); }
+
 function render(){
   document.documentElement.lang=L;
   document.querySelectorAll('[data-t]').forEach(e=>e.textContent=T(e.dataset.t));
@@ -701,7 +947,7 @@ function render(){
   document.getElementById('meta').textContent=[D.project+' ('+D.prefix+')',T('release')+' '+(D.release||'-'),
     T('branch')+' '+D.branch+' @ '+D.head,T('kit')+' '+D.kit,T('generated')+' '+D.generated].join(' · ');
   document.getElementById('wiz').innerHTML=D.wizard?'<div class="wiz"><b>'+T('wizard')+'</b> — '+esc(D.wizard.status)+'<details><summary>…</summary><pre>'+esc(D.wizard.text)+'</pre></details></div>':'';
-  document.getElementById('legend').innerHTML=['done','inferred','current','skipped','todo'].map(s=>'<span><i class="st-'+s+'"></i>'+T('s.'+s)+'</span>').join('');
+  document.getElementById('legend').innerHTML=['done','inferred','current','skipped','unknown','todo'].map(s=>'<span><i class="st-'+s+'"></i>'+T('s.'+s)+'</span>').join('');
   let h='<table class="ov"><tr><th>'+T('uc')+'</th><th>'+T('release')+'</th>'+ALL.map(s=>'<th>'+T('step.'+s[0])+'</th>').join('')+'</tr>';
   for(const u of D.ucs){
     h+='<tr class="'+(u.uc===selUC?'sel':'')+'"><td class="ucname" data-uc="'+u.uc+'">'+esc(u.uc)+' '+esc(u.title)+'</td><td>'+esc(u.release)+'</td>';
@@ -710,9 +956,48 @@ function render(){
       h+='<td><span class="cell st-'+st+'" '+(st==='todo'?'':'data-uc="'+u.uc+'" data-step="'+s[0]+'"')+' title="'+esc(T('s.'+st))+'">'+mark+'</span></td>'; }
     h+='</tr>'; }
   document.getElementById('ov').innerHTML=h+'</table>';
-  document.querySelectorAll('#ov [data-uc]').forEach(e=>e.onclick=()=>{selUC=e.dataset.uc;
-    const u=D.ucs.find(x=>x.uc===selUC); selStep=e.dataset.step||(ALL.some(s=>s[0]===u.current)?u.current:null); render();});
-  renderUC();
+  document.querySelectorAll('#ov [data-uc]').forEach(e=>e.onclick=()=>pickUC(e.dataset.uc,e.dataset.step));
+  let f='<table class="ov"><tr><th>'+T('fid')+'</th><th>'+T('fkind')+'</th><th>'+T('fucs')+'</th><th>'+T('fstatus')+'</th><th>'+T('fsteps')+'</th><th>'+T('ftitle')+'</th></tr>';
+  for(const x of D.flows){
+    f+='<tr class="'+(x.id===selFlow?'sel':'')+'"><td class="fid" data-flow="'+esc(x.id)+'">'+esc(x.id)+'</td><td>'+T('k.'+x.kind)+'</td><td>'+x.ucs.map(u=>'<span class="uclink" data-uc="'+u+'">'+u+'</span>').join(' ')+'</td><td>'+T(x.open?'f.open':'f.closed')+'</td><td>'
+      +x.steps.map(s=>'<span class="chip st-'+s[1]+'" title="'+esc(T('s.'+s[1]))+'">'+esc(T(label(s[0])))+'</span>').join('→')+'</td><td class="ft">'+esc(x.title.slice(0,160))+'</td></tr>'; }
+  document.getElementById('fl').innerHTML=D.flows.length?f+'</table>':'<div class="note">'+T('noflows')+'</div>';
+  document.querySelectorAll('#fl [data-flow]').forEach(e=>e.onclick=()=>pickFlow(e.dataset.flow));
+  document.querySelectorAll('#fl [data-uc]').forEach(e=>e.onclick=()=>pickUC(e.dataset.uc));
+  if(selFlow) renderFlow(); else renderUC();
+}
+function label(id){ return I.en['step.'+id]?'step.'+id:'f.'+id; }
+function pickUC(uc,step){ selFlow=null; selUC=uc; const u=D.ucs.find(x=>x.uc===uc); selStep=step||(u&&ALL.some(s=>s[0]===u.current)?u.current:null); render(); }
+function pickFlow(id){ selFlow=id; const x=D.flows.find(f=>f.id===id); const cur=x.steps.find(s=>s[1]==='current'); selStep=cur?cur[0]:x.steps[x.steps.length-1][0]; render(); }
+function artList(rels, cmp, inflow){ let h='';
+  for(const rel of rels){ const c=cmp&&cmp[rel]; let b='';
+    if(c&&inflow) b='<span class="badge b-'+c.state+'">'+T('bf.'+c.state)+'</span>';
+    else if(c){ const locked=c.state==='changed' && D.locked.includes(rel.split('/')[0]); b='<span class="badge b-'+(locked?'locked':c.state)+'">'+T(locked?'b.locked':'b.'+c.state)+'</span>'; }
+    h+='<details data-rel="'+esc(rel)+'"><summary>'+esc(rel)+b+'</summary><div class="content"></div></details>'; }
+  return h; }
+function wire(pn, cmp){ pn.querySelectorAll('details[data-rel]').forEach(d=>d.addEventListener('toggle',()=>{
+    const box=d.querySelector('.content'); if(!d.open||box.dataset.done) return;
+    const rel=d.dataset.rel, c=cmp&&cmp[rel]; let x=D.contents[rel]||'';
+    if(c&&c.diff) x='<details><summary>'+T('diff')+'</summary><pre class="diff">'+c.diff.split('\n').map(l=>'<span class="'+(l.startsWith('+')?'add':(l.startsWith('-')?'del':''))+'">'+esc(l)+'</span>').join('\n')+'</pre></details>'+x;
+    box.innerHTML=x; box.querySelectorAll('[data-t]').forEach(e=>e.textContent=T(e.dataset.t)); box.dataset.done=1; })); }
+function renderFlow(){
+  const x=D.flows.find(f=>f.id===selFlow); const fl=document.getElementById('flow'), pn=document.getElementById('panel');
+  document.getElementById('uctitle').textContent=x.id+' — '+T('k.'+x.kind)+' — '+T(x.open?'f.open':'f.closed');
+  fl.innerHTML=x.steps.map((s,i)=>(i?'<span class="arrow">→</span>':'')+'<div class="box st-'+s[1]+(selStep===s[0]?' sel':'')+'" data-step="'+s[0]+'">'+T(label(s[0]))+'<small>'+T('s.'+s[1])+'</small></div>').join('');
+  fl.querySelectorAll('.box').forEach(b=>b.onclick=()=>{selStep=b.dataset.step; renderFlow();});
+  history.replaceState(null,'','#flow='+encodeURIComponent(x.id)+(selStep?'&step='+selStep:''));
+  const s=x.steps.find(y=>y[0]===selStep); if(!s||s[1]==='todo'){ pn.innerHTML='<div class="panel">'+T('pick')+'</div>'; return; }
+  const arts=x.artifacts[s[0]]||[];
+  let h='<div class="panel"><h3>'+T(label(s[0]))+' <span class="badge st-'+s[1]+'">'+T('s.'+s[1])+'</span></h3>';
+  h+='<div class="note">'+esc(T('fd.'+s[0]))+'</div>';
+  if(s[2]) h+='<div class="note">'+esc(note(s[2]))+'</div>';
+  if(x.title) h+='<div class="note"><b>'+esc(x.title)+'</b></div>';
+  h+='<div class="note">'+T('fucs')+': '+x.ucs.map(u=>'<span class="uclink" data-uc="'+u+'">'+u+'</span>').join(' ')+(x.window[0]?' · '+T('window')+': '+esc(x.window[0])+' → '+esc(x.window[1]||'…'):'')+'</div>';
+  h+='<h4>'+T('artifacts')+' ('+arts.length+')</h4><div class="art">'+(arts.length?artList(arts):'<div class="note">'+T('none')+'</div>')+'</div>';
+  const cmp={}; x.changed.forEach(c=>cmp[c.rel]=c);
+  if((s[0]==='close'||(x.open&&s[0]==='imp')) && x.changed.length) h+='<h4>'+T('fchanged')+' ('+x.changed.length+')</h4><div class="note">'+T('fchanged.d')+'</div><div class="art">'+artList(x.changed.map(c=>c.rel),cmp,true)+'</div>';
+  pn.innerHTML=h+'</div>'; wire(pn,cmp);
+  pn.querySelectorAll('[data-uc]').forEach(e=>e.onclick=()=>pickUC(e.dataset.uc));
 }
 function renderUC(){
   const u=D.ucs.find(x=>x.uc===selUC); const fl=document.getElementById('flow'), pn=document.getElementById('panel');
@@ -740,7 +1025,10 @@ function renderUC(){
     h+='<details data-rel="'+esc(rel)+'"><summary>'+esc(rel)+b+'</summary><div class="content"></div></details>'; }
   h+='</div>';
   if(selStep==='p91' && u.code.length) h+='<h4>'+T('code')+' ('+u.code.length+')</h4><pre>'+esc(u.code.join('\n'))+'</pre>';
+  if(selStep==='chg'||selStep==='bug'){ const fs=D.flows.filter(f=>f.ucs.includes(u.uc)&&(selStep==='chg'?!f.kind.startsWith('bug'):f.kind.startsWith('bug')));
+    if(fs.length) h+='<div class="note">'+T('seeflow')+': '+fs.map(f=>'<span class="uclink" data-flow="'+esc(f.id)+'">'+esc(f.id)+'</span>').join(' ')+'</div>'; }
   pn.innerHTML=h+'</div>';
+  pn.querySelectorAll('[data-flow]').forEach(e=>e.onclick=()=>pickFlow(e.dataset.flow));
   pn.querySelectorAll('details[data-rel]').forEach(d=>d.addEventListener('toggle',()=>{
     const box=d.querySelector('.content'); if(!d.open||box.dataset.done) return;
     const rel=d.dataset.rel, c=u.compare[rel]; let x=D.contents[rel]||'';
@@ -750,10 +1038,11 @@ function renderUC(){
 document.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{L=b.dataset.l; localStorage.setItem('iconix-progress-lang',L); render();});
 const H=new URLSearchParams(location.hash.slice(1));
 if(H.get('lang')) L=H.get('lang');
+if(H.get('flow')&&D.flows.some(f=>f.id===H.get('flow'))){ selFlow=H.get('flow'); }
 const first=D.ucs.find(u=>u.uc===H.get('uc'))||D.ucs.find(u=>u.current!=='done'&&u.current!=='backlog')||D.ucs[0];
 selUC=first?first.uc:null;
 selStep=H.get('step')||(first&&ALL.some(s=>s[0]===first.current)?first.current:null);
-render();
+if(selFlow&&!H.get('step')){ pickFlow(selFlow); } else { render(); }
 </script></body></html>
 """
 
