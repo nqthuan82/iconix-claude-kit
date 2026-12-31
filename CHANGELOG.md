@@ -5,6 +5,20 @@ All notable changes to the ICONIX Claude Kit.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.0.193] — 2026-12-31
+
+`/iconix-report` shows the change loops of the state machine page. The user found them missing from the first version.
+
+- **`progress_report.py`:** a "Change loops" row under each UC's steps:
+  - **REQ change:** the `change-impact/CI-*.md` reports whose "Changed artifact" line names the UC, open or closed. UCs reached only through the blast radius are not counted. An open report becomes the UC's current step.
+  - **Bug triage:** `reviews/REVIEW-*-bug-*.md` whose `## Bug triage` block names the UC, with Type 1 / Type 2, and `bug-reports/` files naming it that no triage review cites yet.
+  - The overview table has one column per loop with its count.
+  - Each loop names its exits (REQ change → M1 or M2; Type 1 → 9.3, Type 2 → REQ change).
+  - Concurrent-touch reports (`CT-*.md`) that name the UC in their header are listed under M2.
+  - On BS: CI-2026-12-27 is shown for BS-UC-001 and BS-UC-004, and CI-2026-12-30 for BS-UC-002, all closed. No bug triage yet.
+- **Command (+VI), README, page string `CMD.report.d`, BACKLOG** updated.
+- New test `test_change_and_bug_loops`. Tooling only, no theory audit.
+
 ## [1.0.192] — 2026-12-31
 
 New `/iconix-report`: an HTML progress report per use case, in English and Vietnamese. Asked for during the BS trial: reviewing and approving through the phases was hard to follow from chat and files alone.

@@ -86,7 +86,7 @@ def test_compare_with_the_approved_commit(tmp_path):
     put(tmp_path, "milestone-reports/M2-2026-12-29.md", APPROVED.format(g="M2"))
     for cmd in (["init", "-q"], ["add", "-A"],
                 ["-c", "user.name=t", "-c", "user.email=t@example.com", "commit", "-q", "-m", "m2"]):
-        subprocess.run(["git", "-C", str(tmp_path)] + cmd, check=True, capture_output=True)
+        subprocess.run(["git", "-C", str(tmp_path)] + cmd, check=True, capture_output=True, stdin=subprocess.DEVNULL)
     put(tmp_path, "robustness/PRJ-RB-001-order.puml", "@startuml PRJ-RB-001\n' PRJ-UC-001: Place Order\nA -> B\n@enduml\n")
     put(tmp_path, "test-cases/PRJ-TC-003-c.md", "# PRJ-TC-003\n\n## Traceability\n- **Use Case:** PRJ-UC-001\n")
     u = states(tmp_path)
@@ -95,6 +95,27 @@ def test_compare_with_the_approved_commit(tmp_path):
     assert c["robustness/PRJ-RB-001-order.puml"]["state"] == "changed" and "+A -> B" in c["robustness/PRJ-RB-001-order.puml"]["diff"]
     assert c["test-cases/PRJ-TC-003-c.md"]["state"] == "new"
     assert c["use-cases/PRJ-UC-001-order.md"]["state"] == "same"
+
+
+def test_change_and_bug_loops(tmp_path):
+    project(tmp_path)
+    put(tmp_path, "use-cases/PRJ-UC-003-other.md", "# PRJ-UC-003: Other\n\n## Metadata\n- **Release:** R1\n")
+    put(tmp_path, "change-impact/CI-2026-12-29.md",
+        "# CI\n\n- **Status:** open\n\n## Trigger\n- **Changed artifact:** PRJ-REQ-001; PRJ-UC-001\n\n"
+        "## Affected artifacts\n| ID | Type |\n|---|---|\n| PRJ-UC-003 | Use Case |\n")
+    u = states(tmp_path)
+    assert u["states"]["chg"] == ["current", "open:1"] and u["current"] == "chg"
+    assert states(tmp_path, "PRJ-UC-003")["artifacts"]["chg"] == []  # blast radius only
+    put(tmp_path, "change-impact/CI-2026-12-29.md", "# CI\n\n- **Status:** closed 2026-12-30\n\n## Trigger\n"
+        "- **Changed artifact:** PRJ-UC-001\n")
+    put(tmp_path, "bug-reports/BUG-2026-12-30-total.md", "# Bug\nPRJ-UC-001 shows a wrong total\n")
+    u = states(tmp_path)
+    assert u["states"]["chg"] == ["done", "closed:1"] and u["states"]["bug"] == ["current", "untriaged:1"]
+    put(tmp_path, "reviews/REVIEW-2026-12-30-bug-total.md",
+        "# Review\n\n## Bug triage\n- **Type:** Type 1\n- **Affected UC:** PRJ-UC-001\n- Source: BUG-2026-12-30-total\n")
+    u = states(tmp_path)
+    assert u["states"]["bug"] == ["done", "bugs:Type 1 x1"] and u["counts"] == {"chg": 1, "bug": 1}
+    assert "reviews/REVIEW-2026-12-30-bug-total.md" not in u["artifacts"]["p92"]
 
 
 def test_markdown_subset():

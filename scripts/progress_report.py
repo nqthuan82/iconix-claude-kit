@@ -9,7 +9,9 @@ a gate whose approval it cannot find is shown as "done (approval not recorded)" 
 exists, never guessed as approved.
 
 For each UC the page shows the steps req -> M1 -> preliminary design -> M2 -> detailed design ->
-M3 -> 9.1 -> 9.2 -> 9.3 -> 9.4. A done step opens the artifacts of that step with their content
+M3 -> 9.1 -> 9.2 -> 9.3 -> 9.4, plus the two change loops of the state machine page: REQ change
+(change-impact/CI-*.md citing the UC, open or closed) and bug triage (reviews/REVIEW-*-bug-*.md and
+bug-reports/ citing the UC, Type 1 or 2). A done step opens the artifacts of that step with their content
 (Markdown rendered, PlantUML as SVG when plantuml and java are present, else the source) and, against
 the commit of the UC's latest approved gate report, a badge: unchanged, changed (with the diff) or
 new. Steps not reached are greyed out and cannot be opened. The interface is in English and
@@ -47,6 +49,8 @@ STEPS = [  # (id, state id on the kit's state machine page, gate that closes the
     ("cdr", "CDRPhase", "M3"), ("m3", "M3Gate", "M3"),
     ("p91", "P91", None), ("p92", "P92", None), ("p93", "P93", None), ("p94", "P94", None),
 ]
+LOOPS = [("chg", "REQChange"), ("bug", "BugTriage")]  # side flows, as on the kit's state machine page
+NO_COMPARE = ("milestone-reports/", "change-impact/", "reviews/", "bug-reports/", "phase9-cycles/")
 GATES = ("M1", "M2", "M3")
 
 # folder (or file) -> step; "name" = the file belongs to a UC when its name carries the UC number,
@@ -64,7 +68,7 @@ FOLDERS = [
     ("test-plan", "cdr", "text"), ("edge-case-reports", "cdr", "name"), ("features", "cdr", "name"),
     ("spikes", "cdr", "text"),
     ("phase9-cycles", "p91", "name"), ("test-matrix.md", "p91", "always"),
-    ("reviews", "p92", "name"), ("change-impact", "p93", "text"),
+    ("reviews", "p92", "name"), ("change-impact", "chg", "loop"), ("bug-reports", "bug", "loop"),
 ]
 LOCKED = ("use-cases", "robustness", "sequence", "requirements", "adrs")
 EXTS = (".md", ".puml", ".feature")
@@ -238,6 +242,8 @@ def uc_artifacts(uc, files, texts, prefix, runs):
     out = {s[0]: [] for s in STEPS}
     for rel, step, rule in files:
         name = os.path.basename(rel)
+        if rule == "loop" or (step == "p92" and "-bug-" in name):
+            continue
         if rule == "always":
             ok = True
         elif rule == "name":
@@ -253,7 +259,70 @@ def uc_artifacts(uc, files, texts, prefix, runs):
     for gate, step in (("M1", "m1"), ("M2", "m2"), ("M3", "m3")):
         out[step] = [r[0] for r in runs[gate]]
     out["p94"] = [r for r in out["p91"] if r.startswith("phase9-cycles/")]
+    # concurrent-touch reports of the M2 gates that name the UC in their header
+    out["m2"] += [rel for rel, _s, _r in files if os.path.basename(rel).startswith("CT-")
+                  and cites(texts.get(rel, "")[:800], uc["uc"])]
     return out
+
+
+def section(text, title):
+    m = re.search(r"^##\s+%s\b[^\n]*\n(.*?)(?=^##\s|\Z)" % re.escape(title), text, re.M | re.S)
+    return m.group(1) if m else ""
+
+
+def change_flows(uc, files, texts):
+    """[(rel, open)] of the change-impact reports (CI-*.md) whose "Changed artifact" line (else Trigger) cites the UC;
+    UCs reached only through the blast radius are not counted."""
+    out = []
+    for rel, _s, _r in files:
+        if not re.match(r"change-impact/CI-", rel):
+            continue
+        text = texts.get(rel, "")
+        trigger = section(text, "Trigger")
+        changed = re.search(r"\*\*Changed artifacts?:\*\*([^\n]*)", trigger)
+        if cites(changed.group(1) if changed else trigger, uc):
+            status = re.search(r"\*\*Status:\*\*\s*(\w+)", text)
+            out.append((rel, bool(status) and status.group(1).lower() == "open"))
+    return out
+
+
+def bug_flows(uc, files, texts, root):
+    """([(rel, type)] of bug triage reviews citing the UC, [rel] of bug reports citing it with no triage yet)."""
+    triaged, reports = [], []
+    base = os.path.join(root, "reviews")
+    for name in sorted(os.listdir(base)) if os.path.isdir(base) else []:
+        if "-bug-" in name and name.endswith(".md"):
+            rel = "reviews/" + name
+            text = texts.get(rel) or read(os.path.join(base, name))
+            texts[rel] = text
+            block = section(text, "Bug triage") or text
+            if cites(block, uc):
+                t = re.search(r"Type\s*([12])", block)
+                triaged.append((rel, t.group(1) if t else "?"))
+    seen = " ".join(texts.get(r, "") for r, _t in triaged)
+    for rel, _s, _r in files:
+        if rel.startswith("bug-reports/") and cites(texts.get(rel, ""), uc):
+            reports.append(rel)
+    untriaged = [r for r in reports if os.path.splitext(os.path.basename(r))[0] not in seen]
+    return triaged, reports, untriaged
+
+
+def loop_states(changes, triaged, untriaged):
+    st = {}
+    if not changes:
+        st["chg"] = ("todo", "none")
+    elif any(o for _r, o in changes):
+        st["chg"] = ("current", "open:%d" % sum(1 for _r, o in changes if o))
+    else:
+        st["chg"] = ("done", "closed:%d" % len(changes))
+    if untriaged:
+        st["bug"] = ("current", "untriaged:%d" % len(untriaged))
+    elif triaged:
+        types = [t for _r, t in triaged]
+        st["bug"] = ("done", "bugs:" + ", ".join("Type %s x%d" % (t, types.count(t)) for t in sorted(set(types))))
+    else:
+        st["bug"] = ("todo", "none")
+    return st
 
 
 def code_files(root, uc, files):
@@ -444,6 +513,16 @@ def build(root, only=None, content=True, svg=True):
         cycle = cycle_info(root, uc["num"])
         states, current = step_states(uc, runs, cycle)
         arts = uc_artifacts(uc, files, texts, prefix, runs)
+        changes = change_flows(uc["uc"], files, texts)
+        triaged, reports, untriaged = bug_flows(uc["uc"], files, texts, root)
+        arts["chg"] = [r for r, _o in changes]
+        arts["bug"] = [r for r, _t in triaged] + reports
+        loops = loop_states(changes, triaged, untriaged)
+        states.update(loops)
+        if loops["chg"][0] == "current":
+            current = "chg"
+        elif loops["bug"][0] == "current" and current in ("done", "backlog"):
+            current = "bug"
         base = baseline(root, runs)
         rels = sorted({r for v in arts.values() for r in v})
         used.update(rels)
@@ -452,7 +531,8 @@ def build(root, only=None, content=True, svg=True):
             "states": {k: list(v) for k, v in states.items()}, "artifacts": arts,
             "code": code_files(root, uc["uc"], files) if cycle else [],
             "baseline": {"gate": base[0], "report": base[1], "sha": base[2][:7]} if base else None,
-            "compare": compare(root, base, [r for r in rels if not r.startswith("milestone-reports/")], texts),
+            "compare": compare(root, base, [r for r in rels if not r.startswith(NO_COMPARE)], texts),
+            "counts": {"chg": len(changes), "bug": len(triaged) + len(untriaged)},
             "iterations": [list(r) for r in cycle["rows"]] if cycle else [],
             "gates": {g: [list(r) for r in runs[g]] for g in GATES},
         })
@@ -471,7 +551,7 @@ def build(root, only=None, content=True, svg=True):
         "head": (git(root, "rev-parse", "--short", "HEAD") or "").strip(),
         "branch": (git(root, "rev-parse", "--abbrev-ref", "HEAD") or "").strip(),
         "wizard": {"status": wstatus.group(1).strip(), "text": wizard} if open_wizard else None,
-        "steps": [list(s) for s in STEPS], "ucs": data_ucs, "contents": contents, "locked": list(LOCKED),
+        "steps": [list(s) for s in STEPS], "loops": [list(s) for s in LOOPS], "ucs": data_ucs, "contents": contents, "locked": list(LOCKED),
     }
 
 
@@ -507,6 +587,12 @@ I18N = {
         "d.p92": "The Reviewer compares the code with the design: APPROVE, REQUEST CHANGES or BLOCK MERGE.",
         "d.p93": "The findings of the review are fixed, then back to 9.2.",
         "d.p94": "The UC is merged into the integration branch after the user confirms.",
+        "loops": "Change loops", "step.chg": "REQ change", "step.bug": "Bug triage",
+        "d.chg": "A new or changed requirement, or a design change past M2, through /iconix-impact: a change-impact report (change-impact/CI-*.md), then the affected gates again (from M1 for a requirement, from M2 for a design change), M3 and Phase 9.",
+        "d.bug": "/iconix-bug: the Reviewer classifies the bug. Type 1, the code differs from a correct SD: fixed in 9.3. Type 2, the design is wrong: REQ change.",
+        "x.chg": "→ back to M1 (requirement) or M2 (design change)", "x.bug": "Type 1 → 9.3 · Type 2 → REQ change",
+        "n.none": "No report for this UC.", "n.open": "Open change flows:", "n.closed": "Change flows, all closed:",
+        "n.untriaged": "Bug reports not triaged yet:", "n.bugs": "Triaged:",
     },
     "vi": {
         "title": "Báo cáo tiến độ ICONIX", "lang": "Ngôn ngữ", "generated": "Tạo lúc", "branch": "Nhánh",
@@ -539,6 +625,12 @@ I18N = {
         "d.p92": "Reviewer so code với thiết kế: APPROVE, REQUEST CHANGES hoặc BLOCK MERGE.",
         "d.p93": "Sửa các phát hiện của review, rồi quay lại 9.2.",
         "d.p94": "UC được merge vào integration branch sau khi người dùng xác nhận.",
+        "loops": "Vòng thay đổi", "step.chg": "Thay đổi yêu cầu", "step.bug": "Phân loại bug",
+        "d.chg": "Yêu cầu mới hoặc thay đổi, hay thay đổi thiết kế sau M2, qua /iconix-impact: báo cáo change-impact (change-impact/CI-*.md), rồi chạy lại các gate bị ảnh hưởng (từ M1 với yêu cầu, từ M2 với thay đổi thiết kế), M3 và Phase 9.",
+        "d.bug": "/iconix-bug: Reviewer phân loại bug. Type 1, code khác SD đúng: sửa ở 9.3. Type 2, thiết kế sai: đi vào vòng thay đổi yêu cầu.",
+        "x.chg": "→ quay lại M1 (yêu cầu) hoặc M2 (thay đổi thiết kế)", "x.bug": "Type 1 → 9.3 · Type 2 → thay đổi yêu cầu",
+        "n.none": "Không có báo cáo nào cho UC này.", "n.open": "Vòng thay đổi đang mở:", "n.closed": "Các vòng thay đổi, đã đóng hết:",
+        "n.untriaged": "Báo cáo bug chưa phân loại:", "n.bugs": "Đã phân loại:",
     },
 }
 
@@ -566,6 +658,8 @@ table.ov td.ucname{text-align:left;cursor:pointer;white-space:nowrap}table.ov tr
 .box.st-todo{opacity:.45;pointer-events:none;filter:grayscale(1)}
 .box.sel{border-color:#ff9800}.box small{display:block;opacity:.9}
 .arrow{color:#999}
+.loops{flex-basis:100%;display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:6px;padding-top:8px;border-top:1px dashed #ccc}
+.looplabel{font-size:12px;color:#555;font-weight:bold}.loopx{font-size:11px;color:#777}
 .panel{background:#fff;border:1px solid var(--line);border-radius:6px;padding:12px 16px;margin-top:10px}
 .note{color:#555;margin:4px 0 8px}
 .art details{border-top:1px solid #eee;padding:4px 0}.art summary{cursor:pointer}
@@ -596,6 +690,7 @@ const I=JSON.parse(document.getElementById('i18n').textContent);
 let L=localStorage.getItem('iconix-progress-lang')||'__LANG__';
 let selUC=null, selStep=null;
 const T=k=>(I[L]&&I[L][k])||I.en[k]||k;
+const ALL=D.steps.concat(D.loops);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function note(n){ if(!n) return ''; if(n==='backlog') return T('backlog');
   const p=n.split(':'); const k=p.shift(); const v=p.join(':'); return T('n.'+k)+(v?' '+v:''); }
@@ -607,15 +702,16 @@ function render(){
     T('branch')+' '+D.branch+' @ '+D.head,T('kit')+' '+D.kit,T('generated')+' '+D.generated].join(' · ');
   document.getElementById('wiz').innerHTML=D.wizard?'<div class="wiz"><b>'+T('wizard')+'</b> — '+esc(D.wizard.status)+'<details><summary>…</summary><pre>'+esc(D.wizard.text)+'</pre></details></div>':'';
   document.getElementById('legend').innerHTML=['done','inferred','current','skipped','todo'].map(s=>'<span><i class="st-'+s+'"></i>'+T('s.'+s)+'</span>').join('');
-  let h='<table class="ov"><tr><th>'+T('uc')+'</th><th>'+T('release')+'</th>'+D.steps.map(s=>'<th>'+T('step.'+s[0])+'</th>').join('')+'</tr>';
+  let h='<table class="ov"><tr><th>'+T('uc')+'</th><th>'+T('release')+'</th>'+ALL.map(s=>'<th>'+T('step.'+s[0])+'</th>').join('')+'</tr>';
   for(const u of D.ucs){
     h+='<tr class="'+(u.uc===selUC?'sel':'')+'"><td class="ucname" data-uc="'+u.uc+'">'+esc(u.uc)+' '+esc(u.title)+'</td><td>'+esc(u.release)+'</td>';
-    for(const s of D.steps){ const st=u.states[s[0]][0];
-      h+='<td><span class="cell st-'+st+'" '+(st==='todo'?'':'data-uc="'+u.uc+'" data-step="'+s[0]+'"')+' title="'+esc(T('s.'+st))+'">'+(st==='todo'?'·':(st==='current'?'●':'✓'))+'</span></td>'; }
+    for(const s of ALL){ const st=u.states[s[0]][0], loop=s[0] in u.counts;
+      const mark=st==='todo'?'·':(loop?u.counts[s[0]]+(st==='current'?' ●':''):(st==='current'?'●':'✓'));
+      h+='<td><span class="cell st-'+st+'" '+(st==='todo'?'':'data-uc="'+u.uc+'" data-step="'+s[0]+'"')+' title="'+esc(T('s.'+st))+'">'+mark+'</span></td>'; }
     h+='</tr>'; }
   document.getElementById('ov').innerHTML=h+'</table>';
   document.querySelectorAll('#ov [data-uc]').forEach(e=>e.onclick=()=>{selUC=e.dataset.uc;
-    const u=D.ucs.find(x=>x.uc===selUC); selStep=e.dataset.step||(D.steps.some(s=>s[0]===u.current)?u.current:null); render();});
+    const u=D.ucs.find(x=>x.uc===selUC); selStep=e.dataset.step||(ALL.some(s=>s[0]===u.current)?u.current:null); render();});
   renderUC();
 }
 function renderUC(){
@@ -623,8 +719,9 @@ function renderUC(){
   if(!u){ document.getElementById('uctitle').textContent=''; fl.innerHTML=''; pn.innerHTML=''; return; }
   const cur=u.current==='done'?T('done'):(u.current==='backlog'?T('backlog'):T('step.'+u.current));
   document.getElementById('uctitle').textContent=u.uc+' '+u.title+' — '+T('current')+': '+cur;
-  fl.innerHTML=D.steps.map((s,i)=>{ const st=u.states[s[0]][0];
-    return (i?'<span class="arrow">→</span>':'')+'<div class="box st-'+st+(selStep===s[0]?' sel':'')+'" data-step="'+s[0]+'">'+T('step.'+s[0])+'<small>'+T('s.'+st)+'</small></div>'; }).join('');
+  const box=s=>{ const st=u.states[s[0]][0]; return '<div class="box st-'+st+(selStep===s[0]?' sel':'')+'" data-step="'+s[0]+'">'+T('step.'+s[0])+'<small>'+T('s.'+st)+(s[0] in u.counts&&u.counts[s[0]]?' ('+u.counts[s[0]]+')':'')+'</small></div>'; };
+  fl.innerHTML=D.steps.map((s,i)=>(i?'<span class="arrow">→</span>':'')+box(s)).join('')
+    +'<div class="loops"><span class="looplabel">'+T('loops')+':</span>'+D.loops.map(s=>box(s)+'<span class="loopx">'+T('x.'+s[0])+'</span>').join('')+'</div>';
   fl.querySelectorAll('.box').forEach(b=>b.onclick=()=>{selStep=b.dataset.step; renderUC();});
   history.replaceState(null,'','#uc='+encodeURIComponent(u.uc)+(selStep?'&step='+selStep:''));
   if(!selStep || u.states[selStep][0]==='todo'){ pn.innerHTML='<div class="panel">'+T('pick')+'</div>'; return; }
@@ -655,7 +752,7 @@ const H=new URLSearchParams(location.hash.slice(1));
 if(H.get('lang')) L=H.get('lang');
 const first=D.ucs.find(u=>u.uc===H.get('uc'))||D.ucs.find(u=>u.current!=='done'&&u.current!=='backlog')||D.ucs[0];
 selUC=first?first.uc:null;
-selStep=H.get('step')||(first&&D.steps.some(s=>s[0]===first.current)?first.current:null);
+selStep=H.get('step')||(first&&ALL.some(s=>s[0]===first.current)?first.current:null);
 render();
 </script></body></html>
 """

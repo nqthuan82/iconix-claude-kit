@@ -219,6 +219,11 @@ Run BS-UC-002 or BS-UC-003 (untouched) and compare with the baseline table above
 - **Changes since approval.** Each artifact is compared with the commit of the UC's latest approved gate report. The badge is unchanged, changed (with the diff), new, or approved artifact changed (red, for `use-cases/`, `robustness/`, `sequence/`, `requirements/` and `adrs/`).
 - **Languages.** EN/VI switch for the interface. Artifact content is shown as written.
 - **Links.** `#uc=<UC-ID>&step=<step>&lang=vi` opens one step.
+- **Change loops (v1.0.193).** Below the steps, as on the state machine page:
+  - **REQ change:** the `change-impact/CI-*.md` reports whose "Changed artifact" line names the UC. UCs reached only through the blast radius are not counted. An open report makes the loop the UC's current step.
+  - **Bug triage:** `reviews/REVIEW-*-bug-*.md` whose `## Bug triage` block names the UC (Type 1 or Type 2), and `bug-reports/` files naming it, untriaged while no triage review cites them.
+  - The overview gets one column per loop with its count.
+  - Concurrent-touch reports (`CT-*.md`) that name the UC in their header are listed under M2.
 
 **Where the state comes from.** No state file of its own, so nothing to keep in step:
 - `milestone-reports/`: the gate verdict and the user's approval in `## Dispositions`, read through `gate_guard.gate_state`;

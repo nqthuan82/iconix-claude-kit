@@ -1212,8 +1212,8 @@
   "text": "Script (không có agent)"
  },
  "CMD.report.d": {
-  "src": "058979af6b93",
-  "text": "<p>Tạo <code>iconix-progress.html</code> bằng <code>progress_report.py</code>: tổng quan mọi UC theo bước (M1, M2, M3, 9.1–9.4) và, với UC được chọn, các bước của nó dạng luồng. Bước đã xong mở ra các artifact cùng nội dung và một nhãn so với commit của báo cáo gate được duyệt gần nhất (không đổi, đã sửa kèm diff, mới, artifact đã duyệt bị sửa); bước chưa tới bị làm mờ. Giao diện chuyển được giữa tiếng Anh và tiếng Việt. Trạng thái chỉ đọc từ <code>milestone-reports/</code>, <code>phase9-cycles/</code> và git, nên script chạy được từ thư mục kit với cả dự án làm bằng kit bản cũ.</p>"
+  "src": "70a7db0acf74",
+  "text": "<p>Tạo <code>iconix-progress.html</code> bằng <code>progress_report.py</code>: tổng quan mọi UC theo bước (M1, M2, M3, 9.1–9.4) và, với UC được chọn, các bước của nó dạng luồng, kèm hai vòng thay đổi bên dưới: thay đổi yêu cầu (<code>change-impact/CI-*.md</code>) và phân loại bug (Type 1 / Type 2). Bước đã xong mở ra các artifact cùng nội dung và một nhãn so với commit của báo cáo gate được duyệt gần nhất (không đổi, đã sửa kèm diff, mới, artifact đã duyệt bị sửa); bước chưa tới bị làm mờ. Giao diện chuyển được giữa tiếng Anh và tiếng Việt. Trạng thái chỉ đọc từ <code>milestone-reports/</code>, <code>phase9-cycles/</code> và git, nên script chạy được từ thư mục kit với cả dự án làm bằng kit bản cũ.</p>"
  },
  "CMD.upgrade.g": {
   "src": "0a035c2b85b8",
