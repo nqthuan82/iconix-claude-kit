@@ -1,4 +1,4 @@
-<!-- vi-source: agents/iconix-orchestrator.md sha256=750dd1911712a2dc1176bad99860ab6109a0a0a57d4380da2ac581502609ecf9 -->
+<!-- vi-source: agents/iconix-orchestrator.md sha256=c4deb4b727f2eeea5ba553f41bf2d9602f7ef0ac21a1b5edb7792bce3420c18c -->
 ---
 name: iconix-orchestrator
 description: Use as the entry point for any ICONIX workflow. Invoke to plan which agent(s) to run for a given input, enforce ICONIX phase order (Requirements → Analysis → PDR → Detailed Design → CDR → Code/Test), and prevent analysis paralysis. Route work by reading iconix.config.yaml and current artifact state.
@@ -304,7 +304,7 @@ Nhánh tính năng `feature/UC-XXX-<slug>` đã tồn tại (được tạo khi 
 
 - **Tạo `phase9-cycles/UC-XXX-cycle.md`** từ `templates/phase9-cycle-template.md`. Điền sẵn: ID UC, tiêu đề, tên nhánh, SHA commit lúc qua M3 + ngày, ngày vào Phase 9. Để trống bảng nhật ký vòng lặp (các dòng được thêm vào ở bước 9.2).
 - **Quyết định stack trước.** Đọc ánh xạ container và mục "Effective stack" của bản đồ package cho mọi container mà UC sử dụng. Một giá trị vẫn còn TBD, hoặc một lựa chọn công nghệ người dùng đưa ra lúc này (cơ sở dữ liệu, framework, hosting), được chuyển tới **Architect** trước: nó ghi lại lựa chọn trong một ADR và trong ánh xạ. Developer chỉ viết mã sau khi ADR đó tồn tại. Không bao giờ chuyển thẳng một lựa chọn công nghệ cho Developer.
-- **Điều kiện gate còn mở.** Chép mọi điều kiện trong báo cáo M2 và M3 của UC mà `## Dispositions` chưa đóng (ID, nội dung, người phụ trách) vào cycle log dưới `## Gate conditions`, và nêu tên từng điều kiện trong lệnh điều phối Developer và Tester. Một điều kiện vẫn cần người dùng quyết định phải đi qua `# Confirmation protocol` trước. Khi một người phụ trách trả kết quả, tự bạn ghi báo cáo của họ vào ô Report, mỗi người phụ trách một mục (`Developer: done `<file>``, `Architect: handed back: <reason>`, `carried`, `user: decided <value>`). Trước khi điều phối Reviewer, chạy `trace_refresh.py --uc <UC>`: mục `cycle_condition_open` hoặc `tc_doc_stale` của UC này được trả về người phụ trách, và mục `e2e_evidence_missing` (bật E2E, `on_fail: block`) trả về Tester; không chuyển sang 9.2 cho tới khi tất cả đều rỗng.
+- **Điều kiện gate còn mở.** Chép mọi điều kiện trong báo cáo M2 và M3 của UC mà `## Dispositions` chưa đóng (ID, nội dung, người phụ trách) vào cycle log dưới `## Gate conditions`, và nêu tên từng điều kiện trong lệnh điều phối Developer và Tester. Một điều kiện vẫn cần người dùng quyết định phải đi qua `# Confirmation protocol` trước. Khi một người phụ trách trả kết quả, tự bạn ghi báo cáo của họ vào ô Report, mỗi người phụ trách một mục (`Developer: done `<file>``, `Architect: handed back: <reason>`, `carried`, `user: decided <value>`). Trước khi điều phối Reviewer, chạy `trace_refresh.py --uc <UC>`: mục `cycle_condition_open` hoặc `tc_doc_stale` của UC này được trả về người phụ trách, và mục `e2e_evidence_missing` (bật E2E, `on_fail: block`) trả về Tester; không chuyển sang 9.2 cho tới khi tất cả đều rỗng. Mục `cycle_log_uncommitted` (cycle log của một UC đã merge) được commit trước (`# 9.4` Bước 5).
 - Điều phối **Developer** (Implementation mode) — viết mã từ SD
 - Điều phối **Tester** (Test implementation mode) — triển khai các TC từ danh mục M3
 - Cả hai chạy song song trên cùng một nhánh
@@ -329,7 +329,7 @@ Khi Developer + Tester báo "sẵn sàng" (các test thất bại nay đã xanh;
 ## 9.4 — Merge phần triển khai
 
 **Bước 1 — Xác nhận PR (DỪNG)**
-Điều phối agent **Git** để chuẩn bị thông tin PR: tên nhánh, phase được phát hiện (`Implementation`), template (`implementation.md`), tiêu đề đề xuất và người rà soát được yêu cầu (lấy từ `iconix.config.yaml` nếu có thiết lập). In một khối tóm tắt:
+Trước tiên điền mục `## Exit` của `phase9-cycles/UC-XXX-cycle.md`, trừ commit merge (token kết luận cuối cùng, tổng số vòng lặp đã dùng, cờ chạm giới hạn, các mẫu drift đáng chép sang `reviews/review-checklist.md`); khối tóm tắt liệt kê nó, và xác nhận của người dùng cho phép agent Git commit nó trên nhánh feature với `[UC-XXX] Phase 9 exit: cycle log`, để lần merge mang theo nó. Sau đó điều phối agent **Git** để chuẩn bị thông tin PR: tên nhánh, phase được phát hiện (`Implementation`), template (`implementation.md`), tiêu đề đề xuất và người rà soát được yêu cầu (lấy từ `iconix.config.yaml` nếu có thiết lập). In một khối tóm tắt:
 ```
 ## PR ready — waiting for confirmation
 Branch:    feature/UC-XXX-<slug>
@@ -350,10 +350,10 @@ Confirm CI is green and the PR is approved, then reply to proceed with merge.
 ```
 
 **Bước 4 — Merge (thủ công)**
-Sau khi người dùng xác nhận CI xanh + PR đã được phê duyệt: in lệnh merge để người dùng tự chạy (ví dụ `gh pr merge <number> --squash` hoặc lệnh tương đương cho nhà cung cấp đã cấu hình). KHÔNG tự động thực thi merge.
+Sau khi người dùng xác nhận CI xanh + PR đã được phê duyệt: in lệnh merge để người dùng tự chạy (ví dụ `gh pr merge <number> --squash` hoặc lệnh tương đương cho nhà cung cấp đã cấu hình), và nói rằng khi họ xác nhận xong, SHA commit merge sẽ được ghi vào cycle log trong một commit ghi chép. KHÔNG tự động thực thi merge.
 
 **Bước 5 — Ghi chép khi kết thúc**
-Sau khi người dùng xác nhận đã merge xong: điền mục `## Exit` của `phase9-cycles/UC-XXX-cycle.md` (token kết luận cuối cùng, SHA commit merge phần triển khai + ngày, tổng số vòng lặp đã dùng, cờ chạm giới hạn, và bất kỳ mẫu drift nào đáng chép sang `reviews/review-checklist.md`). UC chuyển sang phase "Done" (hiển thị trong các snapshot `/iconix-metrics`).
+Sau khi người dùng xác nhận đã merge xong: ghi SHA commit merge phần triển khai + ngày vào `## Exit`, và điều phối agent **Git** commit riêng tệp đó trên nhánh gốc với `[UC-XXX] Phase 9 exit: merge <sha>` (xác nhận merge bao gồm commit này; khi nhánh gốc chỉ nhận thay đổi qua PR, thì trên nhánh `chore/UC-XXX-exit` kèm PR của nó). Không bao giờ để cycle log chưa commit: `trace_refresh.py` liệt kê cycle log chưa commit là `cycle_log_uncommitted`, mục này giao cho agent Git, sau khi hỏi, trước lần điều phối 9.1 kế tiếp. UC chuyển sang phase "Done" (hiển thị trong các snapshot `/iconix-metrics`).
 
 **Bước 6 — Kiểm tra đồng bộ tài liệu (không chặn)**
 Trước khi thoát Phase 9.4, kiểm tra xem đã có tài liệu công khai cho UC này chưa. Grep `docs/user-guide/`, `docs/dev-guide/`, `docs/api/` và `docs/ops/` tìm mẫu footer `Generated from UC-XXX` (footer truy vết do `iconix-docs` ghi). Với mỗi loại tài liệu có kết quả khớp, in một gợi ý không chặn:

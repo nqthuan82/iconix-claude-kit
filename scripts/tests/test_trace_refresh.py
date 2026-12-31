@@ -420,6 +420,10 @@ def test_e2e_evidence(tmp_path, capsys, monkeypatch):
     code, out = run(["--config", cfg, "--uc", "PRJ-UC-001"], capsys, monkeypatch)
     assert out["checks"]["e2e_evidence_missing"] == []  # only the cycle log (.md) changed since
     put(tmp_path, "src/app.py", "x = 1\n")
+    assert out["checks"]["cycle_log_uncommitted"] == []  # UC-001 is in work: its log may be uncommitted
+    put(tmp_path, "phase9-cycles/UC-002-cycle.md", cycle.format(rows="", merge="\x60abc1234\x60 (2026-12-31)"))
+    code, out = run(["--config", cfg, "--uc", "PRJ-UC-001"], capsys, monkeypatch)
+    assert out["checks"]["cycle_log_uncommitted"] == ["phase9-cycles/UC-002-cycle.md: not committed (M)"]
     git("add", "-A")  # staged, not committed: still code that the E2E run did not see
     code, out = run(["--config", cfg, "--uc", "PRJ-UC-001"], capsys, monkeypatch)
     assert out["checks"]["e2e_evidence_missing"] == [

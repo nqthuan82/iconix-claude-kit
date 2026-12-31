@@ -5,6 +5,18 @@ All notable changes to the ICONIX Claude Kit.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.0.197] — 2026-12-31
+
+The cycle log's `## Exit` is no longer left uncommitted after a 9.4 merge (issue 65: after the BS-UC-002 merge it stayed uncommitted on `RC/R1`).
+
+- **Orchestrator 9.4:**
+  - Step 1: fill `## Exit` except the merge commit (final verdict, iterations, cap flag, drift patterns). The user's PR confirmation lets the Git agent commit it on the feature branch (`[UC-XXX] Phase 9 exit: cycle log`), so the merge carries it.
+  - Step 4 says the merge SHA will be recorded in one bookkeeping commit.
+  - Step 5: write the merge SHA and date, then commit only the cycle log on the base branch (`[UC-XXX] Phase 9 exit: merge <sha>`). When the base takes changes only by PR, use a `chore/UC-XXX-exit` branch and PR.
+- **`trace_refresh.py` check `cycle_log_uncommitted`:** the cycle log of a merged UC (merge commit filled in `## Exit`) with changes git has not committed. A log in work is not listed. The Orchestrator has it committed, after asking, before the next 9.1 dispatch.
+- **Template** `phase9-cycle-template.md` header note, **VI copy** of the Orchestrator, page string `ST.P94.html`, BACKLOG row 65 updated.
+- Test `test_e2e_evidence` extended. Kit process, no ICONIX rule changes: no theory audit.
+
 ## [1.0.196] — 2026-12-31
 
 E2E is part of a UC's "done" (issue 64). The user's rule: the Developer cannot call the work done before the E2E tests pass, because in-process tests do not show that the UC works in reality; the release smoke only re-checks the deployment environment.

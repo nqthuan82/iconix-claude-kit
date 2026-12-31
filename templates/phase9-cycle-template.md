@@ -2,7 +2,8 @@
 
 > Created at **9.1 kickoff** by the Orchestrator (one file per UC, when `phase9.enabled: true`).
 > Iteration rows are appended by the Orchestrator after each **9.2 Reviewer verdict**.
-> The Exit section is filled at **9.4 merge**.
+> The Exit section is filled at **9.4**: everything but the merge commit before the merge
+> (committed on the feature branch), the merge commit right after it (its own commit).
 >
 > Save as `phase9-cycles/UC-XXX-cycle.md`.
 

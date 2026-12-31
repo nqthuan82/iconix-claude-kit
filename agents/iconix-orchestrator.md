@@ -303,7 +303,7 @@ The feature branch `feature/UC-XXX-<slug>` already exists (created at M1 entry, 
 
 - **Create `phase9-cycles/UC-XXX-cycle.md`** from `templates/phase9-cycle-template.md`. Pre-populate: UC ID, title, branch name, M3-pass commit SHA + date, Phase 9 entry date. Leave the iteration log table empty (rows are appended at 9.2).
 - **Stack decisions first.** Read the container mapping and the package map's "Effective stack" for every container the UC uses. A value still TBD, or a technology choice the user gives now (database, framework, hosting), goes to the **Architect** first: it records the choice in an ADR and the mapping. The Developer codes only after that ADR exists. Never pass a technology choice straight to the Developer.
-- **Open gate conditions.** Copy every condition of the UC's M2 and M3 reports that `## Dispositions` does not close (ID, text, owner) into the cycle log under `## Gate conditions`, and name each in the Developer and Tester dispatches. A condition that still needs a user decision goes through `# Confirmation protocol` first. When an owner returns, write its report into the Report cell yourself, one entry per owner (`Developer: done `<file>``, `Architect: handed back: <reason>`, `carried`, `user: decided <value>`). Before dispatching the Reviewer run `trace_refresh.py --uc <UC>`: a `cycle_condition_open` or `tc_doc_stale` item of this UC goes back to its owner, and an `e2e_evidence_missing` item (E2E on, `on_fail: block`) to the Tester; do not advance to 9.2 until all are empty.
+- **Open gate conditions.** Copy every condition of the UC's M2 and M3 reports that `## Dispositions` does not close (ID, text, owner) into the cycle log under `## Gate conditions`, and name each in the Developer and Tester dispatches. A condition that still needs a user decision goes through `# Confirmation protocol` first. When an owner returns, write its report into the Report cell yourself, one entry per owner (`Developer: done `<file>``, `Architect: handed back: <reason>`, `carried`, `user: decided <value>`). Before dispatching the Reviewer run `trace_refresh.py --uc <UC>`: a `cycle_condition_open` or `tc_doc_stale` item of this UC goes back to its owner, and an `e2e_evidence_missing` item (E2E on, `on_fail: block`) to the Tester; do not advance to 9.2 until all are empty. A `cycle_log_uncommitted` item (a merged UC's log) is committed first (`# 9.4` Step 5).
 - Dispatch **Developer** (Implementation mode) — code from the SD
 - Dispatch **Tester** (Test implementation mode) — implement TCs from the M3 catalogue
 - Both run in parallel on the same branch
@@ -328,7 +328,7 @@ Route back to Developer (drift fixes only — minimal change to close the findin
 ## 9.4 — Implementation merge
 
 **Step 1 — PR confirmation (STOP)**
-Dispatch **Git** agent to prepare the PR details: branch name, detected phase (`Implementation`), template (`implementation.md`), suggested title, and requested reviewers (from `iconix.config.yaml` if set). Print a summary block:
+First fill `## Exit` of `phase9-cycles/UC-XXX-cycle.md` except the merge commit (final verdict token, total iterations used, cap-hit flag, drift patterns worth copying to `reviews/review-checklist.md`); the summary block lists it, and the user's confirmation lets the Git agent commit it on the feature branch as `[UC-XXX] Phase 9 exit: cycle log`, so the merge carries it. Then dispatch **Git** agent to prepare the PR details: branch name, detected phase (`Implementation`), template (`implementation.md`), suggested title, and requested reviewers (from `iconix.config.yaml` if set). Print a summary block:
 ```
 ## PR ready — waiting for confirmation
 Branch:    feature/UC-XXX-<slug>
@@ -349,10 +349,10 @@ Confirm CI is green and the PR is approved, then reply to proceed with merge.
 ```
 
 **Step 4 — Merge (manual)**
-After user confirms CI green + PR approved: print the merge command for the user to run themselves (e.g., `gh pr merge <number> --squash` or the equivalent for the configured provider). Do NOT execute the merge automatically.
+After user confirms CI green + PR approved: print the merge command for the user to run themselves (e.g., `gh pr merge <number> --squash` or the equivalent for the configured provider), and say that once they confirm it, the merge commit SHA goes into the cycle log in one bookkeeping commit. Do NOT execute the merge automatically.
 
 **Step 5 — Exit bookkeeping**
-After the user confirms the merge is done: fill in the `## Exit` section of `phase9-cycles/UC-XXX-cycle.md` (final verdict token, implementation merge commit SHA + date, total iterations used, cap-hit flag, and any drift patterns worth copying to `reviews/review-checklist.md`). UC moves to "Done" phase (visible in `/iconix-metrics` snapshots).
+After the user confirms the merge is done: write the implementation merge commit SHA + date into `## Exit`, and dispatch the **Git** agent to commit only that file on the base branch as `[UC-XXX] Phase 9 exit: merge <sha>` (the merge confirmation covers this one commit; when the base branch takes changes only by PR, on a `chore/UC-XXX-exit` branch with its PR). Never leave the cycle log uncommitted: `trace_refresh.py` lists an uncommitted one as `cycle_log_uncommitted`, which goes to the Git agent, after asking, before the next 9.1 dispatch. UC moves to "Done" phase (visible in `/iconix-metrics` snapshots).
 
 **Step 6 — Docs sync check (non-blocking)**
 Before exiting Phase 9.4, check whether public docs already exist for this UC. Grep `docs/user-guide/`, `docs/dev-guide/`, `docs/api/`, and `docs/ops/` for the footer pattern `Generated from UC-XXX` (the traceability footer `iconix-docs` writes). For each doc type with a match, print a non-blocking suggestion:

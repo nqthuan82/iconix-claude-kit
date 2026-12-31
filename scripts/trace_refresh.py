@@ -28,6 +28,9 @@ Checks
                       where an owner has no report (done, handed back, carried,
                       decided, waived or n/a after the owner's name; a row with one
                       owner may give the word alone)
+  cycle_log_uncommitted  the cycle log of a merged UC (merge commit in ## Exit) with
+                      changes git has not committed (the Orchestrator commits
+                      ## Exit before and after the 9.4 merge)
   e2e_evidence_missing  testing.e2e.enabled: a UC in Phase 9 with no passing run in
                       the cycle log's ## E2E evidence on its current code (a code
                       file changed since the run's commit), or a merged UC with no
@@ -464,6 +467,7 @@ def cycle_conditions(root):
 
 
 E2E_CHECKS = ("e2e_evidence_missing",)
+CYCLE_CHECKS = ("cycle_log_uncommitted",)
 E2E_NOT_CODE = (".md", ".puml", ".html", ".txt")
 
 
@@ -504,6 +508,18 @@ def sub_value(section, sub, key, config):
                 value = re.sub(r"\s+#.*$", "", m.group(1)).strip()
                 return value.strip("'\"")
     return ""
+
+
+def cycle_log_checks(root):
+    """Cycle logs of merged UCs (merge commit filled in ## Exit) with changes git has not committed."""
+    status = _git(root, "status", "--porcelain", "--", "phase9-cycles")
+    out = []
+    for line in (status or "").splitlines():
+        code, path = line[:2].strip() or "?", line[2:].strip().strip('"')
+        full = os.path.join(root, path)
+        if path.endswith("-cycle.md") and re.search(r"merge commit:\*\*[ \t]*[^\s<]", read(full), re.I):
+            out.append("%s: not committed (%s)" % (path, code))  # a merged UC's log; a log in work is fine
+    return {"cycle_log_uncommitted": out}
 
 
 def e2e_runs(text):
@@ -1086,6 +1102,7 @@ def main(argv=None):
     dm.update(operations_checks(root, prefix, chain, config))
     dm.update(pack_checks(root, prefix, chain, config))
     dm.update(e2e_checks(root, prefix, only, config))
+    dm.update(cycle_log_checks(root))
     checks.update(dm)
     counts.update({k: len(v) for k, v in dm.items()})
     advice = SIGNALS + ("container_without_runbook",) + (EXAMPLE_CHECKS if _common.config_value("requirements", "rule_examples", config) == "optional" else ())
