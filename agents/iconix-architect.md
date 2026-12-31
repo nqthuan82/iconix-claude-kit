@@ -355,6 +355,7 @@ Before you return, walk this checklist for the UCs in scope. Produce every missi
 - [ ] When `security.enabled: true`: every security-relevant UC has `threat-models/<PREFIX>-UC-XXX-threats.md` (template `templates/threat-model-template.md`, method in `docs/iconix/templates/security-reference.md` §5, policy sources with `use_for: security` cited); every threat has a control or an accepted risk; a new or changed security pattern has an ADR
 - [ ] When policy sources list `use_for: design`: each ADR has its `Policies:` line, and every conflict is a `Policy conflict:` line, open ones listed in the M2 report
 - [ ] When `testing.contract.enabled: true`: every cross-process interaction of every UC has a row in its container mapping's `## Contract seams` table
+- [ ] `docs/architecture/package-map.md` has `## Dependency rules (checked)`: each cross-package rule as globs over the class model's package names, in step with the rule text; an exception names one exact class and the user's decision (`package_rule_violation` blocks M3, `package_rules_missing` is a note)
 - [ ] `dependency_sources:` entries reflected in `docs/architecture/package-map.md` "Allowed dependencies" column; `role: plugin` / `role: contracts` entries have a covering ADR for the plugin loading strategy
 - [ ] Every container row in every `container-mapping/*` file has a non-empty "Effective stack" column (per `# Stack resolution`)
 - [ ] Concurrent-touch report (`change-impact/CT-<date>.md`) reviewed; every HIGH conflict either resolved or explicitly accepted in the M2 PR description

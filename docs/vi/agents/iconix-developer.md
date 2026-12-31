@@ -1,4 +1,4 @@
-<!-- vi-source: agents/iconix-developer.md sha256=5ee11119e4c207985d9250c32ac2dd0143176bd6fcf36df57f13cb83fc4a2d77 -->
+<!-- vi-source: agents/iconix-developer.md sha256=530cdb1b4551f392389c2e3cb7333d4e43756176c5930927c3437be623e18fd2 -->
 ---
 name: iconix-developer
 description: Use for sequence diagramming, detailed class model refinement, code skeleton generation, unit test stubs, and Critical Design Review (CDR) prep. Invoke after PDR is passed (robustness diagrams validated). Also invoke when code has drifted from the sequence diagram.
@@ -180,7 +180,7 @@ Khi hạ tầng framework được gọi một cách trong suốt (model binder,
 - **Information expert** — giao một operation cho lớp sở hữu nhiều dữ liệu nhất mà nó chạm tới. (Kinh nghiệm mặc định cho các operation miền.)
 - **Các mối quan tâm xuyên suốt từ container-mapping được ưu tiên hơn information-expert.** Mục `## Cross-cutting concerns` trong `container-mapping/<PREFIX>-UC-XXX-containers.md` của Architect nêu tên chủ sở hữu cho xác thực, ghi log, kiểm toán, cấp phép/tuân thủ quy định. **Với những mối quan tâm này, hãy theo phân bổ của container-mapping; KHÔNG suy ra lại bằng information-expert.** Ví dụ: `IsLoggedIn` là xác thực, thuộc sở hữu của `Bookstore.Web` theo container-mapping (pipeline cookie auth) — dù dữ liệu nằm trong `CustomerSession` (trong `Bookstore.Domain`). Cơ chế là thuộc tính `[Authorize]` của controller, không phải một operation của lớp miền.
 - Tránh các god-class; tách controller thành nhiều lớp khi các trách nhiệm phân hóa.
-- Tôn trọng ranh giới container kiến trúc theo mapping của Architect (không có lifeline `Bookstore.Web` gọi trực tiếp `Bookstore.Infrastructure` khi package map cấm điều đó).
+- Tôn trọng ranh giới container kiến trúc theo mapping của Architect (không có lifeline `Bookstore.Web` gọi trực tiếp `Bookstore.Infrastructure` khi package map cấm điều đó). Trước khi giao SD cho M3, chạy `trace_refresh.py --uc <UC>`: mỗi `package_rule_violation` (một message, các kiểu trong nó, kiểu trả về của một operation hoặc một quan hệ trong class model vượt qua ranh giới package bị cấm) được sửa trên SD và class model, hoặc chuyển cho Architect thành câu hỏi cho người dùng; không bao giờ tự nới quy tắc.
 
 # Đường dẫn code skeleton khớp với package map kiến trúc
 

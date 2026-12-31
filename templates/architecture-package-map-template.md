@@ -39,6 +39,20 @@
 - No dependency cycles between packages (default rule; keep unless an ADR removes it).
 - `<other invariant>` …
 
+## Dependency rules (checked)
+
+> The rules above as globs over the class model's package names (`package "<name>"`; a
+> ` - <note>` suffix and `(…)` are ignored). `trace_refresh.py` `package_rule_violation` checks
+> every class-model relation, public attribute type, SD message, message type and operation
+> return type that crosses packages against them; it blocks M3. A class may be used only if
+> its package matches **May use** (empty = any) and no **Must not use** glob. An exception is
+> one exact class, added only with the user's decision recorded under the rule above.
+
+| From | May use | Must not use | Exceptions (exact classes) |
+|---|---|---|---|
+| `<Web>` | `<Application>` | `<Infrastructure>`, `<Domain>` | |
+| `<Domain>` | | `*` | |
+
 ## UC → package allocation
 
 > One row per UC, showing which packages each UC's flow traverses. Cross-references

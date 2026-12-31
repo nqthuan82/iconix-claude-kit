@@ -28,6 +28,11 @@ Checks
                       where an owner has no report (done, handed back, carried,
                       decided, waived or n/a after the owner's name; a row with one
                       owner may give the word alone)
+  package_rule_violation  a class-model relation, member type or SD message from a
+                      class in one package to a class in another that the package
+                      map's ## Dependency rules (checked) table forbids (Must not
+                      use, or not in May use), unless the class is an exception
+  package_rules_missing  the package map has no such table (advice)
   cycle_log_uncommitted  the cycle log of a merged UC (merge commit in ## Exit) with
                       changes git has not committed (the Orchestrator commits
                       ## Exit before and after the 9.4 merge)
@@ -573,6 +578,174 @@ def e2e_checks(root, prefix, only, config):
     return out
 
 
+PACKAGE_CHECKS = ("package_rule_violation", "package_rules_missing")
+REL_RE = re.compile(r'^\s*"?([\w.]+)"?\s*(?:"[^"]*"\s*)?([<*o]?\|?[-.]+(?:\[[^\]]*\])?(?:up|down|left|right)?[-.]*\|?[>*o]?)\s*(?:"[^"]*"\s*)?"?([\w.]+)"?')
+CLASS_RE = re.compile(r'^\s*(?:abstract\s+class|abstract|class|interface|enum|record|entity|annotation)\s+(?:"([^"]+)"|([\w.]+))(?:<[^>]*>)?(?:\s+as\s+(\w+))?')
+PKG_RE = re.compile(r'^\s*(?:package|namespace)\s+(?:"([^"]+)"|([\w.]+))')
+PART_RE = re.compile(r'^\s*(?:participant|actor|boundary|control|entity|database|collections|queue)\s+(?:"([^"]+)"|(\S+))(?:\s+as\s+(\w+))?')
+MSG_RE = re.compile(r'^\s*(\w+)\s*(-+>>?|->)\s*(\w+)\s*:(.*)$')
+
+
+def pkg_name(raw):
+    """Class-model package label to package-map name: drop a " - <UC note>" suffix and "(...)" notes."""
+    return re.sub(r"\s*\(.*?\)", "", raw.split(" - ")[0]).strip()
+
+
+def _types(s):
+    """Capitalised names in type positions of a member or message: after ':' and inside <...>."""
+    out = []
+    for part in re.findall(r":\s*([\w.<>\[\], ]+)", s) + re.findall(r"<([\w.<>, ]+)>", s):
+        out.extend(t.split(".")[-1] for t in re.findall(r"\b[A-Z][\w.]*\b", part))
+    return out
+
+
+RETURNS = {}  # (class, operation) -> return type names, filled by class_model
+FIELDS = {}  # class -> types of its public attributes
+SHOWN = {}  # alias -> the name the class shows (class "Book" as CatBook)
+
+
+def class_model(text):
+    """{class: set(packages)}, [(from, to)] uses from relations and member types (comments dropped)."""
+    RETURNS.clear()
+    FIELDS.clear()
+    SHOWN.clear()
+    classes, uses, stack, current = {}, [], [], None
+    for line in text.splitlines():
+        s = re.sub(r"\s'.*$", "", line).strip()
+        if not s or s.startswith("'"):
+            continue
+        m = PKG_RE.match(s)
+        if m and s.endswith("{"):
+            stack.append(("pkg", pkg_name(m.group(1) or m.group(2))))
+            continue
+        m = CLASS_RE.match(s)
+        if m:
+            name = m.group(3) or (m.group(2) or m.group(1)).split(".")[-1]
+            pkg = next((p for k, p in reversed(stack) if k == "pkg"), "")
+            classes.setdefault(name, set()).add(pkg)
+            if m.group(1) and m.group(3):
+                SHOWN[name] = m.group(1).split(".")[-1]
+            if s.endswith("{") and "}" not in s:
+                stack.append(("class", name))
+                current = name
+            continue
+        if s.startswith("}"):
+            if stack:
+                kind, _ = stack.pop()
+                if kind == "class":
+                    current = next((n for k, n in reversed(stack) if k == "class"), None)
+            continue
+        if current:
+            uses.extend((current, t) for t in _types(s) if t not in (current, SHOWN.get(current)))
+            op = re.match(r"[-+#~]?\s*(?:\{\w+\}\s*)?(\w+)\s*\(.*\)\s*:\s*(.+)$", s)
+            if op:
+                RETURNS.setdefault((current, op.group(1)), []).extend(_types(": " + op.group(2)))
+            elif s.startswith("+") and "(" not in s:
+                FIELDS.setdefault(current, []).extend(_types(s))
+            continue
+        m = REL_RE.match(s)
+        if m:
+            a, op, b = m.groups()
+            a, b = a.split(".")[-1], b.split(".")[-1]
+            if op.startswith("<") or op.endswith(("*", "o")) and not op.startswith(("*", "o")):
+                uses.append((b, a))
+            elif op.endswith((">", "|")) or op.startswith(("*", "o")):
+                uses.append((a, b))
+    return classes, uses
+
+
+def sd_uses(text, classes):
+    """[(from, to)] from the messages of one sequence diagram: the call, the types in its label, the
+    operation's return type (class model), and the type a return arrow (-->) hands back."""
+    alias, out = {}, []
+    for line in text.splitlines():
+        m = PART_RE.match(line)
+        if m:
+            shown = re.sub(r"<<[^>]*>>|\\n.*", "", m.group(1) or m.group(2)).strip()
+            name = shown.split(":")[-1].strip().split(".")[-1]
+            alias[m.group(3) or m.group(2) or shown] = name
+            continue
+        m = MSG_RE.match(line)
+        if not m:
+            continue
+        a, b = alias.get(m.group(1), m.group(1)), alias.get(m.group(3), m.group(3))
+        label = m.group(4)
+        if m.group(2).startswith("--"):  # a return or an async note: only a leading type name counts
+            ret = re.match(r"\s*([A-Z]\w*)\s*(?:$|\(|<|\[)", label)
+            if ret and ret.group(1) in classes and ret.group(1) != b:
+                out.append((b, ret.group(1)))
+            continue
+        out.append((a, b))
+        out.extend((a, t) for t in _types(label) if t in classes)
+        op = re.match(r"\s*(\w+)\s*\(", label)
+        if op:  # the caller receives the operation's return type
+            out.extend((a, t) for t in RETURNS.get((b, op.group(1)), []) if t in classes)
+    return out
+
+
+def dependency_rules(text):
+    """Rows of the package map's ## Dependency rules (checked): (from globs, may-use globs, must-not globs, exceptions)."""
+    rules = []
+    for line in section(text, "Dependency rules").splitlines():
+        cells = [c.strip() for c in line.strip().strip("|").split("|")]
+        if len(cells) < 3 or not line.lstrip().startswith("|") or set(cells[0]) <= set("-: ") \
+                or cells[0].lower().startswith("from") or "<" in cells[0]:
+            continue
+        globs = lambda c: [g.strip().strip("\x60") for g in c.split(",") if g.strip().strip("\x60") and g.strip() not in ("-", "(any)")]
+        rules.append((globs(cells[0]), globs(cells[1]), globs(cells[2]),
+                      [g.split(".")[-1] for g in globs(cells[3])] if len(cells) > 3 else []))
+    return rules
+
+
+def package_checks(root, prefix, only):
+    """Class-model relations and SD messages that cross packages against the package map's checked rules."""
+    import fnmatch
+    out = {k: [] for k in PACKAGE_CHECKS}
+    paths = [os.path.join(root, "docs", "architecture", "package-map.md"),
+             os.path.join(root, "class-model", "class-model.puml")]
+    if not all(os.path.isfile(p) for p in paths):
+        return out
+    pmap, model = (read(p) for p in paths)
+    if not pmap or not model:
+        return out
+    rules = dependency_rules(pmap)
+    if not rules:
+        out["package_rules_missing"].append("docs/architecture/package-map.md has no ## Dependency rules (checked) table")
+        return out
+    classes, uses = class_model(model)
+    sd_ucs, edge_ucs = {}, {}  # class -> UCs of the SDs it is on; edge -> UC of the SD it came from
+    for path in sorted(glob.glob(os.path.join(root, "sequence", "*.puml"))):
+        text = read(path)
+        first = id_re(prefix, "UC").search(text)
+        uc = [norm(prefix, "UC", first.group(1))] if first else []  # the SD's own UC: the first one it names
+        for a, b in sd_uses(text, classes):
+            uses.append((a, b))
+            edge_ucs.setdefault((a, b), set()).update(uc)
+            sd_ucs.setdefault(a, set()).update(uc)
+    uses += [(a, f) for a, b in list(uses) for f in FIELDS.get(b, []) if f != a]  # what a result exposes
+    seen = set()
+    for a, b in uses:
+        pas, pbs = classes.get(a, set()), classes.get(b, set())
+        if len(pas) != 1 or not pbs or pas & pbs or len(pbs) != 1 or (a, b) in seen:
+            continue  # unknown, same package, or a name declared in two packages (ambiguous)
+        pa, pb = next(iter(pas)), next(iter(pbs))
+        seen.add((a, b))
+        for froms, may, never, allowed in rules:
+            if not any(fnmatch.fnmatchcase(pa, g) for g in froms) or b in allowed:
+                continue
+            bad = next((g for g in never if fnmatch.fnmatchcase(pb, g)), None)
+            if not bad and may and not any(fnmatch.fnmatchcase(pb, g) for g in may):
+                bad = "not in " + ", ".join(may)
+            if bad:
+                ucs = sorted(edge_ucs.get((a, b)) or sd_ucs.get(a, set()))
+                if only and ucs and not set(ucs) & only:
+                    break
+                out["package_rule_violation"].append("%s (%s) uses %s (%s): %s%s" % (
+                    a, pa, b, pb, bad, "; " + ", ".join(ucs) if ucs else ""))
+                break
+    return out
+
+
 def build(root, prefix, only_ucs=None, config=None):
     art = scan_artifacts(root, prefix)
     texts = {t: {i: read(p) for i, p in art[t].items()} for t in art}
@@ -1103,9 +1276,10 @@ def main(argv=None):
     dm.update(pack_checks(root, prefix, chain, config))
     dm.update(e2e_checks(root, prefix, only, config))
     dm.update(cycle_log_checks(root))
+    dm.update(package_checks(root, prefix, only))
     checks.update(dm)
     counts.update({k: len(v) for k, v in dm.items()})
-    advice = SIGNALS + ("container_without_runbook",) + (EXAMPLE_CHECKS if _common.config_value("requirements", "rule_examples", config) == "optional" else ())
+    advice = SIGNALS + ("container_without_runbook", "package_rules_missing") + (EXAMPLE_CHECKS if _common.config_value("requirements", "rule_examples", config) == "optional" else ())
     advice += SECURITY_CHECKS if _common.config_value("security", "on_fail", config) == "warn" else ()
     advice += E2E_CHECKS if sub_value("testing", "e2e", "on_fail", config) == "warn" else ()
     findings = any(v for k, v in counts.items() if k not in advice)

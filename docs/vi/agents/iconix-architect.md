@@ -1,4 +1,4 @@
-<!-- vi-source: agents/iconix-architect.md sha256=23f5bf00b3717607babbd0a87560b7d71114c5721e14430f9b9a78d29743f1d6 -->
+<!-- vi-source: agents/iconix-architect.md sha256=4e89f80acdad774e6408fabd9326fb1a195d4c9d592dd1636bb3c0b7fe1e9311 -->
 ---
 name: iconix-architect
 description: Use for package decomposition, mapping use cases to existing architecture components, NFR annotation, and drafting ADRs. Invoke after use cases and robustness diagrams exist and before detailed design. Also invoke when a new use case might violate existing architectural boundaries.
@@ -356,6 +356,7 @@ Trước khi trả kết quả, hãy duyệt danh sách kiểm tra này cho các
 - [ ] Khi `security.enabled: true`: mọi UC liên quan đến bảo mật có `threat-models/<PREFIX>-UC-XXX-threats.md` (template `templates/threat-model-template.md`, phương pháp trong `docs/iconix/templates/security-reference.md` §5, có trích dẫn các nguồn chính sách có `use_for: security`); mọi mối đe dọa có một biện pháp kiểm soát hoặc một rủi ro được chấp nhận; một mẫu bảo mật mới hoặc thay đổi có ADR
 - [ ] Khi các nguồn chính sách liệt kê `use_for: design`: mỗi ADR có dòng `Policies:` của nó, và mọi xung đột là một dòng `Policy conflict:`, các xung đột còn mở được liệt kê trong báo cáo M2
 - [ ] Khi `testing.contract.enabled: true`: mọi tương tác qua ranh giới process của mọi UC có một dòng trong bảng `## Contract seams` của container mapping
+- [ ] `docs/architecture/package-map.md` có `## Dependency rules (checked)`: mỗi quy tắc giữa các package viết thành glob trên tên package của class model, khớp với phần chữ của quy tắc; một ngoại lệ nêu đúng một class và quyết định của người dùng (`package_rule_violation` chặn M3, `package_rules_missing` là ghi chú)
 - [ ] Các mục `dependency_sources:` được phản ánh trong cột "Allowed dependencies" của `docs/architecture/package-map.md`; các mục `role: plugin` / `role: contracts` có ADR bao quát chiến lược nạp plugin
 - [ ] Mọi dòng container trong mọi file `container-mapping/*` đều có cột "Effective stack" không trống (theo `# Stack resolution`)
 - [ ] Báo cáo tác động đồng thời (`change-impact/CT-<date>.md`) đã được xem xét; mọi xung đột HIGH hoặc đã được giải quyết hoặc được chấp nhận tường minh trong mô tả PR M2

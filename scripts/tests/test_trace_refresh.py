@@ -430,6 +430,31 @@ def test_e2e_evidence(tmp_path, capsys, monkeypatch):
         "PRJ-UC-001: code changed since the E2E run on %s (1 files, e.g. src/app.py)" % sha]
 
 
+def test_package_rules(tmp_path, capsys, monkeypatch):
+    cfg = project(tmp_path)
+    put(tmp_path, "class-model/class-model.puml", "@startuml\n"
+        'package "WebAPI - PRJ-UC-001" {\n  class Endpoint {\n    + Map(r : Result) : string\n  }\n}\n'
+        'package "Core.Application" {\n  class Service {\n    + Load(id : int) : Result   \' returns Details\n  }\n'
+        '  class Result {\n    + Details : Details\n  }\n}\n'
+        'package "Core.Domain" {\n  class "Entity" as DomEntity {\n    + Copy() : Entity\n  }\n  class Details {\n    + Title : string\n  }\n}\n'
+        "Service ..> DomEntity : reads\n@enduml\n")
+    put(tmp_path, "sequence/PRJ-SD-001-order.puml", "@startuml\n' PRJ-UC-001\n"
+        'boundary "Endpoint\\n(WebAPI)" as E\ncontrol "Service" as S\nE -> S : Load(id)\nS --> E : Result(Found)\n@enduml\n')
+    put(tmp_path, "docs/architecture/package-map.md", "# Package map\n\n## Package list\n")
+    code, out = run(["--config", cfg], capsys, monkeypatch)
+    assert out["checks"]["package_rules_missing"] and out["checks"]["package_rule_violation"] == []
+    rules = ("## Dependency rules (checked)\n\n| From | May use | Must not use | Exceptions (exact classes) |\n"
+             "|---|---|---|---|\n| \x60WebAPI\x60 | | \x60Core.Domain\x60 | {exc} |\n| \x60Core.Domain\x60 | | \x60*\x60 | |\n")
+    put(tmp_path, "docs/architecture/package-map.md", "# Package map\n\n" + rules.format(exc=""))
+    code, out = run(["--config", cfg], capsys, monkeypatch)
+    assert out["checks"]["package_rule_violation"] == [
+        "Endpoint (WebAPI) uses Details (Core.Domain): Core.Domain; PRJ-UC-001"]  # through Result.Details
+    assert out["checks"]["package_rules_missing"] == []
+    put(tmp_path, "docs/architecture/package-map.md", "# Package map\n\n" + rules.format(exc="\x60Core.Domain.Details\x60"))
+    code, out = run(["--config", cfg], capsys, monkeypatch)
+    assert out["checks"]["package_rule_violation"] == []
+
+
 def test_tc_doc_stale_and_cycle_conditions(tmp_path, capsys, monkeypatch):
     cfg = project(tmp_path)
     put(tmp_path, "test-cases/PRJ-TC-001-a.md",

@@ -5,6 +5,22 @@ All notable changes to the ICONIX Claude Kit.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.0.198] — 2026-12-31
+
+A design that breaks a package rule is caught at M3, not by the architecture test in Phase 9 (issue 63: BS-UC-002 passed M3 with WebAPI using the Catalogue Domain type `BookDetails`).
+
+- **Package map template:** new `## Dependency rules (checked)` table. It holds the cross-package rules as globs over the class model's package names: From, May use (empty = any), Must not use, and exceptions by exact class.
+- **`trace_refresh.py` check `package_rule_violation`.** It checks every use that crosses packages: class-model relations, public attribute and member types, SD messages, the types a message names, the return type of the called operation, the type a return arrow hands back, and one level of what a result type exposes.
+  - A name declared in two packages is skipped as ambiguous, and comments are ignored.
+  - Each item names its UC (the SD's own UC).
+  - `package_rules_missing` is advice.
+- **Traceability** check #21 blocks M3 on a violation for a UC in scope. The owner is the Developer; widening the rule needs the user's decision (an exact-class exception recorded in `## Dispositions`).
+- **Architect:** writes and maintains the table at M2 (quality checklist).
+- **Developer:** clears violations before handing the SD to M3 and never widens a rule.
+- **Checked on a BS copy** with the prose rules written as a table: exactly one item, `GetBookDetailsEndpoint (WebAPI) uses BookDetails (Backend.Catalogue.Domain): Backend.*.Domain; BS-UC-002` (through `LoadBookDetailsResult.Details`), and none once the user's three-type exception is listed. No false positive in BS's 2,000-line class model and 4 SDs.
+- **Theory audit:** Ch9 has no package check. The check supports #6 ("the sequence diagram should show the 'real design' as you intend to code it") and #3 ("return values and parameter lists on your operations are complete and correct"). Kit-extension row added to the matrix; no row changes status.
+- **VI copies** (Architect, Developer, Traceability), page strings `ST.M3Gate.html` and `TPL.pm.d`, and BACKLOG row 63 updated. New test `test_package_rules`.
+
 ## [1.0.197] — 2026-12-31
 
 The cycle log's `## Exit` is no longer left uncommitted after a 9.4 merge (issue 65: after the BS-UC-002 merge it stayed uncommitted on `RC/R1`).
