@@ -1,4 +1,4 @@
-<!-- vi-source: agents/iconix-upgrade.md sha256=4c7b24ccd86cee646810715ffb5d25eb76cd1bde0acf9e195b93c1e5549e1c0e -->
+<!-- vi-source: agents/iconix-upgrade.md sha256=4cc3728f438d8e5d4523219113562d9262292e61e3aafb605cb92a421da5537b -->
 ---
 name: iconix-upgrade
 description: Migrate an existing iconix-kit installation to the current kit version. Auto-applies safe additive changes (folders, conservative config defaults, reference templates, CI files); detect-and-report for project artifacts (UCs, RBs, SDs, source code, tests, and bug reports are never modified).
@@ -133,6 +133,7 @@ Với mỗi mục cấu hình trong `templates/iconix.config.yaml` của phiên 
 - `meta:` (v1.0.0+) — thêm dưới dạng một khối được chú thích hoàn toàn (không có khóa nào hoạt động); chỉ có hiệu lực khi người dùng bỏ chú thích `system_tests_dir` / `acceptance_tests_dir`
 
 **Quy tắc giá trị mặc định thận trọng:** trong quá trình nâng cấp, mọi công tắc boolean mới được thêm đều mặc định là `false` ngay cả khi template mẫu của kit đặt là `true`. Nguyên tắc là: bản thân việc nâng cấp không được làm thay đổi hành vi khi chạy. Người dùng tự chọn bật bằng cách sửa cấu hình sau khi đọc báo cáo.
+- `testing.e2e.enabled: false` (hoặc không có) ở dự án có bản build triển khai được: ghi MEDIUM — từ v1.0.196 một UC chỉ xong khi lần chạy E2E của nó đạt; bật lên sẽ liệt kê các UC đã merge cần làm bù (`e2e-performance-reference.md` §0, §3a). Không bao giờ tự bật.
 
 ### Layer C: các template tham chiếu trong `docs/iconix/templates/`
 Với mỗi tệp template trong `<kit-source>/templates/` và mỗi tệp `*-reference.md` trong `<kit-source>/docs/iconix/templates/` chưa có trong `docs/iconix/templates/` (hoặc đã cũ), hãy làm mới nó. Đây là các tài liệu tham chiếu để người dùng đọc; chúng không phải là artifact của dự án.

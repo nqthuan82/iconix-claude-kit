@@ -394,6 +394,38 @@ def test_runbook_check_is_advice(tmp_path, capsys, monkeypatch):
     assert (out2["status"] == "findings") == any(v for k, v in without.items() if k not in trace_refresh.SIGNALS and v)
 
 
+def test_e2e_evidence(tmp_path, capsys, monkeypatch):
+    import subprocess
+    cfg = project(tmp_path)
+    git = lambda *a: subprocess.run(("git", "-C", str(tmp_path)) + a, check=True, capture_output=True,
+                                    stdin=subprocess.DEVNULL)
+    cycle = ("# Cycle\n\n## E2E evidence\n\n| Date | Commit | Engine / images | Runner | Passed / failed / skipped | Failing TCs |\n"
+             "|---|---|---|---|---|---|\n{rows}\n## Exit\n- **Implementation merge commit:** {merge}\n")
+    put(tmp_path, "phase9-cycles/UC-001-cycle.md", cycle.format(rows="", merge=""))
+    put(tmp_path, "phase9-cycles/UC-002-cycle.md", cycle.format(rows="", merge="\x60abc1234\x60"))
+    code, out = run(["--config", cfg], capsys, monkeypatch)
+    assert out["checks"]["e2e_evidence_missing"] == []  # off by config
+    put(tmp_path, "iconix.config.yaml", 'project:\n  prefix: "PRJ"\ntesting:\n  e2e:\n    enabled: true  # on\n    on_fail: block\n')
+    git("init", "-q")
+    git("-c", "user.email=t@t", "-c", "user.name=t", "add", "-A")
+    git("-c", "user.email=t@t", "-c", "user.name=t", "commit", "-qm", "c1")
+    sha = subprocess.run(("git", "-C", str(tmp_path), "rev-parse", "--short", "HEAD"), capture_output=True,
+                         text=True, stdin=subprocess.DEVNULL).stdout.strip()
+    code, out = run(["--config", cfg], capsys, monkeypatch)
+    assert out["checks"]["e2e_evidence_missing"] == ["PRJ-UC-001: no passing E2E run",
+                                                     "PRJ-UC-002: no passing E2E run (merged before E2E: backfill)"]
+    assert out["status"] == "findings"
+    put(tmp_path, "phase9-cycles/UC-001-cycle.md",
+        cycle.format(rows="| 2026-12-31 | %s | podman | Playwright | 12 / 0 / 1 | |" % sha, merge=""))
+    code, out = run(["--config", cfg, "--uc", "PRJ-UC-001"], capsys, monkeypatch)
+    assert out["checks"]["e2e_evidence_missing"] == []  # only the cycle log (.md) changed since
+    put(tmp_path, "src/app.py", "x = 1\n")
+    git("add", "-A")  # staged, not committed: still code that the E2E run did not see
+    code, out = run(["--config", cfg, "--uc", "PRJ-UC-001"], capsys, monkeypatch)
+    assert out["checks"]["e2e_evidence_missing"] == [
+        "PRJ-UC-001: code changed since the E2E run on %s (1 files, e.g. src/app.py)" % sha]
+
+
 def test_tc_doc_stale_and_cycle_conditions(tmp_path, capsys, monkeypatch):
     cfg = project(tmp_path)
     put(tmp_path, "test-cases/PRJ-TC-001-a.md",

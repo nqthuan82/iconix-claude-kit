@@ -28,6 +28,11 @@ Checks
                       where an owner has no report (done, handed back, carried,
                       decided, waived or n/a after the owner's name; a row with one
                       owner may give the word alone)
+  e2e_evidence_missing  testing.e2e.enabled: a UC in Phase 9 with no passing run in
+                      the cycle log's ## E2E evidence on its current code (a code
+                      file changed since the run's commit), or a merged UC with no
+                      passing run at all (merged before E2E: backfill); advice when
+                      testing.e2e.on_fail is warn
   uc_over_one_page    words in the Basic and Alternate Course sections above
                       config use_cases.max_course_words (default 600)
   uc_split_signal     more basic steps or alternate courses than
@@ -455,6 +460,100 @@ def cycle_conditions(root):
                     r"\b" + re.escape(o.strip()) + r"\b[^|]{0,40}?\b" + REPORT_WORD, report, re.I)]
             if missing:
                 out.append("%s %s: no report from %s" % (uc, cells[0], ", ".join(m.strip() for m in missing)))
+    return out
+
+
+E2E_CHECKS = ("e2e_evidence_missing",)
+E2E_NOT_CODE = (".md", ".puml", ".html", ".txt")
+
+
+def _git(root, *args):
+    try:
+        out = subprocess.run(("git", "-C", root) + args, capture_output=True, text=True, timeout=30,
+                             stdin=subprocess.DEVNULL)
+    except (OSError, subprocess.SubprocessError):
+        return None
+    return out.stdout if out.returncode == 0 else None
+
+
+def sub_value(section, sub, key, config):
+    """Read section.sub.key (two levels, scalar) from iconix.config.yaml; '' when absent."""
+    path = config or _common.find_config()
+    if not path or not os.path.isfile(path):
+        return ""
+    in_sec, sub_indent = False, None
+    with open(path, encoding="utf-8-sig") as fh:
+        for raw in fh:
+            line = raw.rstrip("\n")
+            if not line.strip() or line.lstrip().startswith("#"):
+                continue
+            indent = len(line) - len(line.lstrip())
+            if indent == 0:
+                in_sec, sub_indent = line.split(":", 1)[0].strip() == section, None
+                continue
+            if not in_sec:
+                continue
+            if sub_indent is not None and indent <= sub_indent:
+                sub_indent = None
+            if sub_indent is None:
+                if line.strip().split(":", 1)[0] == sub and line.strip().endswith(":"):
+                    sub_indent = indent
+                continue
+            m = re.match(r"\s+" + re.escape(key) + r"\s*:\s*(.*)$", line)
+            if m:
+                value = re.sub(r"\s+#.*$", "", m.group(1)).strip()
+                return value.strip("'\"")
+    return ""
+
+
+def e2e_runs(text):
+    """(commit, passed) per row of the cycle log's ## E2E evidence table."""
+    rows = []
+    for line in section(text, "E2E evidence").splitlines():
+        cells = [c.strip() for c in line.strip().strip("|").split("|")]
+        if len(cells) < 5 or not line.lstrip().startswith("|") or set(cells[0]) <= set("-: ") \
+                or cells[0].lower() == "date":
+            continue
+        sha = re.search(r"\b[0-9a-f]{7,40}\b", cells[1])
+        counts = [int(n) for n in re.findall(r"\d+", cells[4])]
+        passed = len(counts) >= 2 and counts[0] > 0 and counts[1] == 0
+        rows.append((sha.group(0) if sha else "", passed))
+    return rows
+
+
+def e2e_checks(root, prefix, only, config):
+    """With testing.e2e.enabled: a UC in Phase 9 needs a passing E2E run on its current code (no tracked code
+    file in the working tree differs from the run's commit); a merged UC needs a passing run at all (UCs merged before E2E: backfill)."""
+    out = {"e2e_evidence_missing": []}
+    if sub_value("testing", "e2e", "enabled", config).lower() != "true":
+        return out
+    folder = os.path.join(root, "phase9-cycles")
+    if not os.path.isdir(folder):
+        return out
+    for name in sorted(os.listdir(folder)):
+        num = re.search(r"UC-(\d{3,})-cycle\.md$", name)
+        if not num:
+            continue
+        uc = norm(prefix, "UC", num.group(1))
+        if only and uc not in only:
+            continue
+        text = read(os.path.join(folder, name))
+        merged = re.search(r"merge commit:\*\*[ \t]*[^\s<]", text, re.I)  # any cycle's Exit (a log can hold several)
+        runs = [sha for sha, ok in e2e_runs(text) if ok]
+        if not runs:
+            out["e2e_evidence_missing"].append("%s: no passing E2E run%s" % (uc, " (merged before E2E: backfill)" if merged else ""))
+            continue
+        if merged:
+            continue
+        sha = runs[-1]
+        diff = _git(root, "diff", "--name-only", sha)  # working tree, so uncommitted code counts too
+        if diff is None:
+            out["e2e_evidence_missing"].append("%s: E2E commit %s unknown to git" % (uc, sha))
+            continue
+        code = [f for f in diff.split() if not f.lower().endswith(E2E_NOT_CODE)]
+        if code:
+            out["e2e_evidence_missing"].append("%s: code changed since the E2E run on %s (%d files, e.g. %s)"
+                                               % (uc, sha, len(code), code[0]))
     return out
 
 
@@ -986,10 +1085,12 @@ def main(argv=None):
     dm = data_migration_checks(root, prefix, chain, config)
     dm.update(operations_checks(root, prefix, chain, config))
     dm.update(pack_checks(root, prefix, chain, config))
+    dm.update(e2e_checks(root, prefix, only, config))
     checks.update(dm)
     counts.update({k: len(v) for k, v in dm.items()})
     advice = SIGNALS + ("container_without_runbook",) + (EXAMPLE_CHECKS if _common.config_value("requirements", "rule_examples", config) == "optional" else ())
     advice += SECURITY_CHECKS if _common.config_value("security", "on_fail", config) == "warn" else ()
+    advice += E2E_CHECKS if sub_value("testing", "e2e", "on_fail", config) == "warn" else ()
     findings = any(v for k, v in counts.items() if k not in advice)
     if args.write:
         splice(os.path.join(root, "traceability-matrix.md"), render_matrix(chain, date), "Traceability Matrix")

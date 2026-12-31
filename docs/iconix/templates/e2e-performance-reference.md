@@ -1,6 +1,12 @@
 # E2E and performance test reference
 
-> Loaded on demand by the Tester when `testing.e2e.enabled` or `testing.performance.enabled` is true (`agents/iconix-tester.md` `# E2E and performance tests`), and by the Orchestrator for the release gate. Kit extension beyond the ICONIX book: Ch12 places system and acceptance testing after CDR but says nothing about running them against a deployed build or about load tests.
+> Loaded on demand by the Tester when `testing.e2e.enabled` or `testing.performance.enabled` is true (`agents/iconix-tester.md` `# E2E and performance tests`), and by the Orchestrator for the release gate. Ch12, Table 12-1 runs system testing "in an environment that is as close as possible to the production environment"; the container run and the load tests are the kit's way of doing that.
+
+## 0. What "done" means with E2E on
+
+`testing.e2e.enabled: true` is the default for new projects. A UC is not done on in-process tests: its system and acceptance TCs pass against the release build running in containers before the Reviewer sees it (9.1 → 9.2) and on the commit that is merged (9.4). The release smoke (§3) only re-checks the deployment environment; it is not where a UC is first proven. Switch E2E off only when the project has no deployable build (e.g. a library), and say why in a comment beside `enabled: false`.
+
+`trace_refresh.py` check `e2e_evidence_missing`: a UC in Phase 9 with no passing row in `## E2E evidence` whose commit matches its current code (no tracked code file differs; `.md`, `.puml`, `.html`, `.txt` do not count), or a merged UC with no passing row at all. It blocks 9.2 and 9.4 under `on_fail: block`.
 
 ## 1. Environment
 
@@ -17,6 +23,8 @@
 2. Else build and run one image per container in `container-mapping/<PREFIX>-UC-XXX-containers.md` that has a Dockerfile (path in the mapping, else `<container>/Dockerfile`); publish the port in `base_url`.
 3. Else `start_command` on the host and say so in the result (`environment: local (no container files)`).
 4. Wait for `base_url` (or the health URL in the container mapping) to answer, at most 120 s; a timeout is a failed run, not a skipped one.
+
+**Container files.** The Architect names, in the container mapping's `## Runtime (E2E)` section, for each container that runs as a process: the Dockerfile (or image), the port, the health URL, and the compose file when there is one. The Developer writes those files in 9.1 with the code, as part of the UC. A container with no file to run it from is a gap the Tester reports, never a reason to fall back to the host.
 5. Seed the data the TC or the NFR names (e.g. "300,000 books") with the project's seed script; record the row counts.
 6. Tear down after the run (`compose down`, `rm -f`), also on failure.
 
@@ -26,11 +34,17 @@ The build is the **release build** (e.g. `dotnet publish -c Release`, `npm run b
 
 - Runner from `testing.e2e.runner` (Playwright, Cypress, Selenium, or plain HTTP tests in the project's test framework). The test code drives the SUT only through its public surface: the UI or the published API at `base_url`. No direct calls into classes, no test doubles inside the SUT.
 - Every system, acceptance and acceptance-bdd TC of the UC runs against the SUT; a TC that cannot run e2e (e.g. needs a clock jump) says why in its file and runs at integration level instead.
+- **One implementation per TC.** With E2E on, a system or acceptance TC is implemented once, as an e2e test. An in-process version worth keeping (e.g. a fast check of a failure only a test double can cause) becomes a new integration TC with its own ID; it never counts as the system TC passing.
+- **When.** At the end of 9.1, before the Tester signals ready, and again after each 9.3 fix that changes code, so the run matches the commit the Reviewer sees and the one merged.
 - Evidence goes into the cycle log `## E2E evidence`: date, commit SHA, engine and version, image tags, runner and version, command, passed / failed / skipped counts, the failing TC IDs.
 
 ## 3. Release smoke (before the release merge)
 
-On the integration branch (`git.integration_branch` with `{release}` filled in), with every UC of the release merged: run the whole e2e suite once (all UCs of the release), same environment rules. Result into `release-reports/<release>-smoke-<date>.md`. A failure blocks the release merge under `on_fail: block`.
+On the integration branch (`git.integration_branch` with `{release}` filled in), with every UC of the release merged: run the whole e2e suite once (all UCs of the release). It re-checks the deployment, not the UCs: against `testing.e2e.release_base_url` (the deployed test or staging environment, normally from the CI pipeline) when set, else in containers by the §1 rules. Result into `release-reports/<release>-smoke-<date>.md`. A failure blocks the release merge under `on_fail: block`.
+
+## 3a. UCs merged before E2E was on
+
+When E2E is switched on in a project with merged UCs, `e2e_evidence_missing` lists them as "merged before E2E: backfill". The Orchestrator dispatches the Tester for them on a branch `test/e2e-backfill-<release>`: their system and acceptance TCs become e2e tests (one implementation per TC), the run goes into each UC's cycle log `## E2E evidence`, and the branch merges like a UC (9.2 review of the test code, 9.4). The release smoke waits until the list is empty. A failure found there is a bug (`/iconix-bug`), not a test to skip.
 
 ## 4. Performance runs
 

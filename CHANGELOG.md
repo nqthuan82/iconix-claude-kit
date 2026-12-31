@@ -5,6 +5,24 @@ All notable changes to the ICONIX Claude Kit.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.0.196] — 2026-12-31
+
+E2E is part of a UC's "done" (issue 64). The user's rule: the Developer cannot call the work done before the E2E tests pass, because in-process tests do not show that the UC works in reality; the release smoke only re-checks the deployment environment.
+
+- **Config:** `testing.e2e.enabled: true` by default for new projects, new key `release_base_url`. Off only for a project with no deployable build, with the reason in a comment. `/iconix-upgrade` keeps an existing `false` (conservative defaults) and reports MEDIUM.
+- **`trace_refresh.py` check `e2e_evidence_missing`** (E2E on):
+  - a UC in Phase 9 with no passing row in the cycle log's `## E2E evidence` whose commit matches its current code (no tracked code file in the working tree differs; `.md`, `.puml`, `.html`, `.txt` do not count);
+  - a merged UC with no passing row at all ("merged before E2E: backfill").
+  - It blocks under `on_fail: block`, advice under `warn`. New helper `sub_value` reads `testing.e2e.*`.
+- **Tester:** runs the E2E suite at the end of 9.1 and after each fix that changes code; one implementation per TC (an in-process version worth keeping becomes a new integration TC); "ready" needs `e2e_evidence_missing` empty.
+- **Orchestrator:** `e2e_evidence_missing` goes back to the Tester before the Reviewer dispatch (9.1 → 9.2); before the release smoke, the Tester backfills E2E for UCs merged before E2E on `test/e2e-backfill-<release>`.
+- **Architect / Developer:** the container mapping gets `## Runtime (E2E)` (Dockerfile or image, port, health URL, compose service); the Developer writes those files in 9.1.
+- **Reference `e2e-performance-reference.md`:** new §0 (what done means), container files, one implementation per TC, when to run; §3 release smoke against `release_base_url` or containers, re-checking the deployment only; new §3a backfill.
+- **Templates:** cycle log `## E2E evidence` note; container mapping `## Runtime (E2E)`.
+- **Theory audit:** Ch12 Table 12-1 (p. 333), system testing: "This is done before acceptance testing to exercise the software in an environment that is as close as possible to the production environment." Ch12 #4 and the System testing row keep ✅ with stronger enforcement; matrix rows and "Last reviewed" updated. No row changes status.
+- **VI copies** (Tester, Orchestrator, Architect, Developer, Upgrade), page strings (`ST.P91.html`, `ST.P94.html`, `ST.Done.html`, `TPL.p9.d`, `TPL.cmap.d`), README, BACKLOG row 64 updated.
+- New test `test_e2e_evidence`. Kit evals not run for this release.
+
 ## [1.0.195] — 2026-12-31
 
 `/iconix-report` shows translations of the artifacts. The user asked for a translated view of the report's artifacts.

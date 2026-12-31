@@ -28,8 +28,9 @@
 
 ## E2E evidence
 
-> Only with `testing.e2e.enabled: true`. Filled by the Tester at 9.1 (and after each
-> fix); 9.4 needs a passing row on the commit being merged.
+> With `testing.e2e.enabled: true` (the default). Filled by the Tester at the end of 9.1
+> and after each 9.3 fix that changes code. 9.2 needs a passing row on the code sent to
+> review and 9.4 on the commit being merged (`trace_refresh.py` `e2e_evidence_missing`).
 
 | Date | Commit | Engine / images | Runner | Passed / failed / skipped | Failing TCs |
 |---|---|---|---|---|---|

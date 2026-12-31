@@ -264,7 +264,7 @@ Each confirmed rule example (`BR-NNN.N` in `docs/business-rules.md`) of a rule a
 
 # E2E and performance tests
 
-When `testing.e2e.enabled` or `testing.performance.enabled` is true, read `docs/iconix/templates/e2e-performance-reference.md` before writing or running these TCs. E2E: system and acceptance TCs run against the release build started in a container (podman, else docker) and drive it only through its UI or public API; record the run in the cycle log `## E2E evidence`. Performance: one `## Type: performance` TC per NFR whose fitness function is a load or latency test; the load client runs in its own container; results go to `perf-reports/`. With no `testing.performance.tool`, return a Decision for the tool instead of leaving the TC unrunnable.
+When `testing.e2e.enabled` (the default) or `testing.performance.enabled` is true, read `docs/iconix/templates/e2e-performance-reference.md` before writing or running these TCs. E2E: system and acceptance TCs run against the release build started in a container (podman, else docker) and drive it only through its UI or public API, one implementation per TC (an in-process version worth keeping becomes a new integration TC); record each run in the cycle log `## E2E evidence`. In-process tests alone never make a UC done. Performance: one `## Type: performance` TC per NFR whose fitness function is a load or latency test; the load client runs in its own container; results go to `perf-reports/`. With no `testing.performance.tool`, return a Decision for the tool instead of leaving the TC unrunnable.
 
 # Security tests
 
@@ -327,7 +327,7 @@ Triggered when M3 has passed for a UC and Phase 9 begins (sub-state 9.1 in the O
 4. Commit format: `[UC-XXX] Impl: <imperative summary>` per v0.9.5 commit conventions (the `Impl` tag covers both code and tests during Phase 9).
 5. When `testing.code_coverage.enabled: true`, run `# Code coverage gate` once the suite is green.
    Also implement the checks that ADR `## Compliance` tables and NFR catalog `Fitness function` lines assign to the Tester (load, contract, monitoring, runtime) for the containers and NFRs this UC touches.
-6. Signal "ready" when all integration/system/acceptance TCs for the UC are green, unit TC coverage is confirmed (step 2), every gate condition the dispatch gives you is reported (done with the file, or handed back with the reason), no edge-case families from `# Edge case generation rules` are missing, and the code coverage gate passed, was waived, or is `on_fail: warn` (step 5). Phase 9 advances to 9.2.
+6. Signal "ready" when all integration/system/acceptance TCs for the UC are green, unit TC coverage is confirmed (step 2), every gate condition the dispatch gives you is reported (done with the file, or handed back with the reason), no edge-case families from `# Edge case generation rules` are missing, and the code coverage gate passed, was waived, or is `on_fail: warn` (step 5). With E2E on, also a passing E2E run on the current code (`e2e_evidence_missing` empty for the UC; run it again after each fix that changes code). Phase 9 advances to 9.2.
 
 # Code coverage gate (Phase 9.1)
 

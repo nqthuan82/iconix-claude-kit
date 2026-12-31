@@ -132,6 +132,7 @@ For each config section in `templates/iconix.config.yaml` from the target versio
 - `meta:` (v1.0.0+) — add as fully commented-out block (no active keys); only activates when user uncomments `system_tests_dir` / `acceptance_tests_dir`
 
 **Conservative defaults rule:** during an upgrade, every newly-added boolean toggle defaults to `false` even if the kit's seeded template has `true`. The principle is: the upgrade itself must not change runtime behaviour. The user opts in by editing the config after reading the report.
+- `testing.e2e.enabled: false` (or absent) on a project with a deployable build: record MEDIUM — since v1.0.196 a UC is done only when its E2E run passes; switching it on lists merged UCs for backfill (`e2e-performance-reference.md` §0, §3a). Never switch it on yourself.
 
 ### Layer C: reference templates in `docs/iconix/templates/`
 For each template file in `<kit-source>/templates/` and each `*-reference.md` in `<kit-source>/docs/iconix/templates/` not present in `docs/iconix/templates/` (or older), refresh it. These are reference docs the user reads; they're not project artifacts.

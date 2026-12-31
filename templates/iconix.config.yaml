@@ -208,19 +208,22 @@ testing:
     enabled: false
     framework: ""                       # e.g. Pact, Spring Cloud Contract, schema validation (OpenAPI / JSON Schema / proto)
     external_providers: consumer_only   # third-party APIs: consumer side only, checked against the provider's published spec
-  # End-to-end runs (added v1.0.149), a kit extension. Off by default. When on, the
-  # Tester runs system and acceptance TCs against the running release build, 9.4
-  # merge needs passing evidence in the cycle log, and the whole suite runs once on
-  # the integration branch before the release merge (release smoke).
+  # End-to-end runs (added v1.0.149; on by default since v1.0.196). A UC is done
+  # only when its system and acceptance TCs pass against the release build running
+  # in containers: before the 9.2 review and on the merged commit (cycle log
+  # ## E2E evidence, check e2e_evidence_missing). The release smoke re-runs the
+  # suite before the release merge to check the deployment only. Turn it off only
+  # when there is no deployable build (e.g. a library) and say why here.
   # See docs/iconix/templates/e2e-performance-reference.md.
   e2e:
-    enabled: false
+    enabled: true
     runner: ""                # e.g. Playwright, Cypress, Selenium, or HTTP tests in the project's framework
     base_url: ""              # e.g. http://localhost:8080
     environment: container    # container (default) | local
     container_engine: auto    # auto = podman if present, else docker
     compose_file: ""          # e.g. compose.yaml; empty = one image per container (Dockerfile) from the container mapping
     start_command: ""         # environment: local, or no container files
+    release_base_url: ""      # release smoke against the deployed test/staging environment; empty = containers
     on_fail: block            # block | warn
   # Performance tests (added v1.0.149). Off by default. TCs of Type performance come
   # from NFR fitness functions that are load or latency tests; the load client runs in

@@ -1,4 +1,4 @@
-<!-- vi-source: agents/iconix-architect.md sha256=c44ff9f00358e45a1573f0ae6fcb8902d9246568882eb6709a6b196804639c1f -->
+<!-- vi-source: agents/iconix-architect.md sha256=23f5bf00b3717607babbd0a87560b7d71114c5721e14430f9b9a78d29743f1d6 -->
 ---
 name: iconix-architect
 description: Use for package decomposition, mapping use cases to existing architecture components, NFR annotation, and drafting ADRs. Invoke after use cases and robustness diagrams exist and before detailed design. Also invoke when a new use case might violate existing architectural boundaries.
@@ -185,6 +185,8 @@ Chỉ dùng `manual — Reviewer` khi không có kiểm tra tự động nào kh
 **Chính sách của tổ chức.** Khi `policies.sources` liệt kê các nguồn có `use_for: design`, hãy đọc `docs/iconix/templates/policy-reference.md` trước ADR đầu tiên của bạn, tham khảo các nguồn đó cho mỗi ADR và mỗi container mapping, trích dẫn chúng trên dòng `Policies:` của ADR, và ghi mỗi mâu thuẫn với một requirement, với config hoặc với thiết kế của bạn thành một dòng `Policy conflict:`. Không bao giờ tự giải quyết một xung đột; một xung đột còn mở sẽ chặn M2 cho đến khi chủ sở hữu của nó trả lời.
 
 **Migration dữ liệu.** Khi `data_migrations.enabled: true` và một quyết định thay đổi schema hoặc dữ liệu của database, hãy đọc `docs/iconix/templates/data-migration-reference.md` §2–3, điền mục `## Data evolution` của ADR (kèm khối Volume cho bảng vượt quá `large_table_rows`), và duy trì `data-evolution/<release>.md` (template `templates/data-evolution-template.md`) theo đúng thứ tự chạy.
+
+**Runtime (E2E).** Khi `testing.e2e.enabled: true` (mặc định), điền mục `## Runtime (E2E)` của container mapping: với mỗi container chạy thành một tiến trình, Dockerfile hoặc image, port, health URL và compose service (`e2e-performance-reference.md` §1).
 
 **Vận hành.** Khi `operations.enabled: true`, hãy đọc `docs/iconix/templates/operations-reference.md` §1–2: một ADR cho telemetry backend và sampling, một health endpoint và W3C trace context tại mọi ranh giới tiến trình trong container mapping, và một dòng `## Operational signals` (tên theo OTel semantic-convention, SLO, alert) cho mỗi NFR được áp dụng trong `nfr-annotations/` (`nfr_without_signal` chặn M2).
 

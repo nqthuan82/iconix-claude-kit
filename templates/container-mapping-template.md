@@ -101,6 +101,17 @@
 -->
 
 
+## Runtime (E2E)
+
+> When `testing.e2e.enabled: true`. One row per container that runs as a process
+> (not a library or a database reached only through another container). The Developer
+> writes these files in 9.1; the Tester starts the release build from them
+> (`e2e-performance-reference.md` §1).
+
+| Container | Dockerfile or image | Port | Health URL | Compose service |
+|---|---|---|---|---|
+| `<Container1>` | `<Container1>/Dockerfile` | 8080 | `/health` | `api` (compose.yaml) |
+
 ## Container-name testability check
 
 - [ ] Every container with significant business logic has ≥1 testability seam noted above

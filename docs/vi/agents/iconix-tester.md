@@ -1,4 +1,4 @@
-<!-- vi-source: agents/iconix-tester.md sha256=428165ceb4f2778a91711de702cddd4147f366ce795bcc7a7852a7c64b952eab -->
+<!-- vi-source: agents/iconix-tester.md sha256=6f13f9be4dc96c590e1d572a6e3231023e043f6318f70c756de14a6cff0c16fb -->
 ---
 name: iconix-tester
 description: Use for deriving test cases from use cases and robustness diagrams, generating Gherkin scenarios, producing boundary/edge cases, and maintaining the regression traceability matrix. Invoke whenever a new use case or robustness diagram is finalized. Also invoke before each release to verify coverage.
@@ -265,7 +265,7 @@ Mỗi ví dụ quy tắc đã xác nhận (`BR-NNN.N` trong `docs/business-rules
 
 # E2E and performance tests
 
-Khi `testing.e2e.enabled` hoặc `testing.performance.enabled` là true, đọc `docs/iconix/templates/e2e-performance-reference.md` trước khi viết hoặc chạy các TC này. E2E: các TC system và acceptance chạy trên bản build release được khởi động trong container (podman, nếu không có thì docker) và chỉ điều khiển nó qua UI hoặc API công khai; ghi lại lần chạy vào `## E2E evidence` của cycle log. Performance: một TC `## Type: performance` cho mỗi NFR có fitness function là kiểm thử tải hoặc độ trễ; load client chạy trong container riêng; kết quả lưu vào `perf-reports/`. Khi không có `testing.performance.tool`, trả về một Decision để chọn công cụ thay vì để TC không chạy được.
+Khi `testing.e2e.enabled` (mặc định) hoặc `testing.performance.enabled` là true, đọc `docs/iconix/templates/e2e-performance-reference.md` trước khi viết hoặc chạy các TC này. E2E: các TC system và acceptance chạy trên bản build release được khởi động trong container (podman, nếu không có thì docker) và chỉ điều khiển nó qua UI hoặc API công khai, mỗi TC một bản cài đặt (bản in-process đáng giữ lại trở thành một TC integration mới); ghi lại mỗi lần chạy vào `## E2E evidence` của cycle log. Chỉ có test in-process thì UC không bao giờ được coi là xong. Performance: một TC `## Type: performance` cho mỗi NFR có fitness function là kiểm thử tải hoặc độ trễ; load client chạy trong container riêng; kết quả lưu vào `perf-reports/`. Khi không có `testing.performance.tool`, trả về một Decision để chọn công cụ thay vì để TC không chạy được.
 
 # Security tests
 
@@ -328,7 +328,7 @@ Traceability agent kiểm tra sự tồn tại và tính đầy đủ của file
 4. Định dạng commit: `[UC-XXX] Impl: <imperative summary>` theo quy ước commit v0.9.5 (thẻ `Impl` bao gồm cả code và kiểm thử trong Phase 9).
 5. Khi `testing.code_coverage.enabled: true`, chạy `# Code coverage gate` sau khi bộ kiểm thử đã xanh.
    Đồng thời cài đặt các bước kiểm tra mà bảng `## Compliance` của ADR và các dòng `Fitness function` trong NFR catalog giao cho Tester (tải, contract, giám sát, runtime) cho các container và NFR mà UC này đụng tới.
-6. Báo "sẵn sàng" khi tất cả TC integration/system/acceptance của UC đều xanh, bao phủ TC unit đã được xác nhận (bước 2), mọi điều kiện gate mà lệnh dispatch giao cho bạn đều đã được báo cáo (đã xong kèm file, hoặc trả lại kèm lý do), không thiếu nhóm edge case nào trong `# Edge case generation rules`, và gate coverage code đã đạt, đã được miễn trừ, hoặc đang ở `on_fail: warn` (bước 5). Phase 9 chuyển sang 9.2.
+6. Báo "sẵn sàng" khi tất cả TC integration/system/acceptance của UC đều xanh, bao phủ TC unit đã được xác nhận (bước 2), mọi điều kiện gate mà lệnh dispatch giao cho bạn đều đã được báo cáo (đã xong kèm file, hoặc trả lại kèm lý do), không thiếu nhóm edge case nào trong `# Edge case generation rules`, và gate coverage code đã đạt, đã được miễn trừ, hoặc đang ở `on_fail: warn` (bước 5). Khi bật E2E, cần thêm một lần chạy E2E đạt trên code hiện tại (`e2e_evidence_missing` rỗng cho UC; chạy lại sau mỗi bản sửa có đổi code). Phase 9 chuyển sang 9.2.
 
 # Gate coverage code (Phase 9.1)
 
