@@ -20,19 +20,19 @@
 
 **Starting the system under test (SUT).**
 1. `compose_file` set → `<engine> compose -f <compose_file> up -d --build` (podman: `podman compose` or `podman-compose`).
-2. Else build and run one image per container in `container-mapping/<PREFIX>-UC-XXX-containers.md` that has a Dockerfile (path in the mapping, else `<container>/Dockerfile`); publish the port in `base_url`.
+2. Else build and run one image per container in `container-mapping/<PREFIX>-UC-XXX-containers.md` that has a Dockerfile (path in the mapping, else `<container>/Dockerfile`).
 3. Else `start_command` on the host and say so in the result (`environment: local (no container files)`).
-4. Wait for `base_url` (or the health URL in the container mapping) to answer, at most 120 s; a timeout is a failed run, not a skipped one.
+4. Wait until the SUT answers (its address: `base_url` when set, else from the container files), at most 120 s; a timeout is a failed run, not a skipped one.
 
-**Container files.** The Architect names, in the container mapping's `## Runtime (E2E)` section, for each container that runs as a process: the Dockerfile (or image), the port, the health URL, and the compose file when there is one. The Developer writes those files in 9.1 with the code, as part of the UC. A container with no file to run it from is a gap the Tester reports, never a reason to fall back to the host.
-5. Seed the data the TC or the NFR names (e.g. "300,000 books") with the project's seed script; record the row counts.
+**Container files.** The Architect names, in the container mapping's `## Runtime (E2E)` section, for each container that runs as a process: the Dockerfile (or image), the port, the health URL, and the compose file when there is one. The Developer writes those files in 9.1 with the code, as part of the UC. Their values are for throwaway test containers only; real staging and production values never go into git (`.env.example` lists the variables with placeholders). A container with no file to run it from is a gap the Tester reports, never a reason to fall back to the host.
+5. Seed the data the TC or the NFR names (e.g. "300,000 books"); record the row counts. Each system and acceptance TC states its data in `## Preconditions`; the Tester writes it as seed in `data_migrations.seed_dir` (used even when that pack is off), and each test sets up its own data. The Developer owns the schema, the migrations and the reference data the app needs to start. A TC whose data has no seed is a gap to fill, never a TC to skip.
 6. Tear down after the run (`compose down`, `rm -f`), also on failure.
 
 The build is the **release build** (e.g. `dotnet publish -c Release`, `npm run build`), never a debug or watch server.
 
 ## 2. E2E runs (system and acceptance TCs)
 
-- Runner from `testing.e2e.runner` (Playwright, Cypress, Selenium, or plain HTTP tests in the project's test framework). The test code drives the SUT only through its public surface: the UI or the published API at `base_url`. No direct calls into classes, no test doubles inside the SUT.
+- Runner from `testing.e2e.runner` (Playwright, Cypress, Selenium, or plain HTTP tests in the project's test framework). The test code drives and observes the SUT only through its public surface, in its protocol (UI, HTTP, gRPC, messages through a broker). No direct calls into classes, no test doubles inside the SUT.
 - Every system, acceptance and acceptance-bdd TC of the UC runs against the SUT; a TC that cannot run e2e (e.g. needs a clock jump) says why in its file and runs at integration level instead.
 - **One implementation per TC.** With E2E on, a system or acceptance TC is implemented once, as an e2e test. An in-process version worth keeping (e.g. a fast check of a failure only a test double can cause) becomes a new integration TC with its own ID; it never counts as the system TC passing.
 - **When.** At the end of 9.1, before the Tester signals ready, and again after each 9.3 fix that changes code, so the run matches the commit the Reviewer sees and the one merged.

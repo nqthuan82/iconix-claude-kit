@@ -1,4 +1,4 @@
-<!-- vi-source: agents/iconix-tester.md sha256=6f13f9be4dc96c590e1d572a6e3231023e043f6318f70c756de14a6cff0c16fb -->
+<!-- vi-source: agents/iconix-tester.md sha256=a5c01b17d87a846cef9eef18c0c8c25f27dd5bdca8697156046e7ecf11795dd1 -->
 ---
 name: iconix-tester
 description: Use for deriving test cases from use cases and robustness diagrams, generating Gherkin scenarios, producing boundary/edge cases, and maintaining the regression traceability matrix. Invoke whenever a new use case or robustness diagram is finalized. Also invoke before each release to verify coverage.
@@ -265,7 +265,7 @@ Mỗi ví dụ quy tắc đã xác nhận (`BR-NNN.N` trong `docs/business-rules
 
 # E2E and performance tests
 
-Khi `testing.e2e.enabled` (mặc định) hoặc `testing.performance.enabled` là true, đọc `docs/iconix/templates/e2e-performance-reference.md` trước khi viết hoặc chạy các TC này. E2E: các TC system và acceptance chạy trên bản build release được khởi động trong container (podman, nếu không có thì docker) và chỉ điều khiển nó qua UI hoặc API công khai, mỗi TC một bản cài đặt (bản in-process đáng giữ lại trở thành một TC integration mới); ghi lại mỗi lần chạy vào `## E2E evidence` của cycle log. Chỉ có test in-process thì UC không bao giờ được coi là xong. Performance: một TC `## Type: performance` cho mỗi NFR có fitness function là kiểm thử tải hoặc độ trễ; load client chạy trong container riêng; kết quả lưu vào `perf-reports/`. Khi không có `testing.performance.tool`, trả về một Decision để chọn công cụ thay vì để TC không chạy được.
+Khi `testing.e2e.enabled` (mặc định) hoặc `testing.performance.enabled` là true, đọc `docs/iconix/templates/e2e-performance-reference.md` trước khi viết hoặc chạy các TC này. E2E: các TC system và acceptance chạy trên bản build release được khởi động trong container (podman, nếu không có thì docker) và chỉ điều khiển nó qua UI hoặc API công khai, mỗi TC một bản cài đặt (bản in-process đáng giữ lại trở thành một TC integration mới); ghi lại mỗi lần chạy vào `## E2E evidence` của cycle log. Mỗi TC system và acceptance nêu dữ liệu của nó trong `## Preconditions`; bạn viết dữ liệu đó thành seed trong `data_migrations.seed_dir`, và mỗi test tự chuẩn bị dữ liệu của nó (§1 Test data). Chỉ có test in-process thì UC không bao giờ được coi là xong. Performance: một TC `## Type: performance` cho mỗi NFR có fitness function là kiểm thử tải hoặc độ trễ; load client chạy trong container riêng; kết quả lưu vào `perf-reports/`. Khi không có `testing.performance.tool`, trả về một Decision để chọn công cụ thay vì để TC không chạy được.
 
 # Security tests
 

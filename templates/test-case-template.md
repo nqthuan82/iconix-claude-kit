@@ -48,6 +48,8 @@ active | superseded by TC-XXX | retired
 
 ## Preconditions
 - `<system state that must be true before the test begins>`
+  <!-- System and acceptance TCs: the data as concrete rows (e.g. "one book in stock,
+       one with stock 0"); the Tester seeds it in data_migrations.seed_dir, named by TC ID. -->
 
 ## Steps
 <!-- For unit / integration / system / regression: mirror the User Action

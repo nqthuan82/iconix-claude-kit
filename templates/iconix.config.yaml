@@ -218,7 +218,7 @@ testing:
   e2e:
     enabled: true
     runner: ""                # e.g. Playwright, Cypress, Selenium, or HTTP tests in the project's framework
-    base_url: ""              # e.g. http://localhost:8080
+    base_url: ""              # empty = from the container files; set to override, or for environment: local
     environment: container    # container (default) | local
     container_engine: auto    # auto = podman if present, else docker
     compose_file: ""          # e.g. compose.yaml; empty = one image per container (Dockerfile) from the container mapping
@@ -272,7 +272,8 @@ data_migrations:
                               # tool-generated files and migrations older than the pack go in .traceignore
   strategy: expand-contract
   rollback: forward-fix       # down | forward-fix
-  seed_dir: "db/seed"         # seed data for migration TCs: files (SQL, JSON) or test-code builders, kept with the tests
+  seed_dir: "db/seed"         # seed data for migration TCs and for E2E test data (used even when this pack is off):
+                              # files (SQL, JSON) or test-code builders, named by TC ID, kept with the tests
   large_table_rows: 10000000  # above this, the ADR adds a Volume block
 
 operations:

@@ -5,6 +5,20 @@ All notable changes to the ICONIX Claude Kit.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.0.201] — 2027-01-01
+
+E2E: who writes the test data, no real secrets in git, and no HTTP bias. The kit states roles and prohibitions, not technical recipes that an LLM already knows (compose networking, gRPC health checks, async waiting). There are no new config keys and no new columns.
+
+- **Test data:** each system and acceptance TC states its data as concrete rows in `## Preconditions`.
+  - The Tester writes that data as seed in `data_migrations.seed_dir` (used even when the migrations pack is off), and each test sets up its own data.
+  - The Developer owns the schema, the migrations and the reference data the app needs to start.
+  - A TC whose data has no seed is a gap to fill, never a TC to skip.
+- **Container settings:** the values in the container files are test values only. Real staging and production values never go into git; `.env.example` lists the variables.
+- **Protocol-neutral:** e2e tests drive and observe the SUT through its public surface in its protocol (UI, HTTP, gRPC, messages through a broker), not only "the UI or the API at `base_url`". An empty `base_url` means the address comes from the container files.
+- **Files:** `e2e-performance-reference.md` §1–2; Developer and Tester (+VI); `test-case-template.md` (Preconditions note); config comments for `base_url` and `seed_dir`.
+- **Evals v1.0.200** (run before this change): 16/16 passed, $8.66.
+- **Theory audit:** test infrastructure, not an ICONIX rule. The Ch12 System testing row is unchanged.
+
 ## [1.0.200] — 2026-12-31
 
 The Orchestrator was close to the agent token warning (~9,600 of 10,000), so the detail of the 9.4 merge moved to a reference file.
