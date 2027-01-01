@@ -5,6 +5,23 @@ All notable changes to the ICONIX Claude Kit.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.0.202] — 2027-01-01
+
+A later UC that breaks an earlier, closed UC is caught at the later UC's own gates: the design at M3, the running system at its merge.
+
+- **`trace_refresh.py` check `sd_operation_missing`:** every call on every SD, of any UC and whatever `--uc`, must name an operation or attribute of that class, or of a parent, in the class model.
+  - It understands generic methods, `{static}`, property reads, `extends`/`implements` and `<|--`/`..|>`. When two classes show the same name, it misses rather than reports falsely.
+  - It blocks M3 (Traceability check #21) even when the SD belongs to a closed UC. The owner is the Developer of the UC in scope. The wizard offers keeping the old operation, or a change flow for the other UC's SD.
+  - Parameter lists are not compared (SDs abbreviate them); the compiler and the tests cover signature and behaviour changes.
+- **Whole suite:** the Tester runs the project's whole test suite at 9.1. Ready needs it green: a test that passed before and fails now is a regression. The Developer fixes it when this UC caused it, else `/iconix-bug`; it is never skipped or disabled.
+- **Whole e2e suite at the merge:** at 9.4 Step 3, the whole e2e suite (every merged UC plus this one) runs on the commit being merged. The cycle log's `## E2E evidence` has a new `Scope` column (`UC` / `all`). `e2e_runs` reads the counts column from the header, so old tables without `Scope` still parse.
+- **Checked on a BS copy:**
+  - 272 calls to class-model classes checked. One finding: 8 messages in SD-003 on the lifeline alias `BookDetailsPage`, whose operations are on `AddToCartView`/`AddToCartArea` (BS's own class model maps that lifeline to `AddToCartArea`).
+  - Renaming `CartWriteCoordinator.EnterWriteGate` in a copy is caught on all 3 messages.
+  - Renaming the cart-side `Book.Create` is not caught, because two classes show "Book".
+- **Files:** Traceability, Developer, Tester and Orchestrator (+VI); `e2e-performance-reference.md` §2; `phase9-merge-reference.md` Step 3; `phase9-cycle-template.md`; page strings `ST.M3Gate.html` and `ST.P94.html`. New test `test_sd_operations`; `test_e2e_evidence` covers the `Scope` column.
+- **Theory audit:** the SD check is a kit extension supporting Ch9 #3 and #6 (new matrix row, not counted). The Regression testing row keeps ✅ with stronger enforcement: book Table 12-1, "Retesting of a previously tested program following modification to ensure that faults have not been introduced or uncovered as a result of the changes made". No row changes status.
+
 ## [1.0.201] — 2027-01-01
 
 E2E: who writes the test data, no real secrets in git, and no HTTP bias. The kit states roles and prohibitions, not technical recipes that an LLM already knows (compose networking, gRPC health checks, async waiting). There are no new config keys and no new columns.

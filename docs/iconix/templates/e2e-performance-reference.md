@@ -35,7 +35,7 @@ The build is the **release build** (e.g. `dotnet publish -c Release`, `npm run b
 - Runner from `testing.e2e.runner` (Playwright, Cypress, Selenium, or plain HTTP tests in the project's test framework). The test code drives and observes the SUT only through its public surface, in its protocol (UI, HTTP, gRPC, messages through a broker). No direct calls into classes, no test doubles inside the SUT.
 - Every system, acceptance and acceptance-bdd TC of the UC runs against the SUT; a TC that cannot run e2e (e.g. needs a clock jump) says why in its file and runs at integration level instead.
 - **One implementation per TC.** With E2E on, a system or acceptance TC is implemented once, as an e2e test. An in-process version worth keeping (e.g. a fast check of a failure only a test double can cause) becomes a new integration TC with its own ID; it never counts as the system TC passing.
-- **When.** At the end of 9.1, before the Tester signals ready, and again after each 9.3 fix that changes code, so the run matches the commit the Reviewer sees and the one merged.
+- **When.** The UC's e2e TCs at the end of 9.1, before the Tester signals ready, and again after each 9.3 fix that changes code, so the run matches the commit the Reviewer sees (`Scope: UC`). At 9.4 Step 3, the whole e2e suite (every merged UC plus this one) on the commit being merged (`Scope: all`): a failure in another UC's test is a regression, handled as in the Tester's 9.1 step 6.
 - Evidence goes into the cycle log `## E2E evidence`: date, commit SHA, engine and version, image tags, runner and version, command, passed / failed / skipped counts, the failing TC IDs.
 
 ## 3. Release smoke (before the release merge)

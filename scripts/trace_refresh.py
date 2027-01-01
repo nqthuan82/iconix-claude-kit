@@ -33,6 +33,9 @@ Checks
                       map's ## Dependency rules (checked) table forbids (Must not
                       use, or not in May use), unless the class is an exception
   package_rules_missing  the package map has no such table (advice)
+  sd_operation_missing  an SD message (any SD, whatever --uc) that calls an operation
+                      the class model does not have on that class or its parents:
+                      usually an operation renamed or removed by a later UC
   cycle_log_uncommitted  the cycle log of a merged UC (merge commit in ## Exit) with
                       changes git has not committed (the Orchestrator commits
                       ## Exit before and after the 9.4 merge)
@@ -529,14 +532,16 @@ def cycle_log_checks(root):
 
 def e2e_runs(text):
     """(commit, passed) per row of the cycle log's ## E2E evidence table."""
-    rows = []
+    rows, col = [], 4  # the "Passed / failed / skipped" column; the header moves it (Scope column, v1.0.202)
     for line in section(text, "E2E evidence").splitlines():
         cells = [c.strip() for c in line.strip().strip("|").split("|")]
-        if len(cells) < 5 or not line.lstrip().startswith("|") or set(cells[0]) <= set("-: ") \
-                or cells[0].lower() == "date":
+        if cells and cells[0].lower() == "date":
+            col = next((i for i, c in enumerate(cells) if c.lower().startswith("passed")), col)
+            continue
+        if len(cells) <= col or not line.lstrip().startswith("|") or set(cells[0]) <= set("-: "):
             continue
         sha = re.search(r"\b[0-9a-f]{7,40}\b", cells[1])
-        counts = [int(n) for n in re.findall(r"\d+", cells[4])]
+        counts = [int(n) for n in re.findall(r"\d+", cells[col])]
         passed = len(counts) >= 2 and counts[0] > 0 and counts[1] == 0
         rows.append((sha.group(0) if sha else "", passed))
     return rows
@@ -743,6 +748,80 @@ def package_checks(root, prefix, only):
                 out["package_rule_violation"].append("%s (%s) uses %s (%s): %s%s" % (
                     a, pa, b, pb, bad, "; " + ", ".join(ucs) if ucs else ""))
                 break
+    return out
+
+
+def sd_operation_checks(root, prefix):
+    """SD messages that call an operation the class model does not have (every SD, whatever the UC scope)."""
+    out = {"sd_operation_missing": []}
+    model_path = os.path.join(root, "class-model", "class-model.puml")
+    model = read(model_path) if os.path.isfile(model_path) else ""
+    if not model:
+        return out
+    classes, _uses = class_model(model)
+    ops, parents, stack = {}, {}, []
+    for line in model.splitlines():
+        s = re.sub(r"\s'.*$", "", line).strip()
+        if not s or s.startswith("'"):
+            continue
+        if PKG_RE.match(s) and s.endswith("{"):
+            stack.append(None)
+            continue
+        m = CLASS_RE.match(s)
+        if m:
+            name = m.group(3) or (m.group(2) or m.group(1)).split(".")[-1]
+            ops.setdefault(name, set())
+            ext = re.search(r"\b(?:extends|implements)\s+([\w., ]+)", s)
+            if ext:
+                parents.setdefault(name, set()).update(x.strip().split(".")[-1] for x in ext.group(1).split(",") if x.strip())
+            if s.endswith("{") and "}" not in s:
+                stack.append(name)
+            continue
+        if s.startswith("}"):
+            if stack:
+                stack.pop()
+            continue
+        current = next((n for n in reversed(stack) if n), None)
+        if current:
+            op = re.match(r"[-+#~]?\s*(?:\{\w+\}\s*)*(?:[\w<>\[\],.?]+\s+)?(\w+)\s*(?:<[^>]*>)?\s*\(", s)
+            attr = re.match(r"[-+#~]?\s*(?:\{\w+\}\s*)*(\w+)\s*:", s)
+            if op or attr:  # an attribute counts too: an SD may read a property
+                ops[current].add((op or attr).group(1))
+            continue
+        rel = re.match(r'^\s*"?([\w.]+)"?\s*(<\|--|<\|\.\.|--\|>|\.\.\|>)\s*"?([\w.]+)"?', s)
+        if rel:
+            a, b = rel.group(1).split(".")[-1], rel.group(3).split(".")[-1]
+            child, parent = (b, a) if rel.group(2).startswith("<|") else (a, b)
+            parents.setdefault(child, set()).add(parent)
+
+    def has(cls, name, seen=()):
+        if cls in seen:
+            return False
+        return name in ops.get(cls, ()) or any(has(p, name, seen + (cls,)) for p in parents.get(cls, ()))
+
+    for path in sorted(glob.glob(os.path.join(root, "sequence", "*.puml"))):
+        text = read(path)
+        first = id_re(prefix, "UC").search(text)
+        owner = " (SD of %s)" % norm(prefix, "UC", first.group(1)) if first else ""
+        alias = {}
+        for n, line in enumerate(text.splitlines(), 1):
+            m = PART_RE.match(line)
+            if m:
+                shown = re.sub(r"<<[^>]*>>|\\n.*", "", m.group(1) or m.group(2)).strip()
+                key = m.group(3) or m.group(2) or shown
+                name = shown.split(":")[-1].strip().split(".")[-1]
+                # the SD alias is a class-model name or alias: that class; else every class showing that name
+                alias[key] = [key] if key in classes else [c for c in classes if c == name or SHOWN.get(c) == name]
+                continue
+            m = MSG_RE.match(line)
+            if not m or m.group(2).startswith("--"):
+                continue  # a return or an async note is not a call
+            targets = alias.get(m.group(3), [m.group(3)] if m.group(3) in classes else [])
+            call = re.match(r"\s*(\w+)\s*\(", m.group(4))
+            if not targets or not call or any(has(c, call.group(1)) for c in targets):
+                continue
+            out["sd_operation_missing"].append("%s:%d %s.%s: not in the class model%s" % (
+                os.path.relpath(path, root).replace(os.sep, "/"), n, "/".join(targets), call.group(1), owner))
     return out
 
 
@@ -1277,6 +1356,7 @@ def main(argv=None):
     dm.update(e2e_checks(root, prefix, only, config))
     dm.update(cycle_log_checks(root))
     dm.update(package_checks(root, prefix, only))
+    dm.update(sd_operation_checks(root, prefix))
     checks.update(dm)
     counts.update({k: len(v) for k, v in dm.items()})
     advice = SIGNALS + ("container_without_runbook", "package_rules_missing") + (EXAMPLE_CHECKS if _common.config_value("requirements", "rule_examples", config) == "optional" else ())

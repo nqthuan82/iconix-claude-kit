@@ -419,6 +419,17 @@ def test_e2e_evidence(tmp_path, capsys, monkeypatch):
         cycle.format(rows="| 2026-12-31 | %s | podman | Playwright | 12 / 0 / 1 | |" % sha, merge=""))
     code, out = run(["--config", cfg, "--uc", "PRJ-UC-001"], capsys, monkeypatch)
     assert out["checks"]["e2e_evidence_missing"] == []  # only the cycle log (.md) changed since
+    scoped = cycle.replace("| Commit | Engine", "| Commit | Scope (UC / all) | Engine").replace("|---|---|---|---|---|---|", "|---|---|---|---|---|---|---|")
+    put(tmp_path, "phase9-cycles/UC-001-cycle.md",
+        scoped.format(rows="| 2026-12-31 | %s | all | podman | Playwright | 12 / 0 / 1 | |" % sha, merge=""))
+    code, out = run(["--config", cfg, "--uc", "PRJ-UC-001"], capsys, monkeypatch)
+    assert out["checks"]["e2e_evidence_missing"] == []  # the Scope column (v1.0.202) moves the counts
+    put(tmp_path, "phase9-cycles/UC-001-cycle.md",
+        scoped.format(rows="| 2026-12-31 | %s | all | podman | Playwright | 11 / 1 / 1 | TC-009 |" % sha, merge=""))
+    code, out = run(["--config", cfg, "--uc", "PRJ-UC-001"], capsys, monkeypatch)
+    assert out["checks"]["e2e_evidence_missing"] == ["PRJ-UC-001: no passing E2E run"]
+    put(tmp_path, "phase9-cycles/UC-001-cycle.md",
+        cycle.format(rows="| 2026-12-31 | %s | podman | Playwright | 12 / 0 / 1 | |" % sha, merge=""))
     put(tmp_path, "src/app.py", "x = 1\n")
     assert out["checks"]["cycle_log_uncommitted"] == []  # UC-001 is in work: its log may be uncommitted
     put(tmp_path, "phase9-cycles/UC-002-cycle.md", cycle.format(rows="", merge="\x60abc1234\x60 (2026-12-31)"))
@@ -476,3 +487,27 @@ def test_tc_doc_stale_and_cycle_conditions(tmp_path, capsys, monkeypatch):
     assert c["tc_doc_stale"] == ["PRJ-TC-001: cited in tests/a.test.ts"]
     assert c["cycle_condition_open"] == ["UC-001 M3-C1: no report from Developer",
                                          "UC-001 M3-R-1: no report from Developer"]
+
+
+def test_sd_operations(tmp_path, capsys, monkeypatch):
+    cfg = project(tmp_path)
+    put(tmp_path, "class-model/class-model.puml", "@startuml\n"
+        'package "App" {\n  interface Store {\n    + Save(x : Item) : void\n  }\n'
+        '  class SqlStore implements Store {\n    + Price : decimal\n    + Run<T>(work : Func<T>) : T\n  }\n'
+        '  class Book {\n    + Create(id : int) : Book\n  }\n  class "Book" as CatBook {\n    + Create(id : int, t : string) : Book\n  }\n}\n'
+        "@enduml\n")
+    sd = ("@startuml\n' PRJ-UC-001\ncontrol \"SqlStore\" as S\nentity \"Book\" as B\nactor User as U\n"
+          "U -> S : click Save\nS -> S : Save(item)\nS -> S : Run(work)\nS -> S : Price (read)\nS -> B : Create(1)\n"
+          "S --> U : Load(done)\nS -> S : Load(id)\n@enduml\n")
+    put(tmp_path, "sequence/PRJ-SD-001-order.puml", sd)
+    code, out = run(["--config", cfg, "--uc", "PRJ-UC-009"], capsys, monkeypatch)  # not filtered by --uc
+    assert out["checks"]["sd_operation_missing"] == [
+        "sequence/PRJ-SD-001-order.puml:12 SqlStore.Load: not in the class model (SD of PRJ-UC-001)"]
+    put(tmp_path, "sequence/PRJ-SD-001-order.puml", sd.replace("S -> S : Load(id)\n", ""))
+    code, out = run(["--config", cfg], capsys, monkeypatch)
+    assert out["checks"]["sd_operation_missing"] == []  # parent operation, generic, property, shared name
+    model = (tmp_path / "class-model/class-model.puml").read_text(encoding="utf-8")
+    put(tmp_path, "class-model/class-model.puml", model.replace("+ Save(x : Item) : void", "+ Store(x : Item) : void"))
+    code, out = run(["--config", cfg, "--strict"], capsys, monkeypatch)
+    assert code == 1 and out["checks"]["sd_operation_missing"] == [
+        "sequence/PRJ-SD-001-order.puml:7 SqlStore.Save: not in the class model (SD of PRJ-UC-001)"]

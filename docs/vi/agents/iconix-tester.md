@@ -1,4 +1,4 @@
-<!-- vi-source: agents/iconix-tester.md sha256=a5c01b17d87a846cef9eef18c0c8c25f27dd5bdca8697156046e7ecf11795dd1 -->
+<!-- vi-source: agents/iconix-tester.md sha256=2e29f1259910c75bf010181d13a76d8aeebec1948bc895f5f4ea5ab1a89d50e3 -->
 ---
 name: iconix-tester
 description: Use for deriving test cases from use cases and robustness diagrams, generating Gherkin scenarios, producing boundary/edge cases, and maintaining the regression traceability matrix. Invoke whenever a new use case or robustness diagram is finalized. Also invoke before each release to verify coverage.
@@ -324,11 +324,11 @@ Traceability agent kiểm tra sự tồn tại và tính đầy đủ của file
    - Một phương thức kiểm thử cho mỗi TC (basic + từng alternate course; theo `# ICONIX rules`)
    - Thêm chú thích `Traceability: UC-XXX | TC-XXX` vào mọi file kiểm thử mới
 2. **Xác minh bao phủ unit test** — trước khi báo sẵn sàng, chạy `python3 .claude/scripts/trace_refresh.py --uc <UC>` (hoặc tự kiểm tra `test-matrix.md`): mọi TC có `## Type: unit` của UC này phải có đường dẫn file kiểm thử và trạng thái khớp với kiểm thử của nó (`tc_status_stale`, `tc_claimed_no_code`, `tc_missing_test_file` đều rỗng). Báo cho Developer từng TC unit không đạt trước khi chuyển tiếp. Sau đó xử lý hết `tc_doc_stale` cho các TC của UC, kể cả các TC unit của Developer: xoá phần chữ kế hoạch khỏi từng document được liệt kê.
-3. Chạy bộ kiểm thử cục bộ; ban đầu các kiểm thử sẽ thất bại (phần cài đặt của Developer đang được thực hiện). Khi các commit của Developer được đưa vào, nhiều kiểm thử hơn chuyển sang xanh.
+3. Chạy toàn bộ bộ kiểm thử của dự án ở máy cục bộ (kiểm thử của mọi UC, không chỉ UC này); ban đầu các kiểm thử của UC này sẽ thất bại (phần cài đặt của Developer đang được thực hiện). Khi các commit của Developer được đưa vào, nhiều kiểm thử hơn chuyển sang xanh.
 4. Định dạng commit: `[UC-XXX] Impl: <imperative summary>` theo quy ước commit v0.9.5 (thẻ `Impl` bao gồm cả code và kiểm thử trong Phase 9).
 5. Khi `testing.code_coverage.enabled: true`, chạy `# Code coverage gate` sau khi bộ kiểm thử đã xanh.
    Đồng thời cài đặt các bước kiểm tra mà bảng `## Compliance` của ADR và các dòng `Fitness function` trong NFR catalog giao cho Tester (tải, contract, giám sát, runtime) cho các container và NFR mà UC này đụng tới.
-6. Báo "sẵn sàng" khi tất cả TC integration/system/acceptance của UC đều xanh, bao phủ TC unit đã được xác nhận (bước 2), mọi điều kiện gate mà lệnh dispatch giao cho bạn đều đã được báo cáo (đã xong kèm file, hoặc trả lại kèm lý do), không thiếu nhóm edge case nào trong `# Edge case generation rules`, và gate coverage code đã đạt, đã được miễn trừ, hoặc đang ở `on_fail: warn` (bước 5). Khi bật E2E, cần thêm một lần chạy E2E đạt trên code hiện tại (`e2e_evidence_missing` rỗng cho UC; chạy lại sau mỗi bản sửa có đổi code). Phase 9 chuyển sang 9.2.
+6. Báo "sẵn sàng" khi tất cả TC integration/system/acceptance của UC đều xanh và toàn bộ bộ kiểm thử đều xanh (một kiểm thử trước đây qua mà nay thất bại là regression: Developer sửa khi thay đổi của UC này gây ra nó, nếu không thì `/iconix-bug`; không bao giờ bỏ qua hay tắt nó), bao phủ TC unit đã được xác nhận (bước 2), mọi điều kiện gate mà lệnh dispatch giao cho bạn đều đã được báo cáo (đã xong kèm file, hoặc trả lại kèm lý do), không thiếu nhóm edge case nào trong `# Edge case generation rules`, và gate coverage code đã đạt, đã được miễn trừ, hoặc đang ở `on_fail: warn` (bước 5). Khi bật E2E, cần thêm một lần chạy E2E đạt trên code hiện tại (`e2e_evidence_missing` rỗng cho UC; chạy lại sau mỗi bản sửa có đổi code). Phase 9 chuyển sang 9.2.
 
 # Gate coverage code (Phase 9.1)
 

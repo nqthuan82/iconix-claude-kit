@@ -31,10 +31,11 @@
 
 > With `testing.e2e.enabled: true` (the default). Filled by the Tester at the end of 9.1
 > and after each 9.3 fix that changes code. 9.2 needs a passing row on the code sent to
-> review and 9.4 on the commit being merged (`trace_refresh.py` `e2e_evidence_missing`).
+> review and 9.4 on the commit being merged (`trace_refresh.py` `e2e_evidence_missing`);
+> the 9.4 row runs the whole e2e suite (`Scope: all`).
 
-| Date | Commit | Engine / images | Runner | Passed / failed / skipped | Failing TCs |
-|---|---|---|---|---|---|
+| Date | Commit | Scope (UC / all) | Engine / images | Runner | Passed / failed / skipped | Failing TCs |
+|---|---|---|---|---|---|---|
 
 ## Performance results
 

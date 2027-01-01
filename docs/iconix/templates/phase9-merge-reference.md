@@ -19,7 +19,7 @@ Wait for the user to confirm or edit before proceeding. Do NOT open the PR autom
 After user confirmation, dispatch **Git** agent to run `/iconix-pr draft` (creates a draft PR using the configured `git.pr_cli`). Print the PR URL. In local mode (no `origin`) there is no PR: steps 2–4 become one confirmed local `--no-ff` merge into the base branch, after the user confirms the tests pass.
 
 **Step 3 — CI gate (STOP)**
-Wait for the user to confirm CI is green (`validate-traceability.sh` + tests pass). With `testing.e2e.enabled: true`, the cycle log's `## E2E evidence` must hold a passing run on the commit being merged, and with `security.enabled: true` its `## Security evidence` the configured scans; with `on_fail: block` and none, dispatch the Tester instead of offering the merge. Do NOT proceed to merge automatically. Print:
+Wait for the user to confirm CI is green (`validate-traceability.sh` + the project's whole test suite passes). With `testing.e2e.enabled: true`, the cycle log's `## E2E evidence` must hold a passing `Scope: all` run (the whole e2e suite) on the commit being merged, and with `security.enabled: true` its `## Security evidence` the configured scans; with `on_fail: block` and none, dispatch the Tester instead of offering the merge. Do NOT proceed to merge automatically. Print:
 ```
 ## Merge gate — waiting for CI confirmation
 Confirm CI is green and the PR is approved, then reply to proceed with merge.

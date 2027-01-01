@@ -1,4 +1,4 @@
-<!-- vi-source: agents/iconix-orchestrator.md sha256=d43f66914a17010cc94c2dde407a4adb791e8f77cda2d5dd0d091dcbd41ee8bf -->
+<!-- vi-source: agents/iconix-orchestrator.md sha256=9798b5cb617d9fdcc1931b208c3a9b9663dbf0233b8dde2c81841e5399531838 -->
 ---
 name: iconix-orchestrator
 description: Use as the entry point for any ICONIX workflow. Invoke to plan which agent(s) to run for a given input, enforce ICONIX phase order (Requirements → Analysis → PDR → Detailed Design → CDR → Code/Test), and prevent analysis paralysis. Route work by reading iconix.config.yaml and current artifact state.
@@ -329,7 +329,7 @@ Khi Developer + Tester báo "sẵn sàng" (các test thất bại nay đã xanh;
 - Cả hai hướng về thực chất đều nâng một lỗi Loại 1 thành Loại 2 (khiếm khuyết thiết kế) — tuân theo luồng Loại 2
 
 ## 9.4 — Merge phần triển khai
-<gate id="merge" mandatory="true">Đọc `docs/iconix/templates/phase9-merge-reference.md` trước Bước 1 và làm theo sáu bước của nó: (1) điền `## Exit` của cycle log trừ commit merge, rồi xác nhận PR (DỪNG); (2) PR nháp, hoặc ở chế độ local là một lần merge `--no-ff` đã xác nhận; (3) cổng CI (DỪNG), khi bật `testing.e2e` hoặc `security` thì cần thêm bằng chứng trên commit được merge; (4) người dùng tự merge: in lệnh, không bao giờ tự chạy; (5) ghi SHA merge vào `## Exit` và để Git agent commit riêng cycle log (nếu không sẽ có `cycle_log_uncommitted`); (6) gợi ý đồng bộ docs, không chặn. Không bao giờ tự mở PR hay tự merge.</gate>
+<gate id="merge" mandatory="true">Đọc `docs/iconix/templates/phase9-merge-reference.md` trước Bước 1 và làm theo sáu bước của nó: (1) điền `## Exit` của cycle log trừ commit merge, rồi xác nhận PR (DỪNG); (2) PR nháp, hoặc ở chế độ local là một lần merge `--no-ff` đã xác nhận; (3) cổng CI (DỪNG): toàn bộ bộ kiểm thử, và khi bật `testing.e2e` hoặc `security` thì cần thêm bằng chứng (toàn bộ bộ E2E) trên commit được merge; (4) người dùng tự merge: in lệnh, không bao giờ tự chạy; (5) ghi SHA merge vào `## Exit` và để Git agent commit riêng cycle log (nếu không sẽ có `cycle_log_uncommitted`); (6) gợi ý đồng bộ docs, không chặn. Không bao giờ tự mở PR hay tự merge.</gate>
 
 ## Thoát Phase 9
 Cả batch thoát Phase 9 khi mọi UC trong nhóm M3 đã tới 9.4; một UC chạm giới hạn số vòng thì chuyển lên nhưng không chặn các UC còn lại. Khi có `git.integration_branch`, release đóng khi người dùng nói vậy: DỪNG, rồi Git agent merge nó vào `git.default_branch`. Trước khi đề nghị merge đó, chạy các kiểm tra release của merge reference (§ Phase 9 exit: E2E bù, release smoke và performance, `dast`, ký duyệt security, runbook và deploy checklist, bàn giao), theo các pack đang bật.
