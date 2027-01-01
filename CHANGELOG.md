@@ -5,6 +5,17 @@ All notable changes to the ICONIX Claude Kit.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.0.205] — 2027-01-01
+
+The command pages of the state-machine page were too thin (the user's review): two sentences, a syntax line with no meaning per argument, one example in 14 commands, and syntax lines that had drifted from the command files. Writing them showed a gap: nothing told `/iconix-next` to resume an open change flow.
+
+- **Command descriptions:** all 14 `CMD.<id>.d` page strings (EN and VI) rewritten in one frame: what it does and does not, when to use, before you run it, an argument table, 1–3 examples from BS, what it writes, and the next step.
+- **Syntax lines from the command files:** `build_agent_docs.py` now sets each command's syntax line on the page from its `argument-hint` (the `# …` note dropped), and `--check` reports a page that differs. It fixed five drifted lines (`/iconix-bug`, `/iconix-migrate` had none; `/iconix-report`, `/iconix-upgrade`, `/iconix-docs` were out of date). New test `test_command_syntax_lines_follow_argument_hint`.
+- **Open change flow in the routing:** `# UC selection order` gets a step 2: a `change-impact/CI-*.md` with `**Status:** open` is continued at its first step whose output is missing, before new UC work, and no other work starts on a UC in its blast radius meanwhile. Also in `commands/iconix-next.md`, README and `ST.Idle.html`.
+- **Button label:** "Open the command file the agent reads", since it shows the command's prompt, not the user description.
+- **Files:** Orchestrator (+VI), `commands/iconix-next.md` (+VI), README, `tools/build_agent_docs.py` and its tests, page strings.
+- **Theory audit:** the routing step serves the existing change-flow rule (Ch10 #9 keeps ✅); the descriptions are documentation. No row changes status.
+
 ## [1.0.204] — 2027-01-01
 
 Two gaps in the change flow, found while planning the BS SD-003 fix (an SD lifeline alias that `sd_operation_missing` reads as the wrong class).

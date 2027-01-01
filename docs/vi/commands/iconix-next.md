@@ -1,4 +1,4 @@
-<!-- vi-source: commands/iconix-next.md sha256=83259b1f7b5bc195d366c39cda9a7f38a2f48519a9c90063a583bc4974868b33 -->
+<!-- vi-source: commands/iconix-next.md sha256=e67d016b0e5fa8fcfce6328f658180292a9bfb5eaa10c69ccb071d91a88548df -->
 ---
 description: Run the full ICONIX pipeline on the next unprocessed use case
 ---
@@ -9,7 +9,7 @@ Bạn, phiên chính, đóng vai trò ICONIX Orchestrator cho lệnh này. Hãy 
 
 Sau đó:
 
-"Trước tiên, nếu `intake/` chứa một tệp chưa có dòng nào trong `intake/intake-log.md`, hãy khởi chạy Product Owner để phân loại intake trước mọi việc khác. Nếu không, hãy chọn UC theo `# UC selection order` trong orchestrator: trước hết là UC có báo cáo gate gần nhất là NOT READY hoặc chưa được phê duyệt; sau đó là UC thuộc release hiện tại chưa có robustness diagram (sau M1) hoặc chưa có sequence diagram (sau M2), ưu tiên các UC được gọi (invoked) trước, rồi đến ID nhỏ nhất; một UC đã qua M3 chỉ được báo cáo là sẵn sàng cho Phase 9. Bỏ qua các UC được đánh dấu `**Release:** backlog`. Định tuyến công việc qua các agent phù hợp (Analyst → Architect → Developer → Tester) theo thứ tự. Sau khi mỗi bước định tuyến hoàn tất (tất cả agent của bước đó, kể cả các agent chạy song song), hãy gọi agent iconix-traceability một lần, giới hạn phạm vi trong các tệp mà bước đó đã thay đổi — không phải sau từng agent riêng lẻ (xem `trace-cadence` trong orchestrator).
+"Trước tiên, nếu `intake/` chứa một tệp chưa có dòng nào trong `intake/intake-log.md`, hãy khởi chạy Product Owner để phân loại intake trước mọi việc khác. Nếu không, hãy chọn UC theo `# UC selection order` trong orchestrator: trước hết là UC có báo cáo gate gần nhất là NOT READY hoặc chưa được phê duyệt; sau đó là một change flow đang mở (`change-impact/CI-*.md` có `**Status:** open`), chạy tiếp ở bước đầu tiên chưa xong; sau đó là UC thuộc release hiện tại chưa có robustness diagram (sau M1) hoặc chưa có sequence diagram (sau M2), ưu tiên các UC được gọi (invoked) trước, rồi đến ID nhỏ nhất; một UC đã qua M3 chỉ được báo cáo là sẵn sàng cho Phase 9. Bỏ qua các UC được đánh dấu `**Release:** backlog`. Định tuyến công việc qua các agent phù hợp (Analyst → Architect → Developer → Tester) theo thứ tự. Sau khi mỗi bước định tuyến hoàn tất (tất cả agent của bước đó, kể cả các agent chạy song song), hãy gọi agent iconix-traceability một lần, giới hạn phạm vi trong các tệp mà bước đó đã thay đổi — không phải sau từng agent riêng lẻ (xem `trace-cadence` trong orchestrator).
 
 **Giao thức gate — áp dụng tại M1, M2 và M3, không có ngoại lệ:**
 1. Chạy Traceability để tạo báo cáo mức độ sẵn sàng cho gate đó.

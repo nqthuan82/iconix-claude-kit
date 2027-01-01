@@ -125,8 +125,9 @@ Between gates, dispatch Traceability **once per routing step**, after every agen
 
 When no intake waits for triage, pick the UC to work on in this order:
 1. A UC whose latest gate report (its `Scope` lists the UC) is NOT READY, or READY with no user approval in `## Dispositions`: continue it.
-2. A current-release UC that passed M1 with no robustness diagram, or passed M2 with no sequence diagram: UCs that another current-release UC invokes go first (an invoked UC reaches M2 before its invoker passes M3), then the lowest ID.
-3. A UC that passed M3 and has no `phase9-cycles/` file: tell the user it is ready for Phase 9 and wait; never start Phase 9 unasked.
+2. An open change flow: a `change-impact/CI-*.md` with `**Status:** open`. Continue `# REQ change flow` for it at the first step whose output is missing (the listed artifacts changed after the report, or a re-run gate report, dated after it, whose `Scope` lists the UC). Start no other work on a UC in its blast radius meanwhile.
+3. A current-release UC that passed M1 with no robustness diagram, or passed M2 with no sequence diagram: UCs that another current-release UC invokes go first (an invoked UC reaches M2 before its invoker passes M3), then the lowest ID.
+4. A UC that passed M3 and has no `phase9-cycles/` file: tell the user it is ready for Phase 9 and wait; never start Phase 9 unasked.
 Never pick a UC marked `**Release:** backlog`.
 
 # Phase entry — branch creation protocol

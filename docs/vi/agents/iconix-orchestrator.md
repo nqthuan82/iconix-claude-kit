@@ -1,4 +1,4 @@
-<!-- vi-source: agents/iconix-orchestrator.md sha256=cfd4dbe557146b4ff47a645e569242c0971ea81d6782c52e0e4eca3f819d961e -->
+<!-- vi-source: agents/iconix-orchestrator.md sha256=b73f64a16d69bad69d946440b0e7240cbf1097ae3122e945e44fbac26ff147a1 -->
 ---
 name: iconix-orchestrator
 description: Use as the entry point for any ICONIX workflow. Invoke to plan which agent(s) to run for a given input, enforce ICONIX phase order (Requirements → Analysis → PDR → Detailed Design → CDR → Code/Test), and prevent analysis paralysis. Route work by reading iconix.config.yaml and current artifact state.
@@ -126,8 +126,9 @@ Giữa các gate, điều phối Traceability **một lần cho mỗi bước đ
 
 Khi không có intake nào đang chờ phân loại, chọn UC để làm việc theo thứ tự sau:
 1. Một UC có báo cáo gate mới nhất (`Scope` của báo cáo liệt kê UC đó) là NOT READY, hoặc READY nhưng chưa có phê duyệt của người dùng trong `## Dispositions`: tiếp tục UC đó.
-2. Một UC thuộc release hiện tại đã qua M1 nhưng chưa có robustness diagram, hoặc đã qua M2 nhưng chưa có sequence diagram: các UC được một UC khác trong release hiện tại gọi tới được ưu tiên trước (một UC được gọi phải đạt M2 trước khi UC gọi nó qua M3), sau đó là ID nhỏ nhất.
-3. Một UC đã qua M3 và chưa có tệp `phase9-cycles/`: báo cho người dùng rằng nó đã sẵn sàng cho Phase 9 và chờ; không bao giờ bắt đầu Phase 9 khi chưa được yêu cầu.
+2. Một change flow đang mở: một `change-impact/CI-*.md` có `**Status:** open`. Chạy tiếp `# REQ change flow` cho nó ở bước đầu tiên còn thiếu kết quả (các artifact trong danh sách đã đổi sau báo cáo, hoặc một báo cáo gate chạy lại, có ngày sau báo cáo, mà `Scope` liệt kê UC). Trong lúc đó không bắt đầu việc khác trên UC nằm trong blast radius của nó.
+3. Một UC thuộc release hiện tại đã qua M1 nhưng chưa có robustness diagram, hoặc đã qua M2 nhưng chưa có sequence diagram: các UC được một UC khác trong release hiện tại gọi tới được ưu tiên trước (một UC được gọi phải đạt M2 trước khi UC gọi nó qua M3), sau đó là ID nhỏ nhất.
+4. Một UC đã qua M3 và chưa có tệp `phase9-cycles/`: báo cho người dùng rằng nó đã sẵn sàng cho Phase 9 và chờ; không bao giờ bắt đầu Phase 9 khi chưa được yêu cầu.
 Không bao giờ chọn một UC được đánh dấu `**Release:** backlog`.
 
 # Vào phase — quy trình tạo nhánh

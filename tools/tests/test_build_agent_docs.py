@@ -159,3 +159,22 @@ def test_coverage_flags_missing_artifact_folder_and_switch(tmp_path, capsys):
 
 def test_config_switches_nested():
     assert bad.config_switches("a:\n  enabled: true\nb:\n  c:\n    enabled: false\n  d: 1\ne: x\n") == ["a.enabled", "b.c.enabled"]
+
+
+def test_command_syntax_lines_follow_argument_hint(tmp_path, capsys):
+    (tmp_path / "commands").mkdir()
+    (tmp_path / "commands" / "iconix-go.md").write_text(
+        "---\ndescription: go\nargument-hint: \"<path, or 'all'>\"   # optional: a note\n---\nGo\n", encoding="utf-8")
+    (tmp_path / "commands" / "iconix-stay.md").write_text("---\ndescription: stay\n---\nStay\n", encoding="utf-8")
+    page = HTML.replace("</html>", "<script>const CMD = {\n go:{n:'/iconix-go',a:'[old]',on:[]},\n stay:{n:'/iconix-stay',on:[]}\n};</script></html>")
+    (tmp_path / "docs").mkdir()
+    (tmp_path / "docs" / "iconix-state-machine.html").write_text(page, encoding="utf-8")
+    bad.main(["--check"], root=tmp_path)
+    assert "command syntax lines differ from argument-hint" in capsys.readouterr().out
+    bad.main([], root=tmp_path)
+    assert "\"args\":\"<path, or 'all'>\"" in bad.embedded((tmp_path / "docs/iconix-state-machine.html").read_text(encoding="utf-8"), "commands")
+    html = (tmp_path / "docs/iconix-state-machine.html").read_text(encoding="utf-8")
+    assert "go:{n:'/iconix-go',a:'<path, or \\'all\\'>',on:[]}" in html and "stay:{n:'/iconix-stay',a:'',on:[]}" in html
+    capsys.readouterr()
+    bad.main(["--check"], root=tmp_path)
+    assert "command syntax lines" not in capsys.readouterr().out

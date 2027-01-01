@@ -65,6 +65,12 @@ def frontmatter(text: str) -> dict:
     return out
 
 
+def arg_hint(raw: str) -> str:
+    """An argument-hint value without the trailing '# …' note (frontmatter() keeps it when the value is quoted)."""
+    m = re.match(r'([^"]*)"', raw)  # a value written "...": the part before the closing quote
+    return (m.group(1) if m else raw.split("  #")[0]).strip()
+
+
 def collect(root: Path, kind: str = "agents") -> tuple[list[dict], list[str]]:
     docs, findings = [], []
     for src in sorted((root / kind).glob("*.md")):
@@ -88,7 +94,7 @@ def collect(root: Path, kind: str = "agents") -> tuple[list[dict], list[str]]:
             "name": name,
             "file": f"{kind}/{src.name}",
             "model": fm.get("model", ""),
-            "args": fm.get("argument-hint", ""),
+            "args": arg_hint(fm.get("argument-hint", "")),
             "tools": fm.get("tools", ""),
             "description": fm.get("description", ""),
             "en": en,
@@ -291,6 +297,19 @@ def stamp(root: Path, names: list[str]) -> None:
         print(f"stamped {kind}/{name}")
 
 
+CMD_LINE_RE = re.compile(r"^(\s*\w+:\{n:'/iconix-([\w-]+)')(,a:'(?:[^'\\]|\\.)*')?", re.M)
+
+
+def command_args(root: Path, html: str) -> str:
+    """Set each command's syntax line (a:'...' in the page's CMD table) from its argument-hint."""
+    def hint(name: str) -> str:
+        path = root / "commands" / f"iconix-{name}.md"
+        raw = frontmatter(read_lf(path)).get("argument-hint", "") if path.is_file() else ""
+        return arg_hint(raw).replace("\\", "\\\\").replace("'", "\\'")
+
+    return CMD_LINE_RE.sub(lambda m: "%s,a:'%s'" % (m.group(1), hint(m.group(2))), html)
+
+
 def main(argv: list[str] | None = None, root: Path = ROOT) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--stamp", nargs="+", metavar="NAME")
@@ -333,6 +352,10 @@ def main(argv: list[str] | None = None, root: Path = ROOT) -> int:
             else:
                 html = splice_id(html, I18N_IDS[lang], data)
         counts["page strings"] = len(en)
+    synced = command_args(root, html)
+    if a.check and synced != html:
+        findings.append(f"{a.html}: command syntax lines differ from argument-hint in commands/ (run tools/build_agent_docs.py)")
+    html = synced
     if a.check:
         vf = version_finding(root, html, a.html)
         if vf:
