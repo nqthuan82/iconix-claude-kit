@@ -5,6 +5,16 @@ All notable changes to the ICONIX Claude Kit.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.0.203] — 2027-01-01
+
+The forbidden robustness links are found by a script, not only by the agent reading the diagram. Evals v1.0.202 (15/16, $9.31) failed E09 once: the M2 report was NOT READY but did not name the boundary-entity link the case plants; two reruns passed (2/3).
+
+- **`trace_refresh.py` check `rb_connection_violation`:** every link on every RB, whatever `--uc`, between two kinds the connection rules forbid: actor with controller or entity, boundary with boundary or entity, entity with entity. Kinds come from the `actor` / `boundary` / `control` / `entity` keyword or stereotype; arrow direction is ignored; `usecase` nodes are not checked.
+- **Gate:** Traceability check #22 blocks M2 on the RB of a UC in scope (owner Analyst) and names each link; on other RBs it is a note. The Analyst runs the check before handoff (step 5).
+- **Checked on a BS copy:** 110 links in 4 RBs, no finding; the E09 RB gives exactly `ResultsPage (boundary) - Book (entity)`.
+- **Files:** Traceability and Analyst (+VI); page string `ST.M2Gate.html`; new test `test_rb_connections`.
+- **Theory audit:** Ch5 connection rules (book: "noun-noun communication is a major no-no") and Ch6 #5 "Syntax rules for robustness analysis not violated" keep ✅ with stronger enforcement; matrix kit locations updated. No row changes status.
+
 ## [1.0.202] — 2027-01-01
 
 A later UC that breaks an earlier, closed UC is caught at the later UC's own gates: the design at M3, the running system at its merge.

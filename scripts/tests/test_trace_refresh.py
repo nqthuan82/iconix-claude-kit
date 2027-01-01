@@ -511,3 +511,22 @@ def test_sd_operations(tmp_path, capsys, monkeypatch):
     code, out = run(["--config", cfg, "--strict"], capsys, monkeypatch)
     assert code == 1 and out["checks"]["sd_operation_missing"] == [
         "sequence/PRJ-SD-001-order.puml:7 SqlStore.Save: not in the class model (SD of PRJ-UC-001)"]
+
+
+def test_rb_connections(tmp_path, capsys, monkeypatch):
+    cfg = project(tmp_path)
+    rb = ("@startuml\n' PRJ-UC-001 robustness\nactor \"User\" as U\nboundary \"Order Page\" as Page\n"
+          "rectangle \"Receipt\" as Rcpt <<boundary>>\ncontrol \"Place Order\" as Place\nentity Order\n"
+          "usecase \"Pay (Billing)\" as PayUC\n"
+          "U --> Page : 1: click Place\nPage --> Place\nPlace --> Order\nPlace --> PayUC\nRcpt <-- Place\n"
+          "' Page --> Order (a comment is not a link)\n@enduml\n")
+    put(tmp_path, "robustness/PRJ-RB-001-order.puml", rb)
+    code, out = run(["--config", cfg, "--uc", "PRJ-UC-009"], capsys, monkeypatch)  # not filtered by --uc
+    assert out["checks"]["rb_connection_violation"] == []
+    put(tmp_path, "robustness/PRJ-RB-001-order.puml", rb.replace(
+        "@enduml", "Order <-- Page\nU -> Place\nPage .> Rcpt\nOrder -- Order\n@enduml"))
+    code, out = run(["--config", cfg, "--strict"], capsys, monkeypatch)
+    assert code == 1 and out["checks"]["rb_connection_violation"] == [
+        "robustness/PRJ-RB-001-order.puml:%d %s: needs a controller between (RB of PRJ-UC-001)" % (n, pair)
+        for n, pair in ((15, "Order (entity) - Page (boundary)"), (16, "U (actor) - Place (control)"),
+                        (17, "Page (boundary) - Rcpt (boundary)"), (18, "Order (entity) - Order (entity)"))]

@@ -36,6 +36,12 @@ Checks
   sd_operation_missing  an SD message (any SD, whatever --uc) that calls an operation
                       the class model does not have on that class or its parents:
                       usually an operation renamed or removed by a later UC
+  rb_connection_violation  a robustness-diagram link (any RB, whatever --uc) between
+                      two kinds the ICONIX connection rules forbid: actor with
+                      controller or entity, boundary with boundary or entity,
+                      entity with entity (a controller must be between them);
+                      kinds come from the actor / boundary / control / entity
+                      keyword or stereotype, arrow direction is ignored
   cycle_log_uncommitted  the cycle log of a merged UC (merge commit in ## Exit) with
                       changes git has not committed (the Orchestrator commits
                       ## Exit before and after the 9.4 merge)
@@ -154,6 +160,13 @@ CHECKS = ("req_without_uc", "uc_without_req", "uc_without_rb", "uc_without_tc", 
           "duplicate_registry_ids", "tc_status_stale", "tc_claimed_no_code", "tc_missing_test_file",
           "tc_doc_stale", "cycle_condition_open",
           "uc_over_one_page", "uc_split_signal", "tc_course_over_limit", "approved_changed_without_impact") + EXAMPLE_CHECKS + SECURITY_CHECKS
+RB_KINDS = ("actor", "boundary", "control", "entity")
+RB_DECL_RE = re.compile(r'^\s*(actor|boundary|control|entity|usecase|participant|rectangle|class|component)\s+'
+                        r'(?:"([^"]+)"|(\S+))(?:\s+as\s+(\S+))?(.*)$', re.I)
+RB_LINK_RE = re.compile(r'^\s*("[^"]+"|[\w.:]+)\s*(<?[-.=]+(?:\[[^\]]*\])?(?:left|right|up|down|le|ri|l|r|u|d)?[-.=]*>?)'
+                        r'\s*("[^"]+"|[\w.:]+)\s*(?::.*)?$')
+RB_FORBIDDEN = {("actor", "control"), ("actor", "entity"), ("boundary", "boundary"),
+                ("boundary", "entity"), ("entity", "entity")}
 REPORT_RE = re.compile(r"^M([123])-(\d{4}-\d{2}-\d{2})(?:-r(\d+))?\.md$")
 
 
@@ -825,6 +838,36 @@ def sd_operation_checks(root, prefix):
     return out
 
 
+def rb_connection_checks(root, prefix):
+    """Robustness-diagram links between two kinds the ICONIX connection rules forbid (every RB)."""
+    out = {"rb_connection_violation": []}
+    for path in sorted(glob.glob(os.path.join(root, "robustness", "*.puml"))):
+        text = read(path)
+        first = id_re(prefix, "UC").search(text)
+        owner = " (RB of %s)" % norm(prefix, "UC", first.group(1)) if first else ""
+        kinds, lines = {}, text.splitlines()
+        for line in lines:
+            m = RB_DECL_RE.match(line)
+            if not m:
+                continue
+            kw, label, bare, alias, rest = m.groups()
+            st = re.search(r"<<\s*(actor|boundary|control|entity)\s*>>", rest or "", re.I)
+            kind = kw.lower() if kw.lower() in RB_KINDS else (st.group(1).lower() if st else None)
+            for name in {alias, label or bare}:
+                if name:
+                    kinds[name] = kind  # a usecase node or another shape has no kind: not checked
+        for n, line in enumerate(lines, 1):
+            m = RB_LINK_RE.match(line)
+            if not m:
+                continue
+            a, b = m.group(1).strip('"'), m.group(3).strip('"')
+            pair = (kinds.get(a), kinds.get(b))
+            if pair in RB_FORBIDDEN or pair[::-1] in RB_FORBIDDEN:  # arrow direction does not matter
+                out["rb_connection_violation"].append("%s:%d %s (%s) - %s (%s): needs a controller between%s" % (
+                    os.path.relpath(path, root).replace(os.sep, "/"), n, a, pair[0], b, pair[1], owner))
+    return out
+
+
 def build(root, prefix, only_ucs=None, config=None):
     art = scan_artifacts(root, prefix)
     texts = {t: {i: read(p) for i, p in art[t].items()} for t in art}
@@ -1357,6 +1400,7 @@ def main(argv=None):
     dm.update(cycle_log_checks(root))
     dm.update(package_checks(root, prefix, only))
     dm.update(sd_operation_checks(root, prefix))
+    dm.update(rb_connection_checks(root, prefix))
     checks.update(dm)
     counts.update({k: len(v) for k, v in dm.items()})
     advice = SIGNALS + ("container_without_runbook", "package_rules_missing") + (EXAMPLE_CHECKS if _common.config_value("requirements", "rule_examples", config) == "optional" else ())
