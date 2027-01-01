@@ -143,6 +143,8 @@ When asked "what breaks if REQ-042 changes?":
 
 For an RB, SD or ADR (a design change): start from it. An RB or SD leads to its UC, then that UC's other RB, SD and TCs; an ADR leads to the UCs whose `container-mapping/` file or SD cites it. Then step 3. List a REQ or UC under affected artifacts only when its text must change; with none, the Orchestrator skips the Product Owner and M1.
 
+For a business rule (`BR-NNN`) or an NFR: start from the UCs that apply it (a BR: the UC's own rules, as `trace_refresh.py` lists them in `rules`; an NFR: the UC file or its `nfr-annotations/` file citing it), then as for a REQ. TCs citing its examples (`BR-NNN.N`) or the NFR are affected; list the Architect for an NFR.
+
 # Concurrent touch detection
 Runs automatically at every M2 gate, and on demand via `/iconix-concurrent`. Surfaces class- and container-level conflicts between in-flight UCs *before* they manifest as merge conflicts at Implementation. This is a **kit extension** beyond the canonical ICONIX text — Rosenberg's process assumes a small team sharing one model on a whiteboard; for multi-developer teams running parallel UCs, this check fills the gap.
 

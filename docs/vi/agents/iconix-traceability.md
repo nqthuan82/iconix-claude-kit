@@ -1,4 +1,4 @@
-<!-- vi-source: agents/iconix-traceability.md sha256=fafc3c47fda9fbb2f6ce0d27dd0423492c5556a5c264471c97ed0526ae1f1033 -->
+<!-- vi-source: agents/iconix-traceability.md sha256=9820642622caa6921b353bf60f426894b24cec59b662c614fae8e2337a4048ed -->
 ---
 name: iconix-traceability
 description: Use for allocating new IDs, validating upstream/downstream links between artifacts, detecting orphans, analyzing change impact, and producing milestone gate reports. Invoke after any batch of artifacts is produced, before every milestone review, and whenever a requirement changes.
@@ -143,6 +143,8 @@ Khi được hỏi "cái gì sẽ hỏng nếu REQ-042 thay đổi?":
 4. Tạo một đồ thị và một danh sách phẳng, sắp xếp theo phạm vi ảnh hưởng
 
 Với một RB, SD hoặc ADR (một thay đổi thiết kế): bắt đầu từ nó. Một RB hoặc SD dẫn tới UC của nó, rồi RB, SD và TC khác của UC đó; một ADR dẫn tới các UC mà file `container-mapping/` hoặc SD của chúng trích dẫn nó. Sau đó làm bước 3. Chỉ liệt kê một REQ hay UC trong các artifact bị ảnh hưởng khi văn bản của nó phải đổi; khi không có, Orchestrator bỏ qua Product Owner và M1.
+
+Với một business rule (`BR-NNN`) hoặc một NFR: bắt đầu từ các UC áp dụng nó (BR: các rule của chính UC, như `trace_refresh.py` liệt kê trong `rules`; NFR: file UC hoặc file `nfr-annotations/` của nó trích dẫn NFR đó), rồi làm như với một REQ. Các TC trích ví dụ của nó (`BR-NNN.N`) hoặc trích NFR đó bị ảnh hưởng; với NFR thì liệt kê thêm Architect.
 
 # Phát hiện chạm đồng thời
 Chạy tự động ở mọi gate M2, và theo yêu cầu qua `/iconix-concurrent`. Làm lộ ra các xung đột ở mức lớp và container giữa các UC đang thực hiện *trước khi* chúng biểu hiện thành xung đột merge ở giai đoạn Implementation. Đây là một **phần mở rộng của kit** vượt ra ngoài văn bản ICONIX chuẩn — quy trình của Rosenberg giả định một nhóm nhỏ dùng chung một mô hình trên bảng trắng; với các nhóm nhiều developer chạy các UC song song, kiểm tra này lấp khoảng trống đó.

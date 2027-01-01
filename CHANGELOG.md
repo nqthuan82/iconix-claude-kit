@@ -5,6 +5,15 @@ All notable changes to the ICONIX Claude Kit.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.0.204] — 2027-01-01
+
+Two gaps in the change flow, found while planning the BS SD-003 fix (an SD lifeline alias that `sd_operation_missing` reads as the wrong class).
+
+- **SD-only design change skips M2:** in the design change entry, M2 re-runs only when the Analyst (listed RBs) or the Architect (ADR, container) ran. A change to SDs alone goes from the CI report to the Developer and Tester and the M3 re-run. New state-machine transition REQ Change → CDR Phase (`e51`) in `iconix-state-machine.puml` and the page.
+- **BR and NFR entry for `/iconix-impact`:** `gate_guard.py` already told the user to run `/iconix-impact BR-NNN` (or `NFR-NNN`) for a business rule or an NFR an approved UC applies, but the command and Traceability did not say where that analysis starts. Now: from the UCs that apply it (a BR: the UC's own `rules`; an NFR: the UC or its `nfr-annotations/` file), then as for a REQ; TCs citing its examples or the NFR are affected.
+- **Files:** Orchestrator and Traceability (+VI), `commands/iconix-impact.md` (+VI), README, `iconix-state-machine.puml`, page strings `ED.e50.html`, `ED.e51.html` (new), `ST.REQChange.html`, `ST.CDRPhase.html`, `CMD.impact.d`.
+- **Theory audit:** the PDR reviews use cases and robustness diagrams (Ch6), the SD is reviewed at the CDR, and Ch11 fixes "the design is wrong!" on the sequence diagram, so Ch10 #5 keeps ✅ (row text updated). The BR/NFR entry documents the existing change-flow rule (Ch10 #9). No row changes status.
+
 ## [1.0.203] — 2027-01-01
 
 The forbidden robustness links are found by a script, not only by the agent reading the diagram. Evals v1.0.202 (15/16, $9.31) failed E09 once: the M2 report was NOT READY but did not name the boundary-entity link the case plants; two reruns passed (2/3).

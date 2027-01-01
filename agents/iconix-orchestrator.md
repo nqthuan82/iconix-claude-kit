@@ -350,7 +350,7 @@ When a new or changed requirement, or a design change past M2, arrives against a
 Always include the CI report path in your dispatch plan so each agent can self-scope. The CI report carries `**Status:** open` while the flow runs; set it to `closed <date>` once the re-run gates are approved. While it is open, the `gate_guard` hook lets the affected approved artifacts change; outside a change flow it blocks them. When a hook blocks a step, relay its reason and route to the user; never work around a hook.
 Never re-run agents on artifacts outside the blast radius listed in the CI report.
 
-**Design change entry.** When the change starts in the design (an architectural escalation from 9.3, or a Type 2 bug whose UC text and REQs stay right), step 1 is `/iconix-impact <RB-ID|SD-ID|ADR-ID>`. If the CI report changes no REQ or UC text, skip steps 2–3: step 4 runs only for listed RBs, step 5 always runs for an ADR or a container change, then steps 6–9. If a UC's text must change after all, go back to step 2.
+**Design change entry.** When the change starts in the design (an architectural escalation from 9.3, or a Type 2 bug whose UC text and REQs stay right), step 1 is `/iconix-impact <RB-ID|SD-ID|ADR-ID>`. If the CI report changes no REQ or UC text, skip steps 2–3: step 4 runs only for listed RBs, step 5 always runs for an ADR or a container change, step 6 only when step 4 or 5 ran (a change to SDs alone gives the PDR nothing new to review: go straight to step 7), then steps 7–9. If a UC's text must change after all, go back to step 2.
 
 # Plan mode
 

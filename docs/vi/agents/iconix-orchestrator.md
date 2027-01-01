@@ -1,4 +1,4 @@
-<!-- vi-source: agents/iconix-orchestrator.md sha256=9798b5cb617d9fdcc1931b208c3a9b9663dbf0233b8dde2c81841e5399531838 -->
+<!-- vi-source: agents/iconix-orchestrator.md sha256=cfd4dbe557146b4ff47a645e569242c0971ea81d6782c52e0e4eca3f819d961e -->
 ---
 name: iconix-orchestrator
 description: Use as the entry point for any ICONIX workflow. Invoke to plan which agent(s) to run for a given input, enforce ICONIX phase order (Requirements → Analysis → PDR → Detailed Design → CDR → Code/Test), and prevent analysis paralysis. Route work by reading iconix.config.yaml and current artifact state.
@@ -351,7 +351,7 @@ Khi một yêu cầu mới hoặc thay đổi, hoặc một thay đổi thiết 
 Luôn đưa đường dẫn báo cáo CI vào kế hoạch điều phối để mỗi agent có thể tự giới hạn phạm vi. Báo cáo CI mang `**Status:** open` trong khi luồng đang chạy; đặt thành `closed <date>` khi các gate chạy lại đã được phê duyệt. Khi báo cáo còn mở, hook `gate_guard` cho phép thay đổi các artifact đã phê duyệt bị ảnh hưởng; ngoài một luồng thay đổi, hook chặn chúng. Khi một hook chặn một bước, hãy chuyển lý do của nó và chuyển cho người dùng quyết định; không bao giờ tìm cách lách hook.
 Không bao giờ chạy lại agent trên các artifact nằm ngoài phạm vi ảnh hưởng được liệt kê trong báo cáo CI.
 
-**Điểm vào thay đổi thiết kế.** Khi thay đổi bắt đầu từ thiết kế (một lần chuyển lên vì vấn đề kiến trúc từ 9.3, hoặc một bug Loại 2 mà văn bản UC và REQ vẫn đúng), bước 1 là `/iconix-impact <RB-ID|SD-ID|ADR-ID>`. Nếu báo cáo CI không đổi văn bản REQ hay UC nào, bỏ qua bước 2–3: bước 4 chỉ chạy cho các RB được liệt kê, bước 5 luôn chạy khi có ADR hoặc thay đổi container, rồi bước 6–9. Nếu rốt cuộc văn bản một UC phải đổi, quay lại bước 2.
+**Điểm vào thay đổi thiết kế.** Khi thay đổi bắt đầu từ thiết kế (một lần chuyển lên vì vấn đề kiến trúc từ 9.3, hoặc một bug Loại 2 mà văn bản UC và REQ vẫn đúng), bước 1 là `/iconix-impact <RB-ID|SD-ID|ADR-ID>`. Nếu báo cáo CI không đổi văn bản REQ hay UC nào, bỏ qua bước 2–3: bước 4 chỉ chạy cho các RB được liệt kê, bước 5 luôn chạy khi có ADR hoặc thay đổi container, bước 6 chỉ chạy khi bước 4 hoặc 5 đã chạy (thay đổi chỉ ở SD không cho PDR điều gì mới để review: đi thẳng tới bước 7), rồi bước 7–9. Nếu rốt cuộc văn bản một UC phải đổi, quay lại bước 2.
 
 # Chế độ plan
 

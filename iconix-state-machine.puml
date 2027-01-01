@@ -144,6 +144,7 @@ end note
 
 REQChange --> Requirements : scoped pipeline\n(only affected artifacts updated)
 REQChange --> PrelimDesign : design change\n(RB / SD / ADR trigger,\nno UC text change:\nskips PO and M1)
+REQChange --> CDRPhase : design change, SDs only\n(no RB / ADR / container:\nskips PO, M1 and M2)
 Requirements --> REQChange : intake triaged CHANGE / BOTH\n(user confirmed)
 PrelimDesign --> REQChange : REQ missing or wrong\n(user business decision;\nUC rewrites stay in\nPreliminary Design)
 CDRPhase --> REQChange : REQ missing or wrong\n(after M2: UCs and RBs locked)
