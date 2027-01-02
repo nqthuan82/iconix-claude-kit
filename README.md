@@ -147,7 +147,7 @@ docs/
 
 When both scopes define the same agent, project scope wins (Claude Code behavior).
 
-At project scope the installer also adds the kit's recommended permissions to `.claude/settings.json` (`settings_merge.py`, additive: your own rules are kept, a re-run adds only what is missing). Allow rules cover the kit's safe inner loop: the `.claude/scripts/` helpers, the traceability validator, read-only git, the PlantUML check and the build and test commands of `stack.language`. Deny rules keep `.env`, `.env.*`, `*.pem`, `*.key` and `*.pfx` out of reach; the `.env.*` rule also hides `.env.example`. Claude Code applies the allow rules only after each teammate trusts the folder; deny rules apply at once. Sub-agents inherit these rules. Without Python the installer prints the command to run later.
+At project scope the installer also adds the kit's recommended permissions to `.claude/settings.json` (`settings_merge.py`, additive: your own rules are kept, a re-run adds only what is missing). Allow rules cover the kit's safe inner loop: the `.claude/scripts/` helpers, the traceability validator, read-only git, the PlantUML check and the build and test commands of `stack.language`. Deny rules keep `.env`, `.env.*`, `*.pem`, `*.key` and `*.pfx` out of reach; the `.env.*` rule also hides `.env.example`, so agents never write one (the compose file names the variables as `${VAR:-<test value>}`); a team that wants the file creates it by hand. Claude Code applies the allow rules only after each teammate trusts the folder; deny rules apply at once. Sub-agents inherit these rules. Without Python the installer prints the command to run later.
 
 ## Required tooling
 

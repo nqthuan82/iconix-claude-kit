@@ -5,6 +5,15 @@ All notable changes to the ICONIX Claude Kit.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.0.206] — 2027-01-02
+
+Two defects from the BS E2E backfill (session bs-iconix2).
+
+- **`.env.example` was asked for but denied.** The Developer (`agents/iconix-developer.md`, 9.1 E2E files) and `e2e-performance-reference.md` said `.env.example` lists the variables, while the installer's deny rule `Read(./.env.*)` (`settings_merge.py`) hides that path; the BS Developer's write was refused and the Reviewer raised it twice. The deny rule stays (Claude Code rules have no negation, so a narrower list would leak real `.env.*` files). Instead the compose file names each variable as `${VAR:-<test value>}`, real values come from the environment, and agents write no `.env` file; README says a team that wants `.env.example` creates it by hand. New test `test_kit_never_asks_agents_for_a_denied_path`: no backticked path in `agents/`, `commands/` or `docs/iconix/templates/` may match a deny rule.
+- **Run limit remark on a change-flow run.** The BS M3 report wrote `Run: BS-UC-003: 4 of 3 … any later M3 run needs the user's decision on the limit`, and the Orchestrator repeated it, although `iconix-orchestrator.md` says `user-change` runs (the re-run a change flow requires) are not capped. Traceability now writes the `Run:` line as a count with no remark on the limit; the Orchestrator never tells the user a later such run needs their decision.
+
+No methodology rule changed (execution and wording only), so no theory audit.
+
 ## [1.0.205] — 2027-01-01
 
 The command pages of the state-machine page were too thin (the user's review): two sentences, a syntax line with no meaning per argument, one example in 14 commands, and syntax lines that had drifted from the command files. Writing them showed a gap: nothing told `/iconix-next` to resume an open change flow.

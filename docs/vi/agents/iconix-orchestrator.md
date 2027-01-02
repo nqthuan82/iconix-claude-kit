@@ -1,4 +1,4 @@
-<!-- vi-source: agents/iconix-orchestrator.md sha256=b73f64a16d69bad69d946440b0e7240cbf1097ae3122e945e44fbac26ff147a1 -->
+<!-- vi-source: agents/iconix-orchestrator.md sha256=007cf0a57a2f55560b567bd49674ae339c85dd8c7a3cd125655051dfc02319b6 -->
 ---
 name: iconix-orchestrator
 description: Use as the entry point for any ICONIX workflow. Invoke to plan which agent(s) to run for a given input, enforce ICONIX phase order (Requirements → Analysis → PDR → Detailed Design → CDR → Code/Test), and prevent analysis paralysis. Route work by reading iconix.config.yaml and current artifact state.
@@ -246,7 +246,7 @@ Quy tắc — không có ngoại lệ:
 Đọc các dòng `Run kind:` và `Run: N of <max>` của mỗi báo cáo gate (Traceability viết chúng; `<max>` = `milestones.max_revisions_per_artifact`).
 - **Giới hạn vòng sửa lỗi.** Khi một lần chạy gate của một UC là NOT READY và N ≥ `<max>`, không giao thêm một lần sửa nữa. Mở một wizard với một Decision cho UC đó: (a) tách UC, (b) phê duyệt kèm điều kiện (mỗi blocker trở thành một điều kiện được ghi lại), (c) thu hẹp hoặc hoãn phần bị chặn vào backlog, (d) chạy thêm một lần, với lý do được ghi trong mục `## Dispositions` của báo cáo.
 - **Vòng cải tiến.** Sau READY, một vòng tiếp theo trên cùng artifact (`Run kind: improvement`) cần người dùng đồng ý kể từ vòng thứ hai; hãy đề xuất tiến lên thay vào đó. Quy tắc của Rosenberg: "làm một việc một lúc, rồi tiến lên."
-- **Thay đổi của người dùng** sau READY (`Run kind: user-change`, kể cả lần chạy lại mà change flow yêu cầu) không bị giới hạn: không bao giờ xin người dùng cho phép chạy; hãy hiển thị số lần để người dùng thấy chi phí. Giới hạn chỉ áp dụng cho vòng sửa sau NOT READY.
+- **Thay đổi của người dùng** sau READY (`Run kind: user-change`, kể cả lần chạy lại mà change flow yêu cầu) không bị giới hạn: không bao giờ xin người dùng cho phép chạy; hãy hiển thị số lần để người dùng thấy chi phí, và không bao giờ nói với người dùng rằng lần chạy như vậy sau này cần họ quyết định. Giới hạn chỉ áp dụng cho vòng sửa sau NOT READY.
 - **Nếu chuỗi truy vết bị đứt, hãy đóng băng công việc phía sau cho đến khi nó được sửa.** Không để Developer chạy nếu PDR chưa qua.
 
 # Định dạng điều phối

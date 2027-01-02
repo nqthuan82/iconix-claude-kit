@@ -66,3 +66,24 @@ def test_hook_added_once_and_disabled_by_config(tmp_path, capsys):
     s2 = tmp_path / "s2.json"
     code, out = run(["--settings", str(s2), "--language", "go", "--config", str(cfg)], capsys)
     assert out["added_hook"] is False and "hooks" not in json.loads(s2.read_text(encoding="utf-8"))
+
+
+def test_kit_never_asks_agents_for_a_denied_path():
+    """A file the kit tells agents to write must not match a deny rule (BS trial: .env.example)."""
+    import fnmatch
+    import re
+    from pathlib import Path
+    kit = Path(settings_merge.__file__).resolve().parent.parent
+    patterns = [r[len("Read(./"):-1].replace("**/", "") for r in settings_merge.DENY]
+    texts = list((kit / "agents").glob("*.md")) + list((kit / "commands").glob("*.md")) \
+        + list((kit / "docs" / "iconix" / "templates").glob("*.md"))
+    hits = []
+    for f in texts:
+        for n, line in enumerate(f.read_text(encoding="utf-8").splitlines(), 1):
+            for tok in re.findall(r"`([^`\s]+)`", line):
+                if "*" in tok:  # a glob naming the rule itself, not a path to write
+                    continue
+                name = tok.rstrip("/").split("/")[-1]
+                if any(fnmatch.fnmatch(name, p) for p in patterns):
+                    hits.append(f"{f.name}:{n} {tok}")
+    assert hits == []

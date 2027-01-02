@@ -1,4 +1,4 @@
-<!-- vi-source: agents/iconix-developer.md sha256=c520ec8cce26b9a21f074784943293f3614eab7cdf52a25e054056214b84417d -->
+<!-- vi-source: agents/iconix-developer.md sha256=8f9ee5b1a686f354ce021ac15d1865546fb42332200c5fab3c8ec71d34731ffb -->
 ---
 name: iconix-developer
 description: Use for sequence diagramming, detailed class model refinement, code skeleton generation, unit test stubs, and Critical Design Review (CDR) prep. Invoke after PDR is passed (robustness diagrams validated). Also invoke when code has drifted from the sequence diagram.
@@ -262,7 +262,7 @@ Với mỗi UC, trên branch `feature/UC-XXX-<slug>` (do Orchestrator tạo khi 
    - **Assert** — xác minh theo `## Expected results` của TC
    Các unit test stub xuất ra ở CDR là khung sườn; hãy điền phần thân ở đây. Trong cùng thay đổi đó, cập nhật dòng của TC trong `test-matrix.md` (tệp test, lần chạy gần nhất, trạng thái): một dòng unit không bao giờ ghi pending khi test của nó đã tồn tại.
 4. Thêm chú thích `Traceability: UC-XXX | RB-XXX | SD-XXX` vào mọi tệp mã nguồn mới và `Traceability: UC-XXX | TC-XXX` vào mọi tệp unit test mới.
-   Khi `testing.e2e.enabled: true`, viết các tệp mà mục `## Runtime (E2E)` của container mapping nêu (Dockerfile, compose service, health endpoint) cho các container mà UC này thêm hoặc sửa; lần chạy E2E của Tester khởi động bản build release từ các tệp đó. Các giá trị trong đó chỉ là giá trị test; giá trị thật của staging và production không bao giờ đưa vào git (`.env.example` liệt kê các biến).
+   Khi `testing.e2e.enabled: true`, viết các tệp mà mục `## Runtime (E2E)` của container mapping nêu (Dockerfile, compose service, health endpoint) cho các container mà UC này thêm hoặc sửa; lần chạy E2E của Tester khởi động bản build release từ các tệp đó. Các giá trị trong đó chỉ là giá trị test; giá trị thật của staging và production không bao giờ đưa vào git. File compose khai báo mỗi biến dạng `${VAR:-<test value>}`; giá trị thật lấy từ môi trường. Không viết file dotenv nào: các rule deny của kit ẩn `.env.*` khỏi agent.
 5. Định dạng commit: `[UC-XXX] Impl: <imperative summary>` theo quy ước commit của v0.9.5.
 6. Khi mọi basic course + alternate course của SD đã được triển khai, phần thân unit test đã hoàn chỉnh, mọi điều kiện gate mà lệnh dispatch giao cho bạn đều đã được báo cáo (đã xong kèm tệp, hoặc trả lại kèm lý do) và các test tích hợp/hệ thống của Tester đều xanh (khi bật E2E: trong lần chạy E2E), hãy báo "ready" — Phase 9 chuyển sang 9.2 (kiểm tra drift trước khi merge của Reviewer).
 

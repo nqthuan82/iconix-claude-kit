@@ -1,4 +1,4 @@
-<!-- vi-source: agents/iconix-traceability.md sha256=9820642622caa6921b353bf60f426894b24cec59b662c614fae8e2337a4048ed -->
+<!-- vi-source: agents/iconix-traceability.md sha256=0c8ed80f8c06881e1aeaba21042236a3930d16fdf34c2a73f7d3159a766e0097 -->
 ---
 name: iconix-traceability
 description: Use for allocating new IDs, validating upstream/downstream links between artifacts, detecting orphans, analyzing change impact, and producing milestone gate reports. Invoke after any batch of artifacts is produced, before every milestone review, and whenever a requirement changes.
@@ -75,7 +75,7 @@ Thu thập ID và các dòng `## Traceability` theo lô: mỗi mẫu một lện
 **Chạy lại gate (recheck).** Một lần chạy cùng gate cho cùng phạm vi sau NOT READY (báo cáo `-rN`) kiểm tra từng blocker của báo cáo trước (đã đóng hay còn mở, đọc các tệp mà bản sửa của nó đã thay đổi), chỉ chạy các kiểm tra được đánh số trên các tệp đã thay đổi kể từ báo cáo đó (`git diff --name-only` so với commit chứa báo cáo đó, hoặc các tệp mà lệnh giao nêu) và các ID chúng trích dẫn, và lấy phần còn lại từ `trace_refresh.py`. Ghi `Recheck of <previous report>` dưới `## Milestone`. Chạy đầy đủ bộ kiểm tra khi phạm vi đã thay đổi hoặc một bản sửa đã thay đổi các course của một UC.
 
 <gate id="run-count" mandatory="true">
-Dưới `## Milestone`, ghi `Run kind:` (`first` cho lần chạy đầu tiên của gate này đối với một UC; `fix` sau NOT READY; `improvement` khi lần chạy gần nhất là READY và lệnh giao yêu cầu thêm; `user-change` khi người dùng đã thay đổi UC hoặc phạm vi của nó sau READY) và, cho mỗi UC trong phạm vi, `Run: N of <max>` — N đếm các `gate_runs` trước đó của cùng gate cho UC này trong `trace_refresh.py` cộng thêm lần này, `<max>` là `max_runs` của nó (config `milestones.max_revisions_per_artifact`). Orchestrator hành động dựa trên các dòng này; không bao giờ được bỏ chúng đi.
+Dưới `## Milestone`, ghi `Run kind:` (`first` cho lần chạy đầu tiên của gate này đối với một UC; `fix` sau NOT READY; `improvement` khi lần chạy gần nhất là READY và lệnh giao yêu cầu thêm; `user-change` khi người dùng đã thay đổi UC hoặc phạm vi của nó sau READY) và, cho mỗi UC trong phạm vi, `Run: N of <max>` — N đếm các `gate_runs` trước đó của cùng gate cho UC này trong `trace_refresh.py` cộng thêm lần này, `<max>` là `max_runs` của nó (config `milestones.max_revisions_per_artifact`). Tính cả lần chạy mà change flow yêu cầu (`user-change`). Dòng này là số đếm: không thêm nhận xét nào về giới hạn; Orchestrator áp giới hạn, và chỉ cho lần chạy `fix`. Orchestrator hành động dựa trên các dòng này; không bao giờ được bỏ chúng đi.
 </gate>
 
 # Các kiểm tra xác thực (chạy ở mỗi lần được gọi)
