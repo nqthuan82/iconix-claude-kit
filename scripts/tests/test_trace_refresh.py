@@ -530,3 +530,21 @@ def test_rb_connections(tmp_path, capsys, monkeypatch):
         "robustness/PRJ-RB-001-order.puml:%d %s: needs a controller between (RB of PRJ-UC-001)" % (n, pair)
         for n, pair in ((15, "Order (entity) - Page (boundary)"), (16, "U (actor) - Place (control)"),
                         (17, "Page (boundary) - Rcpt (boundary)"), (18, "Order (entity) - Order (entity)"))]
+
+
+def test_class_name_duplicate(tmp_path, capsys, monkeypatch):
+    cfg = project(tmp_path)
+    model = ("@startuml\npackage Shop.Catalogue {\n  class \"Book\" as CatBook {\n    +Title : string\n  }\n}\n"
+             "package Shop.Cart {\n  class Book {\n    +Create() : Book\n  }\n  class CartItem\n}\n"
+             "package Shop.Web {\n  class CartItem\n}\nclass CartItem\n@enduml\n")
+    put(tmp_path, "class-model/class-model.puml", model.replace("class CartItem\n}\n@", "}\n@"))
+    sd = "@startuml\n' PRJ-UC-002 sequence\nparticipant \"Book\" as B\nparticipant CartItem\nCartItem -> B : Create()\n@enduml\n"
+    put(tmp_path, "sequence/PRJ-SD-001-a.puml", sd)
+    code, out = run(["--config", cfg, "--uc", "PRJ-UC-009"], capsys, monkeypatch)  # not filtered by --uc
+    assert out["checks"]["class_name_duplicate"] == [
+        "Book: 2 classes, in Shop.Cart (Book), Shop.Catalogue (CatBook); SDs of PRJ-UC-002",
+        "CartItem: 2 classes, in Shop.Cart (CartItem), Shop.Web (CartItem); SDs of PRJ-UC-002"]
+    put(tmp_path, "class-model/class-model.puml", model.replace('"Book" as CatBook', '"CatalogueBook" as CatBook')
+        .replace("package Shop.Web {\n  class CartItem\n}\n", ""))
+    code, out = run(["--config", cfg], capsys, monkeypatch)  # a class also drawn outside any package is one class
+    assert out["checks"]["class_name_duplicate"] == []

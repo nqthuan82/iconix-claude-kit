@@ -5,6 +5,17 @@ All notable changes to the ICONIX Claude Kit.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.0.207] — 2027-01-02
+
+BS used `BS-CLS-Book` for two classes (the Catalogue `Book`, drawn as `CatBook`, and the cart-side `Book`) and no gate stopped it. The kit's class ID is the class-model name, so two classes showing one name share one ID, and `sd_operation_missing` skips a name two classes show (v1.0.202: renaming the cart-side `Book.Create` was not caught).
+
+- **`trace_refresh.py` check `class_name_duplicate`:** two classes of the class model that show the same name in different packages, whatever `--uc`. The item names the packages, the aliases and the UCs whose SDs have a lifeline of that name. A class also drawn outside any package counts as the same class.
+- **Gate:** Traceability check #21 blocks M3 when an SD of a UC in scope names it, else a note; owner Developer (rename one class in the class model, its SDs and code; an approved SD of another UC changes through a change flow). The Developer gives each new class a name no class of another package shows. Page string `ST.M3Gate.html` (EN/VI).
+- **Checked on BS:** two findings, `Book` (`Backend.Catalogue.Domain` as `CatBook`, `Backend.ShoppingCart.Domain`; SDs of UC-001, UC-003, UC-004) and `BookRecord` (`CatBookRecord` in Catalogue Infrastructure, `BookRecord` in ShoppingCart Infrastructure), which nobody had recorded.
+- **Decision (user):** rename one class rather than qualify class IDs by package. Two classes of one name in two packages are valid code (a bounded-context projection), but the kit's class ID carries no package; a package-qualified ID would change `ids.py`, the `Traceability:` lines and every check that reads lifelines. Measured on BS before: 40 class pairs share two or more operation names, all interface and implementation pairs or framework shapes (endpoint `Handle`/`ToHttpResponse`, migration `Up`/`Down`), so no check for shared operations was added.
+- **Files:** `scripts/trace_refresh.py`, Traceability and Developer (+VI), new test `test_class_name_duplicate`.
+- **Theory audit:** enforcement of "IDs are never reused" for class IDs and support for the v1.0.202 SD check (kit extension, Ch9 #3 and #6). No row changes status.
+
 ## [1.0.206] — 2027-01-02
 
 Two defects from the BS E2E backfill (session bs-iconix2).

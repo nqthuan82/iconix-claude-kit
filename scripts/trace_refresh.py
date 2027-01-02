@@ -36,6 +36,9 @@ Checks
   sd_operation_missing  an SD message (any SD, whatever --uc) that calls an operation
                       the class model does not have on that class or its parents:
                       usually an operation renamed or removed by a later UC
+  class_name_duplicate  two classes of the class model (any UC) that show the same
+                      name in different packages: their CLS ID would be the same,
+                      and sd_operation_missing cannot tell them apart
   rb_connection_violation  a robustness-diagram link (any RB, whatever --uc) between
                       two kinds the ICONIX connection rules forbid: actor with
                       controller or entity, boundary with boundary or entity,
@@ -838,6 +841,44 @@ def sd_operation_checks(root, prefix):
     return out
 
 
+def class_name_checks(root, prefix):
+    """Two classes of the class model that show the same name in different packages (their CLS ID is that name)."""
+    out = {"class_name_duplicate": []}
+    model_path = os.path.join(root, "class-model", "class-model.puml")
+    model = read(model_path) if os.path.isfile(model_path) else ""
+    if not model:
+        return out
+    classes, _uses = class_model(model)
+    by_name = {}
+    for key, pkgs in classes.items():
+        for pkg in pkgs - {""}:  # a class drawn outside any package is the same class, not a second one
+            by_name.setdefault(SHOWN.get(key, key), {}).setdefault(pkg, set()).add(key)
+    dup = {n: p for n, p in by_name.items() if len(p) > 1}
+    if not dup:
+        return out
+    used = {}  # shown name -> UCs whose SD has a lifeline of that name or of one of its aliases
+    for path in sorted(glob.glob(os.path.join(root, "sequence", "*.puml"))):
+        text = read(path)
+        first = id_re(prefix, "UC").search(text)
+        if not first:
+            continue
+        for line in text.splitlines():
+            m = PART_RE.match(line)
+            if not m:
+                continue
+            shown = re.sub(r"<<[^>]*>>|\\n.*", "", m.group(1) or m.group(2)).strip()
+            names = {m.group(3) or m.group(2) or shown, shown.split(":")[-1].strip().split(".")[-1]}
+            for n, pkgs in dup.items():
+                if names & ({n} | set().union(*pkgs.values())):
+                    used.setdefault(n, set()).add(norm(prefix, "UC", first.group(1)))
+    for n in sorted(dup):
+        where = ", ".join("%s (%s)" % (p, "/".join(sorted(k))) for p, k in sorted(dup[n].items()))
+        ucs = sorted(used.get(n, ()))
+        out["class_name_duplicate"].append("%s: %d classes, in %s%s" % (
+            n, len(dup[n]), where, "; SDs of " + ", ".join(ucs) if ucs else ""))
+    return out
+
+
 def rb_connection_checks(root, prefix):
     """Robustness-diagram links between two kinds the ICONIX connection rules forbid (every RB)."""
     out = {"rb_connection_violation": []}
@@ -1401,6 +1442,7 @@ def main(argv=None):
     dm.update(package_checks(root, prefix, only))
     dm.update(sd_operation_checks(root, prefix))
     dm.update(rb_connection_checks(root, prefix))
+    dm.update(class_name_checks(root, prefix))
     checks.update(dm)
     counts.update({k: len(v) for k, v in dm.items()})
     advice = SIGNALS + ("container_without_runbook", "package_rules_missing") + (EXAMPLE_CHECKS if _common.config_value("requirements", "rule_examples", config) == "optional" else ())
