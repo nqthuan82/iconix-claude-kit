@@ -5,6 +5,15 @@ All notable changes to the ICONIX Claude Kit.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.0.208] — 2027-01-02
+
+In the multi-repo trial (bookstore-bs split into meta, server and web repositories), the M2 report listed 381 `tc_claimed_no_code` and 358 `tc_missing_test_file` as findings for the Developer and the Tester. Both were false: `trace_refresh.py` read code only under `tests/` and `src/` of the meta-project, so the test code in the container repositories was invisible (bookstore-bs with the same content: 0 and 0).
+
+- **`trace_refresh.py`:** with containers that have a `path:`, the TC scan also reads `<path>/<src_dir>` and `<path>/<test_dir>` of each (defaults `src`, `tests`; a folder inside one already scanned is read once), and a test file named in `test-matrix.md` exists when it is under the artifact root or under a container's `path:`. Paths in findings stay relative to the meta-project (`../server/tests/…`).
+- **Checked on the trial:** 381 and 358 become 0 and 0; `tc_status_stale` stays 3, as in bookstore-bs.
+- **Still open (multi-repo):** the E2E evidence and the 9.4 merge record one commit SHA, and `e2e_evidence_missing` diffs only the meta-project; to be fixed with the merge of several repositories.
+- **Files:** `scripts/trace_refresh.py`, new test `test_multi_repo_code`. Tooling only: no methodology change, no theory audit.
+
 ## [1.0.207] — 2027-01-02
 
 BS used `BS-CLS-Book` for two classes (the Catalogue `Book`, drawn as `CatBook`, and the cart-side `Book`) and no gate stopped it. The kit's class ID is the class-model name, so two classes showing one name share one ID, and `sd_operation_missing` skips a name two classes show (v1.0.202: renaming the cart-side `Book.Create` was not caught).

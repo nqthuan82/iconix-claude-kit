@@ -11,7 +11,8 @@ stays with the Traceability agent, which writes it outside the generated block.
 What it reads (under the artifact root)
   ids.registry.md, requirements/, use-cases/, robustness/, sequence/, test-cases/,
   adrs/, nfr-annotations/, test-matrix.md, and the code under tests/ and src/
-  (for TC IDs cited in test code).
+  (for TC IDs cited in test code); multi-repo: also <path>/<src_dir> and
+  <path>/<test_dir> of each container with a path: in iconix.config.yaml.
 
 Checks
   req_without_uc, uc_without_req, uc_without_rb, uc_without_tc,
@@ -20,7 +21,8 @@ Checks
   tc_status_stale     test code cites the TC but test-matrix.md still says pending /
                       not implemented / not run / todo / stub
   tc_claimed_no_code  test-matrix.md says Pass but no test code cites the TC
-  tc_missing_test_file  a test file named in test-matrix.md does not exist
+  tc_missing_test_file  a test file named in test-matrix.md does not exist (under the
+                      artifact root or, multi-repo, under a container's path:)
   tc_doc_stale        test code cites the TC but its document still states a plan
                       ("Planned file", "no test exists yet"): the TC document holds
                       no implementation state, test-matrix.md does
@@ -351,12 +353,55 @@ def scan_artifacts(root, prefix):
     return found
 
 
-def scan_code(root, prefix):
-    """Return {TC-ID: [relative code paths citing it]}."""
+def container_repos(config):
+    """[{name, path, src_dir, test_dir}] for each architecture.containers entry with a path: (multi-repo)."""
+    out, cur, inside = [], None, False
+    if not config or not os.path.isfile(config):
+        return out
+    with open(config, encoding="utf-8-sig") as fh:
+        for raw in fh:
+            line = re.sub(r"\s+#.*$", "", raw.rstrip("\n"))
+            if not line.strip() or line.lstrip().startswith("#"):
+                continue
+            indent = len(line) - len(line.lstrip())
+            if re.match(r"^  containers\s*:", line):
+                inside = True
+                continue
+            if inside and indent <= 2:
+                inside = False
+            if not inside:
+                continue
+            m = re.match(r'^    -\s+name:\s*["\']?([^"\']+?)["\']?\s*$', line)
+            if m:
+                cur = {"name": m.group(1).strip(), "path": "", "src_dir": "src", "test_dir": "tests"}
+                out.append(cur)
+                continue
+            m = re.match(r'^      (path|src_dir|test_dir):\s*["\']?([^"\']*?)["\']?\s*$', line)
+            if m and cur is not None:
+                cur[m.group(1)] = m.group(2).strip()
+    return [c for c in out if c["path"]]
+
+
+def code_dirs(root, config=None):
+    """The folders whose code can cite a TC: tests/ and src/ of the artifact root, then <path>/<src_dir>
+    and <path>/<test_dir> of each container in another repository (multi-repo), each folder once."""
+    dirs, seen = [], set()
+    cand = [os.path.join(root, top) for top in CODE_DIRS]
+    for c in container_repos(config):
+        cand += [os.path.join(root, c["path"], c["src_dir"]), os.path.join(root, c["path"], c["test_dir"])]
+    for d in cand:
+        key = os.path.normcase(os.path.realpath(d))
+        if key not in seen and not any(key.startswith(s + os.sep) for s in seen):
+            seen.add(key)
+            dirs.append(d)
+    return dirs
+
+
+def scan_code(root, prefix, config=None):
+    """Return {TC-ID: [code paths citing it, relative to the artifact root]}."""
     rx = id_re(prefix, "TC")
     cited = {}
-    for top in CODE_DIRS:
-        base = os.path.join(root, top)
+    for base in code_dirs(root, config):
         for dirpath, dirnames, filenames in os.walk(base):
             dirnames[:] = [d for d in dirnames if d not in SKIP_DIRS]
             for name in filenames:
@@ -1058,7 +1103,8 @@ def build(root, prefix, only_ucs=None, config=None):
     checks["approved_changed_without_impact"] = [
         "%s: %s" % (f["file"], f["reason"].split(". ", 1)[0]) for f in gate_guard.check_files(root, prefix, rels)]
 
-    code = scan_code(root, prefix)
+    code = scan_code(root, prefix, config)
+    repos = [c["path"] for c in container_repos(config)]
     for tc, row in sorted(matrix_rows(root, prefix).items()):
         has_code = bool(code.get(tc))
         if PENDING_RE.search(row["status"]) and has_code:
@@ -1066,7 +1112,7 @@ def build(root, prefix, only_ucs=None, config=None):
         elif PASS_RE.search(row["status"]) and not has_code:
             checks["tc_claimed_no_code"].append(tc)
         for f in row["files"]:
-            if not os.path.exists(os.path.join(root, f)):
+            if not any(os.path.exists(os.path.join(root, *base, f)) for base in [()] + [(p,) for p in repos]):
                 checks["tc_missing_test_file"].append("%s → %s" % (tc, f))
     checks["tc_doc_stale"] = sorted("%s: cited in %s" % (tc, code[tc][0])
                                     for tc, text in texts["TC"].items() if code.get(tc) and DOC_PLAN_RE.search(text))

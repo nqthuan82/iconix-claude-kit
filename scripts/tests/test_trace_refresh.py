@@ -548,3 +548,20 @@ def test_class_name_duplicate(tmp_path, capsys, monkeypatch):
         .replace("package Shop.Web {\n  class CartItem\n}\n", ""))
     code, out = run(["--config", cfg], capsys, monkeypatch)  # a class also drawn outside any package is one class
     assert out["checks"]["class_name_duplicate"] == []
+
+
+def test_multi_repo_code(tmp_path, capsys, monkeypatch):
+    """TC citations and test-matrix files in a container's own repository (path:) count (multi-repo trial)."""
+    cfg = project(tmp_path / "meta")
+    put(tmp_path, "meta/iconix.config.yaml", "project:\n  prefix: \"PRJ\"\narchitecture:\n  containers:\n"
+        "    - name: \"Api\"   # the service\n      path: \"../svc\"\n      src_dir: \"src/Api\"\n      test_dir: \"tests\"\n"
+        "      stack:\n        language: \"typescript\"\n    - name: \"Db\"\n")
+    code, out = run(["--config", cfg], capsys, monkeypatch)
+    assert out["checks"]["tc_claimed_no_code"] == ["PRJ-TC-002"]
+    assert out["checks"]["tc_missing_test_file"] == ["PRJ-TC-002 → tests/missing.test.ts"]
+    put(tmp_path, "svc/tests/missing.test.ts", "// PRJ-TC-002\nit('y', () => {});\n")
+    put(tmp_path, "svc/src/Api/node_modules/z.js", "// PRJ-TC-003\n")
+    put(tmp_path, "svc/src/Other/w.ts", "// PRJ-TC-003\n")  # not the container's src_dir
+    code, out = run(["--config", cfg], capsys, monkeypatch)
+    assert out["checks"]["tc_claimed_no_code"] == [] and out["checks"]["tc_missing_test_file"] == []
+    assert not any("PRJ-TC-003" in s for s in out["checks"]["tc_status_stale"])
