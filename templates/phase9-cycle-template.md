@@ -4,6 +4,8 @@
 > Iteration rows are appended by the Orchestrator after each **9.2 Reviewer verdict**.
 > The Exit section is filled at **9.4**: everything but the merge commit before the merge
 > (committed on the feature branch), the merge commit right after it (its own commit).
+> A UC reopened by a change flow keeps this file: a `## Cycle N — <CI-ID>` section, rows in the
+> same tables, and a `**Cycle N merge commit:**` line in Exit at its 9.4.
 >
 > Save as `phase9-cycles/UC-XXX-cycle.md`.
 

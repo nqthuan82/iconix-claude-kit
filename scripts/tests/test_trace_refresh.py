@@ -439,6 +439,18 @@ def test_e2e_evidence(tmp_path, capsys, monkeypatch):
     code, out = run(["--config", cfg, "--uc", "PRJ-UC-001"], capsys, monkeypatch)
     assert out["checks"]["e2e_evidence_missing"] == [
         "PRJ-UC-001: code changed since the E2E run on %s (1 files, e.g. src/app.py)" % sha]
+    # UC-002 reopened by a change flow: cycle 2 is in work until its own merge commit is in ## Exit
+    reopened = cycle.format(rows="| 2026-12-31 | %s | podman | Playwright | 12 / 0 / 1 | |" % sha,
+                            merge="`abc1234` (2026-12-31)").replace("## E2E evidence", "## Cycle 2 - CI-001\n\n## E2E evidence")
+    put(tmp_path, "phase9-cycles/UC-002-cycle.md", reopened)
+    code, out = run(["--config", cfg, "--uc", "PRJ-UC-002"], capsys, monkeypatch)
+    assert out["checks"]["cycle_log_uncommitted"] == []  # cycle 2 in work: its log may be uncommitted
+    assert out["checks"]["e2e_evidence_missing"] == [
+        "PRJ-UC-002: code changed since the E2E run on %s (1 files, e.g. src/app.py)" % sha]  # the run is compared again
+    put(tmp_path, "phase9-cycles/UC-002-cycle.md", reopened + "- **Cycle 2 merge commit:** `def5678` (2027-01-02)\n")
+    code, out = run(["--config", cfg, "--uc", "PRJ-UC-002"], capsys, monkeypatch)
+    assert out["checks"]["cycle_log_uncommitted"] == ["phase9-cycles/UC-002-cycle.md: not committed (MM)"]  # staged above, edited since
+    assert out["checks"]["e2e_evidence_missing"] == []  # merged again: a passing run is enough
 
 
 def test_package_rules(tmp_path, capsys, monkeypatch):

@@ -5,6 +5,18 @@ All notable changes to the ICONIX Claude Kit.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.0.209] — 2027-01-02
+
+In the multi-repo trial, UC-001 was reopened by a change flow and its Phase 9 log got a second cycle. `trace_refresh.py` took any filled `merge commit:` line, the one of cycle 1 too, as "the UC is merged". Two checks went wrong for every reopened UC, in one repository or several:
+- **`e2e_evidence_missing`** asked only for some passing row and skipped the commit comparison, so an E2E run on code the Developer changed afterwards still passed.
+- **`cycle_log_uncommitted`** listed the log of cycle 2, which is in work, and the Orchestrator stopped between 9.1 and 9.2 to commit it.
+
+- **`trace_refresh.py`:** new `log_merged`: a log is merged when its filled merge-commit lines are at least its cycles (`## Cycle N` headings, at least 1). Both checks use it.
+- **Cycle log of a reopened UC** (Orchestrator 9.1, `templates/phase9-cycle-template.md`, `phase9-merge-reference.md` step 5): the log stays one file; a `## Cycle N — <CI-ID>` section, rows in the same tables, and at 9.4 a `**Cycle N merge commit:**` line in `## Exit`. This is the layout the trial's Orchestrator chose on its own, now written down.
+- **Checked on the trial:** BS-UC-001 (cycle 2 in work) now gets the commit comparison; it still finds nothing there, because the changed code is in `../server` and `../web` (the multi-repo gap below). The new test covers a reopened UC in one repository.
+- **Still open (multi-repo):** the E2E commit is one SHA and the diff reads only the meta-project.
+- **Files:** `scripts/trace_refresh.py`, `agents/iconix-orchestrator.md` (+VI), `templates/phase9-cycle-template.md`, `docs/iconix/templates/phase9-merge-reference.md`; `test_e2e_evidence` covers a reopened UC. Tooling and bookkeeping: no ICONIX rule changes, no theory audit.
+
 ## [1.0.208] — 2027-01-02
 
 In the multi-repo trial (bookstore-bs split into meta, server and web repositories), the M2 report listed 381 `tc_claimed_no_code` and 358 `tc_missing_test_file` as findings for the Developer and the Tester. Both were false: `trace_refresh.py` read code only under `tests/` and `src/` of the meta-project, so the test code in the container repositories was invisible (bookstore-bs with the same content: 0 and 0).

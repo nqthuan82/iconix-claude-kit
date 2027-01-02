@@ -579,6 +579,17 @@ def sub_value(section, sub, key, config):
     return ""
 
 
+MERGE_LINE = r"merge commit:\*\*[ \t]*[^\s<]"
+
+
+def log_merged(text):
+    """True when every cycle of a Phase 9 log is merged. A UC reopened by a change flow adds a
+    `## Cycle N` section to its log and, at 9.4, a `**Cycle N merge commit:**` line to `## Exit`:
+    the log is merged when its filled merge-commit lines are at least its cycles."""
+    cycles = max([1] + [int(n) for n in re.findall(r"^## Cycle (\d+)", text, re.M)])
+    return len(re.findall(MERGE_LINE, text, re.I)) >= cycles
+
+
 def cycle_log_checks(root):
     """Cycle logs of merged UCs (merge commit filled in ## Exit) with changes git has not committed."""
     status = _git(root, "status", "--porcelain", "--", "phase9-cycles")
@@ -586,8 +597,8 @@ def cycle_log_checks(root):
     for line in (status or "").splitlines():
         code, path = line[:2].strip() or "?", line[2:].strip().strip('"')
         full = os.path.join(root, path)
-        if path.endswith("-cycle.md") and re.search(r"merge commit:\*\*[ \t]*[^\s<]", read(full), re.I):
-            out.append("%s: not committed (%s)" % (path, code))  # a merged UC's log; a log in work is fine
+        if path.endswith("-cycle.md") and log_merged(read(full)):
+            out.append("%s: not committed (%s)" % (path, code))  # a merged UC's log; a log in work (a new cycle too) is fine
     return {"cycle_log_uncommitted": out}
 
 
@@ -625,7 +636,7 @@ def e2e_checks(root, prefix, only, config):
         if only and uc not in only:
             continue
         text = read(os.path.join(folder, name))
-        merged = re.search(r"merge commit:\*\*[ \t]*[^\s<]", text, re.I)  # any cycle's Exit (a log can hold several)
+        merged = log_merged(text)  # a reopened UC (a `## Cycle N` not merged yet) is in work again
         runs = [sha for sha, ok in e2e_runs(text) if ok]
         if not runs:
             out["e2e_evidence_missing"].append("%s: no passing E2E run%s" % (uc, " (merged before E2E: backfill)" if merged else ""))
